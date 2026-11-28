@@ -3,7 +3,7 @@
 
 #let package-name = "Alertoni"
 #let typst-toml = toml("../typst.toml")
-#import "../exports.typ" as alertoni
+#import "@preview/alertoni:2.0.0" as alertoni
 
 
 

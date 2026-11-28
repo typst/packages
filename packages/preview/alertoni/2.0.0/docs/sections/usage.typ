@@ -1,5 +1,5 @@
 #import "../imports.typ": *
-#import "../../exports.typ" as at
+#import "@preview/alertoni:2.0.0" as at
 #import "../template.typ": package-name, raw-block, tytyp
 
 = Usage

@@ -1,4 +1,4 @@
-#import "../exports.typ" as alertoni: types
+#import "@preview/alertoni:2.0.0" as alertoni: types
 #import "imports.typ": *
 #import "template.typ": template, raw-block
 

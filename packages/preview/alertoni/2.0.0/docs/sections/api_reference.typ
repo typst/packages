@@ -1,7 +1,7 @@
 #import "../template.typ": raw-block
 #import "@preview/tidy:0.4.3"
 #import "../tidy-style/style.typ" as tidy-style
-#import "../../exports.typ" as alertoni
+#import "@preview/alertoni:2.0.0" as alertoni
 = API Reference
 
 

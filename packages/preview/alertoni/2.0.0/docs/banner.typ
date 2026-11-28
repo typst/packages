@@ -1,4 +1,4 @@
-#import "../exports.typ" as at
+#import "@preview/alertoni:2.0.0" as at
 #import "../src/types.typ"
 
 #let radius = 3pt
