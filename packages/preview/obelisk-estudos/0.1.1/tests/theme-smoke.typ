@@ -1,4 +1,4 @@
-#import "../lib.typ": *
+#import "@preview/obelisk-estudos:0.1.1": *
 
 #show: init.with(
   theme: "default",

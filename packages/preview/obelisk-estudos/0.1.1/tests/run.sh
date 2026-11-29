@@ -3,12 +3,15 @@ set -eu
 
 PACKAGE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TMP=$(mktemp -d)
+LOCAL_PACKAGES="$TMP/packages"
+mkdir -p "$LOCAL_PACKAGES/preview/obelisk-estudos"
+ln -s "$PACKAGE" "$LOCAL_PACKAGES/preview/obelisk-estudos/0.1.1"
 TEMPLATE_FIXTURE="$PACKAGE/tests/.template-smoke.typ"
 THEME_FIXTURE="$PACKAGE/tests/.theme-smoke.typ"
 trap 'rm -rf "$TMP"; rm -f "$TEMPLATE_FIXTURE" "$THEME_FIXTURE"' EXIT HUP INT TERM
 
 compile() {
-  if ! typst compile --root "$PACKAGE" "$1" "$2" > /dev/null 2> "$TMP/compile.log"; then
+  if ! typst compile --package-path "$LOCAL_PACKAGES" --root "$PACKAGE" "$1" "$2" > /dev/null 2> "$TMP/compile.log"; then
     cat "$TMP/compile.log" >&2
     exit 1
   fi
@@ -35,23 +38,21 @@ for expected in 'CON[[:space:]]+1\.1\.1' 'NORMA[[:space:]]+1\.1\.2' 'DICA[[:spac
   assert_regex "$TMP/numbering-and-author.txt" "$expected"
 done
 
-# Compila o template da distribuição, trocando apenas o import do pacote por
-# um caminho local, para testar esta versão ainda não publicada no Universe.
-sed '1c\#import "../lib.typ": *' \
-  "$PACKAGE/template/main.typ" > "$TEMPLATE_FIXTURE"
+# Compila o template da distribuição usando o pacote local 0.1.1.
+cp "$PACKAGE/template/main.typ" "$TEMPLATE_FIXTURE"
 compile "$TEMPLATE_FIXTURE" "$TMP/template.pdf"
 pdftotext -layout "$TMP/template.pdf" "$TMP/template.txt"
 for expected in ESTUDANTE 'História do Brasil' '3.1.1'; do
   assert_contains "$TMP/template.txt" "$expected"
 done
 
-if typst compile --root "$PACKAGE" "$PACKAGE/tests/invalid-author-label.typ" "$TMP/invalid-author-label.pdf" > /dev/null 2> "$TMP/invalid-author-label.log"; then
+if typst compile --package-path "$LOCAL_PACKAGES" --root "$PACKAGE" "$PACKAGE/tests/invalid-author-label.typ" "$TMP/invalid-author-label.pdf" > /dev/null 2> "$TMP/invalid-author-label.log"; then
   echo "Falha: rótulo de capa inválido foi aceito." >&2
   exit 1
 fi
 assert_contains "$TMP/invalid-author-label.log" "rotulo-autor deve ser"
 
-if typst compile --root "$PACKAGE" "$PACKAGE/tests/invalid-page.typ" "$TMP/invalid-page.pdf" > /dev/null 2> "$TMP/invalid-page.log"; then
+if typst compile --package-path "$LOCAL_PACKAGES" --root "$PACKAGE" "$PACKAGE/tests/invalid-page.typ" "$TMP/invalid-page.pdf" > /dev/null 2> "$TMP/invalid-page.log"; then
   echo "Falha: margens incompatíveis foram aceitas." >&2
   exit 1
 fi
