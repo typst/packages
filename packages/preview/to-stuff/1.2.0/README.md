@@ -75,7 +75,7 @@ The value that should be converted to a native data type.
 
 - A string with the value `"auto"` is converted to `auto`.
 - A string representation of a native data type that is recognised by a [direct conversion function](#direct-conversion-functions) is converted accordingly.
-- A `dictionary` that conforms to a valid [`alignment`](#alignment), [`relative`](#relative) or [`stroke`](#stroke) is converted.
+- A `dictionary` that conforms to a valid [`alignment`](#alignment), [`datetime`](#datetime), [`duration`](#duration), [`relative`](#relative), or [`stroke`](#stroke) is converted.
 - An `array` that conforms to a valid [`version`](#version) is converted.
 - Any other value is returned unchanged.
 
@@ -101,7 +101,7 @@ Has no effect when `recursive` is not `true`.
 - A setting of `true` inspects the inner composition of value:
 	- An `arguments` value with both named and positional arguments is always returned as an `arguments`, once the operation has recursed through all of its values.
 	- An `arguments` value with no named arguments is converted to an `array`, once the operation has recursed through all of its values.
-	- An `arguments` value with no positional arguments is converted to a `dictionary`; the operation then either immediately converts that `dictionary` to an [`alignment`](#alignment), [`relative`](#relative) or [`stroke`](#stroke) (if it conforms to such a type), or recurses through the values of that `dictionary`.
+	- An `arguments` value with no positional arguments is converted to a `dictionary`; the operation then either immediately converts that `dictionary` to an [`alignment`](#alignment), [`datetime`](#datetime), [`duration`](#duration), [`relative`](#relative), or [`stroke`](#stroke) (if it conforms to such a type), or recurses through the values of that `dictionary`.
 
 Default: `false`
 
