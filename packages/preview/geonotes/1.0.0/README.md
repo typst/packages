@@ -111,4 +111,7 @@ thumbnail.png    Template preview image
 
 ## License
 
-GeoNotes is distributed under the MIT License. See [LICENSE](LICENSE).
+The package source is licensed under MIT ([LICENSE](LICENSE)). The starter
+document in `template/` is licensed under MIT-0; its license is copied into
+new projects so that generated documents can be reused without attribution
+requirements. The manifest uses `MIT AND MIT-0` to record these licenses.
