@@ -1,16 +1,18 @@
 #import "@preview/icu-datetime:0.2.2": fmt
 
 #let rep(
-          title: "TITLE", 
-          subtitle: "SUBTITLE",
-          author: "Author",
-          position: "",
-          date: datetime.today(),
-          language: "en",
-          logo: "logoipsum.svg",
-          page-numbering: "1/1",
-          section-numbering: "1.",
-          doc) = {
+  title: "TITLE", 
+  subtitle: "SUBTITLE",
+  author: "Author",
+  position: "",
+  date: datetime.today(),
+  language: "en",
+  logo: none,
+  show-outline: true,
+  page-numbering: "1/1",
+  section-numbering: "1.",
+  doc
+) = {
          
   // document setup
   set document(
@@ -33,16 +35,20 @@
     paper: "a4",
     margin: (top: 3cm),
     header: [
-    #grid(
-    columns: (1fr, auto),
-    align: (left + horizon, right + horizon),
-    [#strong(title)
-    #linebreak()
-    #emph(subtitle)
-    ],
-    image(logo, height: 1cm) 
-    )   
-    #line(length: 100%)
+      #grid(
+        columns: (1fr, auto),
+        align: (left + horizon, right + horizon),
+        [
+          #strong(title)
+          #linebreak()
+          #emph(subtitle)
+        ],
+        if logo != none {
+          set image(height: 1cm)
+          logo
+        }
+      )   
+      #line(length: 100%)
     ],
     footer: auto,
     numbering: page-numbering,
@@ -55,33 +61,38 @@
 
   // title page
   page(header: none, footer: none, margin: (top: 2cm))[
-  //#v(1fr)
-  
-  #align(right)[#image(logo, width: 5cm, height: 5cm, fit: "contain")]
-  
-  #v(1fr)
-  
-  #fmt(date, locale: language, length: "long")
-  
-  #v(-0.7cm)
-  
-  #text(weight: "bold", size: 3em)[
-  #title
-  ]
-  
-  #v(-0.5cm)
-  
-  #text(weight: "semibold", style: "italic", size: 1.5em)[
-  #subtitle
-  ]
-  
-  #v(1cm)
-  
-  #author
-  #linebreak()
-  #emph[#position]
-  #v(3fr)
-  #outline(depth: 1)
+    #if logo != none {
+      set image(width: 5cm, height: 5cm, fit: "contain")
+      align(right)[#logo]
+    }
+    
+    #v(1fr)
+    
+    #fmt(date, locale: language, length: "long")
+    
+    #v(-0.7cm)
+    
+    #text(weight: "bold", size: 3em)[
+      #title
+    ]
+    
+    #v(-0.5cm)
+    
+    #text(weight: "semibold", style: "italic", size: 1.5em)[
+      #subtitle
+    ]
+    
+    #v(1cm)
+    
+    #author
+    #linebreak()
+    #emph[#position]
+    
+    #v(2fr)
+    #if show-outline {
+      outline(depth: 1)
+    }
+    #v(1fr)
   ]
   
   // reset page number
