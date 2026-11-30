@@ -339,7 +339,11 @@ task(label, supplied, ..status, priority: 0, deps: auto, title)
 
 #### `label`
 
-任务标识，供 deps 和日历选择使用。
+附在任务标题上的 Typst 标签。可用于 `deps` 和日历选择，也可以从文档中的其他位置跳转到该任务。以标签为 `<draft>` 的任务为例：
+
+```typst
+#link(<draft>)[查看发布说明草稿]
+```
 
 #### `title`
 

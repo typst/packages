@@ -339,7 +339,13 @@ task(label, supplied, ..status, priority: 0, deps: auto, title)
 
 #### `label`
 
-Task identifier used by dependencies and calendar selection.
+The Typst label attached to the task title. Use it to identify the task in
+`deps` and calendar selections, or to link to the task from elsewhere in the
+document. For a task labeled `<draft>`:
+
+```typst
+#link(<draft>)[Draft release notes]
+```
 
 #### `title`
 

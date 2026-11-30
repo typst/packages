@@ -1,42 +1,21 @@
 # Tysty
 
-[![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
-[![conventional commit compliant](https://img.shields.io/badge/git%20commit-conventional%20commit-brightgreen.svg?style=flat-square)](https://www.conventionalcommits.org/en/v1.0.0/#specification)
-[![git flow compliant](https://img.shields.io/badge/branch-git%20flow-brightgreen.svg?style=flat-square)](./doc/README.gitflow.md)
+Tysty is a library for organizing linked notes, inspired by Emacs Org-mode.
+It provides document metadata, tags, cross-references, outlines, and navigation.
+Render the same source as PDF, HTML, or a static website.
 
-## Background
+## Migrating from 0.1.0
 
-Tysty is a library for organizing linked notes, inspired by Emacs Org-mode. It provides document metadata, tags, cross-references, outlines, and navigation. Render the same source as PDF, HTML, or a static website.
+Update your import to `@preview/tysty:0.2.0` and replace `#show: template`
+with `#show: chrome`. Add `#show: doc-heading` after it to display source
+links and document details such as the author, date, and tags.
 
-### Referencing
+If you selected a renderer explicitly, switch from `pdf.template` to
+`pdf.chrome` or from `html.template` to `html.chrome`. For static site
+bundles, `#show: chrome` selects the bundle renderer automatically.
 
-<!-- Reserved for references to be documented. -->
-
-### Credit: Code/Library
-
-<!-- Reserved for code and library acknowledgements to be documented. -->
-
-## Structure
-
-The project is organized as follows:
-
-```txt
-Root: /                         ; Project root
-+- .git/                        ; git repository
-+- doc/                         ; documentation & copyright information
-|  +- LICENSE                   ; copy of the LICENSE
-|  +- LICENSE.apache            ; copy of the original LICENSE
-|  +- README                    ; README for directory `doc`
-|  +- README.commit.md          ; git commit convention
-|  +- README.gitflow.md         ; git flow convention
-|  +- README.release.md         ; semantic versioning 
-+- lib/                         ; libraries
-|  +- _lib.typ/                 ; source code
-+- .gitignore
-+- LICENSE
-+- README.md
-+- typst.toml                   ; library spec
-```
+Replace `backlinks(label)` with `backlinkref(label)` to find references to a
+specific label. Use `backlinks()` to retrieve all backlinks in the document.
 
 ## Usage
 
@@ -65,7 +44,7 @@ API reference: [English](doc/README.api.en.md) · [简体中文](doc/README.api.
 // Attach a tag to a document by adding tags: (physics,) to its entry call.
 
 // Declare and render a document with entry.
-// use cover to render cover instead of heading
+// Set cover: true to render a cover instead of the document heading.
 // id, title, and authors are required; authors is an array of names or author records.
 // Each document id must be unique within one compilation.
 // Omitting parent-id inherits the current document, if one exists.
@@ -175,7 +154,6 @@ API reference: [English](doc/README.api.en.md) · [简体中文](doc/README.api.
   ),
   tags: (index,),
 )[
-  // Apply num inside the entry body to number its section headings.
   #show: num.with(pattern: "1.")
   = Overview
   Create and render a new document.
@@ -191,6 +169,44 @@ API reference: [English](doc/README.api.en.md) · [简体中文](doc/README.api.
 // render-tags(topics) renders the registered tag tree and its rendered notes.
 // These views resolve registered targets even when they appear later in the source.
 ```
+
+`#show: doc-heading` displays authors, date, and tags below each document title.
+A custom `details` callback replaces the entire details line:
+
+```typst
+#import "@preview/tysty:0.2.0": *
+#show: chrome
+#show: doc-heading.with(
+  details: doc => [#doc.date.display("[year]-[month]-[day]") · Revision #doc.version],
+)
+#entry(id: "note", title: [Custom details], authors: ("Alice",),
+  file-path: "custom.typ", version: "1.2.0",
+  date: datetime(year: 2026, month: 11, day: 28))[Body.]
+```
+
+Pass `details: none` to hide the details line while retaining source links:
+
+```typst
+#import "@preview/tysty:0.2.0": *
+#show: chrome
+#show: doc-heading.with(details: none)
+#entry(id: "note", title: [Source link only], authors: ("Alice",),
+  file-path: "source.typ")[Body.]
+```
+
+**Custom styles.** Append rules to the default CSS to retain the site layout and centered cover heading:
+
+```typst
+// Target: html
+#import "@preview/tysty:0.2.0": *
+#show: chrome
+#show: doc-heading
+#(html.stylesheet.update)(css => css + "\n.tysty .details { font-size: 0.75rem; }")
+#entry(id: "home", title: [Notebook], authors: ("Alice",),
+  file-path: "styled.typ", cover: true)[Home.]
+```
+
+Replace all CSS with `#(html.stylesheet.update)(read("custom.css"))`.
 
 ### Static site generation
 
@@ -236,6 +252,23 @@ API reference: [English](doc/README.api.en.md) · [简体中文](doc/README.api.
 // mkoutline() uses Typst's outline for PDF/single HTML and SSG routes for bundles.
 // Keep page-producing entry calls outside another page's entry body.
 ```
+
+### Checklists and progress
+
+Use `checkbox` to render a checklist. Mark items with `[ ]` or `[X]` and
+use `[%]` on the parent item to display completion progress.
+
+```typst
+#import "@preview/tysty:0.2.0": checkbox
+#show: checkbox
+
+- [%] Release checklist
+  - [X] Update the documentation
+  - [ ] Review the examples
+```
+
+See the [`checkbox` API reference](README.api.en.md#checkbox) for
+cancelled items and custom progress formatting.
 
 ### Todo list and monthly calendar
 
@@ -293,44 +326,11 @@ The same notebook rendered as HTML, with a cover, automatic outline, and documen
 
 ![Single-file HTML notebook with cover, contents, and nested notes](doc/imgs/Screenshot%20from%202026-11-03%2009-59-24.png)
 
-### UID identifiers
-
-`uid(namespace, name)` uses pure Typst FNV-1a 32 with native integer bit
-operations. These identifiers are **non-standard UUIDs that borrow the UUID
-container**, not UUID v5. The input is the namespace's 16 bytes followed by the
-name's UTF-8 bytes (or raw bytes). Names are preserved without normalization.
-The initial hash is 2166136261; each byte is XORed into it, then multiplied by
-16777619 modulo 2^32.
-
-The result is `hhhhhhhh-0000-8000-8000-000000000000`, where `hhhhhhhh` is the
-lowercase, zero-padded 32-bit hash. The remaining fields are fixed formatting;
-they add no entropy. The effective hash space is only 32 bits, so collisions are
-possible; this is not a cryptographic hash or a uniqueness guarantee. Namespace
-strings remain case-insensitive, and 16-byte namespaces are also accepted.
-Existing UUID v5 values and all derived IDs change with this algorithm.
-
-Built-in identifiers use the precomputed FNV-1a 32 table in
-`lib/_lib.typ/uid.builtin.json`. Cache keys include the complete namespace and
-name; inputs absent from the table are computed with the same pure Typst
-implementation. The cache is available during module initialization.
-
-## Plans
-
-- Enhanced tables, calculations, and cell management
-- Calendar generation and TODO management
-- Ledger management and automatic billing generation
-
-## Related Efforts
-
-<!-- Reserved for related projects to be documented. -->
+### FAQ
 
 ## Maintainers
 
 [github@mujiu555(暮玖)](https://github.com/mujiu555)
-
-## Contributing
-
-Explore the repository and open a pull request to fix a problem or suggest an improvement.
 
 ## License
 
