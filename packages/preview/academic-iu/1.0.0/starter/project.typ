@@ -22,7 +22,7 @@
 // ------------------------------------------------------------
 
 // Shared template library.
-#import "@preview/iu-academic-template:1.0.0": make-document
+#import "@preview/academic-iu:1.0.0": make-document
 
 // Project-specific data.
 #import "config.typ": config

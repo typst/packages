@@ -1,5 +1,5 @@
 [package]
-name = "iu-academic-template"
+name = "academic-iu"
 version = "1.0.0"
 entrypoint = "template/lib.typ"
 authors = ["BeaverBytes"]

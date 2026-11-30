@@ -56,12 +56,12 @@ Weitere Installationsmöglichkeiten findest du in der [offiziellen Typst-Install
 
 ## Schnellstart über Typst Universe (empfohlen)
 
-**In der Typst-Web-App (ohne Installation):** Öffne die [Typst-Web-App](https://typst.app/), melde dich an, wähle **Start from template**, suche nach **iu-academic-template** und erstelle ein neues Projekt. Bearbeite deine Arbeit im Browser, nutze die Live-Vorschau und exportiere das fertige PDF.
+**In der Typst-Web-App (ohne Installation):** Öffne die [Typst-Web-App](https://typst.app/), melde dich an, wähle **Start from template**, suche nach **academic-iu** und erstelle ein neues Projekt. Bearbeite deine Arbeit im Browser, nutze die Live-Vorschau und exportiere das fertige PDF.
 
 **Mit der lokalen Typst-CLI:** Sobald Typst installiert ist, erstelle eine neue wissenschaftliche Arbeit mit dem veröffentlichten Template:
 
 ```bash
-typst init @preview/iu-academic-template:1.0.0 my-paper
+typst init @preview/academic-iu:1.0.0 my-paper
 cd my-paper
 ```
 
@@ -131,7 +131,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 **Nach Abschluss der lokalen Installation** initialisierst du eine neue Arbeit (in dem Verzeichnis, in dem sie erstellt werden soll):
 
 ```bash
-typst init @local/iu-academic-template:1.0.0 my-paper-local
+typst init @local/academic-iu:1.0.0 my-paper-local
 cd my-paper-local
 typst compile main.typ
 ```
