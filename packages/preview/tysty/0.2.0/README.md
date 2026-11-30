@@ -267,7 +267,7 @@ use `[%]` on the parent item to display completion progress.
   - [ ] Review the examples
 ```
 
-See the [`checkbox` API reference](README.api.en.md#checkbox) for
+See the [`checkbox` API reference](doc/README.api.en.md#checkbox) for
 cancelled items and custom progress formatting.
 
 ### Todo list and monthly calendar

@@ -125,7 +125,7 @@ API 参考：[English](doc/README.api.en.md) · [简体中文](doc/README.api.zh
   - [ ] 检查示例
 ```
 
-取消状态和自定义进度格式见 [`checkbox` API 参考](README.api.zh_cn.md#checkbox)。
+取消状态和自定义进度格式见 [`checkbox` API 参考](doc/README.api.zh_cn.md#checkbox)。
 
 ## 待办列表和月历
 
