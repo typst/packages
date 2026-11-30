@@ -11,22 +11,13 @@ format and submission requirements.
 ## Start a document
 
 Requires **Typst 0.15.0 or newer**; tested with 0.15.0 and 0.15.1.
-The proposed package version is **0.2.0**. Before it is accepted into the preview
-registry, the commands below require a local installation of this candidate.
+Install version **0.2.0** from Typst Universe:
 
 ```sh
 typst init @preview/quiet-quill:0.2.0 my-dissertation
 cd my-dissertation
 typst compile main.typ sample.pdf
 typst compile --input anonymous=true main.typ sample-anonymous.pdf
-```
-
-For pre-submission local testing, place the package at
-`local-packages/preview/quiet-quill/0.2.0`, then use the CLI's package-path option:
-
-```sh
-typst init --package-path local-packages @preview/quiet-quill:0.2.0 my-dissertation
-typst compile --package-path local-packages my-dissertation/main.typ sample.pdf
 ```
 
 The initialized project contains `main.typ`, `config.typ`, three short chapters,
