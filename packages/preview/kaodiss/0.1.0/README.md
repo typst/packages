@@ -264,9 +264,12 @@ All three styles print back references ("cited on page …").
 
 ## Writing in VS Code
 
-The template ships a `.vscode` folder (copied by `typst init`) that turns VS
-Code into a calmer writing environment for `.typ` files; other file types keep
-your normal settings.
+The template itself works with any editor. Optionally, the repository contains
+a [VS Code setup](https://github.com/BWeigell/kaodiss/tree/v0.1.0/editor/vscode)
+that turns VS Code into a calmer writing environment for `.typ` files; other
+file types keep your normal settings. Copy the folder `editor/vscode` into your
+project as `.vscode` (`install-local.sh` adds it to the template
+automatically).
 
 - Editor font [IBM Plex Mono](https://github.com/IBM/plex) (install it once:
   `brew install --cask font-ibm-plex-mono`, `sudo apt install fonts-ibm-plex`,
@@ -315,6 +318,7 @@ src/theme.typ         accent colours, palettes
 csl/                  citation styles
 themes/kaolst.tmTheme code colours (Pygments default, as in minted)
 template/             example document (typst init)
+editor/vscode/        optional VS Code setup (not part of the Typst Universe package)
 ```
 
 ## Acknowledgements
