@@ -1,0 +1,28 @@
+[package]
+name = "geonotes"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Jacopo <@koryayo>"]
+license = "MIT AND MIT-0"
+description = "Italian geology course notes with book styling."
+repository = "https://github.com/koryayo/GeoNotes"
+compiler = "0.15.0"
+categories = ["book"]
+disciplines = ["geology", "education"]
+exclude = [
+  "/backup-v2/",
+  "/.oleafly/",
+  "/CHANGELOG.md",
+  "/README.it.md",
+  "/examples/",
+  "/examples/demo.pdf",
+  "/main.pdf",
+  "/main.typ",
+  "/project.json",
+  "/.DS_Store",
+]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
