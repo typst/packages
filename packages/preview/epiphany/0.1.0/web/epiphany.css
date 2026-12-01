@@ -1,0 +1,654 @@
+/* epiphany on the web: styles for the elements the package's primitives write in HTML export
+   (classes `ep-*`). A standalone document carries this file inside it (`report(web: (standalone:
+   true))`); a site that hosts documents includes it instead, and restyles them by overriding the
+   custom properties below on `.ep-doc` (colours, fonts, widths). Every colour has a light and a
+   dark value and follows the reader's colour scheme, or the host's. */
+
+.ep-doc {
+  /* Colours by role, as in the PDF theme (src/theme.typ); a document's `theme` overrides arrive
+     as inline custom properties on this element. */
+  --ep-accent: light-dark(#1f4e79, #7cb7e0);
+  --ep-muted: light-dark(#5f646b, #a0a5ad);
+  --ep-comment: light-dark(#6f747a, #8f949b);
+  --ep-dimmed: light-dark(#a9abae, #5c6067);
+  --ep-focus: light-dark(#fdf0c8, #3a3016);
+  --ep-focus-rule: light-dark(#d39b00, #e0b040);
+  --ep-danger: light-dark(#a1260d, #ff8a62);
+  --ep-definition: light-dark(#1f4e79, #9cc3e6);
+  --ep-result: light-dark(#3a6b1f, #8fd06a);
+  --ep-invariant: light-dark(#8a5a00, #e3b04b);
+  --ep-implementation: light-dark(#5b3f8c, #b49be6);
+  /* The web's own: text, rules, panels, code, and the page under a standalone document. */
+  --ep-ink: light-dark(#1d1f22, #e8e6e1);
+  --ep-line: light-dark(#e3e0da, #2c3138);
+  --ep-panel: light-dark(#fffefb, #1c2027);
+  --ep-code-bg: light-dark(#f8f6f1, #191d23);
+  --ep-page: light-dark(#fbfaf8, #121417);
+  /* Fonts: a document's `fonts` override the first entry of each stack. */
+  --ep-font-body: ui-sans-serif;
+  --ep-font-mono: ui-monospace;
+  --ep-font-math: 'New Computer Modern Math';
+  /* The reading column, and the wider band that pictures, steps and live figures use. */
+  --ep-measure: 44rem;
+  --ep-wide: min(62rem, 100vw - 2.5rem);
+
+  max-width: var(--ep-measure);
+  margin: 0 auto 4rem;
+  font-family: var(--ep-font-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1.075rem;
+  line-height: 1.68;
+  color: var(--ep-ink);
+}
+
+.ep-doc code,
+.ep-doc pre {
+  font-family: var(--ep-font-mono), ui-monospace, monospace;
+  font-size: 0.86em;
+}
+
+.ep-doc math {
+  font-family: var(--ep-font-math), math;
+  font-size: 1.08em;
+}
+
+.ep-doc a {
+  color: var(--ep-accent);
+  text-underline-offset: 0.2em;
+}
+
+.ep-doc :focus-visible {
+  outline: 2px solid var(--ep-accent);
+  outline-offset: 3px;
+}
+
+/* A standalone document is the whole page: it brings its own page colour and margins. */
+html:has(.ep-doc) {
+  color-scheme: light dark;
+}
+
+body:has(> .ep-doc) {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  /* The same value as --ep-page, which is defined on .ep-doc and so out of the body's reach. */
+  background: light-dark(#fbfaf8, #121417);
+}
+
+/* ---- Title block ---- */
+.ep-head {
+  margin: 2rem 0 1.25rem;
+}
+
+.ep-doc .ep-kicker {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ep-invariant);
+}
+
+.ep-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.ep-doc .ep-subtitle {
+  margin: 1.1rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--ep-muted);
+}
+
+.ep-doc .ep-byline {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ep-muted);
+}
+
+.ep-doc .ep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.25rem 0 2rem;
+}
+
+/* `.ep-doc` raises these above `.ep-doc a`, which would recolour a link button. */
+.ep-doc .ep-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.5rem;
+  padding: 0 1.05rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 999px;
+  background: var(--ep-panel);
+  color: var(--ep-ink);
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: translate 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), border-color 0.2s;
+}
+
+.ep-doc .ep-button:hover {
+  translate: 0 -2px;
+  border-color: color-mix(in srgb, var(--ep-accent) 60%, var(--ep-line));
+  text-decoration: none;
+}
+
+.ep-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ep-doc .ep-pdf {
+  border-color: var(--ep-accent);
+  background: var(--ep-accent);
+  color: var(--ep-page);
+}
+
+.ep-abstract {
+  margin: 0 0 1.5rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+/* The contents: Typst writes a <nav> with a heading and a list. */
+.ep-toc nav {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 16px;
+  background: var(--ep-panel);
+}
+
+.ep-toc h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-toc ol {
+  margin: 0;
+  padding: 0;
+}
+
+.ep-toc li a {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  color: var(--ep-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* An unnumbered section (a colophon, the references) lines up with the numbered titles. */
+.ep-toc li a:not(:has(.prefix)) {
+  padding-left: 1.8rem;
+}
+
+.ep-toc .prefix {
+  min-width: 1.2rem;
+  color: var(--ep-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lists of figures, tables and algorithms (`report(lists: ...)`): folded away under the contents,
+   since a web reader scrolls to a figure rather than looking it up by page. */
+.ep-lists {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 16px;
+  background: var(--ep-panel);
+}
+
+.ep-lists summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-lists nav h2 {
+  margin: 1rem 0 0.3rem;
+  font-size: 0.95rem;
+  color: var(--ep-ink);
+}
+
+.ep-lists ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ep-lists li a {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.15rem 0;
+  font-size: 0.95rem;
+  color: var(--ep-ink);
+  text-decoration: none;
+}
+
+.ep-lists li a:hover,
+.ep-toc li a:hover {
+  color: var(--ep-accent);
+}
+
+/* ---- Sections ---- */
+.ep-doc > h2,
+.ep-doc > h3 {
+  color: var(--ep-ink);
+  text-transform: none;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 1rem;
+}
+
+.ep-doc > h2 {
+  margin: 3.5rem 0 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.ep-doc > h3 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.ep-doc p {
+  margin: 0 0 1em;
+}
+
+.ep-question {
+  margin: 0.25rem 0 1.5rem;
+  padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 3px solid color-mix(in srgb, var(--ep-accent) 55%, transparent);
+  font-size: 1.22rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ep-accent);
+}
+
+.ep-takeaway {
+  margin: 1.75rem 0 2rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ep-accent) 10%, var(--ep-panel));
+}
+
+.ep-takeaway strong {
+  color: var(--ep-accent);
+}
+
+/* ---- Pictures: scenes, filmstrips, cards, live figures ---- */
+/* Wide elements break out of the reading column, centred on it. */
+.ep-scene,
+.ep-step,
+.ep-algorithm,
+.ep-doc > figure,
+.ep-cards {
+  width: var(--ep-wide);
+  margin-inline: calc((100% - var(--ep-wide)) / 2);
+}
+
+.ep-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--picture, 44%);
+  gap: 2rem;
+  align-items: center;
+  margin-block: 1.75rem;
+}
+
+.ep-scene.ep-picture-left {
+  grid-template-columns: var(--picture, 44%) minmax(0, 1fr);
+}
+
+.ep-scene.ep-picture-left .ep-picture {
+  order: -1;
+}
+
+/* Typst's drawings: inline SVGs sized in pt; they scale to their column. Black marks (labels and
+   rules Typst draws in its default ink) follow the page's ink, so they stay legible in dark. */
+.ep-picture svg,
+.ep-frame svg,
+.ep-live-still svg {
+  display: block;
+  width: min(100%, 24rem) !important;
+  height: auto !important;
+  margin: 0 auto;
+}
+
+.ep-doc svg [fill='#000000'] {
+  fill: var(--ep-ink);
+}
+
+.ep-doc svg [stroke='#000000'] {
+  stroke: var(--ep-ink);
+}
+
+.ep-filmstrip {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+
+.ep-frame {
+  flex: 1 1 0;
+  min-width: 8rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ep-muted);
+}
+
+.ep-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.ep-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 14px;
+  background: var(--ep-panel);
+  font-size: 0.95rem;
+}
+
+.ep-card strong {
+  display: block;
+  color: var(--ep-accent);
+}
+
+.ep-doc figure {
+  margin-block: 2rem;
+}
+
+.ep-doc figure > figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--ep-muted);
+}
+
+.ep-swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin: 0 0.1em;
+  border-radius: 50%;
+  background: var(--swatch);
+  vertical-align: 0.02em;
+}
+
+.ep-swatch-cross {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--swatch);
+  font-weight: 800;
+}
+
+.ep-swatch-line,
+.ep-swatch-dash {
+  width: 1.1em;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px solid var(--swatch);
+  vertical-align: 0.3em;
+}
+
+.ep-swatch-dash {
+  border-top-style: dashed;
+}
+
+/* ---- Words beside symbols ---- */
+.ep-translate table {
+  width: 100%;
+  margin: 1.25rem 0 1.75rem;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+}
+
+.ep-translate th {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 2px solid var(--ep-ink);
+  text-align: left;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-translate td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--ep-line);
+  vertical-align: middle;
+}
+
+/* ---- Formal statements and callouts ---- */
+.ep-env,
+.ep-callout {
+  --tone: var(--ep-accent);
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--tone);
+  border-radius: 4px 14px 14px 4px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--ep-panel));
+}
+
+.ep-env-name,
+.ep-callout > strong {
+  color: var(--tone);
+}
+
+.ep-definition { --tone: var(--ep-definition); }
+.ep-lemma,
+.ep-theorem,
+.ep-proposition { --tone: var(--ep-result); }
+.ep-invariant { --tone: var(--ep-invariant); }
+.ep-danger { --tone: var(--ep-danger); }
+.ep-implementation { --tone: var(--ep-implementation); }
+
+.ep-proof {
+  margin: -0.5rem 0 1.5rem;
+}
+
+.ep-qed {
+  float: right;
+  color: var(--ep-muted);
+}
+
+/* ---- Algorithms and storyboard steps ---- */
+.ep-algorithm {
+  margin-block: 2rem;
+  border-top: 2px solid var(--ep-ink);
+  border-bottom: 2px solid var(--ep-ink);
+}
+
+.ep-algorithm > figcaption {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--ep-line);
+  font-size: 0.95rem;
+  text-align: left !important;
+  color: var(--ep-ink) !important;
+}
+
+.ep-code {
+  padding: 0.6rem 0;
+  font-size: 0.97rem;
+  line-height: 1.5;
+}
+
+.ep-line {
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding: 0.12rem 0.5rem 0.12rem 0;
+  border-left: 3px solid transparent;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.ep-n {
+  text-align: right;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ep-muted);
+}
+
+.ep-body {
+  padding-left: calc(var(--depth, 0) * 1.4rem);
+}
+
+.ep-note {
+  font-size: 0.88em;
+  font-style: italic;
+  color: var(--ep-muted);
+}
+
+.ep-note::before {
+  content: '// ';
+}
+
+.ep-focus,
+.ep-line.ep-live-on {
+  border-left-color: var(--ep-focus-rule);
+  background: var(--ep-focus);
+}
+
+.ep-dim {
+  color: color-mix(in srgb, var(--ep-ink) 38%, transparent);
+}
+
+.ep-elided {
+  color: var(--ep-muted);
+}
+
+.ep-step {
+  margin-block: 2rem;
+}
+
+.ep-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ep-line);
+}
+
+.ep-step-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--ep-accent);
+  color: var(--ep-page);
+  font-size: 0.85rem;
+  font-weight: 800;
+  translate: 0 0.25rem;
+}
+
+.ep-step-title {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.ep-step-ref {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.ep-step-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: 2rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.ep-step-text .ep-code {
+  padding: 0.5rem 0;
+  border-radius: 12px;
+  background: var(--ep-code-bg);
+  font-size: 0.88rem;
+}
+
+.ep-narration {
+  margin-top: 0.9rem;
+}
+
+/* ---- Live figures ---- */
+ep-live {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 20px;
+  background: var(--ep-panel);
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.35);
+}
+
+ep-live[data-ready] .ep-live-still {
+  display: none;
+}
+
+/* The element a widget draws in (web/live.js). */
+.ep-live-stage {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+/* ---- Narrow screens: pictures under their words ---- */
+@media (max-width: 52rem) {
+  .ep-scene,
+  .ep-scene.ep-picture-left,
+  .ep-step-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .ep-scene.ep-picture-left .ep-picture {
+    order: 0;
+  }
+
+  ep-live {
+    padding: 0.9rem;
+  }
+}
+
+/* A phone has no room for frames side by side: they follow each other down the page, at a size
+   where a drawing stays legible. */
+@media (max-width: 36rem) {
+  .ep-filmstrip {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .ep-frame {
+    width: 100%;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-doc * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
