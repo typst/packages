@@ -9,7 +9,6 @@ keywords = ["invoice", "lithuanian", "lietuvių", "sąskaita faktūra", "PVM", "
 categories = ["office"]
 disciplines = ["business"]
 compiler = "0.13.0"
-exclude = ["thumbnail.png"]
 
 [template]
 path = "template"
