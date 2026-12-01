@@ -10,7 +10,7 @@ string, not the glyphs drawn by a font. There are no external package dependenci
 
 ## Start a worksheet
 
-Requires Typst 0.15.1 or newer. After registry acceptance:
+Requires Typst 0.15.0 or newer. After registry acceptance:
 
 ```sh
 typst init @preview/punipo-text-lab:0.1.0 my-lesson

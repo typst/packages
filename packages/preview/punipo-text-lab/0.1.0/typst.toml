@@ -8,8 +8,7 @@ description = "Editable Unicode comparison sheets with computed counts"
 repository = "https://github.com/kanitabetakunai/punipo-little-tools/tree/main/resources/typst/punipo-text-lab"
 keywords = ["unicode", "worksheet", "codepoints", "graphemes", "teaching"]
 categories = ["text", "report"]
-compiler = "0.15.1"
-exclude = ["thumbnail.png"]
+compiler = "0.15.0"
 
 [template]
 path = "template"
