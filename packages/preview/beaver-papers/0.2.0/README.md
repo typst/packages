@@ -1,6 +1,7 @@
 # beaver-papers
 
-![](./images/beaver-papers-demo.png)
+![Sample set of pages generated using the beaver-papers template overlaping to
+create the appearance of a stack of pages.](./images/beaver-papers-demo.png)
 
 Paper template for Oregon State University EECS students.
 
