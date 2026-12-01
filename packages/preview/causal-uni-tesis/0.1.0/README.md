@@ -1,8 +1,10 @@
 # causal-uni-tesis
 
+Thesis template for **Universidad Nacional de Ingeniería (Peru)** — classic book composition, numbered math environments, running headers, booktabs-style tables and an APA bibliography in Spanish. Bring your own institutional logo (`portada` takes an `image()` from your document, or no logo at all); nothing is bundled.
+
 Plantilla de tesis de **Maestría / Doctorado** para la **Universidad Nacional de Ingeniería** (Perú, Facultad de Ingeniería Económica, Estadística y Ciencias Sociales), en [Typst](https://typst.app).
 
-Composición clásica de libro, aperturas de capítulo, entornos matemáticos con numeración compartida (`#teorema`, `#lema`, `#definicion`, `#proposicion`, `#ejemplo`…), cabeceras vivas, tablas al estilo *booktabs* y bibliografía APA en español. Versión 0.1.0 (corresponde a la plantilla v0.1.0 del repositorio).
+Composición clásica de libro, aperturas de capítulo, entornos matemáticos con numeración compartida (`#teorema`, `#lema`, `#definicion`, `#proposicion`, `#ejemplo`…), cabeceras vivas, tablas al estilo *booktabs* y bibliografía APA en español. Versión 0.1.0 (corresponde a la plantilla v0.2.0 del repositorio).
 
 ## Uso
 
@@ -20,7 +22,7 @@ Composición clásica de libro, aperturas de capítulo, entornos matemáticos co
   unidad: "Unidad de Posgrado",
   ciudad: "Lima — Perú",
   anio: 2026,
-  logo: "logo_uni.png",          // ruta a su emblema institucional
+  logo: image("logo_uni.png", width: 24%),   // emblema institucional propio
   palabras-clave: ("inferencia causal",),
   resumen-corto: "Resumen breve para metadatos del PDF.",
   repositorio: "https://github.com/jelincovil/grupo_estudio_inferencia_causal_uni_peru",
@@ -40,12 +42,12 @@ Contenido con #teorema(nombre: "De consistencia")[…] y matemática.
 = Apéndice A
 ```
 
-La tipografía **New Computer Modern** viene incluida con Typst; no requiere instalar fuentes.
+La tipografía **New Computer Modern** viene incluida con Typst; no requiere instalar fuentes. `logo` también puede ser un `str` (compatibilidad con el repositorio fuente) o `none`.
 
 ## Qué incluye
 
 - `tesis(meta, body)` — envoltura principal (metadatos del PDF, geometría A4 con márgenes UNI, tipografía, ecuaciones numeradas).
-- `portada(meta)` — portada institucional (requiere `meta.logo`, p. ej. `logo_uni.png`).
+- `portada(meta)` — portada institucional (`meta.logo` opcional: `image(...)`, `str` o `none`).
 - `frontmatter` / `mainmatter` / `apendices` — numeración romana / arábiga / A, B, …
 - Entornos: `teorema`, `lema`, `corolario`, `proposicion`, `definicion`, `axioma`, `observacion`, `ejemplo`, `nota`, `demostracion`, `algoritmo`, `aviso`, `evidencia`.
 - Operadores matemáticos: `E`, `Var`, `Cov`, `Corr`, `argmax`, `argmin`, `vect`, `mat`.
@@ -53,7 +55,7 @@ La tipografía **New Computer Modern** viene incluida con Typst; no requiere ins
 
 ## Licencia
 
-Creative Commons Attribution 4.0 International (CC-BY-4.0).
+MIT — Copyright (c) 2026 Grupo de Estudio de Inferencia Causal — UNI (Perú). Véase [`LICENSE`](LICENSE). El resto del repositorio fuente se distribuye bajo CC BY 4.0.
 
 ## Repositorio y ejemplo completo
 
