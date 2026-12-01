@@ -330,6 +330,13 @@ body:has(> .ep-doc) {
   margin: 0 auto;
 }
 
+/* A drawing in a figure of its own keeps its size, but never grows wider than the column. */
+.ep-doc figure > svg {
+  max-width: 100%;
+  height: auto !important;
+  margin: 0 auto;
+}
+
 .ep-doc svg [fill='#000000'] {
   fill: var(--ep-ink);
 }
