@@ -64,7 +64,7 @@ The generated template imports the package by version, so its styling code is no
 Riferimento: #rif-formula(<legge-hooke>).
 ```
 
-Function names and the default generated labels are Italian. See the complete [demonstration source](https://github.com/koryayo/GeoNotes/blob/main/examples/demo.typ) for figures, tables, references, citations, and the full API in context.
+Function names and the default generated labels are Italian. See the complete [demonstration source](https://github.com/koryayo/GeoNotes/blob/2120eef1073141c945c88d76247e5e8155c47da0/examples/demo.typ) for figures, tables, references, citations, and the full API in context.
 
 ## Configuration
 
