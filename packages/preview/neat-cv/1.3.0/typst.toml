@@ -8,7 +8,7 @@ description = "A modern and elegant CV template, inspired by Awesome CV and simp
 repository = "https://github.com/dialvarezs/neat-cv"
 keywords = ["Modern", "Resume", "Curriculum Vitae", "CV"]
 categories = ["cv"]
-compiler = "0.13.0"
+compiler = "0.13.1"
 exclude = ["assets"]
 
 [template]

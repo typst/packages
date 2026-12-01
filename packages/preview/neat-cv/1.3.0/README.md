@@ -37,7 +37,7 @@ A modern and elegant CV template for Typst, inspired by <a href="https://github.
 
 ### Software
 
-- [typst](https://typst.app/) (tested with v0.13.0+)
+- [typst](https://typst.app/) (tested with v0.13.1+)
 
 ### Fonts
 

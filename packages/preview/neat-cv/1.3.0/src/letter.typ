@@ -1,4 +1,4 @@
-#import "@preview/datify:1.0.1": custom-date-format
+#import "@preview/datify:1.3.0": custom-date-format
 #import "state.typ": (
   DOT_SEPARATOR, FOOTER_FONT_SIZE_SCALE, HEADER_BODY_GAP, PAGE_MARGIN,
   __st-author, __st-theme, __stroke_length,
