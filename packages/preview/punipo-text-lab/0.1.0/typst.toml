@@ -1,0 +1,17 @@
+[package]
+name = "punipo-text-lab"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["PUNIPO <@kanitabetakunai>"]
+license = "MIT AND MIT-0"
+description = "Editable Unicode comparison sheets with computed counts"
+repository = "https://github.com/kanitabetakunai/punipo-little-tools/tree/main/resources/typst/punipo-text-lab"
+keywords = ["unicode", "worksheet", "codepoints", "graphemes", "teaching"]
+categories = ["text", "report"]
+compiler = "0.15.1"
+exclude = ["thumbnail.png"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
