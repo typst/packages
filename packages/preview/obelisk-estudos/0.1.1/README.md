@@ -77,10 +77,6 @@ Os padrões tipográficos são XCharter, TeX Gyre Pagella Math, Hanken Grotesk e
 
 Confira a renderização no Typst Web App e no ambiente local em que pretende compilar, pois fontes substitutas podem alterar a aparência e as quebras de linha.
 
-## Testes locais
-
-No checkout de desenvolvimento, entre na pasta `packages/preview/obelisk-estudos/0.1.1` e execute `sh tests/run.sh`. Os testes compilam o template e todas as paletas, verificam a numeração e os dois rótulos da capa no texto extraído do PDF, e confirmam que dimensões impossíveis são rejeitadas com mensagem clara. A suíte foi validada com Typst 0.15.1.
-
 ## Origem e licença
 
 Este projeto é uma adaptação e extensão mantida por Juan Guerra, baseada no Obelisk/Obelisk Lite de atzlt. A base original fornece o sistema de grade tipográfica e parte do layout; esta adaptação acrescenta recursos de estudo em português, ambientes de anotação para outras disciplinas e reflexão pessoal. O projeto não é uma publicação oficial de atzlt. A licença MIT e os avisos de atribuição da base são mantidos no arquivo `LICENSE`.
