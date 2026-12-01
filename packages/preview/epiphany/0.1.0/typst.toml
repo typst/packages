@@ -16,4 +16,4 @@ exclude = [".github", ".gitignore", ".typst-version", "AGENTS.md", "TODO.md", "g
 [template]
 path = "template"
 entrypoint = "main.typ"
-thumbnail = "template/thumbnail.png"
+thumbnail = "thumbnail.png"

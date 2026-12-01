@@ -190,7 +190,7 @@ them in its drawings, its `swatch`es and its live figures, so text and pictures 
 ## Versions
 
 epiphany follows semantic versioning, and a published version never changes; the
-[changelog](https://github.com/Prajwal-Prathiksh/epiphany/blob/main/CHANGELOG.md) says what each
+[changelog](CHANGELOG.md) says what each
 version adds and how to move to it. It needs Typst 0.15 or newer, and is tested with the latest
 Typst release as well.
 
