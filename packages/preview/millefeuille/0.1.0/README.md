@@ -369,7 +369,7 @@ Post-process with `--scope explicit` (or `--scope page`, where every page is a s
 
 Layer names are what you point to on the command line:
 
-```
+```shell
 # interactive version
 python ocgpp_en.py doc.pdf doc-ocg.pdf
 
