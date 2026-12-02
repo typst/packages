@@ -20,7 +20,7 @@ keywords = [
   "calques",
   "optional"
 ]
-categories = [ "components", "utility", "visualization", "layout" ]
+categories = [ "components", "utility", "visualization"]
 disciplines = [ "education" ]
 compiler = "0.15.0"
 exclude = [
