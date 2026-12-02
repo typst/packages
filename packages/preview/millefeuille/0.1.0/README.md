@@ -102,7 +102,9 @@ All the examples assume the import below (see [Languages](#languages)) and a sma
   // The animated preview below only show the results of the first 2 lines.
 ```
 
+<center>
 ![Animated preview of gap and gapinline](assets/demo-gap.svg)
+</center>
 
 Style the cue that remains (with `c`) when an answer is hidden with any Typst stroke, you can also change the text color (with `color`) and, if necessary the fill (with `fill-color`):
 
@@ -156,7 +158,9 @@ Numbered steps, Beamer / Touying style: attach content to step *numbers*, withou
 
 When you want to name layers yourself:
 
+<center>
 ![Animated preview of ocg-stepper](assets/demo-stepper.svg)
+</center>
 
 ```typ
 #let oline(name, body) = box(width: 12cm, height: 0.6cm, ocg-layer(name, body))
@@ -239,7 +243,9 @@ The hint is shown *as long as* the mouse is over the zone (`mode: "hide"` does t
 
 Elements marked with `ocg-group` become layers; everything else is always visible.
 
+<center>
 ![Animated preview of ocg-canvas with CeTZ](assets/demo-cetz.svg)
+</center>
 
 ```typ
 #import "@preview/cetz:0.5.2"
