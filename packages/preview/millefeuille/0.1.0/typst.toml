@@ -1,0 +1,36 @@
+[package]
+name = "millefeuille"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = [ "Akilon <https://github.com/Akilon27>" ]
+license = "MIT"
+description = "Real PDF layers (OCGs) with clickable answers, reveal buttons, steps and student/answer-key versions."
+repository = "https://github.com/Akilon27/millefeuille"
+keywords = [
+  "ocg",
+  "layers",
+  "pdf",
+  "interactive",
+  "answers",
+  "hide",
+  "reveal",
+  "steps",
+  "worksheet",
+  "education",
+  "calques",
+  "optional"
+]
+categories = [ "components", "utility", "visualization", "layout" ]
+disciplines = [ "education" ]
+compiler = "0.15.0"
+exclude = [
+  "*.py",
+  "*.pdf",
+  "*.bat",
+  "*.svg",
+  "manuel.typ",
+  "manual.typ",
+  "exemples.typ",
+  "examples.typ",
+  "/assets/*"
+]
