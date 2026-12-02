@@ -34,6 +34,11 @@
   }
 }
 
+// 供 heading-style 設定的編號函式。定義為模組層級的具名函式，ref-style 才能以 ==
+// 判斷某個標題是否採用 yuhina 的編號（同一個函式值彼此相等）。
+#let heading-numbering(..nums) = heading-number(nums.pos())
+#let heading-numbering-large(..nums) = heading-number(nums.pos(), large: true)
+
 // 交互參照用的完整路徑，如 (1, 2, 3) →「壹、二、(三)」、(1, 2) →「壹、二」。
 // 各層編號去除空白後相連，並去掉結尾最後一個的「、」或「.」。
 #let heading-path(n, large: false) = {

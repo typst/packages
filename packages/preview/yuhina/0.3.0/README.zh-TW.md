@@ -14,7 +14,7 @@
 ## 快速開始
 
 ```typ
-#import "@preview/yuhina:0.2.0": *
+#import "@preview/yuhina:0.3.0": *
 
 #show: common-style.with(title: "文件標題", authors: "王小明")
 
@@ -39,19 +39,19 @@ typst compile file.typ --input USE_WIN=1
 
 ### 撰寫時的注意事項
 
-- 中文句子請勿在原始碼中換行。Typst 會把換行當成空白，排出「甲， 乙」。
+- 中文句子請勿在原始碼中換行。Typst 會把換行當成空白，排出「甲， 乙」。例外：套用 `footnote-style`（`common-style` 已包含）後，註腳內文最外層「中文字或全形標點之後」的換行不產生空白，方便逐行撰寫多筆引註；`strong`、`emph` 等元素內部仍會產生空白。
 - `@label` 之後緊接中文時，Typst 會把中文當成標籤名稱的一部分。請改寫為 `#ref(<label>)的`，或在 `@label` 後加補充文字，如 `@label[見]`。
 
 ## 環境需求
 
-1. [Typst](https://github.com/typst/typst#installation) 0.15.1 以上。
+1. [Typst](https://github.com/typst/typst#installation) 0.15.0 以上。
 2. 字型：預設優先使用 Windows／Office 內建的 Times New Roman、Arial、新細明體、標楷體、Microsoft JhengHei UI。缺少時會依[字型降級](#字型降級)改用其他字型。
 
 首次編譯時，Typst 會自動下載本套件與其依賴的 [`@preview/cuti`](https://typst.app/universe/package/cuti)。
 
 ## 公開 API
 
-以 `#import "@preview/yuhina:0.2.0": *` 匯入時，只會取得下列名稱。未列出的名稱（`src/` 內的輔助函式、降級字型清單等）屬內部實作，可能隨時變更，請勿依賴。
+以 `#import "@preview/yuhina:0.3.0": *` 匯入時，只會取得下列名稱。未列出的名稱（`src/` 內的輔助函式、降級字型清單等）屬內部實作，可能隨時變更，請勿依賴。
 
 ### 排版規則
 
@@ -66,9 +66,9 @@ typst compile file.typ --input USE_WIN=1
 | `quote-style`    | 區塊引用                 | `font: font-kai`                                             |
 | `list-style`     | 編號與項目清單           | 無                                                           |
 | `figure-style`   | 圖說                     | `font: font-kai`                                             |
-| `footnote-style` | 註腳                     | `font: font-song`、`label-font: font-hei`                    |
+| `footnote-style` | 註腳                     | `font: font-song`、`label-font: font-hei`、`size: none`、`line-height: none` |
 | `heading-style`  | 標題編號與外觀           | `font: font-hei`、`large: false`                             |
-| `ref-style`      | 交互參照                 | `large: false`（須與 `heading-style` 一致）                  |
+| `ref-style`      | 交互參照                 | 無                                                           |
 
 `common-style` 的參數：
 
@@ -114,7 +114,7 @@ typst compile file.typ --input USE_WIN=1
 | 6    | ①        | (1)              |
 | 7    | 無編號   | ①                |
 
-第一層超過十時依序進位，如「拾壹、」「貳拾、」。交互參照時輸出完整路徑，如 `@label` →「壹、二、(三)」，`@label[見]` →「見壹、二、(三)」；指向圖表、文獻等其他對象的參照不受影響。
+第一層超過十時依序進位，如「拾壹、」「貳拾、」。交互參照時輸出完整路徑，如 `@label` →「壹、二、(三)」，`@label[見]` →「見壹、二、(三)」；指向圖表、文獻等其他對象的參照不受影響。路徑依標題本身的編號產生：在 `heading-style` 之後以 `set heading(numbering: "1.1")` 等字串改用其他編號時，參照改採 Typst 預設的格式。
 
 第一層標題置中，其餘層級靠左；無編號的標題（如目錄、參考文獻）亦同。標題下方的間距等於內文段距，因此標題緊接下一個標題時（如「壹、」之後直接是「一、」），間距與標題後接內文相同。段距以套用 `heading-style` 時的內文字級計算，個別套用時請放在 `text-style`、`par-style` 之後。
 
@@ -127,6 +127,16 @@ typst compile file.typ --input USE_WIN=1
 ```
 
 `hfn` 靠 `heading-style` 判斷是否位於目次內（`common-style` 已包含），個別套用規則時請確認有套用 `heading-style`。目次的 `outline.entry` 另有自訂也沒有影響；但只有 `outline` 會被處理，若在頁首等處以 `query(heading)` 重印標題，請自行避免重複產生註腳。
+
+### 註腳的字級與行高
+
+`footnote-style` 預設沿用 Typst 的註腳字級與 yuhina 的行距。期刊格式常以「字級＋最小行高」規定註腳，例如新細明體 9 級、最小行高 12pt，可傳入 `size` 與 `line-height`：
+
+```typst
+#show: footnote-style.with(size: 9pt, line-height: 12pt)
+```
+
+`line-height` 是相鄰兩行基線的距離；設定後，各則註腳之間也採相同行高。行內有較高的內容（如上標或行內公式）時，該行仍會撐開。
 
 ## 字型降級
 
@@ -237,12 +247,12 @@ OFL 1.1 允許在文件中使用字型並散布產出的 PDF，但若要再散�
 修改本套件、尚未發布新版時，可安裝為本機套件。Typst 會在 `%APPDATA%\typst\packages\local\<名稱>\<版本>` 尋找本機套件；建立一個指向本 repo 的目錄連結（junction），修改 repo 後不必重新複製：
 
 ```powershell
-$pkg = "$env:APPDATA\typst\packages\local\yuhina\0.2.0"
+$pkg = "$env:APPDATA\typst\packages\local\yuhina\0.3.0"
 New-Item -ItemType Directory -Force (Split-Path $pkg) | Out-Null
 New-Item -ItemType Junction -Path $pkg -Target (Resolve-Path .)
 ```
 
-在本 repo 根目錄執行；建立 junction 不需要系統管理員權限。之後以 `#import "@local/yuhina:0.2.0": *` 匯入。路徑中含有版本號，升版後須另建新版本的 junction。
+在本 repo 根目錄執行；建立 junction 不需要系統管理員權限。之後以 `#import "@local/yuhina:0.3.0": *` 匯入。路徑中含有版本號，升版後須另建新版本的 junction。
 
 ### 測試
 

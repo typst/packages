@@ -1,7 +1,7 @@
 // lib.typ
 // yuhina: a shared typesetting base for zh-Hant-TW docs
 //
-// 本檔只決定公開名稱，實作位於 src/。以 `#import "@preview/yuhina:0.2.0": *`
+// 本檔只決定公開名稱，實作位於 src/。以 `#import "@preview/yuhina:0.3.0": *`
 // 匯入時，使用者只會取得下列名稱；src/ 內的其他名稱為內部實作，可隨時更動。
 // 增加公開名稱屬向前相容；移除或修改公開名稱及其參數則為破壞性變更。
 

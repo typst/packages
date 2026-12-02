@@ -3,7 +3,7 @@
 
 #import "fonts.typ": font-hei, font-kai, font-song, show-cn-fakebold-smart
 #import "title.typ": normalize-authors
-#import "heading.typ": heading-number, heading-path, in-outline
+#import "heading.typ": heading-numbering, heading-numbering-large, heading-path, in-outline
 
 // ============================================================
 // § 可個別套用的排版規則
@@ -80,24 +80,55 @@
   body
 }
 
-// 註腳：文內標籤黑體上標；頁底懸掛縮排
-#let footnote-style(font: font-song, label-font: font-hei, body) = {
+// 移除「CJK 字元或全形標點之後」的換行空白（內部實作）。
+// 原始碼中 CJK 文字之間的換行會被 Typst 當成空白（typst#792），例如
+//   #cite(<甲>, form: "prose")；
+//   #cite(<乙>, form: "prose")
+// 會排成「甲；␣乙」。若空白的前一個子元素是 text，且以 CJK 字元或全形標點結尾，
+// 就略去該空白；前一個子元素以拉丁字母結尾時（例如英文單字之間的換行）保留空白。
+// 限制：只處理最外層的子元素，不深入 strong、emph 等元素內部。
+#let cjk-break-end = regex("[\p{Han}\p{Bopomofo}\u{3000}-\u{303F}\u{FF00}-\u{FFEF}…—]$")
+#let strip-cjk-break(body) = {
+  if type(body) != content or body.func() != [].func() { return body }
+  let children = body.children
+  let out = ()
+  for (i, child) in children.enumerate() {
+    let prev = if i > 0 { children.at(i - 1) } else { none }
+    let after-cjk = prev != none and prev.func() == text and prev.text.contains(cjk-break-end)
+    if child == [ ] and after-cjk { continue }
+    out.push(child)
+  }
+  out.sum(default: [])
+}
+
+// 註腳：文內標籤黑體上標；頁底懸掛縮排；註腳內文中 CJK 之後的換行不產生空白
+//   - size：註腳文字的字級；none 沿用 Typst 預設的註腳字級。
+//   - line-height：行高，即相鄰兩行基線的距離，例如 12pt；none 沿用預設行距。
+//     設定時，各則註腳之間（以及分隔線與第一則之間）也採相同行高，模仿 Word 的「最小行高」。
+#let footnote-style(font: font-song, label-font: font-hei, size: none, line-height: none, body) = {
   show footnote: set text(font: label-font)
+  // footnote.entry 的 gap 在註腳區之外解析，所以 em 以內文字級計算；size 有值時改用它。
+  let entry-gap = if line-height == none { none } else { line-height - if size != none { size } else { 1em } }
+  set footnote.entry(gap: entry-gap) if line-height != none
 
   show footnote.entry: it => {
     set text(font: font, weight: "regular")
-    set par(leading: 0.9em, spacing: 0.9em)
+    set text(size: size) if size != none
+    // 行盒固定為 1em（CJK 的字身框），再以行距補足行高；較高的行內內容仍會撐開該行。
+    set text(top-edge: 0.88em, bottom-edge: -0.12em) if line-height != none
+    let leading = if line-height == none { 0.9em } else { line-height - 1em }
+    set par(leading: leading, spacing: leading)
 
     let loc = it.note.location()
 
     // 以 grid 切兩欄實現懸掛縮排；以 block 的 bottom inset 控制註腳間距
     block(
       width: 100%,
-      inset: (bottom: 0.6em),
+      inset: (bottom: if line-height == none { 0.6em } else { 0pt }),
       grid(
         columns: (1.25em, 1fr),
         // Left: number, right: 內文
-        text(font: label-font)[#super[#counter(footnote).display(at: loc)]], it.note.body,
+        text(font: label-font)[#super[#counter(footnote).display(at: loc)]], strip-cjk-break(it.note.body),
       ),
     )
   }
@@ -106,7 +137,7 @@
 }
 
 // 標題：編號見 heading-number；外觀如下
-//   - large: 是否在最上層多加一層「Ch. 1」（由 large-note.typ 使用）
+//   - large: 是否在最上層多加一層「Ch. 1」，供分章的長篇文件使用
 //   - 第一層：置中，有無編號皆同；large 時第一層為「章」，另起新頁，有編號者字級大一號
 //   - 其餘層級：靠左
 //   - 間距：標題下方的間距等於內文段距（par.spacing）。標題後接內文時與原本相同；
@@ -121,7 +152,7 @@
   show heading: set text(font: font, weight: "bold")
   show heading: set block(below: par.spacing.to-absolute())
 
-  set heading(numbering: (..nums) => heading-number(nums.pos(), large: large))
+  set heading(numbering: if large { heading-numbering-large } else { heading-numbering })
 
   // 供 hfn 判斷是否位於目次內；包在 outline 外層，故不受 outline.entry 的自訂影響
   show outline: it => {
@@ -153,14 +184,19 @@
   body
 }
 
-// 交互參照：@label 指向有編號的標題時，輸出完整層級路徑，例如「壹、二、(三)」；
-// 以 @label[見] 傳入的補充文字會接在路徑前面。頁碼參照 ref(form: "page") 與
-// 其餘參照（含文獻引用）原樣交回。large 須與 heading-style 一致。
-#let ref-style(large: false, body) = {
+// 交互參照：@label 指向採 yuhina 編號的標題時，輸出完整層級路徑，例如「壹、二、(三)」；
+// 以 @label[見] 傳入的補充文字會接在路徑前面。
+// 是否有「Ch. 1」一層，由該標題的編號函式判斷，不必另行指定 large。
+// 在 heading-style 之後自訂編號的標題（如 set heading(numbering: "1.1")）、頁碼參照
+// ref(form: "page") 與其餘參照（含文獻引用）原樣交回，採 Typst 預設的格式。
+#let ref-style(body) = {
   show ref: it => {
     if it.form != "normal" { return it }
     let el = it.element
-    if el == none or el.func() != heading or el.numbering == none { return it }
+    if el == none or el.func() != heading { return it }
+    let large = if el.numbering == heading-numbering { false } else if el.numbering == heading-numbering-large {
+      true
+    } else { return it }
     let path = heading-path(counter(heading).at(el.location()), large: large)
     let supplement = if it.supplement == auto { none } else { it.supplement }
     link(el.location(), [#supplement#path])
@@ -175,7 +211,7 @@
 //   set 規則覆寫（例如段落縮排），較內層的 set 規則優先；
 //   需要更細的控制時，改為個別套用上列函式。
 //
-//   - large: 是否在最上層多加一層「Ch. 1」（由 large-note.typ 使用）
+//   - large: 是否在最上層多加一層「Ch. 1」，供分章的長篇文件使用
 //   - fonts: 覆寫字型的 dictionary，可用的鍵為 song、hei、kai，值為字型清單；
 //            未列出的鍵使用預設。例如 fonts: (song: ("Libertinus Serif", "Noto Serif CJK TC"))。
 //            song 用於內文與註腳，hei 用於標題與註腳編號，kai 用於區塊引用與圖說。
@@ -202,7 +238,7 @@
   show: figure-style.with(font: kai)
   show: footnote-style.with(font: song, label-font: hei)
   show: heading-style.with(font: hei, large: large)
-  show: ref-style.with(large: large)
+  show: ref-style
   body
 }
 

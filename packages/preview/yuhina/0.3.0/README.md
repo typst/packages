@@ -14,7 +14,7 @@ The name `yuhina` comes from the [Taiwan yuhina](https://en.wikipedia.org/wiki/T
 ## Quick start
 
 ```typ
-#import "@preview/yuhina:0.2.0": *
+#import "@preview/yuhina:0.3.0": *
 
 #show: common-style.with(title: "文件標題", authors: "王小明")
 
@@ -39,19 +39,19 @@ typst compile file.typ --input USE_WIN=1
 
 ### Pitfalls when writing
 
-- Do not break a Chinese sentence across lines in the source. Typst treats the line break as a space and prints "甲， 乙".
+- Do not break a Chinese sentence across lines in the source. Typst treats the line break as a space and prints "甲， 乙". The exception is footnote text under `footnote-style` (included in `common-style`): there, a line break right after a Chinese character or full-width punctuation mark produces no space, so several citations can be written one per line. This applies only at the top level of the footnote; line breaks inside elements such as `strong` or `emph` still produce spaces.
 - Chinese text right after `@label` becomes part of the label name. Write `#ref(<label>)的` instead, or add a supplement after the label, such as `@label[見]`.
 
 ## Requirements
 
-1. [Typst](https://github.com/typst/typst#installation) 0.15.1 or later.
+1. [Typst](https://github.com/typst/typst#installation) 0.15.0 or later.
 2. Fonts: by default, the Windows/Office fonts Times New Roman, Arial, PMingLiU, DFKai-SB and Microsoft JhengHei UI are preferred. Missing fonts are replaced as described in [Font fallback](#font-fallback).
 
 On the first compilation, Typst downloads this package and its dependency [`@preview/cuti`](https://typst.app/universe/package/cuti) automatically.
 
 ## Public API
 
-`#import "@preview/yuhina:0.2.0": *` imports only the names listed below. Names not listed (helpers under `src/`, fallback font lists, and so on) are internal and may change at any time; do not rely on them.
+`#import "@preview/yuhina:0.3.0": *` imports only the names listed below. Names not listed (helpers under `src/`, fallback font lists, and so on) are internal and may change at any time; do not rely on them.
 
 ### Typesetting rules
 
@@ -66,9 +66,9 @@ On the first compilation, Typst downloads this package and its dependency [`@pre
 | `quote-style`    | Block quotes                              | `font: font-kai`                                             |
 | `list-style`     | Numbered and bulleted lists               | none                                                         |
 | `figure-style`   | Figure captions                           | `font: font-kai`                                             |
-| `footnote-style` | Footnotes                                 | `font: font-song`, `label-font: font-hei`                    |
+| `footnote-style` | Footnotes                                 | `font: font-song`, `label-font: font-hei`, `size: none`, `line-height: none` |
 | `heading-style`  | Heading numbering and appearance          | `font: font-hei`, `large: false`                             |
-| `ref-style`      | Cross-references                          | `large: false` (must match `heading-style`)                  |
+| `ref-style`      | Cross-references                          | None                                                         |
 
 Parameters of `common-style`:
 
@@ -114,7 +114,7 @@ An author can be a string or a dictionary with `name` and `thanks` (`thanks` is 
 | 6     | ①         | (1)                |
 | 7     | no number | ①                  |
 
-Top-level numbers beyond ten continue as "拾壹、", "貳拾、" and so on. Cross-references print the full path: `@label` gives "壹、二、(三)" and `@label[見]` gives "見壹、二、(三)". References to figures, bibliography entries and other targets are not affected.
+Top-level numbers beyond ten continue as "拾壹、", "貳拾、" and so on. Cross-references print the full path: `@label` gives "壹、二、(三)" and `@label[見]` gives "見壹、二、(三)". References to figures, bibliography entries and other targets are not affected. The path follows the heading's own numbering: after `heading-style`, a heading renumbered with a string such as `set heading(numbering: "1.1")` is referenced in Typst's default format.
 
 Level-1 headings are centered and the other levels are left-aligned; unnumbered headings, such as the outline and bibliography titles, follow the same rule. The space below a heading equals the paragraph spacing, so a heading followed directly by another heading (e.g. "壹、" right before "一、") is spaced the same as a heading followed by body text. The spacing is computed at the body text size in effect where `heading-style` is applied; when applying the rules one by one, apply it after `text-style` and `par-style`.
 
@@ -127,6 +127,16 @@ A heading is copied verbatim into the outline, so a plain `#footnote` in a headi
 ```
 
 `hfn` relies on `heading-style` to know whether it is inside an outline (`common-style` includes it), so make sure `heading-style` is applied when applying the rules one by one. A custom `outline.entry` does not matter. Only `outline` is handled, though: if you reprint headings elsewhere, e.g. with `query(heading)` in a page header, avoid duplicating their footnotes yourself.
+
+### Footnote size and line height
+
+By default, `footnote-style` keeps Typst's footnote size and yuhina's line spacing. Journal styles often specify footnotes as a size plus a minimum line height, e.g. PMingLiU at 9pt with a 12pt minimum line height; pass `size` and `line-height` for that:
+
+```typst
+#show: footnote-style.with(size: 9pt, line-height: 12pt)
+```
+
+`line-height` is the distance between the baselines of adjacent lines; when it is set, consecutive footnotes are spaced by the same amount. A line with taller inline content, such as a superscript or an inline equation, still grows to fit it.
 
 ## Font fallback
 
@@ -239,12 +249,12 @@ See the [CHANGELOG](CHANGELOG.md) for the changes in each version.
 To work on this package before a new version is published, install it as a local package. Typst looks for local packages in `%APPDATA%\typst\packages\local\<name>\<version>`; create a directory junction there that points to this repository, so that changes in the repository take effect without copying:
 
 ```powershell
-$pkg = "$env:APPDATA\typst\packages\local\yuhina\0.2.0"
+$pkg = "$env:APPDATA\typst\packages\local\yuhina\0.3.0"
 New-Item -ItemType Directory -Force (Split-Path $pkg) | Out-Null
 New-Item -ItemType Junction -Path $pkg -Target (Resolve-Path .)
 ```
 
-Run this in the repository root; creating a junction does not require administrator rights. Then import with `#import "@local/yuhina:0.2.0": *`. The path contains the version number, so create a new junction after each version bump.
+Run this in the repository root; creating a junction does not require administrator rights. Then import with `#import "@local/yuhina:0.3.0": *`. The path contains the version number, so create a new junction after each version bump.
 
 ### Tests
 

@@ -16,7 +16,22 @@ From 1.0.0 on, breaking changes bump the major version, new features the minor v
 
 Changes in how a document looks, such as a different fallback font or heading number, are listed under "Changed" even when no name or parameter changes.
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- `size` and `line-height` for `footnote-style`, for journal styles that specify footnotes as a font size plus a minimum line height (e.g. 9pt on 12pt).
+
+### Changed
+
+- The minimum compiler version is now Typst 0.15.0 instead of 0.15.1; yuhina needs nothing from the 0.15.1 patch release.
+- **Breaking:** `ref-style` no longer takes `large`. It tells from each heading's numbering whether the "Ch. 1" level is present, so it can no longer disagree with `heading-style`. Remove `large:` from any `ref-style.with(...)` call.
+- References to headings that were renumbered after `heading-style`, e.g. with `set heading(numbering: "1.1")`, now use Typst's default format instead of a yuhina path that did not match the printed number.
+- In footnote text, a line break in the source right after a Chinese character or full-width punctuation mark no longer prints a space, so citations can be written one per line (moved from flamegold). Line breaks inside elements such as `strong` or `emph` are not affected.
+
 ## [0.2.0] - 2026-11-27
+
+Tagged in the repository but not published to Typst Universe; its changes first ship there in 0.3.0.
 
 ### Added
 
@@ -38,5 +53,6 @@ Initial release.
 - Cross-references to headings that print the full heading path, e.g. 見壹、二、(三).
 - `plain-links` to drop link styling from the rest of the document.
 
+[0.3.0]: https://github.com/zhenhuang-tw/yuhina/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/zhenhuang-tw/yuhina/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/zhenhuang-tw/yuhina/releases/tag/v0.1.0
