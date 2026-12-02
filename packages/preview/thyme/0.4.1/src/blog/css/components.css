@@ -1,0 +1,1024 @@
+/* thyme / blog: everything with a class. */
+
+/* Top utility bar: `/..` backlink on left, optional `en · de` + Tadi `.typ` source link on right */
+nav.back-home {
+  margin-bottom: var(--topbar-space);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space);
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+
+nav.back-home.only-end {
+  justify-content: flex-end;
+}
+
+nav.back-home .top-actions {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--space) * 0.85);
+}
+
+nav.back-home a {
+  color: var(--muted);
+  text-decoration-color: transparent;
+}
+
+nav.back-home a:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
+}
+
+/* `blog.site(nav: ...)`: path-style section links in place of `/..`; the current one in full colour */
+nav.back-home .site-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--space) * 0.35) clamp(0.7rem, 3vw, calc(var(--space) * 1.5));
+}
+
+nav.back-home .site-nav a {
+  text-decoration: none;
+}
+
+nav.back-home .site-nav a:hover,
+nav.back-home .site-nav a:focus-visible,
+nav.back-home .site-nav a[aria-current="page"] {
+  color: var(--fg);
+}
+
+/* The homepage title (`main.home`). */
+main.home > h1 {
+  font-size: var(--title-size);
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
+}
+
+main > h1 > code,
+main > h1 > .code-scroll > code {
+  font-size: inherit;
+  font-weight: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  letter-spacing: var(--title-tracking);
+}
+
+/* Uniform hover underline across mixed `<code>` + prose titles */
+.entry-head h3 a > code,
+.entry-head h3 a > .code-scroll > code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.92em;
+}
+
+/* Optional hover-revealed section heading permalinks */
+a.heading-anchor {
+  margin-left: 0.38em;
+  font-family: var(--mono);
+  font-size: 0.72em;
+  font-weight: 400;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--transition), color var(--transition);
+}
+
+:is(h2, h3, h4, h5, h6):hover > a.heading-anchor,
+a.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+a.heading-anchor:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
+}
+
+/* Keep greedy line breaking on blocks containing sidenotes or margin notes so
+   expanding a floated mobile note never flips Chromium's ScoreLineBreaker
+   (`text-wrap: pretty`) back to `wrap` and shifts surrounding words mid-read. */
+:is(p, li, dd, blockquote):has(.sidenote, .marginnote) {
+  text-wrap: wrap;
+}
+
+header.article-header {
+  margin-bottom: var(--article-header-space);
+}
+
+.lede,
+.article-subtitle {
+  margin: calc(var(--space) * 0.3) 0 calc(var(--space) * 0.9) 0;
+  font-size: var(--step-1);
+  line-height: 1.48;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Obsidian-style frontmatter / properties metadata block */
+dl.post-props {
+  margin: calc(var(--space) * 1.1) 0 0 0;
+  padding: calc(var(--space) * 0.45) 0;
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+  display: grid;
+  grid-template-columns: var(--props-label-width) 1fr;
+  row-gap: calc(var(--space) * 0.28);
+  column-gap: var(--space);
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  line-height: 1.5;
+}
+
+dl.post-props dt {
+  color: var(--muted);
+  user-select: none;
+}
+
+dl.post-props dd {
+  margin: 0;
+  color: var(--fg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space) * 0.35) calc(var(--space) * 0.55);
+}
+
+.prop-tag,
+a.prop-tag {
+  color: var(--muted);
+  text-decoration-color: transparent;
+}
+
+a.prop-tag:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
+}
+
+/* Numbered sections */
+article.numbered-sections h2::before {
+  counter-increment: sec-counter;
+  content: counter(sec-counter, var(--section-counter));
+  margin-right: calc(var(--space) * 0.65);
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Minimal hollow / filled circle task-list markers (@preview/cheq HTML export) */
+ul:has(> li > input[type="checkbox"]:first-child:not(.margin-toggle)) {
+  padding-left: calc(var(--space) * 1.35);
+}
+
+li:has(> input[type="checkbox"]:first-child:not(.margin-toggle)) {
+  list-style: none;
+}
+
+li > input[type="checkbox"]:first-child:not(.margin-toggle) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.48em;
+  height: 0.48em;
+  margin: 0 0.60em 0.19em -1.08em !important;
+  vertical-align: middle !important;
+  border: var(--rule-width) solid var(--fg);
+  border-radius: 50%;
+  background: transparent;
+  display: inline-block;
+  pointer-events: none;
+}
+
+li > input[type="checkbox"]:first-child:not(.margin-toggle):not(:checked) {
+  border-color: var(--muted);
+}
+
+li > input[type="checkbox"]:first-child:not(.margin-toggle):checked {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+
+/* Optional horizontal Commit Mono link list (for thin homepages) */
+ul.links {
+  list-style: none;
+  padding: 0;
+  margin: calc(var(--space) * 0.75) 0 calc(var(--space) * 1.75) 0;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: calc(var(--space) * 0.3);
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+ul.links li {
+  margin-bottom: 0;
+}
+
+ul.links li + li::before {
+  content: var(--link-separator);
+  margin-inline: 0.55em;
+  color: var(--muted);
+}
+
+ul.links a {
+  text-decoration-color: color-mix(in oklab, var(--muted) 45%, transparent);
+}
+
+/* Table of contents (`#toc()`) */
+nav.blog-toc {
+  margin: calc(var(--space) * 1.25) 0 calc(var(--space) * 1.85) 0;
+  padding: calc(var(--space) * 0.2) 0 calc(var(--space) * 0.2) var(--space);
+  border-left: var(--side-rule);
+  font-size: var(--step--1);
+}
+
+.blog-toc-title {
+  margin-bottom: calc(var(--space) * 0.4);
+  font-family: var(--sans);
+  font-size: var(--step--2);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--muted);
+}
+
+nav.blog-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 0.24);
+}
+
+nav.blog-toc li {
+  margin: 0;
+}
+
+nav.blog-toc li[data-level="2"] {
+  padding-left: var(--space);
+}
+
+nav.blog-toc li[data-level="3"] {
+  padding-left: calc(var(--space) * 2);
+}
+
+nav.blog-toc .toc-num {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+  margin-right: calc(var(--space) * 0.5);
+}
+
+/* Margin Sidenotes & Margin Notes */
+.sidenote,
+.marginnote {
+  float: right;
+  clear: right;
+  margin-right: var(--sidenote-offset);
+  width: var(--sidenote-width);
+  margin-top: calc(var(--space) * 0.15);
+  margin-bottom: var(--sidenote-space);
+  font-size: var(--sidenote-size);
+  line-height: var(--sidenote-leading);
+  color: var(--muted);
+  vertical-align: baseline;
+  position: relative;
+}
+
+/* A table cell has no margin to float into: the offset of a narrow
+   cell lands on the next column. Show the note under its text instead. */
+@media only screen and (width > __BREAKPOINT__) {
+  :is(td, th) :is(.sidenote, .marginnote) {
+    float: none;
+    display: block;
+    width: auto;
+    margin: calc(var(--space) * 0.3) 0 0;
+    text-align: left;
+  }
+}
+
+.sidenote-number {
+  counter-increment: sidenote-counter;
+}
+
+.sidenote-number::after,
+.sidenote::before {
+  font-family: var(--serif);
+  font-weight: 400;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.sidenote-number::after {
+  content: counter(sidenote-counter);
+  font-size: 0.72em;
+  top: -0.45em;
+  margin-left: 0.06em;
+  margin-right: 0.08em;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-hair);
+  text-underline-offset: 0.14em;
+}
+
+.sidenote::before {
+  content: counter(sidenote-counter);
+  font-size: 0.76em;
+  top: -0.32em;
+  color: var(--fg);
+  margin-right: 0.28em;
+}
+
+input.margin-toggle {
+  display: none;
+}
+
+label.sidenote-number {
+  display: inline;
+  cursor: pointer;
+}
+
+label.margin-toggle:not(.sidenote-number) {
+  display: none;
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+/* Zebraw Expressive-Code Blocks (monochrome oklch frame + native syntax highlighting) */
+.expressive-code {
+  position: relative;
+  margin: var(--code-block-space) 0;
+  border: var(--code-block-border);
+  border-radius: var(--radius);
+  background: var(--code-block-bg);
+  overflow: hidden;
+}
+
+.expressive-code pre {
+  margin: 0;
+  padding: var(--code-block-padding-y) 0;
+  border: none;
+  background: transparent;
+  overflow-x: auto;
+}
+
+.expressive-code code {
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--code-block-size);
+  line-height: var(--code-block-leading);
+}
+
+.expressive-code .code span[style*="color"],
+pre code span[style*="color"] {
+  filter: var(--code-filter);
+}
+
+.expressive-code .ec-header.ec-ext,
+.expressive-code .ec-footer.ec-ext {
+  display: none;
+}
+
+.expressive-code .ec-line {
+  display: flex;
+  align-items: baseline;
+  padding: 0 var(--code-block-padding-x);
+  min-height: 1.45em;
+}
+
+.expressive-code .ec-line.highlight {
+  /* zebraw sets the background inline */
+  background: var(--code-highlight-bg) !important;
+  border-left: var(--code-highlight-width) solid var(--code-highlight-color);
+  padding-left: calc(var(--code-block-padding-x) - var(--code-highlight-width));
+}
+
+.expressive-code .gutter {
+  user-select: none;
+  flex-shrink: 0;
+  padding-right: var(--code-gutter-space);
+  margin-right: var(--code-gutter-space);
+  border-right: var(--code-gutter-rule);
+  color: var(--muted);
+  text-align: right;
+  /* Every gutter as wide as two digits: content-box, or the global
+     border-box folds the padding into min-width and line 10 shifts the code. */
+  box-sizing: content-box;
+  min-width: 2ch;
+  font-size: var(--code-gutter-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.expressive-code .code {
+  flex: 1;
+  white-space: pre;
+}
+
+.expressive-code pre.wrap .code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.expressive-code .ec-comment {
+  margin-left: var(--space);
+  padding: calc(var(--space) * 0.05) calc(var(--space) * 0.45);
+  border-radius: var(--radius-small);
+  font-size: var(--code-gutter-size);
+  font-style: italic;
+  color: var(--muted);
+  background: var(--code-highlight-bg) !important;
+}
+
+.expressive-code .code-lang {
+  position: absolute;
+  top: 0.35rem;
+  right: 4.3rem;
+  font-family: var(--mono);
+  font-size: var(--code-badge-size);
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.expressive-code .copy-button {
+  position: absolute;
+  top: 0.28rem;
+  right: 0.4rem;
+  background: var(--bg);
+  border: var(--rule);
+  color: var(--muted);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 0.12) calc(var(--space) * 0.45);
+  font-family: var(--mono);
+  font-size: var(--code-badge-size);
+  cursor: pointer;
+}
+
+.expressive-code .copy-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.expressive-code .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.expressive-code .copy-button .copy-feedback {
+  display: none;
+}
+
+.expressive-code .copy-button[data-state="copied"] .copy-label {
+  display: none;
+}
+
+.expressive-code .copy-button[data-state="copied"] .copy-feedback {
+  display: inline;
+  color: var(--fg);
+}
+
+.blog-crosstab {
+  overflow-x: auto;
+}
+
+/* Wide tables scroll sideways. Code chips in cells do not break. */
+.blog-table {
+  margin: var(--table-space) 0;
+  overflow-x: auto;
+}
+
+.blog-table > table {
+  margin: 0;
+}
+
+.blog-crosstab table {
+  border-top: none;
+  border-bottom: none;
+  width: auto;
+  min-width: 55%;
+}
+
+.blog-crosstab th,
+.blog-crosstab td {
+  text-align: center;
+  border-bottom: none;
+  border-top: var(--frame-rule);
+  border-left: var(--frame-rule);
+}
+
+.blog-crosstab :is(thead th, tr:first-child th) {
+  border-bottom: var(--table-head-rule);
+}
+
+.blog-crosstab tr:first-child > :is(th, td) {
+  border-top: none;
+}
+
+.blog-crosstab tr > :is(th, td):first-child {
+  border-left: none;
+}
+
+/* spicky-Inspired Monochrome Boxes (definition, theorem, example, recipe) */
+.blog-sbox {
+  margin: var(--box-space) 0;
+  border: var(--frame-rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.blog-sbox[data-variant="definition"],
+.blog-sbox[data-variant="theorem"],
+.blog-sbox[data-variant="lemma"],
+.blog-sbox[data-variant="proposition"] {
+  background: var(--surface-2);
+}
+
+.blog-sbox[data-variant="example"] {
+  background: var(--surface-1);
+}
+
+.blog-sbox[data-variant="recipe"] {
+  background: var(--bg);
+}
+
+.blog-sbox-part {
+  padding: var(--box-padding);
+  overflow-x: auto;
+}
+
+.blog-sbox-part + .blog-sbox-part {
+  border-top: var(--rule-width) dotted var(--muted);
+}
+
+.blog-sbox-part > p:last-child,
+.blog-sbox-part > ul:last-child,
+.blog-sbox-part > ol:last-child,
+.blog-sbox-part > table:last-child,
+.blog-sbox-part > .blog-table:last-child,
+.blog-sbox-part > .blog-crosstab:last-child {
+  margin-bottom: 0;
+}
+
+.blog-sbox-head {
+  margin-bottom: calc(var(--space) * 0.4);
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--space) * 0.5);
+  flex-wrap: wrap;
+}
+
+.blog-sbox-kind,
+.blog-proof-head,
+.blog-callout-title {
+  font-family: var(--sans);
+  font-size: var(--step--2);
+  font-weight: 700;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--fg);
+}
+
+.blog-sbox-title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: var(--rule-width);
+}
+
+/* Proof environment with hollow square tombstone */
+.blog-proof {
+  margin: calc(var(--space) * 1.15) 0;
+  padding: calc(var(--space) * 0.2) 0 calc(var(--space) * 0.2) var(--space);
+  border-left: var(--side-rule);
+  overflow-x: auto;
+}
+
+.blog-proof-head {
+  margin-bottom: calc(var(--space) * 0.4);
+}
+
+.blog-proof > p:last-of-type {
+  margin-bottom: calc(var(--space) * 0.2);
+}
+
+.blog-qed-row {
+  text-align: right;
+  line-height: 1;
+  margin-top: calc(var(--space) * 0.2);
+}
+
+.blog-qed {
+  display: inline-block;
+  width: 0.56em;
+  height: 0.56em;
+  border: var(--rule-width) solid var(--fg);
+}
+
+/* Monochrome Callouts, Epigraphs, Wide Blocks, Diagrams */
+.blog-callout {
+  --callout: var(--callout-note);
+  margin: var(--callout-space) 0;
+  padding: var(--callout-padding);
+  border-left: var(--callout-bar) solid var(--callout);
+  background: var(--callout-bg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.blog-callout[data-kind="tip"] {
+  --callout: var(--callout-tip);
+}
+
+.blog-callout[data-kind="warning"] {
+  --callout: var(--callout-warning);
+}
+
+.blog-callout[data-kind="important"] {
+  --callout: var(--callout-important);
+}
+
+.blog-callout-title {
+  margin-bottom: calc(var(--space) * 0.35);
+  color: var(--callout);
+}
+
+.blog-callout p:last-child {
+  margin-bottom: 0;
+}
+
+.blog-epigraph {
+  margin: calc(var(--space) * 1.35) 0 calc(var(--space) * 1.85) 0;
+}
+
+.blog-epigraph blockquote {
+  border-left: var(--side-rule);
+  color: var(--fg);
+  margin-bottom: calc(var(--space) * 0.3);
+}
+
+.blog-epigraph-source {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+
+.blog-wide {
+  width: var(--wide-width);
+  max-width: calc(100vw - 4rem);
+  margin: calc(var(--space) * 1.4) 0;
+  clear: right;
+}
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes thyme-scroll-fade {
+  0% {
+    --fade-start: 0px;
+    --fade-end: var(--fade);
+  }
+  8%,
+  92% {
+    --fade-start: var(--fade);
+    --fade-end: var(--fade);
+  }
+  100% {
+    --fade-start: var(--fade);
+    --fade-end: 0px;
+  }
+}
+
+/* Without scroll-driven animations: a fixed fade on the right edge. */
+@supports not (animation-timeline: scroll()) {
+  .blog-wide:has(> .blog-table) {
+    --fade-end: var(--scroll-fade);
+  }
+}
+
+/* A wide table stays in the reading column and scrolls sideways: spilling
+   into the sidenote margin broke the flow of the page. The table keeps its
+   wide layout (the width of column and margin) inside the scroll box. */
+.blog-wide:has(> .blog-table) {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  /* Scroll hint: the table fades out at the edge where more of it is. The
+     fade lengths follow the scroll position (scroll-driven animation): only
+     the right edge at the start, both in the middle, only the left at the end. */
+  --fade: var(--scroll-fade);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  animation: thyme-scroll-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+
+.blog-wide > .blog-table {
+  overflow: visible;
+  margin: 0;
+}
+
+.blog-wide > .blog-table > table {
+  width: var(--wide-width);
+}
+
+.blog-diagram {
+  margin: var(--figure-space) 0;
+  text-align: center;
+}
+
+/* Typst writes the width and the height of the svg inline. `max-width` narrows a wide one,
+   and without `!important` the inline height would stay: blank bands above and below. */
+.blog-diagram svg {
+  max-width: 100%;
+  height: auto !important;
+}
+
+.blog-diagram:not([data-invert="false"]) svg {
+  filter: var(--diagram-filter);
+}
+
+.blog-diagram figcaption {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+  margin-top: calc(var(--space) * 0.45);
+}
+
+/* Post-list & Tag-archive helpers */
+ul.entries {
+  list-style: none;
+  padding: 0;
+  margin: var(--space) 0 calc(var(--space) * 2) 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1.4);
+}
+
+li.entry {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 0.25);
+  margin-bottom: 0;
+}
+
+div.entry {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 0.25);
+  margin: var(--space) 0 calc(var(--space) * 1.4) 0;
+}
+
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--space) * 0.25) var(--space);
+}
+
+.entry-head h3 {
+  margin: 0;
+  font-size: var(--entry-title-size);
+  font-weight: var(--heading-weight);
+}
+
+/* Title and reading time: one group, a short gap between them. */
+.entry-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6em;
+  min-width: 0;
+}
+
+/* The reading time sits right after the title on an entry card. */
+.reading {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The date stays alone on the right edge of an entry card. */
+.when {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.entry-summary {
+  margin: calc(var(--space) * 0.1) 0 0 0;
+  color: var(--muted);
+  font-size: var(--entry-summary-size);
+}
+
+/* `entries: (tags: true, image: true)` */
+.entry-tags {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--step--2);
+}
+
+.entry-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--entry-image-ratio);
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+ul.tag-cloud {
+  list-style: none;
+  padding: 0;
+  margin: calc(var(--space) * 1.25) 0 calc(var(--space) * 2) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space) * 0.55) calc(var(--space) * 1.1);
+  font-family: var(--mono);
+  font-size: var(--step--1);
+}
+
+ul.tag-cloud li {
+  margin: 0;
+}
+
+ul.tag-cloud .tag-count {
+  color: var(--muted);
+  font-size: var(--step--2);
+  margin-left: 0.28em;
+}
+
+/* Backlinks & Chronological Post Navigation Footers */
+footer.blog-backlinks {
+  margin-top: calc(var(--space) * 2.75);
+  padding-top: calc(var(--space) * 1.1);
+  border-top: var(--rule);
+}
+
+.blog-backlinks-title {
+  margin-bottom: calc(var(--space) * 0.55);
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+  text-transform: lowercase;
+}
+
+ul.blog-backlinks-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 0.32);
+  font-size: var(--step--1);
+}
+
+ul.blog-backlinks-list li {
+  margin: 0;
+}
+
+nav.blog-post-nav {
+  margin-top: calc(var(--space) * 2.75);
+  padding-top: calc(var(--space) * 1.1);
+  border-top: var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--space) * 0.75) calc(var(--space) * 1.5);
+  font-size: var(--step--1);
+}
+
+nav.blog-post-nav .post-nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 0.15);
+  max-width: 48%;
+}
+
+nav.blog-post-nav .post-nav-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+nav.blog-post-nav .post-nav-label {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+
+.thyme-unresolved-ref,
+.blog-unresolved-ref {
+  border-bottom: var(--rule-width) dashed var(--muted);
+}
+
+/* Long inline code scrolls in its line instead of widening the page. The box has the height of
+   the line, so `bottom` keeps the code on the baseline. It fades out at the edge where more of
+   it is, like a wide table. */
+@media only screen and (width <= __BREAKPOINT__) {
+  :is(p, li, dd, blockquote, .sidenote, .marginnote, .blog-callout, .blog-proof, .blog-sbox-part) .code-scroll:not(td *, th *) {
+    --fade: var(--code-scroll-fade);
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    vertical-align: bottom;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: thyme-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* Responsive collapse */
+@media only screen and (width <= __BREAKPOINT__) {
+  .blog-wide {
+    width: 100%;
+    max-width: var(--measure-narrow);
+    margin-inline: auto;
+  }
+  .blog-wide {
+    overflow-x: auto;
+  }
+  input.margin-toggle {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+  }
+  label.margin-toggle:has(+ input.margin-toggle:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-small);
+  }
+  label.margin-toggle:not(.sidenote-number) {
+    display: inline;
+    cursor: pointer;
+    padding: 0 calc(var(--space) * 0.18);
+  }
+  .sidenote,
+  .marginnote {
+    display: none;
+  }
+  .margin-toggle:checked + .sidenote,
+  .margin-toggle:checked + .marginnote {
+    display: block;
+    float: left;
+    clear: both;
+    width: 100%;
+    margin: calc(var(--space) * 0.65) 0;
+    padding: calc(var(--space) * 0.55) calc(var(--space) * 0.85);
+    background: var(--surface-1);
+    border-left: var(--quote-bar);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  :is(p, li, dd, blockquote):has(.margin-toggle:checked)::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+}

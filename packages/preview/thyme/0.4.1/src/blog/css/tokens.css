@@ -1,0 +1,174 @@
+/* thyme / blog: design tokens. A site overrides any of them from its own stylesheet
+   (`blog.site(stylesheets: ...)`) or from Typst (`theme: (vars: ...)`). Every thyme rule
+   sits in `@layer thyme`, so a plain site rule always wins. Reference: docs/styling.md. */
+
+:root {
+  --serif: __FONT_SERIF__;
+  --math: __FONT_MATH__;
+  --sans: __FONT_SANS__;
+  --mono: __FONT_MONO__;
+
+  /* Semantic colours */
+  --accent: var(--fg);
+  --link: inherit;
+  --link-hover: var(--accent);
+  --selection: color-mix(in oklab, var(--fg) 22%, transparent);
+  --quote-color: var(--muted);
+  --callout-note: var(--accent);
+  --callout-tip: var(--accent);
+  --callout-warning: var(--accent);
+  --callout-important: var(--accent);
+  --callout-bg: var(--surface-1);
+
+  /* Type */
+  --body-font: var(--serif);
+  --heading-font: var(--serif);
+  --body-size: var(--step-0);
+  --body-leading: 1.66;
+  --step--2: clamp(0.75rem, 0.73rem + 0.10vw, 0.81rem);
+  --step--1: clamp(0.84rem, 0.81rem + 0.14vw, 0.92rem);
+  --step-0: clamp(1.07rem, 1.02rem + 0.22vw, 1.17rem);
+  --step-1: clamp(1.24rem, 1.14rem + 0.42vw, 1.46rem);
+  --step-2: clamp(1.54rem, 1.38rem + 0.75vw, 1.90rem);
+  --step-3: clamp(2.05rem, 1.72rem + 1.50vw, 2.75rem);
+
+  /* Space: one unit scales every margin, padding and gap. */
+  --space: 1rem;
+  --flow-space: calc(var(--space) * 1.1);
+  --quote-space: calc(var(--space) * 1.25);
+  --code-block-space: calc(var(--space) * 1.25);
+  --callout-space: calc(var(--space) * 1.25);
+  --callout-padding: calc(var(--space) * 0.75) var(--space);
+  --table-space: calc(var(--space) * 1.3);
+  --box-space: calc(var(--space) * 1.35);
+  --box-padding: calc(var(--space) * 0.72) calc(var(--space) * 0.95);
+  --figure-space: calc(var(--space) * 1.35);
+  --list-indent: calc(var(--space) * 1.45);
+  --article-header-space: calc(var(--space) * 2.2);
+  --topbar-space: 1.4rem;
+
+  /* Headings */
+  --heading-weight: 600;
+  --heading-leading: 1.18;
+  --heading-tracking: -0.015em;
+  --title-size: var(--step-3);
+  --title-leading: 1;
+  --title-tracking: -0.03em;
+  --page-title-size: var(--step-3);
+  --h1-leading: var(--heading-leading);
+  --h1-tracking: var(--heading-tracking);
+  --h1-margin: 0 0 calc(var(--space) * 0.55) 0;
+  --h2-size: var(--step-2);
+  --h2-leading: var(--heading-leading);
+  --h2-tracking: var(--heading-tracking);
+  --h2-margin: calc(var(--space) * 2.35) 0 calc(var(--space) * 0.95) 0;
+  --h3-size: var(--step-1);
+  --h3-leading: var(--heading-leading);
+  --h3-tracking: var(--heading-tracking);
+  --h3-margin: calc(var(--space) * 1.65) 0 calc(var(--space) * 0.6) 0;
+  --h4-size: var(--step-0);
+  --h4-leading: var(--heading-leading);
+  --h4-tracking: var(--heading-tracking);
+  --h4-margin: calc(var(--space) * 1.35) 0 calc(var(--space) * 0.45) 0;
+  --entry-title-size: var(--step-0);
+  --entry-summary-size: 0.96rem;
+  --entry-image-ratio: 16 / 9;
+  --props-label-width: 6.5rem;
+  --section-rule: 1px solid var(--line);
+  --section-counter: __SECTION_COUNTER__;
+
+  /* Page. The column is a share of the page; sidenotes and wide blocks follow it. */
+  --page-max: 76rem;
+  --page-padding: clamp(2.75rem, 6.5vw, 5rem) clamp(1.25rem, 4vw, 2.5rem) clamp(4rem, 8vw, 6.5rem) clamp(1.5rem, 8vw, 7rem);
+  --page-padding-narrow: 2rem 1.25rem 3.5rem 1.25rem;
+  --measure-ratio: 0.62;
+  --measure: calc(var(--measure-ratio) * 100%);
+  --measure-narrow: 44rem;
+  /* The free space right of the column, in percent of the column. */
+  --margin-space: calc(100% / var(--measure-ratio) - 100%);
+  --sidenote-width: calc(var(--margin-space) * 0.783158);
+  --sidenote-gap: calc(var(--margin-space) * 0.130526);
+  --sidenote-offset: calc(-1 * (var(--sidenote-width) + var(--sidenote-gap)));
+  --sidenote-size: 0.88rem;
+  --sidenote-leading: 1.46;
+  --sidenote-space: calc(var(--space) * 1.05);
+  --wide-width: calc(100% + var(--sidenote-gap) + var(--sidenote-width));
+  --scroll-fade: 3rem;
+  --code-scroll-fade: 1.5rem;
+
+  /* Rules and corners */
+  --rule-hair: 0.75px;
+  --rule-width: 1px;
+  --rule: var(--rule-width) solid var(--line);
+  --frame-rule: var(--rule-width) solid var(--frame);
+  --side-rule: 1.5px solid var(--line);
+  --quote-bar: 2px solid var(--fg);
+  --callout-bar: 2.5px;
+  --focus-ring: 1.5px solid var(--accent);
+  --focus-offset: 3px;
+  --radius: 3px;
+  --radius-small: 2px;
+
+  /* Links */
+  --link-thickness: 1px;
+  --link-offset: 0.2em;
+  --link-underline: color-mix(in oklab, var(--fg) 42%, transparent);
+  --link-separator: "·";
+
+  /* Code */
+  --code-size: 0.84em;
+  --code-bg: var(--surface-1);
+  --code-border: 1px solid var(--line);
+  --code-padding: 0.1rem 0.34rem;
+  --pre-size: 0.84rem;
+  --code-block-size: 0.83rem;
+  --code-block-leading: 1.52;
+  --code-block-bg: var(--surface-1);
+  --code-block-border: var(--rule);
+  --code-block-padding-x: var(--space);
+  --code-block-padding-y: calc(var(--space) * 0.8);
+  --code-gutter-size: 0.78rem;
+  --code-gutter-space: calc(var(--space) * 0.85);
+  --code-gutter-rule: var(--rule);
+  --code-badge-size: 0.68rem;
+  --code-highlight-bg: var(--surface-2);
+  --code-highlight-color: var(--fg);
+  --code-highlight-width: 2.5px;
+  /* Highlighting colours are made for light paper; dark mode brightens them. */
+  --code-filter-dark: brightness(1.36) saturate(1.08);
+
+  /* Tables */
+  --table-size: 0.95rem;
+  --table-padding: calc(var(--space) * 0.48) calc(var(--space) * 0.75);
+  --table-rule: 1.5px solid var(--fg);
+  --table-head-rule: 1px solid var(--fg);
+  --table-row-rule: var(--rule);
+
+  /* Diagrams: dark lines on light paper, inverted in dark mode. */
+  --diagram-filter-dark: invert(0.92) hue-rotate(180deg);
+
+  /* Motion */
+  --transition-duration: 0.15s;
+  --transition: var(--transition-duration) ease;
+  --scroll-behavior: smooth;
+
+  /* Print */
+  --print-size: 10.5pt;
+  --print-leading: 1.52;
+  --print-measure: 63%;
+  --print-sidenote-width: 50%;
+  --print-sidenote-offset: -56%;
+  --print-sidenote-size: 8.5pt;
+  --print-wide-width: 156%;
+}
+
+__SCHEME__
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-duration: 0s;
+    --scroll-behavior: auto;
+  }
+}
+
+__VARS__

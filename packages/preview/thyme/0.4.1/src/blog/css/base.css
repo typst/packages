@@ -1,0 +1,256 @@
+/* thyme / blog: elements. */
+
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: var(--scroll-behavior);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: var(--page-padding);
+  max-width: var(--page-max);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body-font);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  counter-reset: sidenote-counter sec-counter;
+}
+
+math {
+  font-family: var(--math);
+  font-size: 1em;
+  font-weight: 400;
+  font-style: normal;
+  line-height: normal;
+}
+
+math mtext {
+  font-family: var(--serif);
+}
+
+math[display="block"] {
+  margin: calc(var(--space) * 0.75) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-small);
+}
+
+/* Main reading measure + wide right margin for sidenotes */
+main {
+  width: var(--measure);
+}
+
+/* Strictly monotone links mixed in oklab */
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: var(--link-thickness);
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-offset);
+  transition: color var(--transition), text-decoration-color var(--transition);
+}
+
+a:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
+}
+
+/* Headings & Prose */
+:is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--heading-font);
+  line-height: var(--heading-leading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--page-title-size);
+  line-height: var(--h1-leading);
+  letter-spacing: var(--h1-tracking);
+  margin: var(--h1-margin);
+}
+
+p {
+  margin: 0 0 var(--flow-space) 0;
+  text-wrap: pretty;
+}
+
+/* Section headings */
+h2 {
+  margin: var(--h2-margin);
+  padding-bottom: calc(var(--space) * 0.45);
+  border-bottom: var(--section-rule);
+  font-size: var(--h2-size);
+  line-height: var(--h2-leading);
+  letter-spacing: var(--h2-tracking);
+}
+
+h3 {
+  font-size: var(--h3-size);
+  line-height: var(--h3-leading);
+  letter-spacing: var(--h3-tracking);
+  margin: var(--h3-margin);
+}
+
+h4 {
+  font-size: var(--h4-size);
+  line-height: var(--h4-leading);
+  letter-spacing: var(--h4-tracking);
+  margin: var(--h4-margin);
+}
+
+ul, ol {
+  margin: calc(var(--space) * 0.4) 0 calc(var(--space) * 1.15) 0;
+  padding-left: var(--list-indent);
+}
+
+li {
+  margin-bottom: calc(var(--space) * 0.32);
+}
+
+li > p {
+  margin-bottom: calc(var(--space) * 0.35);
+}
+
+li > p:last-child {
+  margin-bottom: 0;
+}
+
+li > ul,
+li > ol {
+  margin: calc(var(--space) * 0.3) 0 calc(var(--space) * 0.5) 0;
+}
+
+blockquote {
+  margin: var(--quote-space) 0;
+  padding: calc(var(--space) * 0.15) 0 calc(var(--space) * 0.15) calc(var(--space) * 1.1);
+  border-left: var(--quote-bar);
+  color: var(--quote-color);
+  font-style: italic;
+}
+
+hr {
+  border: 0;
+  border-top: var(--rule);
+  margin: calc(var(--space) * 2) 0;
+}
+
+/* Inline Code & Keyboard Shortcuts */
+code, pre, kbd, samp {
+  font-family: var(--mono);
+  font-feature-settings: "liga" 0;
+}
+
+/* A code chip never breaks across lines. */
+:where(:not(pre)) > code {
+  white-space: nowrap;
+}
+
+:where(:not(pre):not(a):not(a > .code-scroll)) > code {
+  font-size: var(--code-size);
+  padding: var(--code-padding);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  border: var(--code-border);
+}
+
+a > code,
+a > .code-scroll > code {
+  font-size: 0.86em;
+}
+
+pre {
+  margin: calc(var(--space) * 1.2) 0;
+  padding: calc(var(--space) * 0.85) var(--code-block-padding-x);
+  background: var(--code-block-bg);
+  border: var(--code-block-border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: var(--pre-size);
+  line-height: var(--code-block-leading);
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 0.78em;
+  padding: calc(var(--space) * 0.08) calc(var(--space) * 0.36);
+  border: var(--frame-rule);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+
+/* Tables: Monochrome Booktabs + spicky Crosshair Grid */
+table {
+  border-collapse: collapse;
+  margin: var(--table-space) 0;
+  width: 100%;
+  font-size: var(--table-size);
+  border-top: var(--table-rule);
+  border-bottom: var(--table-rule);
+}
+
+th, td {
+  padding: var(--table-padding);
+  text-align: left;
+  border-bottom: var(--table-row-rule);
+}
+
+thead th,
+tr:first-child th {
+  font-weight: 600;
+  border-bottom: var(--table-head-rule);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+:is(th, td) code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Typst writes the size of a frame inline (see `.blog-diagram svg`). The selector is that of
+   its frames only, so an svg of yours keeps the size you give it. */
+figure svg[style^="overflow: visible; width:"] {
+  height: auto !important;
+}
+
+figure svg,
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Responsive collapse */
+@media only screen and (width <= __BREAKPOINT__) {
+  body {
+    padding: var(--page-padding-narrow);
+  }
+  main {
+    width: 100%;
+    max-width: var(--measure-narrow);
+    margin-inline: auto;
+  }
+}

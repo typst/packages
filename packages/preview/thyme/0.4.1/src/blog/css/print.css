@@ -1,0 +1,70 @@
+/* thyme / blog: print. The last layer, so plain rules win over the screen and a site's own
+   print rules win over these. */
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: oklch(100% 0 0);
+    --fg: oklch(0% 0 0);
+    --muted: oklch(35% 0 0);
+    --line: oklch(84% 0 0);
+    --frame: oklch(0% 0 0);
+    --surface-1: oklch(97% 0 0);
+    --surface-2: oklch(94% 0 0);
+    --measure: var(--print-measure);
+    --sidenote-width: var(--print-sidenote-width);
+    --sidenote-offset: var(--print-sidenote-offset);
+    --sidenote-size: var(--print-sidenote-size);
+    --wide-width: var(--print-wide-width);
+    --code-filter: none;
+    --diagram-filter: none;
+  }
+  @page {
+    margin: __PRINT_MARGIN__;
+  }
+  body {
+    padding: 0;
+    max-width: none;
+    font-size: var(--print-size);
+    line-height: var(--print-leading);
+  }
+  nav.back-home,
+  nav.blog-post-nav,
+  a.heading-anchor,
+  input.margin-toggle,
+  .expressive-code .copy-button {
+    display: none;
+  }
+  .sidenote,
+  .marginnote {
+    display: block;
+    float: right;
+    clear: right;
+    width: var(--sidenote-width);
+    margin-right: var(--sidenote-offset);
+    color: oklch(30% 0 0);
+  }
+  .blog-wide {
+    width: var(--wide-width);
+    max-width: none;
+  }
+  .blog-sbox,
+  .blog-callout,
+  .expressive-code,
+  pre,
+  table,
+  figure,
+  blockquote {
+    break-inside: avoid;
+  }
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+  a {
+    text-decoration: none;
+    color: var(--fg);
+  }
+  li > input[type="checkbox"]:first-child:not(.margin-toggle) {
+    print-color-adjust: exact;
+  }
+}
