@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.4.1": *
+#import "@preview/thyme:0.4.2": *
 
 #show: site.with(
   url: "https://example.org",

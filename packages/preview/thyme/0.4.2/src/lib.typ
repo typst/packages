@@ -1,4 +1,4 @@
-// Public entrypoint for `@preview/thyme:0.4.1`.
+// Public entrypoint for `@preview/thyme:0.4.2`.
 //
 // Only what a site author writes by hand is re-exported here. `kit` holds what a preset or a
 // slot needs on top (the HTML document, queries over the pages, labels, CSS from Typst

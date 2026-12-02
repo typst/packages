@@ -105,7 +105,7 @@ A preset is a dictionary of defaults and a few functions; `preset(...)` builds i
 `blog` is one (`blog.blog-preset`). See `tests/preset/site.typ` for a whole one.
 
 ```typst
-#import "@preview/thyme:0.4.1": kit, preset
+#import "@preview/thyme:0.4.2": kit, preset
 
 #let plain = preset(
   shell: (..args, body) => kit.shell(..args, html.div(class: "frame", body)),

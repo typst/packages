@@ -43,7 +43,7 @@ flowchart LR
 Scaffold a ready-to-compile blog with `typst init`:
 
 ```sh
-typst init @preview/thyme:0.4.1 my-blog
+typst init @preview/thyme:0.4.2 my-blog
 cd my-blog
 typst compile --features html,bundle --format bundle site.typ public
 ```
@@ -51,8 +51,8 @@ typst compile --features html,bundle --format bundle site.typ public
 Or wire `site.typ` by hand:
 
 ```typst
-#import "@preview/thyme:0.4.1": *
-#import "@preview/thyme:0.4.1": blog
+#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.4.2": blog
 
 #show: blog.site.with(
   description: "Notes on programming languages, formal methods, and systems.",
@@ -85,7 +85,7 @@ Notes on programming languages, formal methods, mathematics, and systems.
 Bring your own `styles.css` with zero preset styles injected (see [`examples/portfolio/`](examples/portfolio)):
 
 ```typst
-#import "@preview/thyme:0.4.1": *
+#import "@preview/thyme:0.4.2": *
 
 #show: site.with(
   url: "https://example.org",
@@ -134,7 +134,7 @@ headers = { Content-Type = "text/plain; charset=utf-8", Content-Disposition = "i
 ## Stability & Versioning
 
 `thyme` follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Because Typst packages
-are pinned per-version (`@preview/thyme:0.4.1`), upgrading is always an explicit, reviewable change
+are pinned per-version (`@preview/thyme:0.4.2`), upgrading is always an explicit, reviewable change
 in the imports next to `typst.toml`. Nothing is fetched at compile time beyond the version you
 name.
 
@@ -142,7 +142,7 @@ What the version number promises:
 
 | Surface                                                                                                                                                                  | Guarantee                                                                                                                            |
 | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| Names re-exported by `#import "@preview/thyme:0.4.1": *`                                                                                                                 | **Stable** across `0.x` patch releases; renamed only in a minor release, with the old name gone (no deprecation aliases; see below). |
+| Names re-exported by `#import "@preview/thyme:0.4.2": *`                                                                                                                 | **Stable** across `0.x` patch releases; renamed only in a minor release, with the old name gone (no deprecation aliases; see below). |
 | Names re-exported by `#import blog: *`                                                                                                                                   | Same as above.                                                                                                                       |
 | Names in `kit` | Same as above. |
 | Design tokens (CSS variables) and class names listed in `docs/styling.md` | Same as above: renamed only in a minor release, with a CHANGELOG entry. |
@@ -159,7 +159,7 @@ A rename removes the old name in the same release. `CHANGELOG.md` records it. Th
 - **[API Surface (`docs/api.md`)](docs/api.md)**: the exported surface of the core and the `blog` preset, collections, slots and presets.
 - **[Styling (`docs/styling.md`)](docs/styling.md)**: the four levels of customization, the design tokens and the stable class names.
 - **[Package Reference Manual (`docs/manual.pdf`)](docs/manual.pdf)**: API documentation generated from source doc-comments with `@preview/tidy:0.4.3`.
-- **[`template/`](template)**: starter monochrome blog (`typst init @preview/thyme:0.4.1`).
+- **[`template/`](template)**: starter monochrome blog (`typst init @preview/thyme:0.4.2`).
 - **[`examples/portfolio/`](examples/portfolio)**: zero-CSS core `thyme` site using a custom `styles.css`, plus native `html.elem`, `#tr(en: ..., de: ...)`, `file` and `webpage`.
 - **[`examples/blog/`](examples/blog)**: a `blog.site` showcase with bilingual `en`/`de` switching (`#tr(...)` and `lang.toml`), co-located folder assets (`posts/state-machine/{site.typ,dfa.svg}`), mounted `webpage` subpages (`about.typ`), full-HTML Atom and RSS feeds, static `/tags/` archives, `#toc()`, `#mcite(...)` margin citations, compile-time backlinks, post navigation, and OpenGraph and Google Scholar `<meta>` tags.
 

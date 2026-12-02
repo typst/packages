@@ -1,5 +1,5 @@
 // The kit: what a preset, a slot or a site's own function needs beyond the names a site
-// writes by hand. `#import "@preview/thyme:0.4.1": kit`.
+// writes by hand. `#import "@preview/thyme:0.4.2": kit`.
 
 // The configuration of the site, and the slots.
 #import "config.typ": site-config, use-slot

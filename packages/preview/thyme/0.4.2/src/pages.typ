@@ -335,7 +335,7 @@
   let docs = query(document)
   let entries = ()
   for d in docs {
-    if d.path != none and d.path.ends-with(".html") and d.path != "404.html" {
+    if d.path != none and d.path.ends-with(".html") and str(d.path).trim("/") != "404.html" {
       let metas = query(selector(<thyme-page-meta>).within(d.location()))
       if metas.len() > 0 {
         let m = metas.first().value

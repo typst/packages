@@ -718,7 +718,23 @@
       if sitemap-path != none {
         let sm-xml = sitemap-xml(
           site-url: url,
-          entries: public-pages,
+          entries: public-pages
+            + {
+              // Pages without a record of their own: collection indexes and plain mounted
+              // files. Tag archives stay out; they only list other pages.
+              let tags-prefix = tags-dir.trim("/") + "/"
+              query(document)
+                // Typst reports the path of a document with a leading `/`.
+                .filter(d => d.path != none)
+                .map(d => (doc: d, path: str(d.path).trim("/")))
+                .filter(((doc, path)) => (
+                  path.ends-with(".html")
+                    and path not in ("index.html", "404.html")
+                    and not (tag-pages and path.starts-with(tags-prefix))
+                    and query(selector(<thyme-page-meta>).within(doc.location())).len() == 0
+                ))
+                .map(((path, ..)) => (html-path: path))
+            },
           root-alternates: alternates,
         )
         [#asset(sitemap-path, bytes(sm-xml))<sitemap>]
