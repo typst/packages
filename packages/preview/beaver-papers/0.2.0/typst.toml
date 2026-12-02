@@ -1,0 +1,17 @@
+[package]
+name = "beaver-papers"
+version = "0.2.0"
+entrypoint = "lib.typ"
+authors = ["Lukas Werner <https://github.com/lukasmwerner>"]
+repository = "https://github.com/lukasmwerner/beaver-papers"
+keywords = ["OSU", "Oregon State"]
+license = "MIT-0"
+description = "Paper template for Oregon State University EECS students."
+disciplines = ["computer-science", "engineering"]
+categories = ["paper", "report"]
+exclude = ["images/"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
