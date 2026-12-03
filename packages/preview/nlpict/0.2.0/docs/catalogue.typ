@@ -1,4 +1,4 @@
-#import "../lib.typ" as np
+#import "@preview/nlpict:0.2.0" as np
 #let version = toml("../typst.toml").package.version
 #let draw = np.themed(sys.inputs.at("theme", default: "minimal"))
 
