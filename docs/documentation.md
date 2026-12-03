@@ -1,10 +1,38 @@
 # Writing package documentation
 
 Packages must contain a `README.md` file documenting (at least briefly) what the
-package does and all definitions intended for usage by downstream users.
+package does and all definitions intended for usage by downstream users. Also
+consider running [`typos`][typos] through your package before release.
+
+## Examples
+
 Examples in the README should show how to use the package through a `@preview`
-import. Also consider running [`typos`][typos] through your package before
-release.
+import. Any fenced markdown code block with the language `typst`, `typ`,
+`typc`, `typm`, or no language tag at all, will be compiled and checked:
+
+```typ
+#import "@preview/my-package:1.0.0"
+
+#my-package.my-function()
+```
+
+In cases where the example doesn't compile, or can't even be parsed as valid
+Typst, the code blocks can be annotated with a `no-run` or `ignore` attribute,
+which will instruct the [package-check][typstd-package-check] to ignore errors.
+
+If `no-run` is specified, syntax errors will still be reported, but the code
+won't be compiled:
+```typm no-run
+unknown-function()
+```
+
+If `ignore` is specified, the block will still receive syntax highlighting, but
+all errors will be ignored:
+```typc ignore
+show template.with(
+    title: ...
+)
+```
 
 ## Linking resources
 
@@ -76,3 +104,4 @@ using the following snippet:
 [alert blocks]: https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
 [emoji shortcodes]: https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#using-emojis
 [task lists]: https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#task-lists
+[typst-package-check]: https://github.com/typst/package-check
