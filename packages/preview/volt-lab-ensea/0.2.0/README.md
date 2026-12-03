@@ -53,8 +53,8 @@ All fields listed above are **mandatory**, except `lang`.
 ```
 
 <p align="center">
-  <img src="./thumbnail/thumbnail-lab-1.png" width="250" />
-  <img src="./thumbnail/thumbnail-lab-2.png" width="250" />
+  <img src="./thumbnail/thumbnail-lab-1.png" width="250" alt="Cover page of the lab report" />
+  <img src="./thumbnail/thumbnail-lab-2.png" width="250" alt="Page with headings, a figure and a code block" />
 </p>
 
 ## Accessibility
