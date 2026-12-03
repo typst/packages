@@ -213,10 +213,27 @@ foo = "bar"
 
 ## Package check
 
-[typst-package-check] may produce a number of diagnostic lints that are false
-positives. To make the package-check less noisy during development and review,
-these can be explicitly allowed. Diagnostics that can be allowed will be marked
-as `[overridable]`.
+[typst-package-check] is a linter that can be run on local packages and is used
+to check submissions to Typst Universe.
+
+### Targets
+
+A package might be designed for the experimental `html` or `bundle` targets, in
+which case compiling for the default `paged` target might fail. Packages can
+specify a non-empty list of targets that the package check should be run
+against in the `tool.package-check` table:
+
+```toml
+[tool.package-check]
+targets = ["paged", "html", "bundle"]
+```
+
+### Lints
+
+The [package-check][typst-package-check] may produce a number of diagnostic
+lints that are false positives. To make the package-check less noisy during
+development and review, these can be explicitly allowed. Diagnostics that can
+be allowed will be printed with an `[overridable]` tag.
 
 Lints can be scoped to three different levels:
 
@@ -228,7 +245,7 @@ All overrides are defined inside a `[tool.package-check.lints]` table in the
 `typst.toml` manifest. Here are examples with the three different categories of
 lints and what their selectors look like:
 
-### Project level selectors
+#### Project level selectors
 
 ```toml
 [tool.package-check.lints]
@@ -241,7 +258,7 @@ when submitting a package to Typst Universe, the description should still be in
 line with [our rules][description]. So in this case the package *should* be a
 meta package that deals directly with Typst or its ecosystem.
 
-### File selectors
+#### File selectors
 
 ```toml
 [tool.package-check.lints]
@@ -256,7 +273,7 @@ The selector above will allow all warnings for large individual files in the
 `docs/gallery` directory. Note that the [size limits][size] for the whole
 package still apply.
 
-### Text selectors
+#### Text selectors
 
 ```toml
 [tool.package-check.lints]
@@ -270,7 +287,7 @@ matches the regex. The regex must match the *whole* piece of text.
 In the example above all kebab-case warnings for identifiers that start with
 `__private_` will be allowed.
 
-### Unmatched selectors
+#### Unmatched selectors
 
 To keep this list of lints organized, there are warnings for lints that don't
 match any diagnostics. For the project level this just means if the
