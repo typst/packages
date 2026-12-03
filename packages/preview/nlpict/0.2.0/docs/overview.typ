@@ -1,4 +1,4 @@
-#import "../lib.typ": *
+#import "@preview/nlpict:0.2.0": *
 #set page(width: auto, height: auto, margin: 18pt, fill: white)
 #set text(font: "Helvetica", size: 11pt, fill: rgb("333333"))
 #set par(leading: 0.4em)
