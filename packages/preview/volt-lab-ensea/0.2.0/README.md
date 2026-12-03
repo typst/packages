@@ -77,6 +77,8 @@ In the web app: *Export* → *PDF* → *PDF standard*. If something is missing, 
 The function `ensea-logo(..args)` displays the ENSEA logo shipped with the package. It takes the same arguments as `image()`, so the report needs no copy of the logo.
 
 ```typst
+#import "@preview/volt-lab-ensea:0.2.0": ensea-logo
+
 #figure(ensea-logo(width: 25%), caption: [Logo de l'ENSEA])
 ```
 
