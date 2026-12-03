@@ -11,3 +11,4 @@ categories = [ "visualization" ]
 license = "MIT"
 description = "Declare a data structure once, get clean vector diagrams of it."
 keywords = [ "draw", "canvas", "algorithm", "data-structure", "tree", "graph", "textbook" ]
+exclude = [ "preview-1.png", "preview-2.png" ]
