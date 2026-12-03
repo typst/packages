@@ -1,5 +1,5 @@
 #import "@preview/glossy:0.8.0": *
-#import "@preview/hydra:0.6.2": anchor, hydra
+#import "@preview/hydra:0.6.3": anchor, hydra
 
 // Global variables
 #let HEADING-LVL-1-SPACING = 1.5em
