@@ -1,9 +1,9 @@
 # tonguetoquill: USAF Memo Template for Typst
 
 
-[![github-repository](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/tonguetoquill/typst-usaf-memo)
-[![typst-universe](https://img.shields.io/badge/Typst-Universe-aqua)](https://typst.app/universe/package/tonguetoquill-usaf-memo)
-[![nibs](https://img.shields.io/badge/author-Nibs-white?logo=github)](https://github.com/nibsbin)
+[![GitHub repository](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/tonguetoquill/typst-usaf-memo)
+[![Typst Universe package page](https://img.shields.io/badge/Typst-Universe-aqua)](https://typst.app/universe/package/tonguetoquill-usaf-memo)
+[![Author: Nibs](https://img.shields.io/badge/author-Nibs-white?logo=github)](https://github.com/nibsbin)
 
 > Less formatting. More lethality.
 
@@ -52,7 +52,7 @@ You can either clone the repository to pull all fonts or download just the files
 
 ### Local Installation
 
-1. [Install Typst](https://github.com/typst/typst?tab=readme-ov-file#installation) 0.15.1 or newer.
+1. [Install Typst](https://github.com/typst/typst?tab=readme-ov-file#installation) 0.15.0 or newer.
 
 2. Initialize template from Typst Universe:
 ```bash
