@@ -1,0 +1,12 @@
+[package]
+name = "circuit-utils"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Magnus Sörensen <@byteofsoren>"]
+license = "MIT"
+description = "Helpers for electronics, PCB design, units, and related calculations."
+repository = "https://github.com/byteofsoren/circuit-utils"   # optional but recommended
+keywords = ["electronics", "pcb", "resistors", "units", "circuits"]
+categories = ["scripting", "utility"]   # pick up to 3 from the official list
+# compiler = "0.13.0"                   # optional minimum Typst version
+exclude = []                            # add globs later if needed
