@@ -1,7 +1,7 @@
 # Book template
 
 [![Generic badge](https://img.shields.io/badge/Version-5.3.1-cornflowerblue.svg)](https://github.com/maucejo/bookly/releases/tag/5.3.1)
-[![MIT License](https://img.shields.io/badge/License-MIT-forestgreen)](https://github.com/maucejo/bookly/blob/main/LICENSE)
+[![MIT License](https://img.shields.io/badge/License-MIT-forestgreen)](https://github.com/maucejo/bookly/blob/20de0ddf93a606caa0dffe03cf9bc5a88616bc92/LICENSE)
 [![Stable documentation](https://img.shields.io/badge/docs-stable-mediumpurple)](https://maucejo.github.io/bookly/)
 
 The `bookly` template is a Typst package designed for writing academic documents such as theses, French habilitations, or scientific books. It provides a structured format that adheres to academic standards, making it easier for authors to focus on content rather than formatting.
