@@ -62,7 +62,7 @@ ready-to-use themes in [`themes/`](https://github.com/hoppjan/typst-mappa-mundi/
 
 | Light | Dark | White | Grayscale | Black |
 |---|---|---|---|---|
-| ![Light](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-light.png) | ![Dark](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-dark.png) | ![White](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-white.png) | ![Grayscale](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-grayscale.png) | ![Black](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-black.png) |
+| ![Lübeck in the light theme: pale gray land, bright blue water, white roads](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-light.png) | ![Lübeck in the dark theme: near-black land, muted blue water, light gray labels](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-dark.png) | ![Lübeck in the white data-viz theme: white land, pale gray water and roads](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-white.png) | ![Lübeck in the grayscale data-viz theme: gray land, gray-blue water, dark labels](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-grayscale.png) | ![Lübeck in the black data-viz theme: black land, dark gray water, light gray labels](https://github.com/hoppjan/typst-mappa-mundi/raw/v0.2.0/gallery/themes-black.png) |
 
 ## Gallery
 
@@ -74,9 +74,9 @@ Two GeoJSON examples, both rendered live at compile time from the Lübeck extrac
 
 ## Credits
 
-The map engine's **MVT decoder** was originally implemented by [Importantus](https://github.com/Importantus) with the help of **Claude** — this project is built on that foundation. Thank you! PMTiles archive reading is delegated to the maintained, fuzz-tested [`pmtiles`](https://github.com/stadiamaps/pmtiles-rs) crate (gzip and brotli archives). Labels are set in **DejaVu Sans Mono** (shipped as a TTF in the package).
+The map engine's **MVT decoder** was originally implemented by [Importantus](https://github.com/Importantus) with the help of **Claude** — this project is built on that foundation. Thank you! PMTiles archive reading is delegated to the maintained, fuzz-tested [`pmtiles`](https://github.com/stadiamaps/pmtiles-rs) crate (gzip and brotli archives). Labels are set in **DejaVu Sans Mono** (embedded in the bundled plugin; replaceable via `label-font`).
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). The label font (DejaVu Sans Mono by default, replaceable via `label-font`) ships as a TTF file in the package and is distributed under the Apache-2.0 license (see [`LICENSE-DejaVu`](LICENSE-DejaVu)).
+MIT — see [`LICENSE`](LICENSE). The label font (DejaVu Sans Mono by default, embedded in the plugin, replaceable via `label-font`) is distributed under the Apache-2.0 license (see [`LICENSE-DejaVu`](LICENSE-DejaVu)).
 Map data rendered from OpenStreetMap is `© OpenStreetMap contributors, Open Database Licence (ODbL)`.
