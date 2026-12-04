@@ -55,4 +55,4 @@ and start creating your own parsers:
 #let ast = expression("1 + 2 * (3 - 4) / 5")
 ```
 
-See the [user documentation](docs/Users.pdf) for more in-depth guidance, and the [GitLab repo](https://gitlab.com/seamsay-xyz/crass) for [extra examples](https://gitlab.com/seamsay-xyz/crass/-/tree/main/tests/examples).
+See the [user documentation](docs/Users.pdf) for more in-depth guidance, and the [GitLab repo](https://gitlab.com/seamsay-xyz/crass/-/tree/32ad252ed62438243de3d6a695a85d7a9041ecdc/) for [extra examples](https://gitlab.com/seamsay-xyz/crass/-/tree/32ad252ed62438243de3d6a695a85d7a9041ecdc/tests/examples).
