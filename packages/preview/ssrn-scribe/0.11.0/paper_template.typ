@@ -112,6 +112,7 @@
       inline-author-row-gap: 0.72 * B,
       body-line-leading: 0.56em,
       body-start-gap: 4pt,
+      figure-spacing: 1.1 * B,
       heading-1-before: 1.6 * B,
       heading-1-after: 0.72 * B,
       heading-2-before: 1.28 * B,
@@ -137,6 +138,7 @@
       inline-author-row-gap: 1.08 * B,
       body-line-leading: 0.74em,
       body-start-gap: 8pt,
+      figure-spacing: 1.8 * B,
       heading-1-before: 2.4 * B,
       heading-1-after: 1.08 * B,
       heading-2-before: 1.92 * B,
@@ -162,6 +164,7 @@
       inline-author-row-gap: 0.9 * B,
       body-line-leading: 0.64em,
       body-start-gap: 6pt,
+      figure-spacing: 1.5 * B,
       heading-1-before: 2.0 * B,
       heading-1-after: 0.9 * B,
       heading-2-before: 1.6 * B,
@@ -335,8 +338,17 @@
   let single-leading = rhythm.body-line-leading
   let explicit-leading = _option(layout, "body-line-leading", flat.body-line-leading)
   let body-line-leading = _fallback(explicit-leading, _line-spacing-leading(line-spacing, single-leading))
+  let body-first-line-indent = _option(layout, "body-first-line-indent", 1.5em)
+  let zero-indent = body-first-line-indent == 0em or (
+    type(body-first-line-indent) == dictionary and body-first-line-indent.at("amount", default: 1.5em) == 0em
+  )
   let explicit-par-spacing = _option(layout, "body-paragraph-spacing", flat.body-paragraph-spacing)
-  let body-paragraph-spacing = _fallback(explicit-par-spacing, body-line-leading)
+  let default-par-spacing = if zero-indent {
+    body-line-leading + 0.18em
+  } else {
+    body-line-leading
+  }
+  let body-paragraph-spacing = _fallback(explicit-par-spacing, default-par-spacing)
   let explicit-cover-spacing = _option(layout, "cover-spacing", flat.cover-spacing)
 
   (
@@ -348,6 +360,8 @@
     muted: _option(theme, "muted", default-paper-style.muted),
     accent: _option(theme, "accent", default-paper-style.accent),
     rule: _option(theme, "rule", default-paper-style.rule),
+    lang: _fallback(_option(meta, "lang", none), _fallback(_option(theme, "lang", none), "en")),
+    region: _fallback(_option(meta, "region", none), _option(theme, "region", none)),
     fontsize: B,
     paper: _option(layout, "paper", none),
     margin: _option(layout, "margin", (left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)),
@@ -390,13 +404,16 @@
     line-spacing: line-spacing,
     single-leading: single-leading,
     line-numbers: _option(layout, "line-numbers", false),
+    header: _option(layout, "header", auto),
+    heading-numbering: _option(layout, "heading-numbering", "1.1"),
     table-style: _option(layout, "table-style", "booktabs"),
     bibliography-pagebreak: _option(layout, "bibliography-pagebreak", auto),
     body-line-leading: body-line-leading,
     body-paragraph-spacing: body-paragraph-spacing,
     body-text-spacing: _option(layout, "body-text-spacing", flat.body-text-spacing),
-    body-first-line-indent: _option(layout, "body-first-line-indent", 1.5em),
+    body-first-line-indent: body-first-line-indent,
     body-start-gap: _option(layout, "body-start-gap", rhythm.body-start-gap),
+    figure-spacing: _fallback(_option(layout, "figure-spacing", none), rhythm.figure-spacing),
     heading-1-before: _option(layout, "heading-1-before", rhythm.heading-1-before),
     heading-1-after: _option(layout, "heading-1-after", rhythm.heading-1-after),
     heading-2-before: _option(layout, "heading-2-before", rhythm.heading-2-before),
@@ -674,29 +691,40 @@
     font: cfg.font,
     size: B,
     fill: cfg.text,
-    lang: "en",
+    lang: cfg.lang,
     hyphenate: auto,
     spacing: cfg.body-text-spacing,
   )
+  set text(region: cfg.region) if cfg.region != none
   show link: set text(fill: cfg.accent)
+
+  let header-content = if cfg.header == none {
+    none
+  } else if cfg.header != auto {
+    cfg.header
+  } else if cfg.short-title != none {
+    align(center, text(
+      size: 0.85 * B,
+      font: cfg.heading-font,
+      fill: cfg.muted,
+      style: "italic",
+    )[#cfg.short-title])
+  } else {
+    auto
+  }
 
   set page(paper: cfg.paper) if cfg.paper != none
   set page(
     margin: cfg.margin,
     numbering: "1",
-    header: if cfg.short-title != none {
+    header: if header-content == none or header-content == auto {
+      header-content
+    } else {
       context {
         if page.numbering != none and (cfg.maketitle or counter(page).get().first() > 1) {
-          align(center, text(
-            size: 0.85 * B,
-            font: cfg.heading-font,
-            fill: cfg.muted,
-            style: "italic",
-          )[#cfg.short-title])
+          header-content
         }
       }
-    } else {
-      auto
     },
     footer: context {
       let num = page.numbering
@@ -762,7 +790,9 @@
   counter(footnote).update(0)
   set footnote(numbering: "1")
   set align(left)
-  v(cfg.body-start-gap)
+  if cfg.body-start-gap != none and cfg.body-start-gap != 0pt {
+    v(cfg.body-start-gap)
+  }
 
   set math.equation(numbering: "(1)")
   show math.equation: set text(font: cfg.math-font)
@@ -787,7 +817,7 @@
     }
   }
 
-  set heading(numbering: "1.1")
+  set heading(numbering: cfg.heading-numbering)
   show heading: set text(font: cfg.heading-font, fill: cfg.heading, hyphenate: false)
   show heading: set par(leading: cfg.single-leading, justify: false)
   show heading: set block(sticky: true)
@@ -809,9 +839,9 @@
   // Figures and captions (S7): scoped by kind so great-theorems figures stay untouched.
   set figure(gap: 0.65 * B)
   set figure.caption(separator: ":")
-  show figure.where(kind: table): set block(above: 1.5 * B, below: 1.5 * B)
-  show figure.where(kind: image): set block(above: 1.5 * B, below: 1.5 * B)
-  show figure.where(kind: raw): set block(above: 1.5 * B, below: 1.5 * B)
+  show figure.where(kind: table): set block(above: cfg.figure-spacing, below: cfg.figure-spacing)
+  show figure.where(kind: image): set block(above: cfg.figure-spacing, below: cfg.figure-spacing)
+  show figure.where(kind: raw): set block(above: cfg.figure-spacing, below: cfg.figure-spacing)
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): fig => {
     // Read the rendered edges so local styles, offsets and fractional columns
@@ -865,11 +895,13 @@
     stroke: if cfg.table-style == "plain" { 0.5pt + cfg.rule } else { none },
     inset: (x: 0.6em, y: 0.4em),
   )
+  set table.cell(breakable: false)
   show table: set text(size: 0.92 * B)
   show table: set par(
     leading: cfg.single-leading,
     spacing: cfg.single-leading,
     first-line-indent: 0em,
+    justify: false,
   )
   show table: it => {
     if cfg.table-style == "plain" or it.stroke != none or it.children.len() == 0 {

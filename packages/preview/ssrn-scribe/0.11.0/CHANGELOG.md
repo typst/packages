@@ -49,6 +49,20 @@
 - Update the starter (`template/main.typ` + `template/refs.bib`), examples,
   README recipes, screenshots, thumbnail, and add `scripts/check.sh`
   verification harness; pin `compiler = "0.15.0"` in `typst.toml`.
+- Fix table cell typography and pagination: set `justify: false` on table
+  paragraphs and `set table.cell(breakable: false)` so narrow columns do not
+  stretch word spacing and multi-line rows stay intact across page breaks.
+- Skip emitting `v(cfg.body-start-gap)` when `body-start-gap` is `0pt` (or
+  `0em`) so `set page(...)` placed after `#show: paper.with(...)` does not
+  produce a blank first page.
+- Automatically default `body-paragraph-spacing` to `body-line-leading +
+  0.18em` when `body-first-line-indent` is `0em` and no explicit paragraph
+  spacing is provided.
+- Add `figure-spacing` to `paper-rhythm` (`1.1B` compact, `1.5B` default, `1.8B`
+  relaxed) with `layout.figure-spacing` override, plus `layout.heading-numbering`
+  (default `"1.1"`), `layout.header` (`auto`, `none`, or custom
+  `content`/`context`), and `meta.lang` / `theme.lang` (`"en"`) alongside
+  `meta.region` / `theme.region` (`none`).
 
 ## [0.10.1] - 2026-08-27
 

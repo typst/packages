@@ -119,9 +119,9 @@ Settings are grouped by purpose so the starter stays memorable:
 
 | Group | Use it for |
 | --- | --- |
-| `meta` | Title, subtitle, short title, authors, date, draft note, abstract, keywords, JEL codes, acknowledgments, and bibliography |
-| `theme` | Body, heading, and math fonts, semantic colors, and type sizes |
-| `layout` | Title-page mode, paper size, margins, line spacing, line numbers, table style, bibliography pagebreak, author grid, and rhythm preset |
+| `meta` | Title, subtitle, short title, authors, date, draft note, abstract, keywords, JEL codes, acknowledgments, language/region, and bibliography |
+| `theme` | Body, heading, and math fonts, language/region, semantic colors, and type sizes |
+| `layout` | Title-page mode, paper size, margins, header, heading numbering, line spacing, line numbers, table style, figure spacing, bibliography pagebreak, author grid, and rhythm preset |
 
 ### Author fields
 
@@ -178,10 +178,10 @@ and social-science papers distributed through SSRN.
 | Rules | Neutral gray `#8a8a8a` |
 | Paper and margins | A4 with 2.54cm margins on all sides |
 | Line spacing | `"single"` (~`1.3B` baseline distance); `"onehalf"` (~`1.5B`) and `"double"` (~`2.0B`) available |
-| Paragraphs | `1.5em` first-line indent (none after headings/blocks), no extra gap, justified, English hyphenation |
+| Paragraphs | `1.5em` first-line indent (none after headings/blocks), no extra gap (defaults to `body-line-leading + 0.18em` when `body-first-line-indent` is `0em`), justified, English hyphenation (configurable via `lang` / `region`) |
 | Lists and quotes | List and enum text lines up with the `1.5em` paragraph indent; block quotes add `0.25B` to the paragraph spacing above and below |
 | Footnotes | 30% `0.5pt` rule, `0.83B` single-spaced entries, `0.5em` gap |
-| Tables and figures | Booktabs rules (`0.8pt` top/bottom, `0.5pt` under header, no vertical rules), table captions on top, figure captions below, `0.92B` bold labels, `1.5B` vertical spacing |
+| Tables and figures | Booktabs rules (`0.8pt` top/bottom, `0.5pt` under header, no vertical rules), unjustified non-splitting cells, table captions on top, figure captions below, `0.92B` bold labels, `1.5B` vertical spacing (`layout.figure-spacing` or preset rhythm) |
 | Bibliography | `chicago-author-date`, `"References"`, `0.95B` single-spaced with `0.6B` spacing between entries |
 
 Semantic theme values can be overridden together:
@@ -213,25 +213,32 @@ Common layout keys are:
 | `maketitle` | Put front matter on an unnumbered title page | `true` |
 | `paper` | Any Typst paper name (e.g., `"a4"`, `"us-letter"`) | `"a4"` |
 | `margin` | Page margin | `(left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)` |
+| `header` | Running header: `auto` (uses `meta.short-title`), `none`, or custom `content`/`context` (hidden on cover and inline page 1) | `auto` |
+| `heading-numbering` | Section heading numbering pattern (e.g., `"1.1"`, `"I.A"`) or `none` | `"1.1"` |
 | `line-spacing` | Body line spacing: `"single"`, `"onehalf"`, or `"double"` | `"single"` |
 | `line-numbers` | Continuous left-margin line numbers on body pages (never on cover or inline page 1) | `false` |
 | `table-style` | Default table styling: `"booktabs"` or `"plain"` | `"booktabs"` |
+| `figure-spacing` | Vertical spacing above and below table, image, and raw figures | `1.5B` (`1.1B` compact, `1.8B` relaxed) |
 | `bibliography-pagebreak` | Pagebreak before `meta.bibliography`: `auto`, `true`, or `false` | `auto` |
 | `author-columns` | Override the automatic 1–3 column author grid | `none` |
 | `author-alignment` | Align each author block | `center` |
 | `cover-text-width` | Width of the centred abstract block | `86%` |
 | `body-line-leading` | Explicit override for body line leading (beats `line-spacing`) | `0.64em` at default preset |
-| `body-paragraph-spacing` | Explicit override for spacing between body paragraphs | equals `body-line-leading` |
+| `body-paragraph-spacing` | Explicit override for spacing between body paragraphs | equals `body-line-leading` (`+ 0.18em` when indent is `0em`) |
 | `body-first-line-indent` | First-line paragraph indent | `1.5em` |
+| `body-start-gap` | Vertical gap before body content (`0pt` emits no spacer before post-`paper` page rules) | `6pt` (`4pt` compact, `8pt` relaxed) |
 | `body-text-spacing` | Word spacing | `100%` |
 
 `preset` is also accepted as a top-level argument, matching modernpro-cv and
 modernpro-coverletter.
 
 Each preset scales title-page spacing, author rows, front matter, single-spaced
-body leading, and the space above and below all three heading levels with `B`.
-Footnotes, captions, tables, the abstract, and references remain single-spaced
-in every `line-spacing` mode.
+body leading, figure spacing, and the space above and below all three heading
+levels with `B`. Footnotes, captions, tables, the abstract, and references remain
+single-spaced in every `line-spacing` mode.
+
+Language and regional hyphenation can be set in `meta` or `theme` via `lang`
+(default `"en"`) and `region` (default `none`, e.g., `"GB"` or `"US"`).
 
 ## Optional advanced helpers
 
@@ -284,7 +291,7 @@ layout: (
 Line numbers render in the left margin at `0.75B` muted and never appear on the
 cover page or on page 1 in inline mode.
 
-### Add a running head
+### Add or customize a running head
 
 ```typst
 meta: (
@@ -292,9 +299,31 @@ meta: (
 )
 ```
 
-The running head appears centred in `0.85B` muted italic on body pages only
-(never on the cover or on page 1 in inline mode), while page numbers stay at the
-bottom centre.
+By default (`layout.header: auto`), `short-title` renders centred in `0.85B`
+muted italic on body pages only (never on the cover or on page 1 in inline
+mode), while page numbers stay at the bottom centre. Pass `layout.header` to
+supply arbitrary `content`/`context` directly (still auto-hidden on cover and
+inline page 1), or `layout: (header: none)` to disable the header:
+
+```typst
+layout: (
+  header: context {
+    align(right, text(size: 0.85em, style: "italic")[Draft — Page #here().page()])
+  },
+)
+```
+
+### Customize heading numbering and locale
+
+```typst
+meta: (
+  lang: "en",
+  region: "GB",
+)
+layout: (
+  heading-numbering: none, // or e.g. "I.A"
+)
+```
 
 ### Add a draft note
 
