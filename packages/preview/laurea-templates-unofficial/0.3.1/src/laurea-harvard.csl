@@ -14,7 +14,7 @@
     <category field="generic-base"/>
     <summary>Laurea University of Applied Sciences Harvard referencing style (English) — corrected to match official guidelines.</summary>
     <updated>2026-07-16T00:00:00+00:00</updated>
-    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
+    <rights license="https://opensource.org/licenses/MIT">This work is licensed under the MIT License</rights>
   </info>
 
   <!-- ===================== LOCALES ===================== -->

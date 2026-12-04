@@ -30,7 +30,7 @@ Long report:
 
 ## Repository Structure
 
-```
+```text
 src/
 ├── lib.typ          # Entry point — imports the templates & appendix module
 ├── thesis.typ       # Thesis template
@@ -64,7 +64,7 @@ This copies the package into Typst's local packages directory, on macOS `~/Libra
 Then scaffold a new project:
 
 ```bash
-typst init @local/laurea-templates-unofficial:0.3.0 my-thesis
+typst init @local/laurea-templates-unofficial:0.3.1 my-thesis
 cd my-thesis
 typst compile main.typ
 ```
@@ -74,7 +74,7 @@ The project folder contains both the thesis (`main.typ`) and long-report (`long-
 ### From Typst Universe
 
 ```bash
-typst init @preview/laurea-templates-unofficial:0.3.0 my-thesis
+typst init @preview/laurea-templates-unofficial:0.3.1 my-thesis
 cd my-thesis
 typst compile main.typ
 ```
@@ -84,12 +84,12 @@ The starter files import `@preview/laurea-templates-unofficial`. The install scr
 ### Manual local install (alternative)
 
 ```bash
-mkdir -p ~/.local/share/typst/packages/local/laurea-templates-unofficial/0.3.0
-cp -r src typst.toml ~/.local/share/typst/packages/local/laurea-templates-unofficial/0.3.0/
-cp -r template ~/.local/share/typst/packages/local/laurea-templates-unofficial/0.3.0/
+mkdir -p ~/.local/share/typst/packages/local/laurea-templates-unofficial/0.3.1
+cp -r src typst.toml ~/.local/share/typst/packages/local/laurea-templates-unofficial/0.3.1/
+cp -r template ~/.local/share/typst/packages/local/laurea-templates-unofficial/0.3.1/
 ```
 
-The starters import `@preview/laurea-templates-unofficial`, so change their import to `@local/laurea-templates-unofficial:0.3.0` after a manual install. Then compile the template:
+The starters import `@preview/laurea-templates-unofficial`, so change their import to `@local/laurea-templates-unofficial:0.3.1` after a manual install. Then compile the template:
 
 ```bash
 typst compile template/main.typ
@@ -109,7 +109,7 @@ Both examples reference the sample bibliography at `template/references.bib`.
 ### Thesis
 
 ```typ
-#import "@preview/laurea-templates-unofficial:0.3.0": thesis, appendix
+#import "@preview/laurea-templates-unofficial:0.3.1": thesis, appendix
 
 #show: thesis.with(
   title: [Digital Transformation in SMEs],
@@ -131,7 +131,7 @@ Both examples reference the sample bibliography at `template/references.bib`.
 ### Long report
 
 ```typ
-#import "@preview/laurea-templates-unofficial:0.3.0": long-report, appendix
+#import "@preview/laurea-templates-unofficial:0.3.1": long-report, appendix
 
 #show: long-report.with(
   title: [Digital Transformation in SMEs],
@@ -255,11 +255,10 @@ As shown by @verhoef2021 and @braun2006...
 
 ## License
 
-The package is licensed under `MIT AND MIT-0 AND CC-BY-SA-3.0`:
+The package is licensed under `MIT AND MIT-0`:
 
-- **MIT:** the package code in `src/`, see [LICENSE](LICENSE).
+- **MIT:** the package code and the citation style in `src/`, see [LICENSE](LICENSE).
 - **MIT-0:** the starter files in `template/`. Copy them into your own documents without keeping a notice.
-- **CC BY-SA 3.0:** the citation style `src/laurea-harvard.csl`, as stated in the file ([license text](https://creativecommons.org/licenses/by-sa/3.0/legalcode)).
 
 ### Laurea logos
 
