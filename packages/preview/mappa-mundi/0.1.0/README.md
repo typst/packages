@@ -124,7 +124,7 @@ A custom theme replaces any subset of the default and is passed as
 ```typst
 #map(
   source: read("region.pmtiles", encoding: none),
-  bbox: (...),
+  bbox: (10.662, 53.848, 10.712, 53.880),
   width: 10cm,
   style-toml: read("theme.toml", encoding: none),
 )
