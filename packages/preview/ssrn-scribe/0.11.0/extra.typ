@@ -1,6 +1,6 @@
 #import "@preview/great-theorems:0.1.2": *
 #import "@preview/rich-counters:0.2.2": *
-#import "@preview/cetz:0.5.2"
+#import "@preview/cetz:0.5.3"
 #import "@preview/tablem:0.3.0": tablem
 
 #let _treemap(is-root: false, max-columns: 3, is-child-of-root: false, tree) = {

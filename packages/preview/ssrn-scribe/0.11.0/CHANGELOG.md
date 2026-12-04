@@ -43,6 +43,7 @@
   remove the lime remark fill, add shared-counter `proposition`, `corollary`,
   and `definition` blocks alongside `theorem`, `lemma`, `remark`, and `proof`
   (`∎`) with `1B` vertical spacing.
+- Update the optional CeTZ integration to 0.5.3.
 - Fix the sample working-paper number in `template/refs.bib` so it renders as
   "Working Paper No. 14" instead of a range.
 - Update the starter (`template/main.typ` + `template/refs.bib`), examples,

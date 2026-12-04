@@ -1,4 +1,4 @@
-#import "paper_template.typ": paper, table-note
+#import "@preview/ssrn-scribe:0.11.0": paper, table-note
 #import "extra.typ": *
 
 #show: great-theorems-init

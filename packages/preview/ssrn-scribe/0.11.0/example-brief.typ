@@ -1,4 +1,4 @@
-#import "paper_template.typ": paper
+#import "@preview/ssrn-scribe:0.11.0": paper
 
 #show: paper.with(
   meta: (
