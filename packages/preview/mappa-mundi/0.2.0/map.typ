@@ -588,13 +588,9 @@
     style_toml: if style-toml == none { none } else { str(style-toml) },
     attribution: attribution,
   )
-  // The label font ships as a TTF next to this file and is passed to the
-  // plugin per render — the WASM itself carries no font, so any TTF works.
-  let font = if label-font == none {
-    read("DejaVuSansMono.ttf", encoding: none)
-  } else {
-    label-font
-  }
+  // An empty font tells the plugin to use its built-in default (DejaVu
+  // Sans Mono, embedded in the wasm). Any passed TTF/OTF bytes override it.
+  let font = if label-font == none { bytes(()) } else { label-font }
   // The plugin path resolves against the package, so the .wasm ships with
   // it (typst/mappa.wasm).
   let p = plugin("mappa.wasm")
@@ -670,10 +666,10 @@
 ///   of GeoJSON point markers.
 /// - `label-font`: raw bytes of a TTF/OTF file for the basemap's feature
 ///   labels (street and place names, scale bar, attribution) in `source`
-///   mode — `read("myfont.ttf", encoding: none)`. Defaults to the DejaVu
-///   Sans Mono TTF bundled with this package (the WASM plugin itself
-///   carries no font). Ignored with `file`, whose labels are already baked
-///   into the SVG.
+///   mode — `read("myfont.ttf", encoding: none)`. Defaults to a DejaVu
+///   Sans Mono embedded in the WASM plugin (packages may not ship font
+///   files). Ignored with `file`, whose labels are already baked into the
+///   SVG.
 ///
 /// To add a caption (e.g. the OSM attribution), wrap the map in a `figure`
 /// yourself — the `mappa-mundi render --snippet` output does exactly this:
