@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>millefeuille — Interactive PDF Layers (OCG) Documentation for Typst</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            typst: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth visibility transitions simulating PDF OCG layers */
+    .ocg-content {
+      transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+    .ocg-hidden {
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+    /* Print preview simulation mode */
+    body.print-mode .ocg-print-never {
+      opacity: 0.08 !important;
+      filter: grayscale(100%);
+      text-decoration: line-through;
+    }
+    body.print-mode .ocg-print-always {
+      opacity: 1 !important;
+      display: inline-flex !important;
+    }
+    body.print-mode .ocg-link-screen {
+      color: #0f172a !important;
+      border-color: transparent !important;
+      background-color: transparent !important;
+    }
+    /* Cues matching _gap-dots / _cue-spec in ocg.typ */
+    .gap-cue-dots {
+      border-bottom: 2px dotted #94a3b8;
+    }
+    .gap-cue-dashed {
+      border-bottom: 1.5px dashed #ef4444;
+    }
+    .gap-cue-green {
+      border-bottom: 2px dotted #16a34a;
+    }
+    /* Exact inline alignment for code-gap slots */
+    .code-gap-pre .gap-box {
+      display: inline-grid;
+      vertical-align: baseline;
+      align-items: baseline;
+      justify-items: start;
+      position: relative;
+      padding: 0 0.25rem;
+      margin: 0;
+      font: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+      white-space: nowrap;
+    }
+    .code-gap-pre .gap-box > .gap-cue,
+    .code-gap-pre .gap-box > .gap-answer {
+      grid-area: 1 / 1;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+      white-space: nowrap;
+      text-align: left;
+    }
+    pre::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-teal-600 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 12 12 17 22 12"></polyline>
+            <polyline points="2 17 12 22 22 17"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight text-slate-900">millefeuille</span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">v0.1.0</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Documentation interactive &amp; bac à sable OCG pour Typst (<code class="font-mono">ocg.typ</code>)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-medium" title="Simulate Screen vs Print mode (printocg)">
+          <button type="button" id="btn-mode-screen" onclick="setViewMode('screen')" class="px-2.5 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Screen View</span>
+          </button>
+          <button type="button" id="btn-mode-print" onclick="setViewMode('print')" class="px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print Preview</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleInspectorDrawer()" class="lg:hidden px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+          <span>Layers</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print Mode Banner -->
+  <div id="print-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">Print Preview Active</span>
+        <span>Layers with <code class="font-mono bg-amber-100 px-1 rounded">printocg: "never"</code> are suppressed; <code class="font-mono bg-amber-100 px-1 rounded">printocg: "always"</code> marks appear; <code class="font-mono text-amber-950">ocg-link</code> loses screen highlight.</span>
+      </div>
+      <button type="button" onclick="setViewMode('screen')" class="underline font-medium hover:text-amber-700">Back to Screen View</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- Left / Main Column -->
+      <main class="flex-1 min-w-0 space-y-10">
+
+        <!-- Intro / Quick Jump -->
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">millefeuille — Interactive OCG Playground</h1>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <a href="#sec-gaps" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">01. Gaps &amp; Overlay</a>
+              <a href="#sec-steps" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">02. Steps &amp; Stepper</a>
+              <a href="#sec-global-radio" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">03. Global &amp; Radio</a>
+              <a href="#sec-when" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">04. Conditional</a>
+              <a href="#sec-hover" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">05. Hover</a>
+              <a href="#sec-canvas" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">06. SVG &amp; Hierarchy</a>
+              <a href="#sec-code-scope" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">07. Code &amp; Scope</a>
+              <a href="#sec-links-slides" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">08. Links &amp; Touying</a>
+              <a href="#sec-table" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">09. Sort Table</a>
+              <a href="#sec-switch" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">10. Switch (EN/FR &amp; Lilaq)</a>
+              <a href="#sec-compat" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">11. Reader Support</a>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">ocg.typ</code> marks Typst content with <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">pdf.artifact</code> and special links, which <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">ocg_postprocess.py</code> turns into native PDF Optional Content Groups (OCGs). Every widget below simulates the post-processed PDF interactively and stays synced with the <strong>PDF Layers Panel</strong>.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span class="font-semibold text-slate-900 block mb-1">Named OCGs</span>
+              <span class="text-slate-600">Blocks with the same layer name share one OCG across the PDF.</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span class="font-semibold text-slate-900 block mb-1">Reserved Geometry</span>
+              <span class="text-slate-600">Hidden layers reserve space so surrounding text never shifts unexpectedly.</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span class="font-semibold text-slate-900 block mb-1">Usage States</span>
+              <span class="text-slate-600"><code class="font-mono">printocg</code>, <code class="font-mono">viewocg</code>, <code class="font-mono">exportocg</code>, and <code class="font-mono">parent:</code> hierarchies.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 01: WORKSHEETS & OVERLAYS
+        ===================================================================== -->
+        <section id="sec-gaps" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">01 · Worksheets &amp; Overlays</span>
+              <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">gap</code>, <code class="font-mono">gapinline</code>, <code class="font-mono">correction-flow</code> &amp; <code class="font-mono">correction-ocg(overlay: true)</code></h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setWorksheetAll(false)" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">Hide worksheet</button>
+              <button type="button" onclick="setWorksheetAll(true)" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-teal-600 hover:bg-teal-700 text-white transition">Show worksheet</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#import "@preview/millefeuille:0.1.0": ocgen
+#import ocgen: *
+#let btn(x) = box(inset: 4pt, stroke: 0.5pt, x)
+#let feedback(name, body) = box(width: 12cm, height: 0.6cm, ocg-layer(name, body))
+#set page(foreground: render-correction-overlays())
+
++ $12 + 7 =$ #gap(printocg: "never")[$19$]
++ Derivative of $x^2$: #gapinline(c: green, color: blue)[$2x$].
++ Triangle angles sum to #gapinline(
+    c: blue,
+    stroke: (paint: red, thickness: 1pt, dash: "dashed")
+  )[$180°$, provided we work in a Euclidean plane].
++ Solve $3x - 5 = 2x + 4$.
+  #correction-flow[
+    *Solution.* $3x - 2x = 4 + 5$, so $x = 9$.
+  ]
++ Overlay correction (covers following text):
+  #correction-ocg(overlay: true)[
+    *Overlay Solution.* Covers the text below without shifting layout.
+  ]
+  _Subsequent paragraph in normal flow._</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-4">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview (Click any cue or zone)</div>
+              <div class="p-5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-3.5 text-sm leading-relaxed text-slate-800">
+                <!-- 1. gap -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-semibold text-slate-500">1.</span>
+                  <span class="font-serif italic">12 + 7 =</span>
+                  <button type="button" onclick="toggleLayer('gap-1')" class="inline-flex items-center justify-center min-w-[3.2rem] px-2 py-0.5 rounded hover:bg-teal-50/80 transition cursor-pointer relative" title="Toggle gap-1">
+                    <span id="cue-gap-1" class="absolute inset-x-1 bottom-1 gap-cue-dots"></span>
+                    <span id="layer-gap-1" class="ocg-content ocg-hidden ocg-print-never font-serif font-semibold text-slate-900">19</span>
+                  </button>
+                  <span class="text-[11px] font-mono text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">printocg: "never"</span>
+                </div>
+
+                <!-- 2. gapinline green/blue -->
+                <div>
+                  <span class="font-semibold text-slate-500 mr-1.5">2.</span>
+                  Derivative of <span class="font-serif italic">x²</span>:
+                  <button type="button" onclick="toggleLayer('gap-2')" class="inline-flex items-center px-1.5 py-0.5 rounded hover:bg-green-50/80 transition cursor-pointer relative align-baseline" title="Toggle gap-2">
+                    <span id="cue-gap-2" class="absolute inset-x-0.5 bottom-0.5 gap-cue-green pointer-events-none"></span>
+                    <span id="layer-gap-2" class="ocg-content ocg-hidden font-serif font-semibold text-blue-600">2x</span>
+                  </button>.
+                </div>
+
+                <!-- 3. gapinline dashed red stroke with blue text -->
+                <div>
+                  <span class="font-semibold text-slate-500 mr-1.5">3.</span>
+                  Triangle angles sum to
+                  <button type="button" onclick="toggleLayer('gap-3')" class="inline px-1.5 py-0.5 rounded hover:bg-red-50/70 transition cursor-pointer relative text-left" title="Toggle gap-3">
+                    <span id="cue-gap-3" class="absolute inset-x-0.5 bottom-0.5 gap-cue-dashed pointer-events-none"></span>
+                    <span id="layer-gap-3" class="ocg-content ocg-hidden font-medium text-blue-600">180°, provided we work in a Euclidean plane</span>
+                  </button>.
+                </div>
+
+                <!-- 4. correction-flow -->
+                <div>
+                  <div>
+                    <span class="font-semibold text-slate-500 mr-1.5">4.</span>
+                    Solve <span class="font-serif italic">3x − 5 = 2x + 4</span>.
+                  </div>
+                  <div onclick="toggleLayer('correction-1')" class="mt-1.5 p-3 rounded-lg border border-dashed border-slate-300 hover:border-teal-400 hover:bg-teal-50/30 transition cursor-pointer relative" title="Toggle correction-1">
+                    <div id="cue-correction-1" class="text-xs text-slate-400 italic">Click to toggle breakable correction block...</div>
+                    <div id="layer-correction-1" class="ocg-content ocg-hidden text-slate-800 -mt-4">
+                      <strong class="font-semibold text-teal-800">Solution.</strong> <span class="font-serif italic">3x − 2x = 4 + 5</span>, so <span class="font-serif italic">x = 9</span>.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5. correction-ocg(overlay: true) -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <div>
+                      <span class="font-semibold text-slate-500 mr-1.5">5.</span>
+                      <span class="font-medium text-slate-900">Overlay mode (<code class="font-mono text-xs">correction-ocg(overlay: true)</code>):</span>
+                    </div>
+                    <button type="button" onclick="toggleLayer('correction-overlay')" class="px-2 py-0.5 text-[11px] font-mono rounded border border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 transition">
+                      Toggle overlay
+                    </button>
+                  </div>
+                  <div onclick="toggleLayer('correction-overlay')" class="relative rounded-lg border border-dashed border-slate-300 bg-white p-3 cursor-pointer hover:border-teal-400 transition select-none" title="Click to toggle overlay correction">
+                    <div class="text-xs text-slate-500 space-y-1">
+                      <p class="font-semibold text-slate-700">Following exercise text in document flow:</p>
+                      <p>Compute <span class="font-serif italic">∫₀¹ x² dx</span>. When <code class="font-mono">overlay: true</code> is active, the correction layer sits on top without moving this text.</p>
+                    </div>
+                    <div id="layer-correction-overlay" class="ocg-content ocg-hidden absolute inset-0 rounded-lg bg-teal-50/95 border-2 border-teal-600 p-3 shadow-md flex flex-col justify-center">
+                      <div class="text-xs font-semibold text-teal-900">Overlay Correction (foreground):</div>
+                      <div class="text-xs text-slate-800">
+                        <span class="font-serif italic">∫₀¹ x² dx = [x³/3]₀¹ = 1/3</span>.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 02: STEP-BY-STEP & SEQUENTIAL NAVIGATION
+        ===================================================================== -->
+        <section id="sec-steps" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">02 · Step-by-Step &amp; Sequential Navigation</span>
+              <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">ocg-steps</code>, <code class="font-mono">ocg-stepper</code>, <code class="font-mono">ocg-step-zone</code> &amp; <code class="font-mono">ocg-goto</code></h2>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-white px-2.5 py-1.5 rounded-md border border-slate-300">
+                <input id="steps-loop-toggle" type="checkbox" checked class="rounded text-teal-600 focus:ring-teal-500">
+                <span class="font-mono">loop: true</span>
+              </label>
+              <span id="step-indicator-badge" class="px-2.5 py-1.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 font-mono font-semibold">
+                Step 1 / 4
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#let btn(x) = box(inset: 4pt, stroke: 0.5pt, x)
+
+#ocg-steps("sol", 4, start: 1)
+#ocg-uncover("sol", 1)[*Problem.* Factor $x^2 - 5x + 6$.]
+#ocg-uncover("sol", 2)[Sum $-5$, product $6$.]
+#ocg-only("sol", "2-3")[_Tip on steps 2–3!_]
+#ocg-uncover("sol", 3)[They are $-2$ and $-3$.]
+#ocg-uncover("sol", 4)[$(x - 2)(x - 3)$.]
+#ocg-steps-nav("sol", prev: true, loop: true)
+
+#let layers = ("s-a", "s-b", "s-c")
+#ocg-layer("s-a")[① Draw the triangle.]
+#ocg-layer("s-b")[② Draw the altitude.]
+#ocg-layer("s-c")[③ Mark the right angle.]
+#ocg-stepper(layers, prev: true)
+#ocg-step-zone(layers, btn[+1 Step])
+#ocg-goto(layers, 2, btn[First 2])</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-5">
+              <div class="space-y-3">
+                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Numbered Steps (<code class="font-mono">ocg-steps</code> / <code class="font-mono">ocg-uncover</code> / <code class="font-mono">ocg-only</code>)</div>
+                <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/40 space-y-2 text-sm">
+                  <div id="step-line-1" class="ocg-content">
+                    <strong class="font-semibold text-slate-900">Problem.</strong> Factor <span class="font-serif italic">x² − 5x + 6</span>.
+                  </div>
+                  <div id="step-line-2" class="ocg-content ocg-hidden">
+                    We look for two numbers with sum <span class="font-serif italic">−5</span> and product <span class="font-serif italic">6</span>.
+                  </div>
+                  <div id="step-only-23" class="ocg-content ocg-hidden px-3 py-1.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs">
+                    <strong><code class="font-mono">ocg-only("sol", "2-3")</code>:</strong> Both roots have the same sign because their product is positive.
+                  </div>
+                  <div id="step-line-3" class="ocg-content ocg-hidden">
+                    They are <span class="font-serif italic">−2</span> and <span class="font-serif italic">−3</span>.
+                  </div>
+                  <div id="step-line-4" class="ocg-content ocg-hidden font-medium text-teal-900">
+                    Hence <span class="font-serif italic">x² − 5x + 6 = (x − 2)(x − 3)</span>.
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="stepNav('prev')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">◀ Previous</button>
+                    <button type="button" onclick="stepNav('next')" class="px-3 py-1.5 text-xs font-medium rounded-md bg-teal-600 hover:bg-teal-700 text-white transition">Next step ▶</button>
+                    <button type="button" onclick="setStep(1)" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition">↺ Reset</button>
+                  </div>
+                  <div class="flex items-center gap-1 text-xs">
+                    <span class="text-slate-400 mr-1 font-mono">goto:</span>
+                    <button type="button" onclick="setStep(1)" data-step-btn="1" class="step-goto-btn w-7 h-7 rounded border border-teal-600 bg-teal-600 text-white font-mono font-semibold">1</button>
+                    <button type="button" onclick="setStep(2)" data-step-btn="2" class="step-goto-btn w-7 h-7 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-mono">2</button>
+                    <button type="button" onclick="setStep(3)" data-step-btn="3" class="step-goto-btn w-7 h-7 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-mono">3</button>
+                    <button type="button" onclick="setStep(4)" data-step-btn="4" class="step-goto-btn w-7 h-7 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-mono">4</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Named Stepper (<code class="font-mono">ocg-stepper</code>, <code class="font-mono">ocg-step-zone</code>, <code class="font-mono">ocg-goto</code>)</span>
+                  <span id="named-stepper-count" class="text-xs font-mono text-slate-500">0 / 3 active</span>
+                </div>
+                <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-1.5 text-sm">
+                  <div id="layer-s-a" class="ocg-content ocg-hidden font-medium text-slate-800">① Draw the triangle.</div>
+                  <div id="layer-s-b" class="ocg-content ocg-hidden font-medium text-slate-800">② Draw the altitude.</div>
+                  <div id="layer-s-c" class="ocg-content ocg-hidden font-medium text-slate-800">③ Mark the right angle.</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <button type="button" onclick="namedStepperGoto(0)" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium transition">↺ Reset</button>
+                  <button type="button" onclick="namedStepperMove(-1)" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium transition">◀ Prev</button>
+                  <button type="button" onclick="namedStepperMove(1)" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-900 text-white font-medium transition">Next ▶</button>
+                  <button type="button" onclick="namedStepperMove(1)" class="px-2.5 py-1.5 rounded-md border border-dashed border-teal-400 bg-teal-50/60 hover:bg-teal-100/70 text-teal-900 font-medium transition">ocg-step-zone (+1)</button>
+                  <button type="button" onclick="namedStepperGoto(2)" class="px-2.5 py-1.5 rounded-md border border-indigo-300 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 font-medium transition">ocg-goto(2)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 03: GLOBAL CONTROLS & RADIO GROUPS
+        ===================================================================== -->
+        <section id="sec-global-radio" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">03 · Global Controls &amp; Radio Groups</span>
+              <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">ocg-zone-all</code> &amp; <code class="font-mono">ocg-cycle</code> / <code class="font-mono">ocg-radio</code></h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setWorksheetAll(false)" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">Hide all</button>
+              <button type="button" onclick="setWorksheetAll(true)" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">Show all</button>
+              <button type="button" onclick="invertWorksheetAll()" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-teal-600 hover:bg-teal-700 text-white transition">Invert (toggle)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#let btn(x) = box(inset: 4pt, stroke: 0.5pt, radius: 2pt, x)
+#let feedback(name, body) = box(width: 12cm, height: 0.6cm, ocg-layer(name, body))
+
+#ocg-zone-all(mode: "off", btn[Hide all])
+#ocg-zone-all(mode: "on", btn[Show all])
+#ocg-zone-all(mode: "toggle", btn[Invert])
+
+*Which of these numbers is prime?*
+
+#ocg-cycle("q1", "q1-a", btn[A. 21])
+#ocg-cycle("q1", "q1-b", btn[B. 27])
+#ocg-cycle("q1", "q1-c", btn[C. 29])
+#ocg-cycle("q1", "q1-d", btn[D. 33])
+
+#feedback("q1-a", text(red)[No: $21 = 3 times 7$.])
+#feedback("q1-b", text(red)[No: $27 = 3^3$.])
+#feedback("q1-c", text(green)[Yes! 29 is prime.])
+#feedback("q1-d", text(red)[No: $33 = 3 times 11$.])</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-4">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview</div>
+              <div class="p-5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-4">
+                <p class="text-sm font-semibold text-slate-900">Which of these numbers is prime?</p>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="selectRadio('q1', 'q1-a')" data-radio-grp="q1" data-radio-target="q1-a" class="radio-btn px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:border-teal-500 text-slate-700 transition">A. 21</button>
+                  <button type="button" onclick="selectRadio('q1', 'q1-b')" data-radio-grp="q1" data-radio-target="q1-b" class="radio-btn px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:border-teal-500 text-slate-700 transition">B. 27</button>
+                  <button type="button" onclick="selectRadio('q1', 'q1-c')" data-radio-grp="q1" data-radio-target="q1-c" class="radio-btn px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:border-teal-500 text-slate-700 transition">C. 29</button>
+                  <button type="button" onclick="selectRadio('q1', 'q1-d')" data-radio-grp="q1" data-radio-target="q1-d" class="radio-btn px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:border-teal-500 text-slate-700 transition">D. 33</button>
+                </div>
+
+                <div class="relative h-12 rounded-lg border border-slate-200 bg-white px-4 flex items-center text-sm">
+                  <span id="q1-placeholder" class="text-xs text-slate-400 italic">Click A, B, C, or D — selecting one activates its layer and hides the other options in group q1.</span>
+                  <div id="layer-q1-a" class="ocg-content ocg-hidden absolute inset-0 px-4 flex items-center text-red-600 font-medium">No: <span class="font-serif italic ml-1">21 = 3 × 7</span>.</div>
+                  <div id="layer-q1-b" class="ocg-content ocg-hidden absolute inset-0 px-4 flex items-center text-red-600 font-medium">No: <span class="font-serif italic ml-1">27 = 3³</span>.</div>
+                  <div id="layer-q1-c" class="ocg-content ocg-hidden absolute inset-0 px-4 flex items-center text-emerald-700 font-semibold bg-emerald-50/60 rounded-lg">Yes! 29 is prime.</div>
+                  <div id="layer-q1-d" class="ocg-content ocg-hidden absolute inset-0 px-4 flex items-center text-red-600 font-medium">No: <span class="font-serif italic ml-1">33 = 3 × 11</span>.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 04: CONDITIONAL CONTENT
+        ===================================================================== -->
+        <section id="sec-when" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">04 · Conditional Content (/VE)</span>
+            <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">ocg-when</code>, <code class="font-mono">ocg-all</code>, <code class="font-mono">ocg-any</code> &amp; <code class="font-mono">ocg-not</code></h2>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#let btn(x) = box(inset: 4pt, stroke: 0.5pt, radius: 2pt, x)
+
+#ocg-layer("A", text(red)[A is shown])
+#ocg-layer("B", text(blue)[B is shown])
+#ocg-zone("A", btn[A]) #ocg-zone("B", btn[B])
+
+#ocg-when(ocg-all("A", ocg-not("B")))[visible if A and not B]
+#ocg-when(ocg-any("A", "B"))[visible if A or B]
+#ocg-when(ocg-not(ocg-any("A", "B")))[visible if neither]</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-4">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview</div>
+              <div class="p-5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-4">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" onclick="toggleLayer('cond-A')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-red-300 bg-white hover:bg-red-50 text-red-700 transition">Toggle A</button>
+                  <button type="button" onclick="toggleLayer('cond-B')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-blue-300 bg-white hover:bg-blue-50 text-blue-700 transition">Toggle B</button>
+                  <div class="flex items-center gap-2 ml-auto text-xs font-mono">
+                    <span class="px-2 py-1 rounded bg-white border border-slate-200">A: <strong id="badge-cond-A" class="text-slate-400">OFF</strong></span>
+                    <span class="px-2 py-1 rounded bg-white border border-slate-200">B: <strong id="badge-cond-B" class="text-slate-400">OFF</strong></span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div class="p-2.5 rounded border border-slate-200 bg-white">
+                    <span class="text-slate-400 block mb-0.5 font-mono">ocg-layer("A")</span>
+                    <span id="layer-cond-A" class="ocg-content ocg-hidden font-semibold text-red-600">A is shown</span>
+                  </div>
+                  <div class="p-2.5 rounded border border-slate-200 bg-white">
+                    <span class="text-slate-400 block mb-0.5 font-mono">ocg-layer("B")</span>
+                    <span id="layer-cond-B" class="ocg-content ocg-hidden font-semibold text-blue-600">B is shown</span>
+                  </div>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                  <div class="p-2.5 rounded-lg border border-slate-200 bg-white flex items-center justify-between">
+                    <code class="font-mono text-slate-600">ocg-all("A", ocg-not("B"))</code>
+                    <span id="when-expr-1" class="ocg-content ocg-hidden px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-semibold border border-teal-200">visible if A and not B</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg border border-slate-200 bg-white flex items-center justify-between">
+                    <code class="font-mono text-slate-600">ocg-any("A", "B")</code>
+                    <span id="when-expr-2" class="ocg-content ocg-hidden px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-semibold border border-teal-200">visible if A or B</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg border border-slate-200 bg-white flex items-center justify-between">
+                    <code class="font-mono text-slate-600">ocg-not(ocg-any("A", "B"))</code>
+                    <span id="when-expr-3" class="ocg-content px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-semibold border border-teal-200">visible if neither</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 05: HOVER (ocg-hover, hover-word, hover-phrase)
+        ===================================================================== -->
+        <section id="sec-hover" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">05 · Hover Enter / Exit Actions</span>
+            <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">ocg-hover</code>, <code class="font-mono">hover-word</code> &amp; <code class="font-mono">hover-phrase</code></h2>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#let btn(x) = box(inset: 4pt, stroke: 0.5pt, radius: 2pt, x)
+
+// hover-word is built into ocg.typ
+#hover-word[This] #hover-word[text] #hover-word[is] #hover-word[not] #hover-word[visible.]
+
+// hover-phrase with mode: "hide" hides each word while hovered
+#hover-phrase(mode: "hide")[Hover over each word to hide it.]</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-5">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview (Move mouse over words; click also supported for touch/browsers)</div>
+
+              <div class="p-5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-4">
+                <!-- A. hover-phrase mode: "show" -->
+                <div class="space-y-1.5">
+                  <div class="text-xs font-mono text-slate-500">A. Word-by-word reveal (<code class="font-mono">mode: "show"</code>) — "This text is not visible."</div>
+                  <div id="hover-show-words" class="p-3 rounded-lg bg-white border border-slate-200 text-base font-medium flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- B. hover-phrase mode: "hide" -->
+                <div class="space-y-1.5">
+                  <div class="text-xs font-mono text-slate-500">B. Word-by-word hide on hover (<code class="font-mono">hover-phrase(mode: "hide")</code>)</div>
+                  <div id="hover-hide-words" class="p-3 rounded-lg bg-white border border-slate-200 text-base font-medium flex flex-wrap gap-2"></div>
+                </div>
+
+                <p class="text-[11px] text-slate-400">
+                  Note: PDF mouse-enter/exit actions work in Acrobat Reader and Foxit; in browsers/touch we also support toggle on click.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 06: VECTOR GRAPHICS & LAYER HIERARCHY
+        ===================================================================== -->
+        <section id="sec-canvas" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">06 · Vector Graphics &amp; Layer Hierarchy</span>
+            <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">ocg-canvas</code> / <code class="font-mono">ocg-group</code> &amp; <code class="font-mono">parent:</code> Hierarchy</h2>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#let btn(x) = box(inset: 4pt, stroke: 0.5pt, radius: 2pt, x)
+
+#ocg-canvas(cetz, length: 0.8cm, on: ("altitude",), {
+  import cetz.draw: *
+  line((0, 0), (5, 0), (1.5, 3), close: true, stroke: 1.2pt)
+  ocg-group("altitude", line((1.5, 0), (1.5, 3), stroke: blue))
+  ocg-group("median", line((2.5, 0), (1.5, 3), stroke: red))
+  ocg-group("bisector", line((2.5, -0.3), (2.5, 3), stroke: green))
+})
+#ocg-cycle("lines", "altitude", btn[Altitude])
+#ocg-cycle("lines", "median", btn[Median])
+#ocg-cycle("lines", "bisector", btn[Bisector])
+
+// Child layers via parent:
+#ocg-layer("frame", on: true, rect(width: 7cm, height: 2cm))
+#ocg-layer("details", parent: "frame", on: true, circle(radius: 0.5cm))
+#ocg-layer("caption", parent: "details", on: true)[A detail]</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-5">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview</div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- CeTZ Triangle SVG -->
+                <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/40 space-y-3">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="selectRadio('lines', 'altitude')" data-radio-grp="lines" data-radio-target="altitude" class="radio-btn px-2.5 py-1 text-xs font-medium rounded border border-blue-600 bg-blue-600 text-white transition">Altitude</button>
+                    <button type="button" onclick="selectRadio('lines', 'median')" data-radio-grp="lines" data-radio-target="median" class="radio-btn px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white text-slate-700 hover:border-red-400 transition">Median</button>
+                    <button type="button" onclick="selectRadio('lines', 'bisector')" data-radio-grp="lines" data-radio-target="bisector" class="radio-btn px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white text-slate-700 hover:border-emerald-400 transition">Bisector</button>
+                  </div>
+                  <svg viewBox="0 0 240 140" class="w-full h-36 bg-white rounded border border-slate-200">
+                    <!-- Base triangle (always visible) -->
+                    <polygon points="30,115 210,115 85,25" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                    <!-- altitude + right-angle square marking -->
+                    <g id="layer-altitude" class="ocg-content">
+                      <line x1="85" y1="115" x2="85" y2="25" stroke="#2563eb" stroke-width="2.2" />
+                      <polyline points="85,105 95,105 95,115" fill="none" stroke="#2563eb" stroke-width="1.6" />
+                    </g>
+                    <!-- median + equal-segment tick marks on base (midpoint = 120, 115) -->
+                    <g id="layer-median" class="ocg-content ocg-hidden">
+                      <line x1="120" y1="115" x2="85" y2="25" stroke="#dc2626" stroke-width="2.2" />
+                      <!-- Left half tick (midpoint of 30..120 = 75) -->
+                      <line x1="72" y1="111" x2="78" y2="119" stroke="#dc2626" stroke-width="1.8" />
+                      <!-- Right half tick (midpoint of 120..210 = 165) -->
+                      <line x1="162" y1="111" x2="168" y2="119" stroke="#dc2626" stroke-width="1.8" />
+                    </g>
+                    <!-- bisector + equal angle arcs & ticks at top vertex (85, 25) -->
+                    <g id="layer-bisector" class="ocg-content ocg-hidden">
+                      <line x1="112" y1="115" x2="85" y2="25" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 3" />
+                      <!-- Left half-angle arc & tick -->
+                      <path d="M 73 45 A 23 23 0 0 0 91.5 47" fill="none" stroke="#16a34a" stroke-width="1.6" />
+                      <line x1="79" y1="43" x2="82" y2="50" stroke="#16a34a" stroke-width="1.6" />
+                      <!-- Right half-angle arc & tick -->
+                      <path d="M 91.5 47 A 23 23 0 0 0 104 39" fill="none" stroke="#16a34a" stroke-width="1.6" />
+                      <line x1="96" y1="40" x2="100" y2="46" stroke="#16a34a" stroke-width="1.6" />
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- parent: hierarchy -->
+                <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/40 space-y-3">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="toggleLayer('frame')" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 transition">Toggle frame</button>
+                    <button type="button" onclick="toggleLayer('details')" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 transition">Toggle details</button>
+                    <button type="button" onclick="toggleLayer('caption')" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 transition">Toggle caption</button>
+                  </div>
+
+                  <div class="relative h-36 bg-white rounded border border-slate-200 p-3">
+                    <div id="layer-frame" class="ocg-content w-full h-full rounded border-2 border-slate-800 bg-slate-50/60 p-3 flex items-center gap-3">
+                      <div id="layer-details" class="ocg-content w-12 h-12 rounded-full bg-cyan-200 border-2 border-cyan-600 shrink-0 flex items-center justify-center text-[10px] font-mono font-bold text-cyan-950">
+                        det
+                      </div>
+                      <div id="layer-caption" class="ocg-content text-xs font-medium text-slate-800">
+                        A detail (visible only when <code class="font-mono">frame</code>, <code class="font-mono">details</code> &amp; <code class="font-mono">caption</code> are ON)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-600 leading-relaxed">
+                <strong>Note on <code class="font-mono">ocg-fletcher</code> and <code class="font-mono">ocg-passes</code>:</strong> They use the exact same multi-pass hiding principle as <code class="font-mono">ocg-canvas</code> — hiding non-target elements while preserving layout bounds (<code class="font-mono">fletcher.hide(..., bounds: true)</code> or custom <code class="font-mono">render(target)</code> in <code class="font-mono">ocg-passes</code>) and supporting <code class="font-mono">parents: (child: "parent")</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 07: CODE GAPS & SCOPES
+        ===================================================================== -->
+        <section id="sec-code-scope" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">07 · Code Blocks &amp; Namespaces</span>
+            <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">code-gap</code> / <code class="font-mono">code-gaps</code> &amp; <code class="font-mono">ocg-scope</code></h2>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#let btn(x) = box(inset: 4pt, stroke: 0.5pt, radius: 2pt, x)
+
+#code-gap(```python
+def square(x):
+    return @@x * x@@
+
+for n in range(@@1, 6@@):
+    print(n, square(n))
+```)
+
+#ocg-scope("ex1")[
+  Ex 1: #ocg-layer("sol")[Solution 1]
+  #ocg-zone("sol", btn[Toggle sol@ex1])
+]
+#ocg-scope("ex2")[
+  Ex 2: #ocg-layer("sol")[Solution 2]
+  #ocg-zone("sol", btn[Toggle sol@ex2])
+]</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-5">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview</div>
+
+              <!-- code-gap demo -->
+              <div class="code-gap-pre p-4 rounded-lg border border-slate-200 bg-slate-900 text-slate-100 font-mono text-xs leading-loose overflow-x-auto">
+                <div class="whitespace-nowrap"><span class="text-sky-400">def</span> <span class="text-amber-300">square</span>(x):</div>
+                <div class="pl-4 whitespace-nowrap"><span class="text-sky-400">return</span> <button type="button" onclick="toggleLayer('cg-1')" class="gap-box rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 cursor-pointer" title="Toggle @@x * x@@"><span id="cue-cg-1" class="gap-cue text-teal-300">•••••</span><span id="layer-cg-1" class="gap-answer ocg-content ocg-hidden text-emerald-300 font-semibold">x * x</span></button></div>
+                <div class="pt-1 whitespace-nowrap"><span class="text-sky-400">for</span> n <span class="text-sky-400">in</span> <span class="text-amber-300">range</span>(<button type="button" onclick="toggleLayer('cg-2')" class="gap-box rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 cursor-pointer" title="Toggle @@1, 6@@"><span id="cue-cg-2" class="gap-cue text-teal-300">••••</span><span id="layer-cg-2" class="gap-answer ocg-content ocg-hidden text-emerald-300 font-semibold">1, 6</span></button>):</div>
+                <div class="pl-4 whitespace-nowrap"><span class="text-amber-300">print</span>(n, square(n))</div>
+              </div>
+
+              <!-- ocg-scope demo -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-900">Exercise 1</span>
+                    <code class="font-mono text-[11px] text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">sol@ex1</code>
+                  </div>
+                  <button type="button" onclick="toggleLayer('sol@ex1')" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 font-medium">Toggle sol@ex1</button>
+                  <div id="layer-sol@ex1" class="ocg-content ocg-hidden text-emerald-700 font-semibold pt-1">Solution 1 (scoped to ex1)</div>
+                </div>
+
+                <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-900">Exercise 2</span>
+                    <code class="font-mono text-[11px] text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">sol@ex2</code>
+                  </div>
+                  <button type="button" onclick="toggleLayer('sol@ex2')" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 font-medium">Toggle sol@ex2</button>
+                  <div id="layer-sol@ex2" class="ocg-content ocg-hidden text-emerald-700 font-semibold pt-1">Solution 2 (scoped to ex2)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 08: SCREEN/PRINT LINKS & TOUYING
+        ===================================================================== -->
+        <section id="sec-links-slides" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">08 · Screen/Print Links &amp; Slides</span>
+            <h2 class="text-lg font-bold text-slate-900"><code class="font-mono">ocg-link</code> / <code class="font-mono">ocg-colorlinks</code> &amp; <code class="font-mono">ocg-hide-aware</code> (Touying)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>// Screen-only link highlight
+#show: ocg-colorlinks.with(
+  color: blue, stroke: 0.6pt + blue, radius: 2pt,
+  url-color: red, url-stroke: 0.6pt + red,
+)
+See #link("https://typst.app")[Typst docs].
+
+// Touying slides: place before theme show rule
+#show: ocg-hide-aware
+#show: simple-theme.with(aspect-ratio: "16-9")
+== Exercise
+$12 + 7 =$ #gap[$19$] \
+#pause
+$5 times 6 =$ #gap[$30$]</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-4">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview</div>
+              <div class="p-5 rounded-lg border border-slate-200 bg-slate-50/40 space-y-4 text-sm">
+                <div class="p-3.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                  <div class="text-xs font-mono text-slate-400">ocg-link / ocg-colorlinks (toggle Print Preview above to inspect)</div>
+                  <p class="text-slate-800">
+                    Visit <a href="#sec-links-slides" class="ocg-link-screen inline-block px-1.5 py-0.5 rounded border border-red-400 bg-red-50/60 text-red-600 font-medium">https://typst.app</a> and jump to <a href="#sec-table" class="ocg-link-screen inline-block px-1.5 py-0.5 rounded border border-blue-400 bg-blue-50/60 text-blue-600 font-medium">the sortable table</a>.
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-lg bg-white border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono text-slate-400">ocg-hide-aware (Touying subslides)</span>
+                    <button type="button" onclick="toggleTouyingPause()" class="px-2.5 py-1 text-xs font-medium rounded border border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 transition">
+                      Toggle #pause subslide
+                    </button>
+                  </div>
+                  <div class="text-slate-800">
+                    <span class="font-serif italic">12 + 7 =</span> <strong class="text-teal-700">19</strong>
+                  </div>
+                  <div id="touying-after-pause" class="ocg-content ocg-hidden text-slate-800">
+                    <span class="font-serif italic">5 × 6 =</span> <strong class="text-teal-700">30</strong> <span class="text-xs text-slate-400">(hidden content skipped cleanly by <code class="font-mono">ocg-hide-aware</code>)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 09: SORTABLE TABLE
+        ===================================================================== -->
+        <section id="sec-table" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">09 · Interactive OCG Table</span>
+              <h2 class="text-lg font-bold text-slate-900">Sortable Table (<code class="font-mono">▲</code> / <code class="font-mono">▼</code> per column &amp; order)</h2>
+            </div>
+            <span id="sort-status-badge" class="text-xs font-mono px-2.5 py-1 rounded bg-teal-50 text-teal-800 border border-teal-200">
+              Sorted by Col 0 (ASC)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>#ocg-sort-table(
+  ([Function], [Category], [Layers]),
+  (
+    ("gap", "Inline", "1"),
+    ("ocg-steps", "Sequence", "N"),
+    ("ocg-canvas", "Vector", "K"),
+  ),
+  toggle-order: true,
+)</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white">
+              <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                      <th class="px-4 py-2.5 font-semibold text-slate-900">
+                        Function
+                        <button type="button" onclick="sortDemoTable(0, 'asc')" class="ml-1.5 font-mono text-xs align-middle" data-sort="0-asc">▲</button>
+                        <button type="button" onclick="sortDemoTable(0, 'desc')" class="font-mono text-xs align-middle" data-sort="0-desc">▼</button>
+                      </th>
+                      <th class="px-4 py-2.5 font-semibold text-slate-900">
+                        Category
+                        <button type="button" onclick="sortDemoTable(1, 'asc')" class="ml-1.5 font-mono text-xs align-middle" data-sort="1-asc">▲</button>
+                        <button type="button" onclick="sortDemoTable(1, 'desc')" class="font-mono text-xs align-middle" data-sort="1-desc">▼</button>
+                      </th>
+                      <th class="px-4 py-2.5 font-semibold text-slate-900">
+                        Layers
+                        <button type="button" onclick="sortDemoTable(2, 'asc')" class="ml-1.5 font-mono text-xs align-middle" data-sort="2-asc">▲</button>
+                        <button type="button" onclick="sortDemoTable(2, 'desc')" class="font-mono text-xs align-middle" data-sort="2-desc">▼</button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="ocg-sort-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 10: CYCLING SWITCH (ocg-switch: EN/FR & LILAQ)
+        ===================================================================== -->
+        <section id="sec-switch" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">10 · Cycling Switch (<code class="font-mono">ocg-switch</code>)</span>
+            <h2 class="text-lg font-bold text-slate-900">Bilingual Switch (EN / FR) &amp; External Package (<code class="font-mono">lilaq</code>, asymptote <span class="font-serif italic">x = 0</span>)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-200">
+            <div class="xl:col-span-5 bg-slate-900 text-slate-100 p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Typst Source</span>
+                <button type="button" onclick="copySnippet(this)" class="text-[11px] font-mono text-teal-400 hover:text-teal-300">Copy</button>
+              </div>
+              <pre class="text-xs font-mono leading-relaxed overflow-x-auto text-slate-200"><code>// 1. Bilingual EN / FR switch
+#ocg-switch(
+  [English: Click to switch to French.],
+  [Français : Cliquez pour passer à l'anglais.],
+)
+
+// 2. Unwrapped external package (lilaq plot)
+#import "@preview/lilaq:0.2.0" as lq
+#ocg-switch(
+  lq.diagram(lq.plot(xs, ys-curve)),
+  lq.diagram(lq.plot(xs, ys-curve), lq.vlines(0)),
+)
+// Vertical asymptote at x = 0</code></pre>
+            </div>
+
+            <div class="xl:col-span-7 p-6 bg-white space-y-5">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Interactive Preview (Click either switch box to cycle)</div>
+
+              <!-- 1. Bilingual EN / FR -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-mono text-slate-500">
+                  <span>1. Bilingual EN / FR (<code class="font-mono">ocg-switch</code>)</span>
+                  <span id="switch-lang-badge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">Active: EN</span>
+                </div>
+                <div onclick="cycleLangSwitch()" class="relative h-14 rounded-lg border border-slate-300 hover:border-teal-500 bg-white px-4 flex items-center cursor-pointer transition select-none" title="Click to toggle EN / FR">
+                  <div id="switch-en" class="ocg-content text-sm font-medium text-slate-900">
+                    English: Click to switch to French.
+                  </div>
+                  <div id="switch-fr" class="ocg-content ocg-hidden absolute inset-0 px-4 flex items-center text-sm font-medium text-teal-900 bg-teal-50/40 rounded-lg">
+                    Français : Cliquez pour passer à l'anglais.
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. External package lilaq (asymptote x = 0) -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-mono text-slate-500">
+                  <span>2. External package (<code class="font-mono">lilaq</code> plot, vertical asymptote <span class="font-serif italic">x = 0</span>)</span>
+                  <span id="switch-lilaq-badge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">State 1: Curve only</span>
+                </div>
+                <div onclick="cycleLilaqSwitch()" class="rounded-lg border border-slate-300 hover:border-teal-500 bg-white p-3 cursor-pointer transition select-none" title="Click to toggle lilaq asymptote x = 0">
+                  <svg viewBox="0 0 280 120" class="w-full h-32 bg-slate-50/60 rounded border border-slate-200">
+                    <!-- Axes -->
+                    <line x1="20" y1="60" x2="260" y2="60" stroke="#94a3b8" stroke-width="1.2" />
+                    <line x1="140" y1="10" x2="140" y2="110" stroke="#94a3b8" stroke-width="1.2" />
+                    <text x="248" y="54" font-size="10" fill="#475569" font-family="monospace">x</text>
+                    <text x="146" y="18" font-size="10" fill="#475569" font-family="monospace">y</text>
+                    <!-- Hyperbola y = 1/x branches -->
+                    <path d="M 35 104 Q 105 72 132 14" fill="none" stroke="#0d9488" stroke-width="2" />
+                    <path d="M 148 106 Q 175 48 245 16" fill="none" stroke="#0d9488" stroke-width="2" />
+                    <!-- State 2 layer: vertical asymptote x = 0 -->
+                    <g id="layer-lilaq-asymp" class="ocg-content ocg-hidden">
+                      <line x1="140" y1="10" x2="140" y2="110" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" />
+                      <text x="146" y="102" font-size="10" font-weight="bold" fill="#dc2626" font-family="monospace">x = 0</text>
+                    </g>
+                  </svg>
+                  <p class="mt-2 text-xs text-slate-600">
+                    Click to cycle <code class="font-mono">lilaq</code> diagram: curve alone ↔ vertical asymptote at <span class="font-serif italic font-semibold">x = 0</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 11: PDF READER SUPPORT & EXPORT MODES
+        ===================================================================== -->
+        <section id="sec-compat" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600">11 · Compatibility &amp; Distribution</span>
+            <h2 class="text-lg font-bold text-slate-900">PDF Reader Support &amp; Post-Processing Modes</h2>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-900">
+                  <tr>
+                    <th class="px-4 py-2.5 font-semibold">Feature</th>
+                    <th class="px-4 py-2.5 font-semibold">Acrobat Reader</th>
+                    <th class="px-4 py-2.5 font-semibold">Foxit</th>
+                    <th class="px-4 py-2.5 font-semibold">Firefox</th>
+                    <th class="px-4 py-2.5 font-semibold">Chrome, Edge, Sumatra</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-900">Layers, initial states</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-900">Buttons (click, steps, radio)</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-rose-600 font-semibold">no</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-900">Conditional content (<code class="font-mono">ocg-when</code>)</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-amber-700">initial states only</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-900">Hover (<code class="font-mono">ocg-hover</code>)</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-rose-600 font-semibold">no</td>
+                    <td class="px-4 py-2.5 text-rose-600 font-semibold">no</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-900">Layers panel</td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5">with <code class="font-mono bg-slate-100 px-1 rounded">--layers-panel</code></td>
+                    <td class="px-4 py-2.5 text-emerald-700 font-semibold">yes</td>
+                    <td class="px-4 py-2.5 text-rose-600">no <span class="text-slate-500 font-normal">(pdf24, Evince: yes)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-4 rounded-lg bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-2 leading-relaxed">
+              <p>
+                <strong>Distributing static / print-safe PDFs:</strong> Chrome and Edge ignore OCG button actions, so for an audience using browser viewers, generate a static version via <code class="font-mono bg-amber-100 px-1.5 py-0.5 rounded">--strip all</code> (student copy with answers removed from the PDF) or <code class="font-mono bg-amber-100 px-1.5 py-0.5 rounded">--reveal all</code> (answer-key copy).
+              </p>
+              <p>
+                <strong>Printing caveat:</strong> When printing from Chrome or Edge, hidden layers are printed too unless they carry <code class="font-mono bg-amber-100 px-1.5 py-0.5 rounded">printocg: "never"</code> (or the file was post-processed with <code class="font-mono bg-amber-100 px-1.5 py-0.5 rounded">--print-off</code>). Use <code class="font-mono bg-amber-100 px-1.5 py-0.5 rounded">--strip</code> when answers must never be present in the file.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Right Sidebar: Interactive PDF Layers Panel -->
+      <aside id="layers-inspector" class="w-full lg:w-80 shrink-0 lg:sticky lg:top-24 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+            <span class="text-xs font-semibold uppercase tracking-wider">PDF Layers (OCG)</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400">Acrobat Panel</span>
+        </div>
+
+        <div class="p-3 space-y-1.5 max-h-[70vh] overflow-y-auto text-xs" id="layers-panel-list"></div>
+
+        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
+          <span>Click an OCG row to toggle</span>
+          <span class="font-mono text-teal-700">ocg_postprocess.py</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-700"></div>
+
+  <script>
+    const ocgState = {
+      'gap-1': false,
+      'gap-2': false,
+      'gap-3': false,
+      'correction-1': false,
+      'correction-overlay': false,
+      's-a': false,
+      's-b': false,
+      's-c': false,
+      'q1-a': false,
+      'q1-b': false,
+      'q1-c': false,
+      'q1-d': false,
+      'cond-A': false,
+      'cond-B': false,
+      'altitude': true,
+      'median': false,
+      'bisector': false,
+      'frame': true,
+      'details': true,
+      'caption': true,
+      'cg-1': false,
+      'cg-2': false,
+      'sol@ex1': false,
+      'sol@ex2': false,
+      'lilaq-asymp': false,
+    };
+
+    const layerMeta = [
+      { id: 'gap-1', label: 'gap-1', tag: 'print:never' },
+      { id: 'gap-2', label: 'gap-2', tag: 'inline' },
+      { id: 'gap-3', label: 'gap-3', tag: 'dashed' },
+      { id: 'correction-1', label: 'correction-1', tag: 'flow' },
+      { id: 'correction-overlay', label: 'correction-overlay', tag: 'overlay' },
+      { id: 's-a', label: 's-a', tag: 'step' },
+      { id: 's-b', label: 's-b', tag: 'step' },
+      { id: 's-c', label: 's-c', tag: 'step' },
+      { id: 'q1-a', label: 'q1-a', tag: 'radio:q1' },
+      { id: 'q1-b', label: 'q1-b', tag: 'radio:q1' },
+      { id: 'q1-c', label: 'q1-c', tag: 'radio:q1' },
+      { id: 'q1-d', label: 'q1-d', tag: 'radio:q1' },
+      { id: 'cond-A', label: 'A', tag: 'when' },
+      { id: 'cond-B', label: 'B', tag: 'when' },
+      { id: 'altitude', label: 'altitude', tag: 'group:lines' },
+      { id: 'median', label: 'median', tag: 'group:lines' },
+      { id: 'bisector', label: 'bisector', tag: 'group:lines' },
+      { id: 'frame', label: 'frame', tag: 'parent' },
+      { id: 'details', label: 'details', tag: 'child:frame' },
+      { id: 'caption', label: 'caption', tag: 'child:details' },
+      { id: 'cg-1', label: 'gap-code-1', tag: 'code-gap' },
+      { id: 'cg-2', label: 'gap-code-2', tag: 'code-gap' },
+      { id: 'sol@ex1', label: 'sol@ex1', tag: 'scope:ex1' },
+      { id: 'sol@ex2', label: 'sol@ex2', tag: 'scope:ex2' },
+      { id: 'lilaq-asymp', label: 'switch-lilaq-2', tag: 'switch' },
+    ];
+
+    let currentStep = 1;
+    const totalSteps = 4;
+    let touyingPaused = false;
+    let langSwitchIndex = 0; // 0 = EN, 1 = FR
+
+    const tableRows = [
+      ['gap', 'Inline', '1'],
+      ['ocg-steps', 'Sequence', 'N'],
+      ['ocg-canvas', 'Vector', 'K'],
+    ];
+    let activeSort = { col: 0, dir: 'asc' };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function copySnippet(btn) {
+      const pre = btn.closest('div').parentElement.querySelector('pre code');
+      if (!pre) return;
+      const text = pre.textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Typst snippet copied');
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function setViewMode(mode) {
+      const isPrint = mode === 'print';
+      document.body.classList.toggle('print-mode', isPrint);
+      document.getElementById('print-banner').classList.toggle('hidden', !isPrint);
+      const bScreen = document.getElementById('btn-mode-screen');
+      const bPrint = document.getElementById('btn-mode-print');
+      if (isPrint) {
+        bPrint.className = 'px-2.5 py-1.5 rounded-md bg-amber-100 text-amber-950 shadow-sm transition flex items-center gap-1.5';
+        bScreen.className = 'px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      } else {
+        bScreen.className = 'px-2.5 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5';
+        bPrint.className = 'px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+      }
+    }
+
+    function toggleInspectorDrawer() {
+      const panel = document.getElementById('layers-inspector');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function isLayerEffectiveVisible(id) {
+      if (id === 'details') return Boolean(ocgState['frame'] && ocgState['details']);
+      if (id === 'caption') return Boolean(ocgState['frame'] && ocgState['details'] && ocgState['caption']);
+      return Boolean(ocgState[id]);
+    }
+
+    function toggleLayer(id) {
+      if (!(id in ocgState)) return;
+      ocgState[id] = !ocgState[id];
+      syncAllUI();
+    }
+
+    function setWorksheetAll(val) {
+      ['gap-1', 'gap-2', 'gap-3', 'correction-1', 'correction-overlay'].forEach(k => {
+        ocgState[k] = val;
+      });
+      syncAllUI();
+    }
+
+    function invertWorksheetAll() {
+      ['gap-1', 'gap-2', 'gap-3', 'correction-1', 'correction-overlay'].forEach(k => {
+        ocgState[k] = !ocgState[k];
+      });
+      syncAllUI();
+    }
+
+    function selectRadio(group, targetId) {
+      const groups = {
+        q1: ['q1-a', 'q1-b', 'q1-c', 'q1-d'],
+        lines: ['altitude', 'median', 'bisector'],
+      };
+      const members = groups[group] || [];
+      members.forEach(m => {
+        ocgState[m] = (m === targetId);
+      });
+      syncAllUI();
+    }
+
+    function setStep(n) {
+      currentStep = Math.max(1, Math.min(totalSteps, n));
+      syncAllUI();
+    }
+
+    function stepNav(dir) {
+      const loop = document.getElementById('steps-loop-toggle').checked;
+      if (dir === 'next') {
+        if (currentStep < totalSteps) currentStep += 1;
+        else if (loop) currentStep = 1;
+      } else {
+        if (currentStep > 1) currentStep -= 1;
+        else if (loop) currentStep = totalSteps;
+      }
+      syncAllUI();
+    }
+
+    function namedStepperMove(delta) {
+      const seq = ['s-a', 's-b', 's-c'];
+      const activeCount = seq.filter(id => ocgState[id]).length;
+      const nextCount = Math.max(0, Math.min(seq.length, activeCount + delta));
+      seq.forEach((id, idx) => { ocgState[id] = idx < nextCount; });
+      syncAllUI();
+    }
+
+    function namedStepperGoto(k) {
+      const seq = ['s-a', 's-b', 's-c'];
+      seq.forEach((id, idx) => { ocgState[id] = idx < k; });
+      syncAllUI();
+    }
+
+    function toggleTouyingPause() {
+      touyingPaused = !touyingPaused;
+      const el = document.getElementById('touying-after-pause');
+      el.classList.toggle('ocg-hidden', !touyingPaused);
+    }
+
+    function cycleLangSwitch() {
+      langSwitchIndex = langSwitchIndex === 0 ? 1 : 0;
+      const enEl = document.getElementById('switch-en');
+      const frEl = document.getElementById('switch-fr');
+      const badge = document.getElementById('switch-lang-badge');
+      if (langSwitchIndex === 0) {
+        enEl.classList.remove('ocg-hidden');
+        frEl.classList.add('ocg-hidden');
+        badge.textContent = 'Active: EN';
+      } else {
+        enEl.classList.add('ocg-hidden');
+        frEl.classList.remove('ocg-hidden');
+        badge.textContent = 'Active: FR';
+      }
+    }
+
+    function cycleLilaqSwitch() {
+      ocgState['lilaq-asymp'] = !ocgState['lilaq-asymp'];
+      syncAllUI();
+    }
+
+    function sortDemoTable(col, dir) {
+      activeSort = { col, dir };
+      const sorted = [...tableRows].sort((a, b) => {
+        const cmp = a[col].localeCompare(b[col]);
+        return dir === 'asc' ? cmp : -cmp;
+      });
+      const tbody = document.getElementById('ocg-sort-tbody');
+      tbody.innerHTML = sorted.map(r => `
+        <tr>
+          <td class="px-4 py-2 font-mono text-xs font-semibold text-teal-800">${r[0]}</td>
+          <td class="px-4 py-2 text-slate-700">${r[1]}</td>
+          <td class="px-4 py-2 font-mono text-xs text-slate-600">${r[2]}</td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-sort]').forEach(btn => {
+        const [c, d] = btn.getAttribute('data-sort').split('-');
+        const active = Number(c) === col && d === dir;
+        btn.className = active
+          ? 'font-mono text-sm align-middle text-teal-600 font-bold'
+          : 'font-mono text-sm align-middle text-slate-400 hover:text-slate-700';
+      });
+      document.getElementById('sort-status-badge').textContent = `Sorted by Col ${col} (${dir.toUpperCase()})`;
+    }
+
+    function buildHoverWidgets() {
+      const showPhrase = 'This text is not visible.'.split(' ');
+      const showContainer = document.getElementById('hover-show-words');
+      showContainer.innerHTML = '';
+      showPhrase.forEach((word, i) => {
+        const key = 'hw-show-' + i;
+        ocgState[key] = false;
+        const wrap = document.createElement('button');
+        wrap.type = 'button';
+        wrap.className = 'px-2 py-1 rounded border border-dashed border-slate-300 hover:border-teal-500 bg-slate-50/70 transition relative';
+        const span = document.createElement('span');
+        span.id = 'layer-' + key;
+        span.className = 'ocg-content ocg-hidden text-teal-800 font-semibold';
+        span.textContent = word;
+        const dot = document.createElement('span');
+        dot.className = 'text-xs text-slate-400 font-mono select-none';
+        dot.textContent = '•••';
+
+        const setHover = (v) => {
+          ocgState[key] = v;
+          span.classList.toggle('ocg-hidden', !v);
+          dot.classList.toggle('hidden', v);
+        };
+        wrap.addEventListener('mouseenter', () => setHover(true));
+        wrap.addEventListener('mouseleave', () => setHover(false));
+        wrap.addEventListener('click', () => setHover(!ocgState[key]));
+
+        wrap.appendChild(dot);
+        wrap.appendChild(span);
+        showContainer.appendChild(wrap);
+      });
+
+      const hidePhrase = 'Hover over each word to hide it.'.split(' ');
+      const hideContainer = document.getElementById('hover-hide-words');
+      hideContainer.innerHTML = '';
+      hidePhrase.forEach((word, i) => {
+        const key = 'hw-hide-' + i;
+        ocgState[key] = true;
+        const wrap = document.createElement('button');
+        wrap.type = 'button';
+        wrap.className = 'px-2 py-1 rounded border border-slate-200 hover:border-amber-400 bg-white transition relative';
+        const span = document.createElement('span');
+        span.id = 'layer-' + key;
+        span.className = 'ocg-content text-slate-900 font-medium';
+        span.textContent = word;
+        const placeholder = document.createElement('span');
+        placeholder.className = 'hidden text-xs text-amber-600 font-mono select-none';
+        placeholder.textContent = '[hidden]';
+
+        const setHiddenOnHover = (hovered) => {
+          const visible = !hovered;
+          ocgState[key] = visible;
+          span.classList.toggle('ocg-hidden', !visible);
+          placeholder.classList.toggle('hidden', visible);
+        };
+        wrap.addEventListener('mouseenter', () => setHiddenOnHover(true));
+        wrap.addEventListener('mouseleave', () => setHiddenOnHover(false));
+        wrap.addEventListener('click', () => setHiddenOnHover(ocgState[key]));
+
+        wrap.appendChild(span);
+        wrap.appendChild(placeholder);
+        hideContainer.appendChild(wrap);
+      });
+    }
+
+    function renderLayersPanel() {
+      const list = document.getElementById('layers-panel-list');
+      list.innerHTML = layerMeta.map(item => {
+        const vis = isLayerEffectiveVisible(item.id);
+        const indent = item.tag.startsWith('child:') ? 'pl-6' : 'pl-2.5';
+        return `
+          <button type="button" onclick="toggleLayer('${item.id}')" class="w-full ${indent} pr-2.5 py-1.5 rounded-lg border ${vis ? 'border-teal-200 bg-teal-50/60 text-slate-900' : 'border-slate-200/80 bg-white text-slate-500'} hover:border-teal-400 transition flex items-center justify-between gap-2 text-left">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-sm ${vis ? 'bg-teal-600' : 'bg-slate-300'} shrink-0"></span>
+              <span class="font-mono text-[11px] truncate ${vis ? 'font-semibold text-slate-900' : ''}">${item.label}</span>
+            </span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">${item.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function syncAllUI() {
+      Object.keys(ocgState).forEach(id => {
+        const el = document.getElementById('layer-' + id);
+        if (!el) return;
+        const vis = isLayerEffectiveVisible(id);
+        el.classList.toggle('ocg-hidden', !vis);
+      });
+
+      // Cue visibility for gaps & correction-1
+      ['gap-1', 'gap-2', 'gap-3', 'correction-1'].forEach(id => {
+        const cue = document.getElementById('cue-' + id);
+        if (cue) cue.classList.toggle('hidden', Boolean(ocgState[id]));
+      });
+
+      // Section 02 steps
+      document.getElementById('step-indicator-badge').textContent = `Step ${currentStep} / ${totalSteps}`;
+      document.getElementById('step-line-1').classList.toggle('ocg-hidden', !(currentStep >= 1));
+      document.getElementById('step-line-2').classList.toggle('ocg-hidden', !(currentStep >= 2));
+      document.getElementById('step-only-23').classList.toggle('ocg-hidden', !(currentStep === 2 || currentStep === 3));
+      document.getElementById('step-line-3').classList.toggle('ocg-hidden', !(currentStep >= 3));
+      document.getElementById('step-line-4').classList.toggle('ocg-hidden', !(currentStep >= 4));
+
+      document.querySelectorAll('.step-goto-btn').forEach(btn => {
+        const n = Number(btn.getAttribute('data-step-btn'));
+        btn.className = (n === currentStep)
+          ? 'step-goto-btn w-7 h-7 rounded border border-teal-600 bg-teal-600 text-white font-mono font-semibold'
+          : 'step-goto-btn w-7 h-7 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-mono';
+      });
+
+      const namedCount = ['s-a', 's-b', 's-c'].filter(id => ocgState[id]).length;
+      document.getElementById('named-stepper-count').textContent = `${namedCount} / 3 active`;
+
+      // Section 03 & 06 radio button states
+      document.querySelectorAll('.radio-btn').forEach(btn => {
+        const grp = btn.getAttribute('data-radio-grp');
+        const target = btn.getAttribute('data-radio-target');
+        const active = Boolean(ocgState[target]);
+        if (grp === 'q1') {
+          btn.className = active
+            ? 'radio-btn px-3.5 py-2 text-xs font-semibold rounded-lg border border-teal-600 bg-teal-600 text-white transition'
+            : 'radio-btn px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:border-teal-500 text-slate-700 transition';
+        } else if (grp === 'lines') {
+          btn.className = active
+            ? 'radio-btn px-2.5 py-1 text-xs font-semibold rounded border border-blue-600 bg-blue-600 text-white transition'
+            : 'radio-btn px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white text-slate-700 hover:border-blue-400 transition';
+        }
+      });
+
+      const anyQ1 = ['q1-a', 'q1-b', 'q1-c', 'q1-d'].some(id => ocgState[id]);
+      const q1Ph = document.getElementById('q1-placeholder');
+      if (q1Ph) q1Ph.classList.toggle('hidden', anyQ1);
+
+      // Section 04 conditional expressions
+      const aOn = Boolean(ocgState['cond-A']);
+      const bOn = Boolean(ocgState['cond-B']);
+      const bA = document.getElementById('badge-cond-A');
+      const bB = document.getElementById('badge-cond-B');
+      if (bA) {
+        bA.textContent = aOn ? 'ON' : 'OFF';
+        bA.className = aOn ? 'text-red-600 font-bold' : 'text-slate-400';
+      }
+      if (bB) {
+        bB.textContent = bOn ? 'ON' : 'OFF';
+        bB.className = bOn ? 'text-blue-600 font-bold' : 'text-slate-400';
+      }
+      const w1 = document.getElementById('when-expr-1');
+      const w2 = document.getElementById('when-expr-2');
+      const w3 = document.getElementById('when-expr-3');
+      if (w1) w1.classList.toggle('ocg-hidden', !(aOn && !bOn));
+      if (w2) w2.classList.toggle('ocg-hidden', !(aOn || bOn));
+      if (w3) w3.classList.toggle('ocg-hidden', !(!aOn && !bOn));
+
+      // Section 07 code-gap cues
+      ['cg-1', 'cg-2'].forEach(id => {
+        const cue = document.getElementById('cue-' + id);
+        if (cue) cue.classList.toggle('ocg-hidden', Boolean(ocgState[id]));
+      });
+
+      // Section 10 lilaq switch badge
+      const lBadge = document.getElementById('switch-lilaq-badge');
+      if (lBadge) {
+        lBadge.textContent = ocgState['lilaq-asymp']
+          ? 'State 2: Asymptote x = 0 shown'
+          : 'State 1: Curve only';
+      }
+
+      renderLayersPanel();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildHoverWidgets();
+      sortDemoTable(0, 'asc');
+      syncAllUI();
+    });
+  </script>
+</body>
+</html>

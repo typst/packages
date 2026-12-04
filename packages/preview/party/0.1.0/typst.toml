@@ -1,0 +1,17 @@
+[package]
+name = "party"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["April Grimoire <@AprilGrimoire>"]
+license = "MIT"
+description = "Declare and reference named parts of theorems with @theorem[@part]."
+repository = "https://github.com/AprilGrimoire/party"
+keywords = ["theorem", "reference", "label", "part", "enum", "ctheorems", "great-theorems"]
+categories = ["model", "scripting"]
+disciplines = ["mathematics"]
+compiler = "0.15.1"
+exclude = [
+  "docs/**",
+  "examples/**",
+  "tests/**",
+]
