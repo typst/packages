@@ -1,11 +1,10 @@
 [package]
 name = "ohmage"
-version = "26.12.1"
+version = "26.12.2"
 compiler = "0.14.0"
 entrypoint = "src/lib.typ"
 authors = ["Louis Grange <https://codeberg.org/grangelouis>", "Hakan GÜLEN <https://github.com/hkngln>"]
 license = "MIT"
-homepage = "https://github.com/hkngln/ohmage"
 description = "Draw standards-inspired electronic circuits with CeTZ."
 repository = "https://github.com/hkngln/ohmage"
 categories = ["visualization", "components"]
