@@ -27,7 +27,8 @@
   nhan-cau: "Question",
   mau: rgb("#1f4e79"),
   mau-cau: rgb("#7030a0"),   // màu "Question n." (tím, giống bản Word)
-  co-chu: 10.5pt,       // Times New Roman 10,5 — tiết kiệm giấy (đổi được: co-chu: 12pt)
+  co-chu: 10.5pt,       // CỠ CHỮ (pt). Times New Roman 10,5 — tiết kiệm giấy (vd. 10pt cho vừa trang, 12pt cho dễ đọc)
+  gian-dong: 1.0,       // HỆ SỐ GIÃN DÒNG: 1.0 = mặc định · 0.85 = khít hơn (đề lố sang trang vài dòng) · 1.2 = thoáng hơn
   phong: _phong,
   tron-pa: false,       // true = TRỘN phương án các câu có True(...) (theo mã đề; khoa-pa: true để giữ)
   mam: auto,            // hạt trộn; auto = theo mã đề
@@ -41,8 +42,9 @@
   _nhan.update(nhan-cau)
   _ma-de.update(ma-de)
   _hien-id.update(hien-id)
+  _gian.update(gian-dong)
   set text(font: phong, size: co-chu, lang: "en")
-  set par(justify: true, leading: 0.62em, spacing: 0.75em)
+  set par(justify: true, leading: 0.62em * gian-dong, spacing: 0.75em * gian-dong)
 
   let mon-lop = [MÔN: #mon#if lop != none [ – LỚP #lop]]
 
@@ -129,7 +131,8 @@
     if hs == "beamer" {
       _slide(tieu, (w, h) => align(horizon, _vua(text(size: 1.05em, md(yeu-cau)), w, h * 0.7, toi-da: 1.3)))
     } else {
-      block(width: 100%, above: 0.9em, below: 0.45em,
+      let k = _gian.get()
+      block(width: 100%, above: 0.9em * k, below: 0.45em * k,
         [#text(weight: "bold", fill: _mau.get(), tieu) #if yeu-cau != none { text(weight: "bold", style: "italic", md(yeu-cau)) }])
     }
   }

@@ -28,6 +28,8 @@
 #let _hien = state("ce-hien-da", false)
 // true = in mã ID nhỏ cạnh mỗi câu (bản "danh mục kho")
 #let _hien-id = state("ce-hien-id", false)
+// Hệ số giãn dòng (de-anh(gian-dong:)): nhân với mọi khoảng cách dòng / đoạn / giữa câu.
+#let _gian = state("ce-gian-dong", 1.0)
 // Tên PART đang làm — làm tiêu đề slide của các câu trong PART đó (trình chiếu)
 #let _phan-ht = state("ce-phan-ht", none)
 // Số câu đang chiếu: slide chỉ hiện đáp án + tô vàng ĐÚNG chỗ trống của câu này

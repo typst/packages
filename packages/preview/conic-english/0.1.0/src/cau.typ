@@ -42,7 +42,7 @@
     if rong <= (w - 3 * gap) / 4 { 4 } else if rong <= (w - gap) / 2 { 2 } else { 1 }
   }
   n = calc.min(n, o.len())
-  grid(columns: (1fr,) * n, column-gutter: gap, row-gutter: 0.45em, ..o)
+  grid(columns: (1fr,) * n, column-gutter: gap, row-gutter: 0.45em * _gian.get(), ..o)
 })
 
 /// Khối "Đáp án … + giải thích" (bản lời giải / slide đáp án).
@@ -119,7 +119,10 @@
     let p = _phan-ht.get()
     _hai-slide(if p != none { p } else { text(fill: _mau-cau.get())[#_nhan.get() #so] }, ve, the: the)
   }
-  else { block(width: 100%, above: 0.6em, below: 0.6em, breakable: true, _the-id(id) + ve(_hien.get())) }
+  else {
+    let k = _gian.get()
+    block(width: 100%, above: 0.6em * k, below: 0.6em * k, breakable: true, _the-id(id) + ve(_hien.get()))
+  }
 }
 
 // =====================================================================

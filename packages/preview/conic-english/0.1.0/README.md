@@ -25,6 +25,8 @@ bảng đáp án và slide trình chiếu 16:9 từ cùng một file.*
   thoi-gian: "45 phút",
   ma-de: "1201",
   tron-pa: true,   // shuffle options of every question per exam code
+  co-chu: 10.5pt,  // font size (default 10.5pt)
+  gian-dong: 1.0,  // line-spacing factor (default 1.0)
 )
 
 #phan(yeu-cau: "Mark the letter A, B, C or D on your answer sheet to indicate the correct answer to each of the following questions.")
@@ -87,7 +89,7 @@ Structure and helpers:
 ## Layout
 
 - A4, **Times New Roman 10.5 pt** (falls back to Liberation Serif), narrow margins — a typical
-  40-question test fits on 4 pages. Change with `de-anh(co-chu: 12pt, phong: "…")`.
+  40-question test fits on 4 pages. Change with `de-anh(co-chu: 12pt, gian-dong: 1.2, phong: "…")` — see below.
 - "Question n." in purple, option letters **A. B. C. D.** in blue, PART titles in navy;
   colours via `mau:` / `mau-cau:`.
 - Options are laid out automatically in 4 / 2 / 1 columns depending on their length.
@@ -95,6 +97,23 @@ Structure and helpers:
 - `beamer`: one question per slide, the passage on the left, the current blank highlighted.
 
 A complete example with every question type is in [`examples/de-mau.typ`](examples/de-mau.typ).
+
+### Fitting the paper: font size and line spacing
+
+Two `de-anh` parameters let you squeeze a test that runs a few lines onto an extra page,
+or give a short test more air:
+
+| Parameter | Default | Effect |
+|---|---|---|
+| `co-chu` | `10.5pt` | Body font size. Everything (options, passages, tables) scales with it. |
+| `gian-dong` | `1.0` | Line-spacing factor, applied to the space between lines, paragraphs, options and questions. `0.85`–`0.9` = tighter, `1.2` = roomier. |
+
+```typ
+#show: de-anh.with(ma-de: "1201", co-chu: 10pt, gian-dong: 0.9)
+```
+
+*Tiếng Việt:* đề lố sang trang mới vài dòng thì giảm `gian-dong` (vd. `0.9`) hoặc `co-chu` (vd. `10pt`);
+muốn chữ to, thoáng thì tăng (vd. `co-chu: 12pt, gian-dong: 1.2`).
 
 ## Companion apps
 
