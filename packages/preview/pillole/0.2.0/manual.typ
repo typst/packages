@@ -1,5 +1,7 @@
-#import "lib.typ": pill
-#import "@preview/tidy:0.4.1"
+// Before 0.2.0 is published, build with a local package path, e.g.
+//   typst compile manual.typ --package-path ../typst-packages/packages
+#import "@preview/pillole:0.2.0": pill
+#import "@preview/tidy:0.4.3"
 
 #show link: underline
 
