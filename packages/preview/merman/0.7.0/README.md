@@ -1,6 +1,6 @@
 # merman
 
-[![Typst Universe](https://img.shields.io/badge/Typst%20Universe-%40preview%2Fmerman-239dad.svg)](https://typst.app/universe/package/merman) [![Typst >= 0.15.0](https://img.shields.io/badge/Typst-%3E%3D0.15.0-59636e.svg)](https://typst.app/) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-59636e.svg)](#license)
+[![Typst Universe](https://img.shields.io/badge/Typst%20Universe-%40preview%2Fmerman-239dad.svg)](https://typst.app/universe/package/merman) [![Typst >= 0.15.0](https://img.shields.io/badge/Typst-%3E%3D0.15.0-59636e.svg)](https://typst.app/) [![MIT or Apache-2.0 license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-59636e.svg)](#license)
 
 Render Mermaid diagrams directly in your Typst documents. Write a diagram, choose a theme, and use it as an image, a numbered figure, or a Mermaid code block.
 
@@ -510,7 +510,7 @@ cargo run --locked -p xtask --features wasm-host -- typst-package-smoke --profil
 
 Append `--typst /path/to/typst` when the CLI is outside `PATH`. Each run owns an independent temporary directory under `target/typst-package-smoke/`. Positive fixtures preserve nested output paths; `tests/compile-fail/` fixtures must fail with their adjacent `.error.txt` diagnostic. Successful runs remove artifacts unless `--keep-artifacts` is passed.
 
-Source fixtures cover API, options, themes, environments, context, errors, figures, raw blocks, README examples, historical issues, and visual smoke behavior. The package submission includes the examples. Find the fixtures in the [source repository](https://github.com/Latias94/merman/tree/main/distribution/typst/merman/tests).
+Source fixtures cover API, options, themes, environments, context, errors, figures, raw blocks, README examples, historical issues, and visual smoke behavior. The package submission includes the examples. Find the fixtures in the [source repository](https://github.com/Latias94/merman/tree/2e494feb5873d4b4f3f21f854480755408ce2381/distribution/typst/merman/tests).
 
 The builder verifies artifact-recipe provenance in its private build directory, stages only the runtime wrapper, WASM, examples, and legal materials, then snapshots and verifies their complete file shape and contents. It rechecks live source identity before atomically replacing the version directory. Build receipts are not published.
 
