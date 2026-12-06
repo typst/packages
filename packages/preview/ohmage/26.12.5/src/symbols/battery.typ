@@ -70,7 +70,8 @@
         line((-width / 2, -style.minus-width / 2), (rel: (0, style.minus-width)))
         line((width / 2, -style.plus-width / 2), (rel: (0, style.plus-width)))
         interface((-width / 2, -style.plus-width / 2), (width / 2, style.plus-width / 2), io: position.len() < 2)
-        radiation-arrows((-0.05, style.plus-width / 2 + 0.05), reversed: true)
+        // Tips end 0.42 down-left of the origin: centred over the gap between the plates, clear of the long plate
+        radiation-arrows((0.21, style.plus-width / 2 + 0.6), reversed: true)
     }
     symbol("battery", name, node, draw: draw, ..params)
 }

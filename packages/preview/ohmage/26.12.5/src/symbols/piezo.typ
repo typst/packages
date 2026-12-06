@@ -23,3 +23,7 @@
     // Constructor call
     symbol("piezo", name, node, draw: draw, ..params)
 }
+
+// A quartz crystal uses the piezoelectric resonator symbol
+
+#let crystal(name, node, ..params) = piezo(name, node, ..params)
