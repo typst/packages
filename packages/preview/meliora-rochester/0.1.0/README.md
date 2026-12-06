@@ -87,19 +87,16 @@ with `#indent` to indent it, as LaTeX does after a blank line.
 
 ## Fonts
 
-Install URW Nimbus Roman and Nimbus Mono (`fonts-urw-base35` on Debian and
-Ubuntu), the fonts of pdfTeX's `times` package. Math uses New Computer Modern
-Math, which Typst bundles.
+The template uses URW Nimbus Roman and Nimbus Mono, as LaTeX's `times` package does.
 
-typst.app does not include Nimbus Roman or Nimbus Mono; upload their `.otf`
-files from [urw-base35-fonts](https://github.com/ArtifexSoftware/urw-base35-fonts)
-to the project. Without them, the text falls back to Typst's default font.
+- Debian, Ubuntu: `sudo apt install fonts-urw-base35`.
+- macOS, Windows, typst.app: download the `.otf` files from
+  [urw-base35-fonts](https://github.com/ArtifexSoftware/urw-base35-fonts) and
+  install them, or upload them to the typst.app project.
 
-For line breaks closer to LaTeX's, build "Nimbus Roman TeX", Nimbus Roman with
-TeX's kerning, with
+For line breaks closer to LaTeX's, build TeX-kerned Nimbus Roman with
 [`make_tex_fonts.py`](https://github.com/jiwonac/meliora-rochester-typst/blob/v0.1.0/tools/make_tex_fonts.py)
-(needs [uv](https://docs.astral.sh/uv/) and TeX Live), then pass
-`fonts: tex-fonts`:
+(needs [uv](https://docs.astral.sh/uv/) and TeX Live) and pass `fonts: tex-fonts`:
 
 ```bash
 uv run make_tex_fonts.py --output ~/.local/share/fonts/nimbus-roman-tex
