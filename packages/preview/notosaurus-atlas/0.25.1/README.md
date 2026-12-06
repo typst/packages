@@ -129,7 +129,7 @@ One map by codes, its names written in the document's language (here French, the
 
 ![The same map in French and in German](examples/two-languages.png)
 
-The [examples folder](examples/) has more: regions, flows, a polar view, names in German.
+The [examples folder](https://github.com/cchabanois/notosaurus-atlas/tree/v0.25.1/packages/notosaurus-atlas/examples) has more: regions, flows, a polar view, names in German.
 
 ## Naming places safely
 
