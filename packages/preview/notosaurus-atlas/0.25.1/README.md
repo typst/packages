@@ -17,6 +17,16 @@ The [manual](https://cchabanois.github.io/notosaurus-atlas/manual.pdf) teaches e
 and the [gallery](https://cchabanois.github.io/notosaurus-atlas/gallery.html) shows every example
 with its code.
 
+## Quick start
+
+Import the map function and draw a map from names:
+
+```typ
+#import "@preview/notosaurus-atlas:0.25.1": map
+
+#map(countries: "Spain", cities: ("Madrid", "Barcelona", "Seville"))
+```
+
 ## Examples
 
 A country, its cities, its rivers and its mountains:
@@ -153,16 +163,6 @@ French, English, German, Spanish, Italian and Portuguese: a code, or a name in a
 becomes the place's name in the document's; a name in its language already, or a former name the
 atlas knows (Königsberg, Bombay), is kept as written. `lang: "de"` forces a language;
 `lang: none`, or a document in another language, writes names as given.
-
-## Quick start
-
-Import the map function and draw a map from names:
-
-```typ
-#import "@preview/notosaurus-atlas:0.25.1": map
-
-#map(countries: "Spain", cities: ("Madrid", "Barcelona", "Seville"))
-```
 
 ## Parameters
 
