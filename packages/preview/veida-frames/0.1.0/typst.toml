@@ -1,0 +1,13 @@
+[package]
+name = "veida-frames"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Veida AI <support@veida.ai>"]
+license = "MIT"
+description = "Render AI image prompt cards and aspect-ratio frame grids."
+homepage = "https://veida.ai/"
+repository = "https://gitlab.com/sweaterswo/veida-sdks"
+keywords = ["prompt", "storyboard", "aspect-ratio", "photography", "layout"]
+categories = ["components", "layout"]
+disciplines = ["design", "photography"]
+compiler = "0.12.0"
