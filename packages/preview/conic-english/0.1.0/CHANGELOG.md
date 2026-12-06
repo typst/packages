@@ -15,3 +15,5 @@ First public release.
 - Compact A4 layout: Times New Roman 10.5 pt, narrow margins (a 40-question test fits on 4 pages).
 - Slides: blanks of questions already shown keep their answers filled in the passage.
 - `de-anh(co-chu:, gian-dong:)`: adjustable font size and line-spacing factor to fit a test onto fewer pages.
+- `#bien[...]` markup command: text of a sign / short notice printed bold inside a frame
+  (for "What does the sign say?" questions).

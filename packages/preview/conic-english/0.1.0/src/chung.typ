@@ -135,7 +135,12 @@
   }
 }
 
-#let _lenh = ("u", "g", "o", "blank", "br", "sup", "sub", "strike", "smallcaps", "h", "text", "emph", "strong", "underline")
+/// Chữ trên BIỂN BÁO / THÔNG BÁO NGẮN, in đậm, căn giữa trong khung (dạng câu "What does the sign say?").
+#let bien(body) = align(center, block(above: 0.55em, below: 0.35em, breakable: false,
+  stroke: 1.3pt + luma(25%), radius: 4pt, fill: luma(96%), inset: (x: 14pt, y: 8pt),
+  align(center, text(weight: "bold", tracking: 0.03em, body))))
+
+#let _lenh = ("u", "g", "o", "blank", "br", "bien", "sup", "sub", "strike", "smallcaps", "h", "text", "emph", "strong", "underline")
 
 /// Dịch "markup rút gọn" (chuỗi lấy từ kho YAML) ra nội dung Typst.
 /// Tự thoát các ký tự dễ gây lỗi trong văn bản tiếng Anh: $ @ < > ; #
@@ -165,7 +170,7 @@
     }
     t = kq.join("\n")
   }
-  eval(t, mode: "markup", scope: (u: u, g: g, o: o, blank: blank, br: linebreak))
+  eval(t, mode: "markup", scope: (u: u, g: g, o: o, blank: blank, br: linebreak, bien: bien))
 }
 
 // ---------------------------------------------------------------------
