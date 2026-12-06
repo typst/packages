@@ -6,12 +6,12 @@
 
 Ohmage draws electronic circuit diagrams in Typst. The symbols follow IEC and IEEE/ANSI conventions, and the syntax stays out of your way: you place a component between two points, name it, and connect the next one to its pins.
 
-[Symbol catalog](https://github.com/hkngln/ohmage/blob/v26.12.3/SYMBOLS.md) · [Examples](https://github.com/hkngln/ohmage/tree/v26.12.3/examples) · [Changelog](https://github.com/hkngln/ohmage/releases)
+[Symbol catalog](https://github.com/hkngln/ohmage/blob/v26.12.4/SYMBOLS.md) · [Examples](https://github.com/hkngln/ohmage/tree/v26.12.4/examples) · [Changelog](https://github.com/hkngln/ohmage/releases)
 
 ## Quick start
 
 ```typst
-#import "@preview/ohmage:26.12.3"
+#import "@preview/ohmage:26.12.4"
 
 #ohmage.circuit({
     import ohmage: *
@@ -27,23 +27,23 @@ Every symbol takes a name and one or two points. Two-point symbols such as resis
 
 ### Operational amplifier
 
-![Operational amplifier example](https://github.com/hkngln/ohmage/raw/v26.12.3/examples/example1.svg)
+![Operational amplifier example](https://github.com/hkngln/ohmage/raw/v26.12.4/examples/example1.svg)
 
 ### Microcontroller
 
-![Microcontroller example](https://github.com/hkngln/ohmage/raw/v26.12.3/examples/example2.svg)
+![Microcontroller example](https://github.com/hkngln/ohmage/raw/v26.12.4/examples/example2.svg)
 
 ### Logic circuit
 
-![Logic circuit example](https://github.com/hkngln/ohmage/raw/v26.12.3/examples/example3.svg)
+![Logic circuit example](https://github.com/hkngln/ohmage/raw/v26.12.4/examples/example3.svg)
 
 ## What's in it
 
-Around 90 symbols: passives, diodes and thyristors, BJTs, MOSFETs and JFETs, sources and grounds, op-amps, ADCs and DACs, flip-flops, logic gates, meters and switches. The [symbol catalog](https://github.com/hkngln/ohmage/blob/v26.12.3/SYMBOLS.md) shows each one in IEC and IEEE style next to the code that draws it. If something is missing, you can build your own symbol with `symbol` and `interface`, the same way the built-in ones are made in [`src/symbols`](https://github.com/hkngln/ohmage/tree/v26.12.3/src/symbols).
+Around 90 symbols: passives, diodes and thyristors, BJTs, MOSFETs and JFETs, sources and grounds, op-amps, ADCs and DACs, flip-flops, logic gates, meters and switches. The [symbol catalog](https://github.com/hkngln/ohmage/blob/v26.12.4/SYMBOLS.md) shows each one in IEC and IEEE style next to the code that draws it. If something is missing, you can build your own symbol with `symbol` and `interface`, the same way the built-in ones are made in [`src/symbols`](https://github.com/hkngln/ohmage/tree/v26.12.4/src/symbols).
 
 ## Contributing
 
-Contributions are welcome, whether it's a new symbol, a fix or a better example. Please read the [contribution guide](https://github.com/hkngln/ohmage/blob/v26.12.3/CONTRIBUTING.md) first; it explains the branch flow and how the symbol catalog is generated.
+Contributions are welcome, whether it's a new symbol, a fix or a better example. Please read the [contribution guide](https://github.com/hkngln/ohmage/blob/v26.12.4/CONTRIBUTING.md) first; it explains the branch flow and how the symbol catalog is generated.
 
 ## Legal
 

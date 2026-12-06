@@ -2,7 +2,7 @@
 #import "/src/deps.typ": cetz
 #import "/src/mini.typ": radiation-arrows
 #import "/src/symbols/wire.typ": wire
-#import cetz.draw: anchor, circle, line, merge-path, polygon, scope, set-style, translate
+#import cetz.draw: anchor, arc, circle, line, merge-path, polygon, scope, set-style, translate
 
 /// Diode symbol to use inside a circuit
 ///
@@ -98,7 +98,15 @@
         diode-triangle((0, 0), style)
         if style.variant == "iec" { line((-style.radius / 2, 0), (style.radius, 0)) }
         line((style.radius, style.width), (style.radius, -style.width))
-        line((style.radius + gap, style.width), (style.radius + gap, -style.width))
+        let plate-x = style.radius + gap
+        if style.variant == "ieee" {
+            // IEEE 315 capacitive indicator: curved plate bulging towards the diode, touching plate-x at the axis
+            let angle = 40deg
+            let plate-radius = style.width / calc.sin(angle)
+            arc((plate-x + plate-radius * (1 - calc.cos(angle)), style.width), radius: plate-radius, start: 180deg - angle, stop: 180deg + angle)
+        } else {
+            line((plate-x, style.width), (plate-x, -style.width))
+        }
     }
     symbol("diode", name, node, draw: draw, ..params)
 }
@@ -134,8 +142,10 @@
 ///
 /// - name (str): symbol unique identifier
 /// - node (coordinate): symbol position coordinates
+/// - gate ('cathode' | 'anode'): side the gate leaves from; 'anode' is the N-gate thyristor (IEEE 315 8.6.12)
 /// -> content
-#let scr(name, node, ..params) = {
+#let scr(name, node, gate: "cathode", ..params) = {
+    assert(gate in ("cathode", "anode"), message: "gate must be 'cathode' or 'anode'")
     let draw(ctx, position, style) = {
         let r = style.radius
         translate((-r / 4, 0))
@@ -144,11 +154,12 @@
         diode-triangle((0, 0), style)
         if style.variant == "iec" { line((-r / 2, 0), (r, 0)) }
         line((r, style.width), (r, -style.width))
-        // Gate leaves the cathode where the triangle tip meets the bar, then runs perpendicular to the axis
-        let knee = (r + 0.3, -0.3)
-        anchor("gate", (r + 0.3, -0.75))
+        // Gate leaves the axis at the triangle's tip (cathode) or base (anode), bends, then runs perpendicular to it
+        let (start, side) = if gate == "cathode" { ((r, 0), 1) } else { ((-r / 2, 0), -1) }
+        let knee = (start.at(0) + side * 0.3, -0.3)
+        anchor("gate", (knee.at(0), -0.75))
         anchor("g", "gate")
-        line((r, 0), knee, "gate")
+        line(start, knee, "gate")
     }
     symbol("diode", name, node, draw: draw, ..params)
 }
