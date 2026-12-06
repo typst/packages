@@ -1,0 +1,1582 @@
+[
+  {
+    "name": "grinning-face",
+    "cldr": "grinning face",
+    "emoji": "😀",
+    "file": "1f600",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "grin",
+      "grinning"
+    ]
+  },
+  {
+    "name": "grinning-squinting-face",
+    "cldr": "grinning squinting face",
+    "emoji": "😆",
+    "file": "1f606",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "grinning-face-with-sweat",
+    "cldr": "grinning face with sweat",
+    "emoji": "😅",
+    "file": "1f605",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "rolling-on-the-floor-laughing",
+    "cldr": "rolling on the floor laughing",
+    "emoji": "🤣",
+    "file": "1f923",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "rofl"
+    ]
+  },
+  {
+    "name": "face-with-tears-of-joy",
+    "cldr": "face with tears of joy",
+    "emoji": "😂",
+    "file": "1f602",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "joy",
+      "lol"
+    ]
+  },
+  {
+    "name": "slightly-smiling-face",
+    "cldr": "slightly smiling face",
+    "emoji": "🙂",
+    "file": "1f642",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "winking-face",
+    "cldr": "winking face",
+    "emoji": "😉",
+    "file": "1f609",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "wink"
+    ]
+  },
+  {
+    "name": "smiling-face-with-smiling-eyes",
+    "cldr": "smiling face with smiling eyes",
+    "emoji": "😊",
+    "file": "1f60a",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "blush"
+    ]
+  },
+  {
+    "name": "smiling-face-with-hearts",
+    "cldr": "smiling face with hearts",
+    "emoji": "🥰",
+    "file": "1f970",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "smiling-face-with-heart-eyes",
+    "cldr": "smiling face with heart-eyes",
+    "emoji": "😍",
+    "file": "1f60d",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "heart-eyes",
+      "heart_eyes"
+    ]
+  },
+  {
+    "name": "star-struck",
+    "cldr": "star-struck",
+    "emoji": "🤩",
+    "file": "1f929",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "face-blowing-a-kiss",
+    "cldr": "face blowing a kiss",
+    "emoji": "😘",
+    "file": "1f618",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "kiss"
+    ]
+  },
+  {
+    "name": "winking-face-with-tongue",
+    "cldr": "winking face with tongue",
+    "emoji": "😜",
+    "file": "1f61c",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "smiling-face-with-open-hands",
+    "cldr": "smiling face with open hands",
+    "emoji": "🤗",
+    "file": "1f917",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "hug"
+    ]
+  },
+  {
+    "name": "thinking-face",
+    "cldr": "thinking face",
+    "emoji": "🤔",
+    "file": "1f914",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "thinking",
+      "think"
+    ]
+  },
+  {
+    "name": "smirking-face",
+    "cldr": "smirking face",
+    "emoji": "😏",
+    "file": "1f60f",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "face-with-rolling-eyes",
+    "cldr": "face with rolling eyes",
+    "emoji": "🙄",
+    "file": "1f644",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "relieved-face",
+    "cldr": "relieved face",
+    "emoji": "😌",
+    "file": "1f60c",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "sleeping-face",
+    "cldr": "sleeping face",
+    "emoji": "😴",
+    "file": "1f634",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "sleep",
+      "zzz"
+    ]
+  },
+  {
+    "name": "partying-face",
+    "cldr": "partying face",
+    "emoji": "🥳",
+    "file": "1f973",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "party-face",
+      "partying"
+    ]
+  },
+  {
+    "name": "smiling-face-with-sunglasses",
+    "cldr": "smiling face with sunglasses",
+    "emoji": "😎",
+    "file": "1f60e",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "cool",
+      "sunglasses"
+    ]
+  },
+  {
+    "name": "nerd-face",
+    "cldr": "nerd face",
+    "emoji": "🤓",
+    "file": "1f913",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "nerd"
+    ]
+  },
+  {
+    "name": "flushed-face",
+    "cldr": "flushed face",
+    "emoji": "😳",
+    "file": "1f633",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "pleading-face",
+    "cldr": "pleading face",
+    "emoji": "🥺",
+    "file": "1f97a",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "face-holding-back-tears",
+    "cldr": "face holding back tears",
+    "emoji": "🥹",
+    "file": "1f979",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "crying-face",
+    "cldr": "crying face",
+    "emoji": "😢",
+    "file": "1f622",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "cry"
+    ]
+  },
+  {
+    "name": "loudly-crying-face",
+    "cldr": "loudly crying face",
+    "emoji": "😭",
+    "file": "1f62d",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "sob"
+    ]
+  },
+  {
+    "name": "face-screaming-in-fear",
+    "cldr": "face screaming in fear",
+    "emoji": "😱",
+    "file": "1f631",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "scream"
+    ]
+  },
+  {
+    "name": "weary-face",
+    "cldr": "weary face",
+    "emoji": "😩",
+    "file": "1f629",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "face-with-steam-from-nose",
+    "cldr": "face with steam from nose",
+    "emoji": "😤",
+    "file": "1f624",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "enraged-face",
+    "cldr": "enraged face",
+    "emoji": "😡",
+    "file": "1f621",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "rage",
+      "angry"
+    ]
+  },
+  {
+    "name": "face-with-symbols-on-mouth",
+    "cldr": "face with symbols on mouth",
+    "emoji": "🤬",
+    "file": "1f92c",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "smiling-face-with-horns",
+    "cldr": "smiling face with horns",
+    "emoji": "😈",
+    "file": "1f608",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "smiling-imp"
+    ]
+  },
+  {
+    "name": "skull",
+    "cldr": "skull",
+    "emoji": "💀",
+    "file": "1f480",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "skull-and-crossbones",
+    "cldr": "skull and crossbones",
+    "emoji": "☠️",
+    "file": "2620",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "☠"
+    ]
+  },
+  {
+    "name": "pile-of-poo",
+    "cldr": "pile of poo",
+    "emoji": "💩",
+    "file": "1f4a9",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "poop",
+      "poo"
+    ]
+  },
+  {
+    "name": "clown-face",
+    "cldr": "clown face",
+    "emoji": "🤡",
+    "file": "1f921",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "ghost",
+    "cldr": "ghost",
+    "emoji": "👻",
+    "file": "1f47b",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "alien",
+    "cldr": "alien",
+    "emoji": "👽",
+    "file": "1f47d",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "robot",
+    "cldr": "robot",
+    "emoji": "🤖",
+    "file": "1f916",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "grinning-cat",
+    "cldr": "grinning cat",
+    "emoji": "😺",
+    "file": "1f63a",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "cat-with-tears-of-joy",
+    "cldr": "cat with tears of joy",
+    "emoji": "😹",
+    "file": "1f639",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "smiling-cat-with-heart-eyes",
+    "cldr": "smiling cat with heart-eyes",
+    "emoji": "😻",
+    "file": "1f63b",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "see-no-evil-monkey",
+    "cldr": "see-no-evil monkey",
+    "emoji": "🙈",
+    "file": "1f648",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "see-no-evil"
+    ]
+  },
+  {
+    "name": "hear-no-evil-monkey",
+    "cldr": "hear-no-evil monkey",
+    "emoji": "🙉",
+    "file": "1f649",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "hear-no-evil"
+    ]
+  },
+  {
+    "name": "speak-no-evil-monkey",
+    "cldr": "speak-no-evil monkey",
+    "emoji": "🙊",
+    "file": "1f64a",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "speak-no-evil"
+    ]
+  },
+  {
+    "name": "sparkling-heart",
+    "cldr": "sparkling heart",
+    "emoji": "💖",
+    "file": "1f496",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "two-hearts",
+    "cldr": "two hearts",
+    "emoji": "💕",
+    "file": "1f495",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "broken-heart",
+    "cldr": "broken heart",
+    "emoji": "💔",
+    "file": "1f494",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "red-heart",
+    "cldr": "red heart",
+    "emoji": "❤️",
+    "file": "2764",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "❤",
+      "heart",
+      "love"
+    ]
+  },
+  {
+    "name": "orange-heart",
+    "cldr": "orange heart",
+    "emoji": "🧡",
+    "file": "1f9e1",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "yellow-heart",
+    "cldr": "yellow heart",
+    "emoji": "💛",
+    "file": "1f49b",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "green-heart",
+    "cldr": "green heart",
+    "emoji": "💚",
+    "file": "1f49a",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "blue-heart",
+    "cldr": "blue heart",
+    "emoji": "💙",
+    "file": "1f499",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "purple-heart",
+    "cldr": "purple heart",
+    "emoji": "💜",
+    "file": "1f49c",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "black-heart",
+    "cldr": "black heart",
+    "emoji": "🖤",
+    "file": "1f5a4",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "white-heart",
+    "cldr": "white heart",
+    "emoji": "🤍",
+    "file": "1f90d",
+    "group": "Smileys & Emotion",
+    "aliases": []
+  },
+  {
+    "name": "hundred-points",
+    "cldr": "hundred points",
+    "emoji": "💯",
+    "file": "1f4af",
+    "group": "Smileys & Emotion",
+    "aliases": [
+      "hundred"
+    ]
+  },
+  {
+    "name": "waving-hand",
+    "cldr": "waving hand",
+    "emoji": "👋",
+    "file": "1f44b",
+    "group": "People & Body",
+    "aliases": [
+      "wave"
+    ]
+  },
+  {
+    "name": "raised-hand",
+    "cldr": "raised hand",
+    "emoji": "✋",
+    "file": "270b",
+    "group": "People & Body",
+    "aliases": []
+  },
+  {
+    "name": "ok-hand",
+    "cldr": "OK hand",
+    "emoji": "👌",
+    "file": "1f44c",
+    "group": "People & Body",
+    "aliases": [
+      "ok hand",
+      "ok"
+    ]
+  },
+  {
+    "name": "victory-hand",
+    "cldr": "victory hand",
+    "emoji": "✌️",
+    "file": "270c",
+    "group": "People & Body",
+    "aliases": [
+      "✌",
+      "peace",
+      "v",
+      "victory"
+    ]
+  },
+  {
+    "name": "crossed-fingers",
+    "cldr": "crossed fingers",
+    "emoji": "🤞",
+    "file": "1f91e",
+    "group": "People & Body",
+    "aliases": [
+      "fingers-crossed"
+    ]
+  },
+  {
+    "name": "call-me-hand",
+    "cldr": "call me hand",
+    "emoji": "🤙",
+    "file": "1f919",
+    "group": "People & Body",
+    "aliases": []
+  },
+  {
+    "name": "backhand-index-pointing-left",
+    "cldr": "backhand index pointing left",
+    "emoji": "👈",
+    "file": "1f448",
+    "group": "People & Body",
+    "aliases": [
+      "point-left"
+    ]
+  },
+  {
+    "name": "backhand-index-pointing-right",
+    "cldr": "backhand index pointing right",
+    "emoji": "👉",
+    "file": "1f449",
+    "group": "People & Body",
+    "aliases": [
+      "point-right"
+    ]
+  },
+  {
+    "name": "thumbs-up",
+    "cldr": "thumbs up",
+    "emoji": "👍",
+    "file": "1f44d",
+    "group": "People & Body",
+    "aliases": [
+      "thumbsup",
+      "thumbs_up",
+      "+1"
+    ]
+  },
+  {
+    "name": "thumbs-down",
+    "cldr": "thumbs down",
+    "emoji": "👎",
+    "file": "1f44e",
+    "group": "People & Body",
+    "aliases": [
+      "thumbsdown"
+    ]
+  },
+  {
+    "name": "oncoming-fist",
+    "cldr": "oncoming fist",
+    "emoji": "👊",
+    "file": "1f44a",
+    "group": "People & Body",
+    "aliases": []
+  },
+  {
+    "name": "clapping-hands",
+    "cldr": "clapping hands",
+    "emoji": "👏",
+    "file": "1f44f",
+    "group": "People & Body",
+    "aliases": [
+      "clap"
+    ]
+  },
+  {
+    "name": "raising-hands",
+    "cldr": "raising hands",
+    "emoji": "🙌",
+    "file": "1f64c",
+    "group": "People & Body",
+    "aliases": [
+      "raised-hands"
+    ]
+  },
+  {
+    "name": "heart-hands",
+    "cldr": "heart hands",
+    "emoji": "🫶",
+    "file": "1faf6",
+    "group": "People & Body",
+    "aliases": []
+  },
+  {
+    "name": "handshake",
+    "cldr": "handshake",
+    "emoji": "🤝",
+    "file": "1f91d",
+    "group": "People & Body",
+    "aliases": []
+  },
+  {
+    "name": "folded-hands",
+    "cldr": "folded hands",
+    "emoji": "🙏",
+    "file": "1f64f",
+    "group": "People & Body",
+    "aliases": [
+      "pray",
+      "please"
+    ]
+  },
+  {
+    "name": "flexed-biceps",
+    "cldr": "flexed biceps",
+    "emoji": "💪",
+    "file": "1f4aa",
+    "group": "People & Body",
+    "aliases": [
+      "muscle"
+    ]
+  },
+  {
+    "name": "eyes",
+    "cldr": "eyes",
+    "emoji": "👀",
+    "file": "1f440",
+    "group": "People & Body",
+    "aliases": []
+  },
+  {
+    "name": "person-facepalming",
+    "cldr": "person facepalming",
+    "emoji": "🤦",
+    "file": "1f926",
+    "group": "People & Body",
+    "aliases": [
+      "facepalm"
+    ]
+  },
+  {
+    "name": "person-shrugging",
+    "cldr": "person shrugging",
+    "emoji": "🤷",
+    "file": "1f937",
+    "group": "People & Body",
+    "aliases": [
+      "shrug"
+    ]
+  },
+  {
+    "name": "monkey-face",
+    "cldr": "monkey face",
+    "emoji": "🐵",
+    "file": "1f435",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "dog-face",
+    "cldr": "dog face",
+    "emoji": "🐶",
+    "file": "1f436",
+    "group": "Animals & Nature",
+    "aliases": [
+      "dog"
+    ]
+  },
+  {
+    "name": "fox",
+    "cldr": "fox",
+    "emoji": "🦊",
+    "file": "1f98a",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "cat-face",
+    "cldr": "cat face",
+    "emoji": "🐱",
+    "file": "1f431",
+    "group": "Animals & Nature",
+    "aliases": [
+      "cat"
+    ]
+  },
+  {
+    "name": "lion",
+    "cldr": "lion",
+    "emoji": "🦁",
+    "file": "1f981",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "unicorn",
+    "cldr": "unicorn",
+    "emoji": "🦄",
+    "file": "1f984",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "mouse-face",
+    "cldr": "mouse face",
+    "emoji": "🐭",
+    "file": "1f42d",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "rabbit-face",
+    "cldr": "rabbit face",
+    "emoji": "🐰",
+    "file": "1f430",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "bear",
+    "cldr": "bear",
+    "emoji": "🐻",
+    "file": "1f43b",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "koala",
+    "cldr": "koala",
+    "emoji": "🐨",
+    "file": "1f428",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "panda",
+    "cldr": "panda",
+    "emoji": "🐼",
+    "file": "1f43c",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "penguin",
+    "cldr": "penguin",
+    "emoji": "🐧",
+    "file": "1f427",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "frog",
+    "cldr": "frog",
+    "emoji": "🐸",
+    "file": "1f438",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "dolphin",
+    "cldr": "dolphin",
+    "emoji": "🐬",
+    "file": "1f42c",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "butterfly",
+    "cldr": "butterfly",
+    "emoji": "🦋",
+    "file": "1f98b",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "honeybee",
+    "cldr": "honeybee",
+    "emoji": "🐝",
+    "file": "1f41d",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "cherry-blossom",
+    "cldr": "cherry blossom",
+    "emoji": "🌸",
+    "file": "1f338",
+    "group": "Animals & Nature",
+    "aliases": [
+      "flower"
+    ]
+  },
+  {
+    "name": "rose",
+    "cldr": "rose",
+    "emoji": "🌹",
+    "file": "1f339",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "four-leaf-clover",
+    "cldr": "four leaf clover",
+    "emoji": "🍀",
+    "file": "1f340",
+    "group": "Animals & Nature",
+    "aliases": [
+      "clover"
+    ]
+  },
+  {
+    "name": "maple-leaf",
+    "cldr": "maple leaf",
+    "emoji": "🍁",
+    "file": "1f341",
+    "group": "Animals & Nature",
+    "aliases": []
+  },
+  {
+    "name": "grapes",
+    "cldr": "grapes",
+    "emoji": "🍇",
+    "file": "1f347",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "watermelon",
+    "cldr": "watermelon",
+    "emoji": "🍉",
+    "file": "1f349",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "lemon",
+    "cldr": "lemon",
+    "emoji": "🍋",
+    "file": "1f34b",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "banana",
+    "cldr": "banana",
+    "emoji": "🍌",
+    "file": "1f34c",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "red-apple",
+    "cldr": "red apple",
+    "emoji": "🍎",
+    "file": "1f34e",
+    "group": "Food & Drink",
+    "aliases": [
+      "apple"
+    ]
+  },
+  {
+    "name": "strawberry",
+    "cldr": "strawberry",
+    "emoji": "🍓",
+    "file": "1f353",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "hamburger",
+    "cldr": "hamburger",
+    "emoji": "🍔",
+    "file": "1f354",
+    "group": "Food & Drink",
+    "aliases": [
+      "burger"
+    ]
+  },
+  {
+    "name": "french-fries",
+    "cldr": "french fries",
+    "emoji": "🍟",
+    "file": "1f35f",
+    "group": "Food & Drink",
+    "aliases": [
+      "fries"
+    ]
+  },
+  {
+    "name": "pizza",
+    "cldr": "pizza",
+    "emoji": "🍕",
+    "file": "1f355",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "taco",
+    "cldr": "taco",
+    "emoji": "🌮",
+    "file": "1f32e",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "sushi",
+    "cldr": "sushi",
+    "emoji": "🍣",
+    "file": "1f363",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "doughnut",
+    "cldr": "doughnut",
+    "emoji": "🍩",
+    "file": "1f369",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "cookie",
+    "cldr": "cookie",
+    "emoji": "🍪",
+    "file": "1f36a",
+    "group": "Food & Drink",
+    "aliases": []
+  },
+  {
+    "name": "birthday-cake",
+    "cldr": "birthday cake",
+    "emoji": "🎂",
+    "file": "1f382",
+    "group": "Food & Drink",
+    "aliases": [
+      "cake",
+      "birthday"
+    ]
+  },
+  {
+    "name": "hot-beverage",
+    "cldr": "hot beverage",
+    "emoji": "☕",
+    "file": "2615",
+    "group": "Food & Drink",
+    "aliases": [
+      "coffee"
+    ]
+  },
+  {
+    "name": "wine-glass",
+    "cldr": "wine glass",
+    "emoji": "🍷",
+    "file": "1f377",
+    "group": "Food & Drink",
+    "aliases": [
+      "wine"
+    ]
+  },
+  {
+    "name": "beer-mug",
+    "cldr": "beer mug",
+    "emoji": "🍺",
+    "file": "1f37a",
+    "group": "Food & Drink",
+    "aliases": [
+      "beer"
+    ]
+  },
+  {
+    "name": "house",
+    "cldr": "house",
+    "emoji": "🏠",
+    "file": "1f3e0",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "statue-of-liberty",
+    "cldr": "Statue of Liberty",
+    "emoji": "🗽",
+    "file": "1f5fd",
+    "group": "Travel & Places",
+    "aliases": [
+      "statue of liberty"
+    ]
+  },
+  {
+    "name": "bus",
+    "cldr": "bus",
+    "emoji": "🚌",
+    "file": "1f68c",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "ambulance",
+    "cldr": "ambulance",
+    "emoji": "🚑",
+    "file": "1f691",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "police-car",
+    "cldr": "police car",
+    "emoji": "🚓",
+    "file": "1f693",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "automobile",
+    "cldr": "automobile",
+    "emoji": "🚗",
+    "file": "1f697",
+    "group": "Travel & Places",
+    "aliases": [
+      "car"
+    ]
+  },
+  {
+    "name": "airplane",
+    "cldr": "airplane",
+    "emoji": "✈️",
+    "file": "2708",
+    "group": "Travel & Places",
+    "aliases": [
+      "✈",
+      "plane"
+    ]
+  },
+  {
+    "name": "rocket",
+    "cldr": "rocket",
+    "emoji": "🚀",
+    "file": "1f680",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "flying-saucer",
+    "cldr": "flying saucer",
+    "emoji": "🛸",
+    "file": "1f6f8",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "crescent-moon",
+    "cldr": "crescent moon",
+    "emoji": "🌙",
+    "file": "1f319",
+    "group": "Travel & Places",
+    "aliases": [
+      "moon"
+    ]
+  },
+  {
+    "name": "sun",
+    "cldr": "sun",
+    "emoji": "☀️",
+    "file": "2600",
+    "group": "Travel & Places",
+    "aliases": [
+      "☀"
+    ]
+  },
+  {
+    "name": "star",
+    "cldr": "star",
+    "emoji": "⭐",
+    "file": "2b50",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "glowing-star",
+    "cldr": "glowing star",
+    "emoji": "🌟",
+    "file": "1f31f",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "cloud",
+    "cldr": "cloud",
+    "emoji": "☁️",
+    "file": "2601",
+    "group": "Travel & Places",
+    "aliases": [
+      "☁"
+    ]
+  },
+  {
+    "name": "rainbow",
+    "cldr": "rainbow",
+    "emoji": "🌈",
+    "file": "1f308",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "high-voltage",
+    "cldr": "high voltage",
+    "emoji": "⚡",
+    "file": "26a1",
+    "group": "Travel & Places",
+    "aliases": [
+      "zap",
+      "lightning"
+    ]
+  },
+  {
+    "name": "snowflake",
+    "cldr": "snowflake",
+    "emoji": "❄️",
+    "file": "2744",
+    "group": "Travel & Places",
+    "aliases": [
+      "❄",
+      "snow"
+    ]
+  },
+  {
+    "name": "fire",
+    "cldr": "fire",
+    "emoji": "🔥",
+    "file": "1f525",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "water-wave",
+    "cldr": "water wave",
+    "emoji": "🌊",
+    "file": "1f30a",
+    "group": "Travel & Places",
+    "aliases": []
+  },
+  {
+    "name": "jack-o-lantern",
+    "cldr": "jack-o-lantern",
+    "emoji": "🎃",
+    "file": "1f383",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "christmas-tree",
+    "cldr": "Christmas tree",
+    "emoji": "🎄",
+    "file": "1f384",
+    "group": "Activities",
+    "aliases": [
+      "christmas tree"
+    ]
+  },
+  {
+    "name": "sparkles",
+    "cldr": "sparkles",
+    "emoji": "✨",
+    "file": "2728",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "balloon",
+    "cldr": "balloon",
+    "emoji": "🎈",
+    "file": "1f388",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "party-popper",
+    "cldr": "party popper",
+    "emoji": "🎉",
+    "file": "1f389",
+    "group": "Activities",
+    "aliases": [
+      "tada",
+      "party"
+    ]
+  },
+  {
+    "name": "confetti-ball",
+    "cldr": "confetti ball",
+    "emoji": "🎊",
+    "file": "1f38a",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "wrapped-gift",
+    "cldr": "wrapped gift",
+    "emoji": "🎁",
+    "file": "1f381",
+    "group": "Activities",
+    "aliases": [
+      "gift"
+    ]
+  },
+  {
+    "name": "trophy",
+    "cldr": "trophy",
+    "emoji": "🏆",
+    "file": "1f3c6",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "soccer-ball",
+    "cldr": "soccer ball",
+    "emoji": "⚽",
+    "file": "26bd",
+    "group": "Activities",
+    "aliases": [
+      "soccer"
+    ]
+  },
+  {
+    "name": "basketball",
+    "cldr": "basketball",
+    "emoji": "🏀",
+    "file": "1f3c0",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "american-football",
+    "cldr": "american football",
+    "emoji": "🏈",
+    "file": "1f3c8",
+    "group": "Activities",
+    "aliases": [
+      "football"
+    ]
+  },
+  {
+    "name": "tennis",
+    "cldr": "tennis",
+    "emoji": "🎾",
+    "file": "1f3be",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "bullseye",
+    "cldr": "bullseye",
+    "emoji": "🎯",
+    "file": "1f3af",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "video-game",
+    "cldr": "video game",
+    "emoji": "🎮",
+    "file": "1f3ae",
+    "group": "Activities",
+    "aliases": [
+      "game"
+    ]
+  },
+  {
+    "name": "teddy-bear",
+    "cldr": "teddy bear",
+    "emoji": "🧸",
+    "file": "1f9f8",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "artist-palette",
+    "cldr": "artist palette",
+    "emoji": "🎨",
+    "file": "1f3a8",
+    "group": "Activities",
+    "aliases": []
+  },
+  {
+    "name": "crown",
+    "cldr": "crown",
+    "emoji": "👑",
+    "file": "1f451",
+    "group": "Objects",
+    "aliases": []
+  },
+  {
+    "name": "gem-stone",
+    "cldr": "gem stone",
+    "emoji": "💎",
+    "file": "1f48e",
+    "group": "Objects",
+    "aliases": [
+      "gem"
+    ]
+  },
+  {
+    "name": "headphone",
+    "cldr": "headphone",
+    "emoji": "🎧",
+    "file": "1f3a7",
+    "group": "Objects",
+    "aliases": [
+      "music"
+    ]
+  },
+  {
+    "name": "mobile-phone",
+    "cldr": "mobile phone",
+    "emoji": "📱",
+    "file": "1f4f1",
+    "group": "Objects",
+    "aliases": [
+      "phone"
+    ]
+  },
+  {
+    "name": "laptop",
+    "cldr": "laptop",
+    "emoji": "💻",
+    "file": "1f4bb",
+    "group": "Objects",
+    "aliases": []
+  },
+  {
+    "name": "clapper-board",
+    "cldr": "clapper board",
+    "emoji": "🎬",
+    "file": "1f3ac",
+    "group": "Objects",
+    "aliases": []
+  },
+  {
+    "name": "camera",
+    "cldr": "camera",
+    "emoji": "📷",
+    "file": "1f4f7",
+    "group": "Objects",
+    "aliases": []
+  },
+  {
+    "name": "light-bulb",
+    "cldr": "light bulb",
+    "emoji": "💡",
+    "file": "1f4a1",
+    "group": "Objects",
+    "aliases": [
+      "idea",
+      "bulb"
+    ]
+  },
+  {
+    "name": "books",
+    "cldr": "books",
+    "emoji": "📚",
+    "file": "1f4da",
+    "group": "Objects",
+    "aliases": [
+      "book"
+    ]
+  },
+  {
+    "name": "money-bag",
+    "cldr": "money bag",
+    "emoji": "💰",
+    "file": "1f4b0",
+    "group": "Objects",
+    "aliases": [
+      "money"
+    ]
+  },
+  {
+    "name": "envelope",
+    "cldr": "envelope",
+    "emoji": "✉️",
+    "file": "2709",
+    "group": "Objects",
+    "aliases": [
+      "✉",
+      "email",
+      "mail"
+    ]
+  },
+  {
+    "name": "key",
+    "cldr": "key",
+    "emoji": "🔑",
+    "file": "1f511",
+    "group": "Objects",
+    "aliases": []
+  },
+  {
+    "name": "warning",
+    "cldr": "warning",
+    "emoji": "⚠️",
+    "file": "26a0",
+    "group": "Symbols",
+    "aliases": [
+      "⚠"
+    ]
+  },
+  {
+    "name": "red-question-mark",
+    "cldr": "red question mark",
+    "emoji": "❓",
+    "file": "2753",
+    "group": "Symbols",
+    "aliases": [
+      "question"
+    ]
+  },
+  {
+    "name": "red-exclamation-mark",
+    "cldr": "red exclamation mark",
+    "emoji": "❗",
+    "file": "2757",
+    "group": "Symbols",
+    "aliases": [
+      "exclamation"
+    ]
+  },
+  {
+    "name": "recycling-symbol",
+    "cldr": "recycling symbol",
+    "emoji": "♻️",
+    "file": "267b",
+    "group": "Symbols",
+    "aliases": [
+      "♻",
+      "recycle"
+    ]
+  },
+  {
+    "name": "check-mark-button",
+    "cldr": "check mark button",
+    "emoji": "✅",
+    "file": "2705",
+    "group": "Symbols",
+    "aliases": [
+      "check"
+    ]
+  },
+  {
+    "name": "cross-mark",
+    "cldr": "cross mark",
+    "emoji": "❌",
+    "file": "274c",
+    "group": "Symbols",
+    "aliases": [
+      "x",
+      "cross"
+    ]
+  },
+  {
+    "name": "flag-germany",
+    "cldr": "flag: Germany",
+    "emoji": "🇩🇪",
+    "file": "1f1e9-1f1ea",
+    "group": "Flags",
+    "aliases": [
+      "flag: germany"
+    ]
+  },
+  {
+    "name": "flag-france",
+    "cldr": "flag: France",
+    "emoji": "🇫🇷",
+    "file": "1f1eb-1f1f7",
+    "group": "Flags",
+    "aliases": [
+      "flag: france"
+    ]
+  },
+  {
+    "name": "flag-united-kingdom",
+    "cldr": "flag: United Kingdom",
+    "emoji": "🇬🇧",
+    "file": "1f1ec-1f1e7",
+    "group": "Flags",
+    "aliases": [
+      "flag: united kingdom",
+      "uk",
+      "gb"
+    ]
+  },
+  {
+    "name": "flag-japan",
+    "cldr": "flag: Japan",
+    "emoji": "🇯🇵",
+    "file": "1f1ef-1f1f5",
+    "group": "Flags",
+    "aliases": [
+      "flag: japan"
+    ]
+  },
+  {
+    "name": "flag-united-states",
+    "cldr": "flag: United States",
+    "emoji": "🇺🇸",
+    "file": "1f1fa-1f1f8",
+    "group": "Flags",
+    "aliases": [
+      "flag: united states",
+      "us",
+      "usa"
+    ]
+  }
+]

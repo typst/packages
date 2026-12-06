@@ -1,0 +1,16 @@
+[package]
+name = "xero-emoji"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Max Infeld <https://maxi.grok.me>"]
+license = "CC-BY-4.0"
+description = "Insert Xero Emoji SVGs into your documents."
+homepage = "https://xeroemoji.grok.me"
+keywords = ["emoji", "icons", "svg", "xero"]
+categories = ["components", "fun"]
+compiler = "0.13.0"
+exclude = [
+  "demo.typ",
+  "demo.pdf",
+  "demo.png",
+]
