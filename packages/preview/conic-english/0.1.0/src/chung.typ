@@ -121,8 +121,11 @@
 #let o(n, da: none) = context {
   let da = if da != none { da } else { _o-da.get().at(str(n), default: none) }
   let chieu = _hs.get() == "beamer"
-  let dang-hoi = chieu and _cau-ht.get() == n
-  if da != none and _hien.get() and (not chieu or dang-hoi) {
+  let ht = _cau-ht.get()
+  let dang-hoi = chieu and ht == n
+  // Trình chiếu: chỗ trống của các câu ĐÃ làm qua (số nhỏ hơn câu đang hỏi) giữ hiện đáp án.
+  let da-qua = chieu and type(ht) == int and type(n) == int and n < ht
+  if da != none and (da-qua or (_hien.get() and (not chieu or dang-hoi))) {
     [*(#n)* #box(fill: _nen-dung, inset: (x: 2pt), outset: (y: 2pt), radius: 2pt,
       text(fill: _mau-dung, weight: "bold", da))]
   } else if dang-hoi {

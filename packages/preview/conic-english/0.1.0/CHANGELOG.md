@@ -13,4 +13,5 @@ First public release.
   explanations), `dapan` (answer key only), `beamer` (16:9 slides, one question per slide).
 - Automatic answer table (`#bang-dap-an()`), page footer "Trang x / y – Mã đề …".
 - Compact A4 layout: Times New Roman 10.5 pt, narrow margins (a 40-question test fits on 4 pages).
+- Slides: blanks of questions already shown keep their answers filled in the passage.
 - `de-anh(co-chu:, gian-dong:)`: adjustable font size and line-spacing factor to fit a test onto fewer pages.
