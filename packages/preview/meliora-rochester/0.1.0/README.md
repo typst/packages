@@ -5,7 +5,7 @@ A Typst template for University of Rochester dissertations, reproducing the
 by Dan Gildea and the
 [dissertation manual](https://www.rochester.edu/graduate-education/academic-resources/dissertation-manual/).
 
-[Example PDF](https://github.com/jiwonac/meliora-rochester-typst/blob/v0.1.0/example.pdf)
+[Example PDF](https://github.com/jiwonac/university-of-rochester-dissertation-typst/blob/v0.1.0/example.pdf)
 
 ## Usage
 
@@ -95,7 +95,7 @@ The template uses URW Nimbus Roman and Nimbus Mono, as LaTeX's `times` package d
   install them, or upload them to the typst.app project.
 
 For line breaks closer to LaTeX's, build TeX-kerned Nimbus Roman with
-[`make_tex_fonts.py`](https://github.com/jiwonac/meliora-rochester-typst/blob/v0.1.0/tools/make_tex_fonts.py)
+[`make_tex_fonts.py`](https://github.com/jiwonac/university-of-rochester-dissertation-typst/blob/v0.1.0/tools/make_tex_fonts.py)
 (needs [uv](https://docs.astral.sh/uv/) and TeX Live) and pass `fonts: tex-fonts`:
 
 ```bash
