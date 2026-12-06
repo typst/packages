@@ -9,5 +9,5 @@ description = "Draw standards-inspired electronic circuits with CeTZ."
 repository = "https://github.com/hkngln/ohmage"
 categories = ["visualization", "components"]
 disciplines = ["engineering", "drawing", "physics"]
-keywords = ["ohmage", "electronic", "circuit", "cetz", "circuitikz", "voltage", "draw", "schema", "engineering"]
+keywords = ["ohmage", "electronic", "circuit", "cetz", "voltage", "draw", "schema", "engineering"]
 exclude = [".forgejo", ".github", "docs", "examples", "scripts", "tests", "CONTRIBUTING.md", "SYMBOLS.md"]
