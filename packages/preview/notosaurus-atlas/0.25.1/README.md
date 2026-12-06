@@ -202,7 +202,7 @@ place is that place alone: `countries: "France"`.
 Your own defaults, once: `#let my-map = map.with(lang: "fr", print: "bw")`.
 
 A map of a past year (`year: 1914`) is drawn by
-[notosaurus-atlas-history](https://github.com/cchabanois/notosaurus-atlas/tree/main/packages/notosaurus-atlas-history),
+[notosaurus-atlas-history](https://github.com/cchabanois/notosaurus-atlas/tree/v0.25.1/packages/notosaurus-atlas-history),
 whose `map` is this one with the borders of that year.
 
 ## Data and licences
