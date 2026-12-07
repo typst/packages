@@ -145,7 +145,7 @@ A more thorough explanation with examples is in the [Docs](https://mdwm.org/diat
 
 diatypst also comes with some sensible default styling for common elements in presentations (tables, lists,  references, etc):
 
-![example_styling](./screenshots/example_styling.png)
+![Examples of default styling](./screenshots/example_styling.png)
 
 See [the docs](https://mdwm.org/diatypst/styling.html) for more information on how to create these.
 
