@@ -1,0 +1,26 @@
+[package]
+name = "bnu-unoffical-slides"
+version = "0.1.0"
+entrypoint = "bnu-theme.typ"
+authors = ["Wang Sirui <@geo-wsr>"]
+license = "MIT"
+description = "Unofficial Beijing Normal University academic slides with four color themes."
+repository = "https://github.com/geo-wsr/BNU-unoffical-slides"
+keywords = ["touying", "slides", "presentation", "university", "bnu", "北京师范大学"]
+categories = ["presentation"]
+compiler = "0.15.0"
+exclude = [
+  "/.github/",
+  "/docs/",
+  "/main.typ",
+  "/.gitattributes",
+  "/.gitignore",
+  "/.editorconfig",
+  "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "docs/thumbnail.png"
