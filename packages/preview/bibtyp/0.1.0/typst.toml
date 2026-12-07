@@ -1,0 +1,12 @@
+[package]
+name = "bibtyp"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Diego Aguilar <https://github.com/CRAG666>"]
+license = "GPL-3.0-or-later"
+description = "Cite like biblatex, with separate in-text and reference-list author counts."
+repository = "https://github.com/CRAG666/bibtyp"
+keywords = ["bibliography", "citation", "biblatex", "bibtex", "textcite", "citeauthor", "et al"]
+categories = ["model", "integration"]
+compiler = "0.14.0"
+exclude = ["tests"]
