@@ -444,12 +444,12 @@ For more details, see `scripts/main.nu`.
 
 ## TODOs
 
-- [x] Completely move from `ttf-parser` to `skrifa`.
-- [x] Support the stateful font container API (`load-fonts`).
-- [ ] doc.rs
-- [ ] Typst documentation.
-- [ ] Bundle some fonts, especially fonts that are also bundled by Typst compiler.
-- [ ] Use ICU.
+- ~~Completely move from `ttf-parser` to `skrifa`.~~
+- ~~Support the stateful font container API (`load-fonts`).~~
+- doc.rs
+- Typst documentation.
+- Bundle some fonts, especially fonts that are also bundled by Typst compiler.
+- Use ICU.
 
 ## License
 
