@@ -9,4 +9,4 @@ repository = "https://github.com/CRAG666/bibtyp"
 keywords = ["bibliography", "citation", "biblatex", "bibtex", "textcite", "citeauthor", "et al"]
 categories = ["model", "integration"]
 compiler = "0.14.0"
-exclude = ["tests"]
+exclude = ["docs", "tests"]

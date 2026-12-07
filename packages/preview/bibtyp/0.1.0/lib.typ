@@ -527,6 +527,9 @@
 // unique-list: alarga las listas recortadas que coinciden hasta distinguirlas.
 // lang: auto toma la conjunción del idioma del texto; o un código fijo.
 // multi-delim: auto une textcites como una lista ("A [1], B [2], and C [3]").
+// cite-style: "numeric" ("Smith _et al._ [1]") o "authoryear" ("Smith et al.
+//   (2024)"), como citestyle de biblatex. Typst no expone el estilo de
+//   #bibliography(style: ...), así que hay que indicarlo.
 #let bibtyp(
   bib-source,
   et-al-min: 3,
@@ -537,12 +540,19 @@
   unique-list: false,
   lang: auto,
   multi-delim: auto,
+  cite-style: "numeric",
 ) = {
+  assert(
+    cite-style in ("numeric", "authoryear"),
+    message: "cite-style must be \"numeric\" or \"authoryear\"",
+  )
   assert(
     unique-name in (false, "init", "full"),
     message: "unique-name must be false, \"init\" or \"full\"",
   )
   let (headers, index, found, macros) = _parsed(bib-source)
+  // Como los CSL: IEEE pone "et al." en cursiva; APA y biblatex, en redonda.
+  let et-al = if cite-style == "numeric" { emph[et al.] } else [et al.]
   // Valor crudo -> texto. Closure que captura las macros: Typst calcula el hash
   // de lo capturado una vez, no en cada llamada como con un argumento.
   let lookup(name, default) = macros.at(name, default: default)
@@ -769,7 +779,7 @@
       let letter = names.first().first()
       names.first() = upper(letter) + names.first().slice(letter.len())
     }
-    if entry.others or shown < count [#names.join(", ") #emph[et al.]] else {
+    if entry.others or shown < count [#names.join(", ") #et-al] else {
       and-join(names)
     }
   }
@@ -783,11 +793,22 @@
   }
   let as-label(key) = label(str(key))
   let textcite-with(capital) = (key, ..args) => {
-    // \textcite -> "Autor et al. [n]"
+    // \textcite -> "Autor et al. [n]" o "Autor et al. (2024)"
     let names = authors(str(key), capital)
     if names == none {
       cite(as-label(key), form: "prose", ..args)
-    } else [#names #cite(as-label(key), ..args)]
+    } else if cite-style == "numeric" {
+      [#names #cite(as-label(key), ..args)]
+    } else {
+      // form: "year" pierde el sufijo "2024a" y el suplemento; la forma prose
+      // los conserva, así que se oculta su parte hasta el primer paréntesis.
+      let year = {
+        show regex("^[^(]*\\("): none
+        show regex("\\)$"): none
+        cite(as-label(key), form: "prose", ..args)
+      }
+      [#names (#year)]
+    }
   }
   let textcites-with(capital) = (..keys) => {
     let items = keys
@@ -807,7 +828,7 @@
   let parencites(..keys) = keys.pos().map(key => cite(as-label(key))).join([ ])
   (
     parencite: parencite,
-    autocite: parencite, // en estilos numéricos equivale a \parencite
+    autocite: parencite, // \autocite equivale a \parencite en numeric y authoryear
     cites: parencites,
     parencites: parencites,
     footcites: (..keys) => footnote(parencites(..keys)),

@@ -26,6 +26,8 @@ format to `#bibliography`.
 #bibliography("references.bib", style: "ieee")
 ```
 
+![A numeric example: code on the left, the output with IEEE references on the right](docs/example-numeric.png)
+
 `read()` must be called in **your** file (it resolves the path relative to the
 caller, not the package). Pass the `.bib` as bytes (`encoding: none`): Typst
 caches the hash of bytes, so when the `.bib` hasn't changed a recompilation
@@ -59,7 +61,7 @@ With `smith2024` (four authors) and `doe2025` (two authors) in the `.bib`:
 | `#parencite("doe2025", supplement: [p. 10])` | `\parencite[p. 10]` | [2, p. 10] |
 | `#parencites(...)` / `#cites(...)` | `\parencites`, `\cites` | [1], [2] (Typst groups adjacent cites; runs become [1]-[3]) |
 | `#footcites(...)` | `\footcites` | the same inside a footnote |
-| `#autocite("doe2025")` | `\autocite` | [2] (alias of `parencite`, as in numeric styles) |
+| `#autocite("doe2025")` | `\autocite` | [2] (alias of `parencite`, as in numeric and author-year styles) |
 | `#citeauthor("smith2024")` | `\citeauthor` | Smith et al. |
 | `#citeyear("smith2024")` | `\citeyear` | 2024 (from `year`, or from `date`) |
 | `#citetitle("smith2024")` | `\citetitle` | `shorttitle` if present, else `title` |
@@ -86,6 +88,7 @@ With `smith2024` (four authors) and `doe2025` (two authors) in the `.bib`:
 | `unique-list: true` | `uniquelist` | off; lengthens truncated lists that would look identical |
 | `lang: "es"` | `babel` language | `auto`: the conjunction follows `text.lang` (en, es, pt, fr, de, it) |
 | `multi-delim: ", "` | `\multicitedelim` | `auto`: `textcites` joins like a list ("A, B, and C") |
+| `cite-style: "authoryear"` | `citestyle=authoryear` | `"numeric"`: `textcite` gives "Smith _et al._ [1]"; with `"authoryear"`, "Smith et al. (2024)" (upright "et al.", as in APA) |
 
 The conjunction and serial comma follow `biblatex`'s `.lbx` files: English
 "Doe, Roe, and Poe", Spanish "Doe, Roe y Poe".
@@ -94,6 +97,23 @@ Labelname follows `biblatex`: `shortauthor`, `author`, `shorteditor`,
 `editor`, `translator`. Missing fields are inherited through `xdata` and
 `crossref` with `biblatex.def`'s default rules (an `@incollection` takes the
 `editor` and `year` of its `@collection`, whose `title` becomes `booktitle`).
+
+### Author-year styles
+
+With an author-year CSL style (APA, Chicago author-date, Harvard…), set
+`cite-style: "authoryear"` so that `textcite` gives "Smith et al. (2024)"
+instead of repeating the names inside the citation. The year comes from
+Typst's own citation, so it keeps the "2024a"/"2024b" suffixes, the link to the
+reference list and the supplement ("Smith et al. (2024, p. 10)").
+Typst doesn't expose the style passed to `#bibliography`, so the package can't
+detect it:
+
+```typst
+#let (textcite, parencite) = bibtyp(read("references.bib", encoding: none), cite-style: "authoryear")
+#bibliography("references.bib", style: "apa")
+```
+
+![An author-year example: code on the left, the output with APA references on the right](docs/example-authoryear.png)
 
 ## What stays with Typst
 
