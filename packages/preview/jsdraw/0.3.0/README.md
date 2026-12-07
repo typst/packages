@@ -4,7 +4,7 @@ Write figures in **JavaScript** right inside a **Typst** document. They are draw
 single **SVG** image for heavy figures, and their labels are **native Typst** content (document fonts and math).
 
 The idea is to let an AI write figures in JS, where it is far more reliable than in CeTZ, and leave the
-typography to Typst. [`AI_GUIDE.md`](https://github.com/caccapuzz-klipper/Jsdraw_typst/blob/main/AI_GUIDE.md)
+typography to Typst. [`AI_GUIDE.md`](https://github.com/caccapuzz-klipper/Jsdraw_typst/blob/14619cd3ba2a86c99742dfd456dc8f724eb759f6/AI_GUIDE.md)
 is the specification to paste into the prompt.
 
 ````typ
@@ -266,7 +266,7 @@ axes(-1, 6, -2, 2, { tickLabels: true, xLabel: "$x$", yLabel: "$y$" });
 plot((x) => Math.tan(x), -1, 6, { samples: 400, yMinClip: -2, yMaxClip: 2 });
 ```
 
-A complete example: [`tests/visual/alto-livello.typ`](https://github.com/caccapuzz-klipper/Jsdraw_typst/blob/main/tests/visual/alto-livello.typ).
+A complete example: [`tests/visual/alto-livello.typ`](https://github.com/caccapuzz-klipper/Jsdraw_typst/blob/14619cd3ba2a86c99742dfd456dc8f724eb759f6/tests/visual/alto-livello.typ).
 
 ### Utilities, data, determinism
 
@@ -321,7 +321,7 @@ the JS line. Line numbers are relative to the figure's code block.
 
 Each measurement is a `typst compile` in a fresh process (median of 3), PDF output, Typst 0.15.1 on
 Windows 11 (Intel CPU, Family 6 Model 186). Details and script:
-[`bench/`](https://github.com/caccapuzz-klipper/Jsdraw_typst/blob/main/bench/RESULTS.md).
+[`bench/`](https://github.com/caccapuzz-klipper/Jsdraw_typst/blob/14619cd3ba2a86c99742dfd456dc8f724eb759f6/bench/RESULTS.md).
 
 | document | time |
 |---|---:|
@@ -376,7 +376,7 @@ wsl -d Ubuntu-24.04 -- bash -l wasm/build.sh
 `setup-wsl.sh` (once) installs wasi-sdk, binaryen (`wasm-opt`) and `wasi-stub` into `~/.jsdraw-tools`, and
 adds the Rust target `wasm32-wasip1`. `build.sh` compiles (rquickjs 0.15, wasm-minimal-protocol 0.2.1),
 replaces the WASI imports with stubs and optimizes, writing `plugin/jsdraw.wasm`. The sources are in the
-[repository](https://github.com/caccapuzz-klipper/Jsdraw_typst/tree/main/wasm).
+[repository](https://github.com/caccapuzz-klipper/Jsdraw_typst/tree/14619cd3ba2a86c99742dfd456dc8f724eb759f6/wasm).
 
 ## Publishing
 
