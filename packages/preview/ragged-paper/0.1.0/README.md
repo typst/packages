@@ -26,7 +26,7 @@ bibliography already wired up:
 typst init @preview/ragged-paper:0.1.0
 ```
 
-See [example.pdf](example.pdf) for the rendered template.
+![Rendered template](thumbnail.png)
 
 ## Arguments
 
