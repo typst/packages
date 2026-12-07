@@ -10,14 +10,7 @@ keywords = ["touying", "slides", "presentation", "university", "bnu", "北京师
 categories = ["presentation"]
 compiler = "0.15.0"
 exclude = [
-  "/.github/",
   "/docs/",
-  "/main.typ",
-  "/.gitattributes",
-  "/.gitignore",
-  "/.editorconfig",
-  "/CHANGELOG.md",
-  "/CONTRIBUTING.md",
 ]
 
 [template]

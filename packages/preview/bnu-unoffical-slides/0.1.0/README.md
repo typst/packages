@@ -5,10 +5,10 @@
 比例和校徽蓝配色，提供校徽/院徽双模式、四套主题、学术盒子、自动编号、
 三线表及内置代码高亮。
 
-[![Typst](https://img.shields.io/badge/Typst-0.15.0-239DAD)](https://typst.app/)
-[![License](https://img.shields.io/badge/license-MIT-0B7285)](LICENSE)
-[![Build](https://github.com/geo-wsr/BNU-unoffical-slides/actions/workflows/build.yml/badge.svg)](https://github.com/geo-wsr/BNU-unoffical-slides/actions/workflows/build.yml)
-[![PDF](https://img.shields.io/badge/PDF-View%20sample-BD2C2C)](docs/demo.pdf)
+[![Typst compiler version 0.15.0](https://img.shields.io/badge/Typst-0.15.0-239DAD)](https://typst.app/)
+[![MIT license](https://img.shields.io/badge/license-MIT-0B7285)](LICENSE)
+[![Build status](https://github.com/geo-wsr/BNU-unoffical-slides/actions/workflows/build.yml/badge.svg)](https://github.com/geo-wsr/BNU-unoffical-slides/actions/workflows/build.yml)
+[![View the sample PDF](https://img.shields.io/badge/PDF-View%20sample-BD2C2C)](docs/demo.pdf)
 
 ![模板预览](docs/preview.png)
 
@@ -59,16 +59,14 @@ typst compile --input theme=dark  main.typ dark.pdf
 typst compile --input faculty=false main.typ bnu-only.pdf
 ```
 
-开发仓库中的完整示例见
-[`main.typ`](https://github.com/geo-wsr/BNU-unoffical-slides/blob/main/main.typ)，
-Universe 模板入口见
-[`template/main.typ`](template/main.typ)。可下载
+完整示例见 [`template/main.typ`](template/main.typ)。开发仓库另保留可直接本地编译的
+`main.typ`。可下载
 [`docs/demo.pdf`](docs/demo.pdf) 直接预览。
 
 ## 最小用法
 
 ```typ
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.0": *
 #import "@preview/bnu-unoffical-slides:0.1.0": *
 
 #show: bnu-theme.with(
@@ -198,8 +196,7 @@ typst compile --input fonts=noto main.typ main.pdf
 ## 贡献
 
 问题反馈和 Pull Request 均欢迎。提交前请阅读
-[`CONTRIBUTING.md`](https://github.com/geo-wsr/BNU-unoffical-slides/blob/main/CONTRIBUTING.md)，
-并至少运行：
+[`CONTRIBUTING.md`](CONTRIBUTING.md)，并至少运行：
 
 ```bash
 typst compile main.typ main.pdf
@@ -225,7 +222,7 @@ faculty-logo modes; numbered academic boxes; three-line tables; and built-in
 code highlighting.
 
 ```typ
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.0": *
 #import "@preview/bnu-unoffical-slides:0.1.0": *
 
 #show: bnu-theme.with(theme: "blue", faculty-logo: true)

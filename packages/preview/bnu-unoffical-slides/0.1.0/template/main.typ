@@ -14,12 +14,12 @@
 //    #show: bnu-theme-bnu.with(...)       ← 仅校徽，不出现院徽 / 学部横标
 //    例如：#show: bnu-theme.with(theme: "dark", faculty-logo: false, ...)
 //
-//  代码块：模板已内置 codly 1.3.0 + codly-languages 0.1.7，
+//  代码块：模板已内置 codly 2.0.0 + codly-languages 0.1.10，
 //          直接写 ```python ... ``` 围栏即可（无需再写 import / show / codly-init），
 //          题注在下方、按「代码 部分.序」编号，可用 @label 引用。
 // =============================================================================
 
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.0": *
 #import "@preview/bnu-unoffical-slides:0.1.0": * // 后导入：覆盖 Touying 默认 slide
 
 #let selected-theme = sys.inputs.at("theme", default: "blue")
@@ -150,7 +150,7 @@ $ integral_0^1 x dif x = 1 / 2 $
 综合引用：@fig:seal、@fig:emblem、@tab:stations、@thm:py 与 @eq:emc。
 
 == 代码块（内置 codly）
-模板已内置 `codly 1.3.0` 与语言库，直接写围栏代码块即可获得行号、语言图标与语法高亮；题注在下方。
+模板已内置 `codly 2.0.0` 与语言库，直接写围栏代码块即可获得行号、语言图标与语法高亮；题注在下方。
 
 #figure(
 ```python

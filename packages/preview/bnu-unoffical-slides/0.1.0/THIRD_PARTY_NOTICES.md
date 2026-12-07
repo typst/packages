@@ -28,9 +28,9 @@ three-line table style, and fill-in component were used as design references.
 
 The template imports these packages from Typst Preview:
 
-- [`touying`](https://github.com/touying-typ/touying) `0.6.1`
-- [`codly`](https://github.com/Dherse/codly) `1.3.0`
-- [`codly-languages`](https://github.com/Dherse/codly) `0.1.7`
+- [`touying`](https://github.com/touying-typ/touying) `0.8.0`
+- [`codly`](https://github.com/Dherse/codly) `2.0.0`
+- [`codly-languages`](https://github.com/Dherse/codly) `0.1.10`
 
 They remain separate dependencies and are not vendored into this repository.
 Refer to their repositories for source and license information.

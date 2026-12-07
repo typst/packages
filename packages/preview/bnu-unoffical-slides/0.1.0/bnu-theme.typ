@@ -4,16 +4,16 @@
 //  版式骨架 ：@preview/academic-conf-pre:0.1.0 (themes/aus-beamer.typ)
 //             —— 导航条 / 渐变标题条 / 四栏页脚 / tblock 盒子 / 目录页 /
 //                章节页 / 结束页 / 进度条 / 校徽水印
-//  引擎适配 ：@preview/touying:0.6.1
+//  引擎适配 ：@preview/touying:0.8.0
 //             原模板依赖 touying 0.4.2，其 locate() API 已被 Typst 0.15 移除，
-//             原样编译会报错，因此按 0.6.1 的 config-* / *-theme 写法重写。
+//             原样编译会报错，因此按 0.8.0 的 config-* / *-theme 写法重写。
 //  格式参照 ：@preview/scholia:0.1.0（已中文化定制版）
 //             · 字体角色 default-fonts、字号层级（11/16/13/12pt → 24/34/28/26pt）
 //             · 盒子：frame-it 风格（左侧色条 + 浅色底 + 自动编号 + 可交叉引用）
 //             · 下划线：underline(evade: false, stroke: 0.04em + #393c40) / fillin
 //             · 自动编号：式（部分.序）/ 图部分.序 / 表部分.序，含 @引用 显示格式
 //             · 图表：三线表、表题在上 / 图题在下、caption 字体
-//  代码块    ：内置 @preview/codly:1.3.0 + codly-languages:0.1.7
+//  代码块    ：内置 @preview/codly:2.0.0 + codly-languages:0.1.10
 //              （行号 / 语言图标 / 语法高亮 / 斑马纹），文档无需再写 import 或 show；
 //              题注在下方、按「代码 部分.序」编号，codly 行引用 @lab:3 亦可用
 //  配色主题 ：theme: "blue"（默认，校徽蓝 #005093）/ "wine" 酒红 / "green" 绿 / "dark" 暗色
@@ -38,9 +38,9 @@
 //  用法见 main.typ。模板与 assets/ 需放在同一目录（或改写 bnu-assets）。
 // =============================================================================
 
-#import "@preview/touying:0.6.1": *
-#import "@preview/codly:1.3.0": *        // 内置代码块渲染（行号 / 语言图标 / 高亮）
-#import "@preview/codly-languages:0.1.7": *  // 语言名称、配色与图标库
+#import "@preview/touying:0.8.0": *
+#import "@preview/codly:2.0.0" as codly
+#import "@preview/codly-languages:0.1.10": codly-languages
 
 // -----------------------------------------------------------------------------
 // 1. 资源路径
@@ -800,7 +800,7 @@
 })
 
 #let new-section-slide(config: (:), level: 1, numbered: true, body) = touying-slide-wrapper(self => {
-  // 注意：touying 0.6.1 传给本函数的 `body` 是章节页正文，不是章节标题；
+  // 注意：Touying 传给本函数的 `body` 是章节页正文，不是章节标题；
   // 章节标题需要从当前页的一级标题查询得到（与 university 主题一致）。
   let p = self.store.at("bnu-palette", default: bnu-themes.blue)
   let f = self.store.at("bnu-fonts", default: bnu-fonts-system)
@@ -889,19 +889,18 @@
   let p = bnu-themes.at(theme, default: bnu-themes.blue)
   let fonts = if font-profile == "noto" { bnu-fonts-noto } else { bnu-fonts-system }
 
-  // --- 内置 codly：整份文档自动获得代码块渲染，无需在 main.typ 再写 import / show ---
-  // 顺序不能反：codly-init 必须是外层 show（包住 touying-slides），否则 touying 的
-  // split-content-into-slides 会先把 raw 拆散，codly 就抓不到完整代码块。
-  show: codly-init.with()
-  codly(
-    languages: codly-languages,     // 91 种语言的名称 / 配色 / 图标
-    default-color: p.primary,        // 未知语言或高亮默认色随主题
-    fill: p.surface,                 // 代码块底色（dark 下为深色）
-    zebra-fill: p.zebra,             // 斑马纹随主题
-    stroke: 0.6pt + p.hairline,
+  // --- 内置 codly 2：整份文档自动获得代码块渲染 ---
+  show: codly.lang-set_(languages: codly-languages)
+  show: codly.theme("clean", accent: p.primary)
+  show: codly.set_(
     radius: 3pt,
-    breakable: false,               // 幻灯片内代码块不跨页
+    breakable: false,
   )
+  show: codly.line-set_(
+    fill: row => if calc.odd(row.index) { p.surface } else { p.zebra },
+    stroke: 0.6pt + p.hairline,
+  )
+  show raw.where(block: true): codly.new
 
   show: touying-slides.with(
     config-page(
@@ -952,9 +951,6 @@
     ),
     ..args,
   )
-  // 同步全局 state：供 thmbox / tblock / fillin / 徽标组等拿不到 self 的纯函数读取
-  bnu-pal-state.update(p)
-  bnu-fonts-state.update(fonts)
   body
 }
 
