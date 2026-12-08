@@ -29,9 +29,10 @@ everywhere Typst runs (CLI, typst.app web editor) with nothing else to install.
    (`Stockfish played Nc6. Your move.`).
 3. Add your next move at the end and recompile again.
 
-Every move in the scoresheet is a link: click it to jump to a page with the
-position after that move, with buttons to step back and forward through the
-game (`positions: false` turns these pages off).
+With `positions: true`, every move in the scoresheet becomes a link: click it
+to jump to an extra page with the position after that move, with buttons to
+step back and forward through the game. It is off by default, so the document
+stays a single page.
 
 Play with `typst watch game.typ` (or the web editor's live preview): Typst then
 remembers Stockfish's earlier replies and only searches the newest one.
@@ -79,7 +80,7 @@ position and a red box names the move and lists the legal ones.
   flip: auto,           // auto: your side at the bottom
   highlight: true,      // tint the last move's squares
   eval-bar: false,      // vertical evaluation bar left of the board
-  positions: true,      // a linked page per position: click a move to see it
+  positions: false,     // true: a linked page per position, click a move to see it
   fen: none,            // start from a FEN position instead of the initial one
   seed: 0,              // seed for side: "random"
   layout: "play",       // "play": current board; "record": printable game

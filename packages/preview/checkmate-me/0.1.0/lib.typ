@@ -25,7 +25,7 @@
   flip: auto,
   highlight: true,
   eval-bar: false,
-  positions: true,
+  positions: false,
   fen: none,
   seed: 0,
   layout: "play",
