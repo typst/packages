@@ -1,5 +1,5 @@
 #import "@preview/exercise-bank:0.9.0": exo, exo-setup, exo-cite
-#import "@preview/beautitled:0.3.1": beautitled-init, beautitled-setup
+#import "@preview/beautitled:0.3.2": beautitled-init, beautitled-setup
 #set page(width: 16cm, height: auto, margin: 1cm, numbering: "1")
 #set text(size: 10pt, lang: "fr")
 #show: beautitled-init
