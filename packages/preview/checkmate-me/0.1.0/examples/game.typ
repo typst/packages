@@ -1,4 +1,4 @@
-#import "@local/checkmate-me:0.1.0": game
+#import "@preview/checkmate-me:0.1.0": game
 #show: game.with(side: "white", eval-bar: false, board: "walnut", skill: 8)
 
 // A complete game. Only your (White) moves are written here; Stockfish

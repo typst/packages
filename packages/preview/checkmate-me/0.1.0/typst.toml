@@ -4,6 +4,7 @@ version = "0.1.0"
 entrypoint = "lib.typ"
 authors = ["xiangfengyepan"]
 license = "GPL-3.0-or-later"
+repository = "https://github.com/xiangfengyepan/typst-chess"
 description = "Play chess against Stockfish inside your document."
 keywords = ["chess", "stockfish", "game", "board"]
 categories = ["fun"]

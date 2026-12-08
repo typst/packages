@@ -118,13 +118,16 @@ moves may become illegal. The error box will say so.
 
 ## Building the engine
 
-The package ships a prebuilt `engine.wasm`. To rebuild it you need
+The package ships a prebuilt `engine.wasm`. Its complete source (the Stockfish
+submodule, patch, wrapper and build script) is at
+[github.com/xiangfengyepan/typst-chess](https://github.com/xiangfengyepan/typst-chess). To rebuild it, clone that repository; you need
 [wasi-sdk](https://github.com/WebAssembly/wasi-sdk),
 [wasi-stub](https://github.com/astrale-sharp/wasm-minimal-protocol) and optionally
 [binaryen](https://github.com/WebAssembly/binaryen):
 
 ```sh
-git submodule update --init           # Stockfish 11 (tag sf_11)
+git clone --recurse-submodules https://github.com/xiangfengyepan/typst-chess   # Stockfish 11 (tag sf_11)
+cd typst-chess
 engine/build.sh                       # or engine\build.ps1 on Windows
 tests/run.sh                          # or tests\run.ps1
 ```
@@ -139,6 +142,7 @@ and `engine/shim.cpp` exposes `apply`, `think` and `status` to Typst.
   (see `LICENSE`).
 - [Stockfish](https://github.com/official-stockfish/Stockfish) 11 by the
   Stockfish developers, GPL-3.0-or-later. The complete source of the bundled
-  engine (submodule, patch, wrapper and build script) is in this repository.
+  engine (submodule, patch, wrapper and build script) is at
+  [github.com/xiangfengyepan/typst-chess](https://github.com/xiangfengyepan/typst-chess).
 - Chess pieces by [Cburnett](https://commons.wikimedia.org/wiki/User:Cburnett),
   used under the GPL. See `pieces/LICENSE`.
