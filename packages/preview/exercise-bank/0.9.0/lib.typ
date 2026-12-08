@@ -1147,15 +1147,24 @@
 }
 
 // Push what follows below the corner zone when it starts beside it: a framed
-// exercise cannot draw its frame around the zone.
-#let _corner-clear() = context {
+// exercise cannot draw its frame around the zone. `above` is the spacing the
+// frame itself carries: below the zone it gets the block's default spacing
+// instead, as when the frame sat in a wrapper block.
+#let _corner-clear(above: auto) = context {
   let zone = _exo-corner-zone.get()
   if zone == none { return }
   let pos = here().position()
   if pos.page != zone.page or pos.y >= zone.bottom { return }
   layout(available => {
     let r = _corner-reserve(zone, pos, available.width)
-    if r != none { v(r.height) }
+    if r != none {
+      v(r.height)
+      // a block's spacing falls back to the paragraph spacing
+      let default = if block.above == auto { par.spacing } else { block.above }
+      if above != auto and type(default) in (length, relative) and type(above) in (length, relative) {
+        v(default - above)
+      }
+    }
   })
 }
 
@@ -1166,6 +1175,27 @@
 // =============================================================================
 // Full-Width Styles (wrap entire content)
 // =============================================================================
+
+// Keep a badge header line with what follows it: at a column or page break the
+// header must never stay behind on its own. `block(sticky: true)` does exactly
+// that from Typst 0.13 on; on older compilers it silently degrades to a plain
+// block rather than raising the package's minimum compiler version.
+#let sticky-block(above: 0pt, below: 0pt, body, ..args) = {
+  if sys.version >= version(0, 13, 0) {
+    block(above: above, below: below, sticky: true, body, ..args)
+  } else {
+    block(above: above, below: below, body, ..args)
+  }
+}
+
+// Spacing arguments of an exercise's outer block: `auto` leaves the block's
+// own default (and the document's set rules) in place.
+#let _spacing-args(above, below) = {
+  let args = (:)
+  if above != auto { args.insert("above", above) }
+  if below != auto { args.insert("below", below) }
+  args
+}
 
 // Style: margin - Side label with rule in the margin.
 // For the solution variant the QR (if any) is already wrapped into the body.
@@ -1185,9 +1215,12 @@
   gutter: 0.55cm,
   fold-below: auto,
   fold: none,
+  above: auto,  // Spacing of the exercise as a whole
+  below: auto,
 ) = {
   if is-solution {
     block(
+      .._spacing-args(above, below),
       width: 100%,
       inset: (x: 8pt, y: 6pt),
       stroke: 0.55pt + color,
@@ -1204,7 +1237,7 @@
     let folded = {
       // Header line: the rule runs the whole measure, the label sits under it
       // on the right, the statement keeps the full width below
-      block(width: 100%, breakable: false, exo-corner-fit({
+      sticky-block(width: 100%, breakable: false, exo-corner-fit({
         line(length: 100%, stroke: 0.45pt + color)
         v(-0.2em)
         align(right, folded-label)
@@ -1217,8 +1250,10 @@
       columns: (label-width, 1fr),
       column-gutter: gutter,
       align: top,
+      // Each column opens with a rule that must not stay behind on its own at
+      // a break: it would hold a preceding sticky group title back with it.
       [
-        #line(length: 100%, stroke: 0.45pt + color)
+        #block(sticky: true, line(length: 100%, stroke: 0.45pt + color))
         #v(-0.2em)
         #align(right)[#side-label]
         #if sub != none { block(above: 0.15em, width: 100%, align(right, sub)) }
@@ -1228,7 +1263,7 @@
         }
       ],
       [
-        #line(length: 0pt, stroke: 0.45pt + white)
+        #block(sticky: true, line(length: 0pt, stroke: 0.45pt + white))
         #v(-0.2em)
         // In a block of its own, the statement starts at the same height as the
         // side label whatever it opens with: a block with its own `above` (a
@@ -1239,28 +1274,19 @@
         })
       ],
     )
-    if fold == true {
-      folded
-    } else if fold == false {
-      sided
-    } else {
-      // Automatic: fold as soon as the statement column would be narrower than
-      // twice the label column
-      let threshold = if fold-below == auto { 3 * label-width + gutter } else { fold-below }
-      layout(size => if size.width < threshold { folded } else { sided })
+    // Automatic: fold as soon as the statement column would be narrower than
+    // twice the label column
+    let threshold = if fold-below == auto { 3 * label-width + gutter } else { fold-below }
+    // Always through `layout`, whose spacing follows the block set rules: it
+    // takes the exercise spacing, which is reset to the document's inside.
+    context {
+      let (outer-above, outer-below) = (block.above, block.below)
+      set block(.._spacing-args(above, below))
+      layout(size => {
+        set block(above: outer-above, below: outer-below)
+        if fold == true or (fold == none and size.width < threshold) { folded } else { sided }
+      })
     }
-  }
-}
-
-// Keep a badge header line with what follows it: at a column or page break the
-// header must never stay behind on its own. `block(sticky: true)` does exactly
-// that from Typst 0.13 on; on older compilers it silently degrades to a plain
-// block rather than raising the package's minimum compiler version.
-#let sticky-block(above: 0pt, below: 0pt, body, ..args) = {
-  if sys.version >= version(0, 13, 0) {
-    block(above: above, below: below, sticky: true, body, ..args)
-  } else {
-    block(above: above, below: below, body, ..args)
   }
 }
 
@@ -1313,7 +1339,7 @@
     // beautitled-init from turning it into a section and exo-auto-chapter from
     // treating it as a section boundary. Being unnumbered, it does not step
     // counter(heading), so heading-based exercise numbers are not shifted.
-    if cfg.at("group-outlined", default: false) {
+    let outline-anchor = if cfg.at("group-outlined", default: false) {
       let before = query(selector(heading).before(me)).filter(h => h.supplement != _exo-group-supplement)
       let level = if before.len() > 0 { before.last().level + 1 } else { 1 }
       place(hide[#heading(level: level, outlined: true, bookmarked: true, numbering: none,
@@ -1342,10 +1368,14 @@
       width: 100%,
       stroke: if style == "rule" { (bottom: 0.5pt + luma(160)) } else { none },
       inset: if style == "rule" { (bottom: 0.3em) } else { 0pt },
-      if range != none {
-        grid(columns: (1fr, auto), column-gutter: 1em, align: (left + bottom, right + bottom),
-          heading-text, text(size: 0.9em, fill: luma(90), range))
-      } else { heading-text },
+      {
+        // Move the TOC and PDF bookmark anchor with the sticky title.
+        outline-anchor
+        if range != none {
+          grid(columns: (1fr, auto), column-gutter: 1em, align: (left + bottom, right + bottom),
+            heading-text, text(size: 0.9em, fill: luma(90), range))
+        } else { heading-text }
+      },
     )
     [#metadata((kind: "exb-group", n: n)) <_exb-group>]
   }
@@ -1361,11 +1391,12 @@
 }
 
 // Style: border-accent - Left vertical bar with inline header
-#let style-border-accent(label, number, body, font-size, color, is-solution, gaps: (:)) = {
+#let style-border-accent(label, number, body, font-size, color, is-solution, gaps: (:), above: auto, below: auto) = {
   let bar-color = color
   let header = text(weight: "bold", size: font-size, fill: bar-color)[#label~#number]
   let body-gap = gaps.at("body", default: auto)
   block(
+    .._spacing-args(above, below),
     stroke: (left: 3pt + bar-color),
     inset: (left: 12pt, y: 8pt),
     width: 100%,
@@ -1384,7 +1415,7 @@
 }
 
 // Style: underline - Bold header with underline
-#let style-underline(label, number, body, font-size, color, is-solution, gaps: (:)) = context {
+#let style-underline(label, number, body, font-size, color, is-solution, gaps: (:), above: auto, below: auto) = context {
   let line-color = color
   let rule-gap = gaps.at("rule", default: auto)
   let body-gap = gaps.at("body", default: auto)
@@ -1396,7 +1427,7 @@
   // (its 0.8pt stroke extends 0.4pt on each side of its centre).
   let rule-gap = if rule-gap == auto { 1.2 * calc.max(font-size + 1pt, text.size) - 0.3em } else { rule-gap }
   let body-gap = if body-gap == auto { 1.7em } else { body-gap }
-  block(width: 100%, {
+  block(.._spacing-args(above, below), width: 100%, {
     sticky-block(width: 100%, breakable: false, exo-corner-fit({
       block(spacing: 0pt, width: 100%, header)
       block(above: rule-gap, below: 0pt, width: 100%, rule)
@@ -1406,11 +1437,12 @@
 }
 
 // Style: rounded-box - Clean rounded border around entire exercise
-#let style-rounded-box(label, number, body, font-size, color, is-solution, gaps: (:)) = {
+#let style-rounded-box(label, number, body, font-size, color, is-solution, gaps: (:), above: auto, below: auto) = {
   let border-color = color
   let header = text(weight: "bold", size: font-size, fill: border-color)[#label~#number]
   let body-gap = gaps.at("body", default: auto)
   block(
+    .._spacing-args(above, below),
     width: 100%,
     stroke: 1.2pt + border-color,
     radius: 10pt,
@@ -1430,10 +1462,11 @@
 }
 
 // Style: header-card - Rounded box with colored header strip
-#let style-header-card(label, number, body, font-size, color, is-solution, gaps: (:)) = {
+#let style-header-card(label, number, body, font-size, color, is-solution, gaps: (:), above: auto, below: auto) = {
   let body-gap = gaps.at("body", default: auto)
   let header-color = color
   block(
+    .._spacing-args(above, below),
     width: 100%,
     stroke: 1pt + header-color,
     radius: 8pt,
@@ -1735,10 +1768,14 @@
   margin-fold-below: auto,
   margin-fold: none,
   gaps: (:),  // (rule: header-rule-gap, body: header-body-gap)
+  above: auto,  // Spacing of the exercise as a whole
+  below: auto,
 ) = {
   if style == "margin" {
     style-margin(
       label, number, body, font-size, color, is-solution,
+      above: above,
+      below: below,
       qr: qr,
       sub: margin-sub,
       aside: margin-aside,
@@ -1748,15 +1785,16 @@
       fold: margin-fold,
     )
   } else if qr != none {
-    get-fullwidth-style(style, label, number, qr-wrap-body(qr, body), font-size, color, is-solution, gaps: gaps)
+    get-fullwidth-style(style, label, number, qr-wrap-body(qr, body), font-size, color, is-solution,
+      gaps: gaps, above: above, below: below)
   } else if style == "border-accent" {
-    style-border-accent(label, number, body, font-size, color, is-solution, gaps: gaps)
+    style-border-accent(label, number, body, font-size, color, is-solution, gaps: gaps, above: above, below: below)
   } else if style == "underline" {
-    style-underline(label, number, body, font-size, color, is-solution, gaps: gaps)
+    style-underline(label, number, body, font-size, color, is-solution, gaps: gaps, above: above, below: below)
   } else if style == "rounded-box" {
-    style-rounded-box(label, number, body, font-size, color, is-solution, gaps: gaps)
+    style-rounded-box(label, number, body, font-size, color, is-solution, gaps: gaps, above: above, below: below)
   } else if style == "header-card" {
-    style-header-card(label, number, body, font-size, color, is-solution, gaps: gaps)
+    style-header-card(label, number, body, font-size, color, is-solution, gaps: gaps, above: above, below: below)
   } else {
     // Fallback - should not happen
     body
@@ -2006,42 +2044,41 @@
     if points-right and not margin-in-body { number = [#number#h(1fr)#points-content] }
     if points-below and not margin-in-body { number = [#number\ #points-content] }
 
-    block(
+    // No wrapper block: on Typst 0.13 a breakable wrapper can lay out an empty
+    // first fragment, which keeps a preceding sticky group title behind on its
+    // own. The style's own outer element carries the exercise spacing instead,
+    // so it still collapses with its neighbours as the wrapper's did.
+    // A frame cannot be drawn around the corner zone: the exercise starts
+    // below it
+    if cfg.badge-style in ("rounded-box", "header-card") { _corner-clear(above: space-above) }
+    get-fullwidth-style(
+      cfg.badge-style,
+      label,
+      number,
+      full-body,
+      cfg.label-font-size,
+      actual-color,
+      is-solution,
+      qr: qr-block,
+      margin-sub: if points-in-side { points-content },
+      margin-aside: if margin-in-body and points-right { points-content },
+      margin-label-width: cfg.at("margin-label-width", default: 3.35cm),
+      margin-label-gutter: cfg.at("margin-label-gutter", default: 0.55cm),
+      margin-fold-below: cfg.at("margin-fold-below", default: auto),
+      // badge-position "above" is a document-wide statement that the badge
+      // must not cost column width: the side label folds with it
+      margin-fold: if badge-pos == "above" { true } else { none },
+      gaps: (
+        rule: if cfg.at("underline-gap", default: auto) != auto {
+          cfg.underline-gap
+        } else { cfg.at("header-rule-gap", default: auto) },
+        body: if cfg.badge-style == "underline" and cfg.at("underline-below", default: auto) != auto {
+          cfg.underline-below
+        } else { header-body-gap },
+      ),
       above: space-above,
       below: space-below,
-      width: 100%,
-      breakable: true,
-    )[
-      // A frame cannot be drawn around the corner zone: the exercise starts
-      // below it
-      #if cfg.badge-style in ("rounded-box", "header-card") { _corner-clear() }
-      #get-fullwidth-style(
-        cfg.badge-style,
-        label,
-        number,
-        full-body,
-        cfg.label-font-size,
-        actual-color,
-        is-solution,
-        qr: qr-block,
-        margin-sub: if points-in-side { points-content },
-        margin-aside: if margin-in-body and points-right { points-content },
-        margin-label-width: cfg.at("margin-label-width", default: 3.35cm),
-        margin-label-gutter: cfg.at("margin-label-gutter", default: 0.55cm),
-        margin-fold-below: cfg.at("margin-fold-below", default: auto),
-        // badge-position "above" is a document-wide statement that the badge
-        // must not cost column width: the side label folds with it
-        margin-fold: if badge-pos == "above" { true } else { none },
-        gaps: (
-          rule: if cfg.at("underline-gap", default: auto) != auto {
-            cfg.underline-gap
-          } else { cfg.at("header-rule-gap", default: auto) },
-          body: if cfg.badge-style == "underline" and cfg.at("underline-below", default: auto) != auto {
-            cfg.underline-below
-          } else { header-body-gap },
-        ),
-      )
-    ]
+    )
   } else {
     // Use badge + grid layout
     let badge = get-badge(
@@ -2186,12 +2223,9 @@
         align: (right + top, left + top),
         // Label column - has space for label, right-aligned
         label-column,
-        // Content column
-        block(
-          width: 100%,
-          inset: (left: 0pt, y: 0pt),
-          breakable: true,
-        )[
+        // Let the grid cell itself break; a redundant block can produce
+        // an empty first fragment on Typst 0.13.
+        [
           #set par(first-line-indent: 0cm)
           #v(3pt)  // Align with badge text
           // "badge": the points open the statement, right after the label

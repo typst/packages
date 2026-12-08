@@ -1357,7 +1357,10 @@ MIT License - see LICENSE file for details.
 ### [0.9.0] - 2026-12-08
 
 #### Added
-- **`exo-group`: titles over groups of exercises**, in three looks (`group-style`: `"rule"`, `"letter"`, `"range"`). A group title stays with its first exercise across a page break; numbering continues across groups unless `group-reset: true`; groups join the table of contents with `group-outlined: true`, one level below the heading they follow, and are left alone by beautitled and `exo-auto-chapter`.
+- **`exo-group`: titles over groups of exercises**, in three looks (`group-style`: `"rule"`, `"letter"`, `"range"`). A group title stays with its first exercise across a page break, and its table-of-contents entry and PDF bookmark point to the page it lands on; numbering continues across groups unless `group-reset: true`; groups join the table of contents with `group-outlined: true`, one level below the heading they follow, and are left alone by beautitled and `exo-auto-chapter`.
+
+#### Fixed
+- **`badge-style: "margin"`: the rule above the side label could stay alone at the bottom of a page**, with the label and statement starting the next one. The rule now moves with them.
 
 #### Changed
 - `compiler` raised from 0.11.0 to 0.13.0: the tiaoma 0.4.0 dependency already required Typst 0.13, so 0.11 and 0.12 could not import the package anyway.
