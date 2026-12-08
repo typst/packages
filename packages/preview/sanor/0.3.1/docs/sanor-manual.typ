@@ -116,7 +116,7 @@ A 'slide' consists of multiple animation steps shown in each frame called 'subsl
 == Initialization
 Import this package, and style the page and text as you want. In this tutorial's output, the configuration is as follows:
 ```
-#import "@preview/sanor:0.3.0": *
+#import "@preview/sanor:0.3.1": *
 // Styling
 #set page(paper: "presentation-16-9")
 #set text(size: 25pt)
