@@ -22,7 +22,7 @@ to link to part of a page, e.g. `#tylog.ref-note("chapter-2", heading: "Memory m
 `passage(id:, page:, quote:, prefix:, suffix:, comment:)` records a marked passage from a PDF
 (`<tylog-passage>` metadata) and shows it as a quote with its page number.
 
-See [`spec/tylog-format-v1.md`](https://github.com/berlogabob/TypstSeq/blob/main/spec/tylog-format-v1.md) for the metadata
+See [`spec/tylog-format-v1.md`](https://github.com/berlogabob/TypstSeq/blob/6fc135f6/spec/tylog-format-v1.md) for the metadata
 contract and compatibility rules.
 
 License: [MIT](LICENSE).
