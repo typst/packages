@@ -20,18 +20,19 @@
 
 /// Laurea thesis template matching the official Word template exactly.
 ///
-/// - title (str): Thesis title.
+/// - title (content): Thesis title.
 /// - author (str): Author's full name (First Last).
 /// - degree (str): Degree type (e.g. "Bachelor of Business Administration").
 /// - programme (str): Programme name (e.g. "Business Management").
 /// - month (str): Month of publication.
 /// - year (str): Year of publication.
-/// - abstract (str): Abstract text.
+/// - abstract (content): Abstract text.
 /// - keywords (array): List of 3–5 keywords.
 /// - page-count (int): Total page number (for abstract field).
 /// - logo-path (str, content): Laurea logo: a file in the package, or your own `image(..)`.
 /// - bar-path (str, content): Cover bar: a file in the package, or your own `image(..)`.
-/// - csl-style (str): CSL style file path.
+/// - csl-style (str, bytes): CSL style: a file in the package, or your own as bytes.
+/// - font (str, array): Font family, or a list tried in order.
 /// - body (function): Document body.
 #let thesis(
   title: "Thesis Title",
@@ -46,11 +47,13 @@
   logo-path: "laurea-logo.png",
   bar-path: "bar-image.png",
   csl-style: "laurea-harvard.csl",
+  // Free fallbacks for systems without Aptos; see README § Fonts.
+  font: ("Aptos", "Trebuchet MS", "Open Sans", "Noto Sans"),
   body,
 ) = {
   // ── Typography ──────────────────────────────────────────────
 set text(
-  font: ("Aptos", "Trebuchet MS"),
+  font: font,
   size: 11pt,
   lang: "en",
   top-edge: "ascender",
