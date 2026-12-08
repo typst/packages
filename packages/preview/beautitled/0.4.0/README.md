@@ -1,7 +1,7 @@
 # beautitled
 
 [![beautitled on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.4.0-239dad?labelColor=eee)](https://typst.app/universe/package/beautitled)
-[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/60cc3df92ae114162e25c3693be3c553ca5f0d4a/docs/manual.pdf)
+[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautitled/blob/81586aab2ad50889b9773a52ca8faff13c4a8b11/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
 Sleek, print-friendly heading styles for chapters, sections, parts, and tables of contents. Perfect for textbooks, course materials, academic papers, and any document that needs professional heading styles.
@@ -268,6 +268,7 @@ The original 19 style names and renderers are retained for output compatibility.
 
   // Table of Contents
   toc-style: none,              // Different style for TOC (none = same as headings)
+  toc-title: auto,              // auto = "Table of Contents" in the text language; none = no title
   lof-title: auto,              // beautitled-figures title (auto = "List of Figures", localized)
   lot-title: auto,              // beautitled-tables title (auto = "List of Tables", localized)
   toc-indent: 1em,
@@ -410,6 +411,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 - **References print the number the heading shows**, in its style: a section displayed "4." is referenced as "Section 4", no longer "Section 3.4"; "Chapitre III" in the roman-numeral styles; "Section 3.4" where the style itself shows the chapter (`academic`, `educational`, `technical`). The previous default mixed both forms ("Section 3.4" but "Sous-section 4.1"). `ref-numbering: "full"` gives hierarchical numbers everywhere. Each style declares its number forms once (`numbers` key), used by its headings and by `beautitled-ref` alike.
 
 #### Fixed
+- `toc-title: none` was ignored by `beautitled-setup`, so the TOC kept a title; it now removes it. The default title follows the text language ("Table des matières" in French) like the lists of figures and tables already did.
 - `toc-fill: none` was ignored by `beautitled-setup`; it now removes the leader.
 - The part line of the table of contents no longer carries the dotted leader in the TOC styles that have no part renderer of their own (`simple`, `classic`, ...).
 

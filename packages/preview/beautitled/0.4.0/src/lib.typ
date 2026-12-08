@@ -224,7 +224,7 @@
   chapter-reset-per-part: true, // false = chapters keep counting across parts
 
   // TOC styling
-  toc-title: "Table of Contents",  // Default TOC title
+  toc-title: auto,  // auto = "Table of Contents" in the text language; none = no title
   lof-title: auto,  // beautitled-figures title; auto = "List of Figures" in the text language
   lot-title: auto,  // beautitled-tables title; auto = "List of Tables" in the text language
   toc-style: none,  // none = use same as style, or specify different style name
@@ -295,9 +295,9 @@
   chapter-pagebreak: none,
   part-fullpage: none,
   chapter-reset-per-part: none,
-  toc-title: none,
-  lof-title: none,
-  lot-title: none,
+  toc-title: auto,  // auto = keep current; none = no title
+  lof-title: auto,
+  lot-title: auto,
   toc-style: none,
   toc-indent: none,
   toc-part-size: none,
@@ -370,9 +370,10 @@
     if chapter-pagebreak != none { new.chapter-pagebreak = chapter-pagebreak }
     if part-fullpage != none { new.part-fullpage = part-fullpage }
     if chapter-reset-per-part != none { new.chapter-reset-per-part = chapter-reset-per-part }
-    if toc-title != none { new.toc-title = toc-title }
-    if lof-title != none { new.lof-title = lof-title }
-    if lot-title != none { new.lot-title = lot-title }
+    // auto, not none, means "not given" here: none is a real value (no title)
+    if toc-title != auto { new.toc-title = toc-title }
+    if lof-title != auto { new.lof-title = lof-title }
+    if lot-title != auto { new.lot-title = lot-title }
     if toc-style != none { new.toc-style = toc-style }
     if toc-indent != none { new.toc-indent = toc-indent }
     if toc-part-size != none { new.toc-part-size = toc-part-size }
@@ -1615,6 +1616,16 @@
   if above == auto { body } else { block(above: above, below: 0pt, body) }
 }
 
+// Default title of the table of contents, in the text language.
+// Must be called inside context.
+#let _toc-default-title() = (
+  en: "Table of Contents",
+  fr: "Table des matières",
+  de: "Inhaltsverzeichnis",
+  it: "Indice",
+  es: "Índice",
+).at(text.lang, default: "Table of Contents")
+
 /// Styled table of contents
 #let beautitled-toc(
   title: auto,  // auto = use config toc-title, none = no title, or custom string
@@ -1624,6 +1635,7 @@
 ) = context {
   let cfg = beautitled-config.get()
   let actual-title = if title == auto { cfg.toc-title } else { title }
+  let actual-title = if actual-title == auto { _toc-default-title() } else { actual-title }
   let toc-renderer = get-toc-style(_toc-style-name(style, cfg), cfg)
   let has-parts = cfg.enable-parts or part-counter.final().first() > 0
 
