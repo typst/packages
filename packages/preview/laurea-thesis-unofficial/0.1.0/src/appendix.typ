@@ -19,7 +19,8 @@
   }
   pagebreak()
   set heading(numbering: none)
-  set par(first-line-indent: 0pt, leading: 1.5em)
+  // Flush left: also undo a hanging indent, such as the report's 2.3cm one.
+  set par(first-line-indent: 0pt, hanging-indent: 0pt, leading: 1.5em)
   heading(level: 1)[Appendices]
   v(1em)
   outline(title: none, target: heading.where(supplement: [Appendix]), indent: 0em)
@@ -31,7 +32,7 @@
     pagebreak()
     set heading(numbering: none, supplement: [Appendix])
     counter(heading).update(0)
-    set par(first-line-indent: 0pt)
+    set par(first-line-indent: 0pt, hanging-indent: 0pt)
     heading(level: 2)[Appendix #i: #title]
     body
     i = i + 1

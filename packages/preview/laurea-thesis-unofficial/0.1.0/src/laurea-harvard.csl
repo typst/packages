@@ -219,9 +219,12 @@
       </if>
       <else-if variable="URL" match="all">
         <!-- No DOI but URL: show access date + URL -->
-        <group>
-          <text term="accessed" text-case="capitalize-first" prefix=" " suffix=": "/>
-          <date variable="accessed" form="text"/>
+        <!-- "Accessed: 15 February 2026. https://…". Callers put ". " before this. -->
+        <group delimiter=". ">
+          <group>
+            <text term="accessed" text-case="capitalize-first" suffix=": "/>
+            <date variable="accessed" form="text"/>
+          </group>
           <text variable="URL"/>
         </group>
       </else-if>
