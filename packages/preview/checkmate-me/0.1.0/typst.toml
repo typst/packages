@@ -1,0 +1,11 @@
+[package]
+name = "checkmate-me"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["xiangfengyepan"]
+license = "GPL-3.0-or-later"
+description = "Play chess against Stockfish inside your document."
+keywords = ["chess", "stockfish", "game", "board"]
+categories = ["fun"]
+compiler = "0.13.0"
+exclude = ["/engine/", "/spike/", "/tests/", "/examples/", "/docs/", "/build/", "/.superpowers/", "/.claude/"]
