@@ -1,0 +1,10 @@
+[package]
+name = "flowchastic"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Pyrix25633"]
+license = "GPL-3.0"
+description = "Create Flowcharts without messing with the grahics."
+keywords = ["Flowcharts", "Flowchart", "Code diagram", "Flow diagram"]
+categories = ["visualization", "scripting"]
+exclude = ["/examples/"]
