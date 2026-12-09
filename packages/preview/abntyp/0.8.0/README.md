@@ -263,6 +263,8 @@ As referências saem de um arquivo `.bib` com o estilo CSL ABNT incluído no pac
 
 **Tipos de documento sem entrada no Typst.** Partitura (NBR 6023, 7.14), jurisprudência (7.11.3 e 7.11.4), atos administrativos normativos (7.11.5 e 7.11.6) e documentos civis e de cartórios (7.12) não têm tipo de entrada no Typst: não há como cadastrá-los no `.bib`, e o estilo do ABNTyp não os formata. Escreva essas referências à mão, conforme a norma. Veja a seção "Limitações do CSL e soluções manuais" do [documento de introdução](https://github.com/3sdras/abntyp/blob/v0.8.0/docs/introducao-abntyp.typ).
 
+**Misturar `.bib` e referências à mão.** Com `itens:`, a lista sai na ordem dada, com as chaves formatadas pelo CSL e o conteúdo como está: `#referencias(read("referencias.bib"), completa: true, itens: (<silva2020>, [BRASIL. Ministério da Educação. ...], <souza2021>))`. A ordem alfabética fica por conta de quem monta a lista.
+
 ---
 
 ## Notas de uso

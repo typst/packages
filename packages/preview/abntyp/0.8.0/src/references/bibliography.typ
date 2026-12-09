@@ -24,6 +24,11 @@
 ///   aceita como caminho legado, mas resolve relativo ao pacote (desencorajado).
 /// - titulo: título da seção (padrão: "REFERÊNCIAS")
 /// - completa: se true, mostra todas as entradas; se false, apenas as citadas
+/// - itens: (opcional) lista na ordem desejada, misturando chaves do .bib e
+///   referências escritas à mão, para quando parte da lista não está no .bib:
+///   `itens: (<silva2020>, [BRASIL. Ministério da Educação. ...], <souza2021>)`.
+///   As chaves saem formatadas pelo CSL; o conteúdo sai como está. A ordem
+///   (alfabética) fica por conta de quem monta a lista.
 ///
 /// Como codificar no .bib (o Typst não lê todos os campos do BibTeX):
 /// - capítulo de livro: `inbook` com `booktitle` e `editor` (não `incollection`)
@@ -66,7 +71,7 @@
 ///   `abnt.csl` for chamado diretamente via `bibliography()`)
 ///   Por ser textual, `, type =` ou `, eid =` escrito DENTRO do valor de outro
 ///   campo do mesmo `@article` (ex.: numa `note`) também é reescrito
-#let abnt-bibliography(arquivo, titulo: "REFERÊNCIAS", completa: false) = {
+#let abnt-bibliography(arquivo, titulo: "REFERÊNCIAS", completa: false, itens: none) = {
   // Título da seção de referências
   heading(level: 1, numbering: none, titulo)
 
@@ -156,7 +161,22 @@
   }
 
   // O CSL ABNT (abnt.csl) é resolvido em relação a este arquivo do pacote
-  bibliography(fonte, style: "abnt.csl", title: none, full: completa)
+  if itens == none {
+    bibliography(fonte, style: "abnt.csl", title: none, full: completa)
+  } else {
+    // Lista na ordem dada: cada chave vira a referência completa formatada
+    // pelo CSL; a bibliografia real fica escondida (só fornece os dados).
+    for item in itens {
+      if type(item) == label { cite(item, form: "full") } else { item }
+      parbreak()
+    }
+    place(hide(box(width: 0pt, height: 0pt, clip: true, bibliography(
+      fonte,
+      style: "abnt.csl",
+      title: none,
+      full: completa,
+    ))))
+  }
 }
 
 /// Configura citações para formato ABNT (OPCIONAL / retrocompatível).
@@ -203,6 +223,11 @@
 /// - arquivo: conteúdo do .bib via `read("arquivo.bib")` (recomendado)
 /// - titulo: título da seção (padrão: "REFERÊNCIAS")
 /// - completa: se true, mostra todas as entradas; se false, apenas as citadas
-#let referencias(arquivo, titulo: "REFERÊNCIAS", completa: false) = {
-  abnt-bibliography(arquivo, titulo: titulo, completa: completa)
+/// - itens: (opcional) lista na ordem desejada, misturando chaves do .bib e
+///   referências escritas à mão, para quando parte da lista não está no .bib:
+///   `itens: (<silva2020>, [BRASIL. Ministério da Educação. ...], <souza2021>)`.
+///   As chaves saem formatadas pelo CSL; o conteúdo sai como está. A ordem
+///   (alfabética) fica por conta de quem monta a lista.
+#let referencias(arquivo, titulo: "REFERÊNCIAS", completa: false, itens: none) = {
+  abnt-bibliography(arquivo, titulo: titulo, completa: completa, itens: itens)
 }
