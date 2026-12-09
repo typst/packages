@@ -5,6 +5,14 @@
 #import "../core/metadata.typ"
 #import "../core/page.typ": marcar-folha-rosto, marcar-ficha, abre-anverso
 
+// A natureza costuma já nomear a instituição ("... apresentado à Universidade
+// Federal de X"); nesse caso não repete o nome na linha seguinte.
+#let _ja-citada(instituicao, ..textos) = {
+  if type(instituicao) != str { return false }
+  let alvo = lower(instituicao)
+  textos.pos().any(t => type(t) == str and lower(t).contains(alvo))
+}
+
 /// Cria folha de rosto conforme ABNT
 #let folha-rosto(
   autor: none,
@@ -77,7 +85,7 @@
 
         #if natureza != none { natureza }
         #if objetivo != none { [ #objetivo] }
-        #if instituicao != none { linebreak(); instituicao }
+        #if instituicao != none and not _ja-citada(instituicao, natureza, objetivo) { linebreak(); instituicao }
         #if area != none { linebreak(); [Área de concentração: #area] }
 
         #if orientador != none {
@@ -189,7 +197,7 @@
         #set par(justify: true)
         #if natureza != none { natureza }
         #if objetivo != none { [ #objetivo] }
-        #if instituicao != none { linebreak(); instituicao }
+        #if instituicao != none and not _ja-citada(instituicao, natureza, objetivo) { linebreak(); instituicao }
         #if area != none { linebreak(); [Área de concentração: #area] }
       ]))
     }
