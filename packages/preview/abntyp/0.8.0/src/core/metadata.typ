@@ -44,6 +44,10 @@
 /// - area: área de concentração
 /// - orientador: orientador
 /// - coorientador: coorientador (opcional)
+/// - rotulo-orientador: palavra antes do nome do orientador na folha de rosto e na
+///   folha de aprovação: "Orientador" (padrão) ou "Orientadora" (ou "Orientadores"…)
+/// - rotulo-coorientador: idem para o coorientador: "Coorientador" (padrão) ou
+///   "Coorientadora"
 /// - volume: número do volume (se houver mais de um; capa e folha de rosto)
 /// - palavras-chave: palavras-chave em português
 /// - palavras-chave-en: keywords em inglês
@@ -62,6 +66,8 @@
   area: none,
   orientador: none,
   coorientador: none,
+  rotulo-orientador: none,
+  rotulo-coorientador: none,
   volume: none,
   palavras-chave: none,
   palavras-chave-en: none,
@@ -83,6 +89,8 @@
     "area": area,
     "orientador": orientador,
     "coorientador": coorientador,
+    "rotulo-orientador": rotulo-orientador,
+    "rotulo-coorientador": rotulo-coorientador,
     "volume": volume,
     "palavras-chave": palavras-chave,
     "palavras-chave-en": palavras-chave-en,

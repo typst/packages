@@ -60,6 +60,9 @@
 /// - tipo-projeto: tipo de projeto (ex: "Projeto de pesquisa apresentado...")
 /// - orientador: nome do orientador (opcional)
 /// - coorientador: nome do coorientador (opcional)
+/// - rotulo-orientador: palavra antes do nome do orientador: "Orientador" (padrão)
+///   ou "Orientadora"
+/// - rotulo-coorientador: idem: "Coorientador" (padrão) ou "Coorientadora"
 /// - coordenador: nome do coordenador (opcional)
 /// - volume: numero do volume (se houver mais de um)
 /// - frente-verso: impressao frente-verso (padrao: false). Se true: margens espelhadas
@@ -81,6 +84,8 @@
   tipo-projeto: none,
   orientador: none,
   coorientador: none,
+  rotulo-orientador: "Orientador",
+  rotulo-coorientador: "Coorientador",
   coordenador: none,
   volume: none,
   frente-verso: false,
@@ -127,6 +132,7 @@
     titulo: titulo, subtitulo: subtitulo, autor: autor, instituicao: instituicao,
     local: local, ano: ano, tipo-projeto: tipo-projeto, orientador: orientador,
     coorientador: coorientador, coordenador: coordenador, volume: volume,
+    rotulo-orientador: rotulo-orientador, rotulo-coorientador: rotulo-coorientador,
   ))
 
   // Conteudo
@@ -243,6 +249,8 @@
   instituicao: none,
   orientador: none,
   coorientador: none,
+  rotulo-orientador: none,
+  rotulo-coorientador: none,
   coordenador: none,
   local: none,
   ano: none,
@@ -262,6 +270,10 @@
     let orientador = _proj-resolve(orientador, "orientador")
     let coorientador = _proj-resolve(coorientador, "coorientador")
     let coordenador = _proj-resolve(coordenador, "coordenador")
+    let rotulo-orientador = _proj-resolve(rotulo-orientador, "rotulo-orientador")
+    if rotulo-orientador == none { rotulo-orientador = "Orientador" }
+    let rotulo-coorientador = _proj-resolve(rotulo-coorientador, "rotulo-coorientador")
+    if rotulo-coorientador == none { rotulo-coorientador = "Coorientador" }
     let local = _proj-resolve(local, "local")
     let ano = _proj-resolve(ano, "ano")
 
@@ -296,8 +308,8 @@
     if tipo-projeto != none { bloco-tipo.push(tipo-projeto) }
     if instituicao != none { bloco-tipo.push(instituicao) }
     let bloco-orient = ()
-    if orientador != none { bloco-orient.push([Orientador: #orientador]) }
-    if coorientador != none { bloco-orient.push([Coorientador: #coorientador]) }
+    if orientador != none { bloco-orient.push([#rotulo-orientador: #orientador]) }
+    if coorientador != none { bloco-orient.push([#rotulo-coorientador: #coorientador]) }
     if coordenador != none { bloco-orient.push([Coordenador: #coordenador]) }
 
     if bloco-tipo.len() > 0 or bloco-orient.len() > 0 {

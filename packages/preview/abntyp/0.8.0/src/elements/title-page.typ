@@ -16,6 +16,8 @@
   area: none,            // Área de concentração
   orientador: none,      // Orientador
   coorientador: none,    // Coorientador
+  rotulo-orientador: none,   // "Orientador" (padrão) ou "Orientadora"
+  rotulo-coorientador: none, // "Coorientador" (padrão) ou "Coorientadora"
   volume: none,          // Número do volume, se houver mais de um (14724 4.2.1.1.1 d)
   local: none,
   ano: none,
@@ -34,6 +36,8 @@
     let area = metadata._resolve(area, "area")
     let orientador = metadata._resolve(orientador, "orientador")
     let coorientador = metadata._resolve(coorientador, "coorientador")
+    let rotulo-orientador = metadata._resolve(rotulo-orientador, "rotulo-orientador", fallback: "Orientador")
+    let rotulo-coorientador = metadata._resolve(rotulo-coorientador, "rotulo-coorientador", fallback: "Coorientador")
     let volume = metadata._resolve(volume, "volume")
     let local = metadata._resolve(local, "local")
     let ano = metadata._resolve(ano, "ano")
@@ -79,12 +83,12 @@
         #if orientador != none {
           linebreak()
           linebreak()
-          [Orientador: #orientador]
+          [#rotulo-orientador: #orientador]
         }
 
         #if coorientador != none {
           linebreak()
-          [Coorientador: #coorientador]
+          [#rotulo-coorientador: #coorientador]
         }
       ]
     }
@@ -137,8 +141,10 @@
 /// - data: data de aprovação (texto); sem ela sai uma linha em branco, para
 ///   preencher depois da defesa (a norma permite)
 /// - banca: membros da banca; cada um é um dicionário
-///   `(nome: "…", titulacao: "…", instituicao: "…")` ou um texto/conteúdo.
-///   Cada membro ganha uma linha para a assinatura.
+///   `(nome: "…", titulacao: "…", instituicao: "…", funcao: "…")` ou um
+///   texto/conteúdo. `funcao` (opcional) sai abaixo do nome, por exemplo
+///   "Orientadora e presidente da banca". Cada membro ganha uma linha para a
+///   assinatura.
 #let folha-aprovacao(
   autor: none,
   titulo: none,
@@ -205,6 +211,7 @@
           if titulacao != none { [#titulacao ] }
           membro.at("nome", default: none)
           if "instituicao" in membro { linebreak(); membro.instituicao }
+          if "funcao" in membro { linebreak(); membro.funcao }
         } else { membro }
       }
     ]

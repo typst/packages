@@ -138,6 +138,7 @@ O ABNTyp implementa as seguintes normas ABNT (edições de 1989 a 2025, conforme
   natureza: "Dissertação",
   objetivo: "Obtenção do título de Mestre",
   orientador: "Prof. Dr. Esdras Teixeira Costa",
+  // rotulo-orientador: "Orientadora",  // padrão: "Orientador" (idem rotulo-coorientador)
   palavras-chave: ("ABNT", "Typst", "formatação"),
   palavras-chave-en: ("ABNT", "Typst", "formatting"),
 )
@@ -154,6 +155,7 @@ O ABNTyp implementa as seguintes normas ABNT (edições de 1989 a 2025, conforme
 // Elementos pré-textuais — dados vêm automaticamente
 #capa()
 #folha-rosto()
+// #folha-aprovacao(banca: ((nome: "…", titulacao: "Prof. Dr.", instituicao: "…", funcao: "Orientador e presidente da banca"),))
 #resumo[Texto do resumo...]
 #resumo-en[Abstract text...]
 #sumario()
