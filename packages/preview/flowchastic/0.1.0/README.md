@@ -59,7 +59,7 @@ Here are some basic examples you can inspect to understand the code syntax.
   "E"
 ))
 ```
-![Abs](./examples/img/abs.png)
+![Flowchart that calculates abs, showcasing the use of input, assignment, output and if blocks](./examples/img/abs.png)
 
 ```
 #import "@preview/flowchastic:0.1.0": *
@@ -87,7 +87,7 @@ Here are some basic examples you can inspect to understand the code syntax.
   "E"
 ))
 ```
-![Product](./examples/img/product.png)
+![Flowchart that calculates the product, showcasing the use of the while pre-conditional loop](./examples/img/product.png)
 
 ```
 #import "@preview/flowchastic:0.1.0": *
@@ -113,4 +113,4 @@ Here are some basic examples you can inspect to understand the code syntax.
   "E"
 ))
 ```
-![Mean](./examples/img/mean.png)
+![Flowchart that calculates the mean, showcasing the use of the do-while post-conditional loop](./examples/img/mean.png)
