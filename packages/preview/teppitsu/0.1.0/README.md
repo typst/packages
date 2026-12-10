@@ -1,32 +1,36 @@
-# fight-club
+# teppitsu
 
 **Put the fight on the page.** Render Tekken notation as compact symbols in Typst, inline with your writing or as a standalone diagram.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Typst: 0.13.0 or newer](https://img.shields.io/badge/Typst-%E2%89%A5%200.13.0-239dad)
 
+## Name
+
+The name is *teppitsu* — 鉄筆, from 鉄 (*tetsu*, "iron") and 筆 (*hitsu*, "pen"). It is a play on 鉄拳 (*tekken*, "iron fist").
+
 ## Quick start
 
 Import the package in your document. The Typst CLI downloads it automatically on first use:
 
 ```typst
-#import "@preview/fight-club:0.1.0": tekken
+#import "@preview/teppitsu:0.1.0": teppitsu
 
-*Heihachi: Electric Wind God Fist* #h(1em) #tekken("f,n,d,df:2")
+*Heihachi: Electric Wind God Fist* #h(1em) #teppitsu("f,n,d,df:2")
 
-*Kazuya: Hellsweep* #h(1em) #tekken("f,n,d,df+4,1")
+*Kazuya: Hellsweep* #h(1em) #teppitsu("f,n,d,df+4,1")
 
-*Kazuya: Hellsweep without plus signs* #h(1em) #tekken("f,n,d,df+4,1", plus: false)
+*Kazuya: Hellsweep without plus signs* #h(1em) #teppitsu("f,n,d,df+4,1", plus: false)
 
-*Kazuya: Hellsweep without separators* #h(1em) #tekken("f,n,d,df+4,1", separator: false)
+*Kazuya: Hellsweep without separators* #h(1em) #teppitsu("f,n,d,df+4,1", separator: false)
 
-*Steve: string* #h(1em) #tekken("4,1,2~1")
+*Steve: string* #h(1em) #teppitsu("4,1,2~1")
 
-*Ki Charge* #h(1em) #tekken("1+2+3+4", numbers: true)
+*Ki Charge* #h(1em) #teppitsu("1+2+3+4", numbers: true)
 
 *Law: combo*
 
-#tekken("df+2, 4, u+3, df+1, 2, f, f+4, 1+2, df+1, 2, f, f+4", display: true)
+#teppitsu("df+2, 4, u+3, df+1, 2, f, f+4, 1+2, df+1, 2, f, f+4", display: true)
 ```
 
 ![Rendered examples of Tekken move notation](docs/preview.png)
@@ -34,11 +38,11 @@ Import the package in your document. The Typst CLI downloads it automatically on
 Alternatively, clone the repository and import its entrypoint directly:
 
 ```sh
-git clone https://github.com/a-ws-m/fight-club.git
+git clone https://github.com/a-ws-m/teppitsu.git
 ```
 
 ```typst
-#import "path/to/fight-club/lib.typ": tekken
+#import "path/to/teppitsu/lib.typ": teppitsu
 ```
 
 See the [full example PDF](example.pdf), including inline wrapping.

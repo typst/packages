@@ -1,10 +1,10 @@
 [package]
-name = "fight-club"
+name = "teppitsu"
 version = "0.1.0"
 entrypoint = "lib.typ"
 authors = ["Alex Moriarty <@a-ws-m>"]
 license = "MIT"
-repository = "https://github.com/a-ws-m/fight-club"
+repository = "https://github.com/a-ws-m/teppitsu"
 description = "Render Tekken notation and four-button inputs as diagrams."
 categories = ["components", "visualization"]
 keywords = ["tekken", "fighting-games", "notation"]

@@ -230,7 +230,7 @@
   box(baseline: _symbol-baseline, image(bytes(svg.replace("−", "-")), format: "svg", height: 1em, alt: parts.join("+")))
 }
 
-#let tekken(input, numbers: false, display: false, plus: true, separator: true) = {
+#let teppitsu(input, numbers: false, display: false, plus: true, separator: true) = {
   let segments = input.split("\"")
   let source = ""
   for (index, segment) in segments.enumerate() {
