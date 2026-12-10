@@ -12,7 +12,7 @@ Initially created by Abraham Mendoza at the Institute of Molecular Science (ICMo
 - **Multi-format input** — `.rsk` (native), SMILES, MOL, CDXML, RXN, RSMI
 - **Live text by default** — SVG `<text>` elements stay selectable and searchable
 - **Outlined text mode** — optionally convert text to paths for guaranteed portability
-- **Custom font loading** — load your own TrueType/OpenType fonts into the WASM renderer (required as of v0.5.4)
+- **Custom font loading** — load your own TrueType/OpenType fonts into the WASM renderer (v0.6.0+ includes bundled Liberation Sans and ReShikiSymbols as automatic fallback; custom fonts can be added for specific needs)
 - **Background options** — canvas, transparent, or custom solid color
 - **Graceful error handling** — malformed inputs return `none` instead of halting compilation
 - **Label replacement** — replace placeholder text (`##key##`) in rendered SVGs with compound numbers or arbitrary labels via a dictionary
@@ -30,7 +30,7 @@ The recommended way to use reshikist is to create a custom wrapper that handles 
 )
 // ------------------------------------------------
 
-#import "@preview/reshikist:0.5.4": *
+#import "@preview/reshikist:0.6.0": *
 #let chem-image(data, ..args) = { // Custom wrapper for proper path resolution
   let resolved = if type(data) == str {
     let (is-path, _) = _detect-path(data)
@@ -62,7 +62,7 @@ The recommended way to use reshikist is to create a custom wrapper that handles 
 
 **Why this pattern?**
 - **`path()` resolution**: Ensures file paths resolve in your document's context, not the package's
-- **Font configuration**: Fonts are required for text rendering (no embedded fonts as of v0.5.4)
+- **Font configuration**: Fonts are provided automatically via bundled Liberation Sans; custom fonts can be loaded for specific typefaces
 - **Compound dictionary**: Set up label replacement once for all drawings
 - **Consistent defaults**: All your chemical drawings use the same styling
 
@@ -82,7 +82,7 @@ The recommended way to use reshikist is to create a custom wrapper that handles 
 3. Import the wrapper and render:
 
 ```typst
-#import "@preview/reshikist:0.5.4": chem-image, smiles-image, rsmi-image
+#import "@preview/reshikist:0.6.0": chem-image, smiles-image, rsmi-image
 
 // Configure fonts once (required for text rendering)
 #let chem-image = chem-image.with(fonts: ("fonts/Arial.ttf",))
@@ -115,7 +115,7 @@ When using **reshikist as an installed package** (e.g., from Typst Universe or `
 
 ```typst
 // From Typst Universe — use path() for files
-#import "@preview/reshikist:0.5.4": chemistry-image, smiles-image
+#import "@preview/reshikist:0.6.0": chemistry-image, smiles-image
 #chemistry-image(path("molecule.rsk"))
 #smiles-image("c1ccccc1", fonts: (path("fonts/ChemDraw.ttf"),))
 ```
@@ -123,7 +123,7 @@ When using **reshikist as an installed package** (e.g., from Typst Universe or `
 **On Typst 0.14.2 and earlier**, the `path` type does not exist. Pass bytes directly:
 
 ```typst
-#import "@preview/reshikist:0.5.4": smiles-image
+#import "@preview/reshikist:0.6.0": smiles-image
 #smiles-image("c1ccccc1", fonts: (read("fonts/ChemDraw.ttf", encoding: none),))
 ```
 
@@ -143,6 +143,7 @@ Render from any supported chemical format.
 | `background` | `"canvas"`, `"transparent"`, or `color` | `"canvas"` | Background mode |
 | `outline-text` | `bool` | `false` | Convert text to SVG paths |
 | `fonts` | `array` of `str`, `path`, or `bytes` | `()` | Font paths or raw font bytes |
+| `style` | `str`, `bytes`, or `none` | `none` | Drawing style override: preset name, JSON string, or CDS bytes |
 | `cmpd-dict` | `dictionary` or `none` | `none` | Dictionary for placeholder → value replacement in SVG text |
 | `main-key` | `str` | `"main"` | Key used for the main label when `cmpd-dict` values are nested dictionaries |
 | `separator` | `str` | `"##"` | Delimiter that wraps placeholder keys in the SVG |
@@ -197,7 +198,7 @@ Both `chemistry-image` and `chem-image` can perform string-level replacements on
 **Example:**
 
 ```typst
-#import "@preview/reshikist:0.5.4": chemistry-image
+#import "@preview/reshikist:0.6.0": chemistry-image
 
 #let cmpd = (
   RAE: (
@@ -247,7 +248,7 @@ Set defaults once at the top of your document so you don't repeat them on every 
 **Short example (local file copy — works with plain strings):**
 
 ```typst
-#import "@preview/reshikist:0.5.4": chem-image, smiles-image
+#import "@preview/reshikist:0.6.0": chem-image, smiles-image
 
 // Configure file renderer once
 #let chem-image = chem-image.with(outline-text: true, fonts: ("fonts/ChemDraw.ttf",))
@@ -260,7 +261,7 @@ Set defaults once at the top of your document so you don't repeat them on every 
 **Long example (installed package — use path() for fonts):**
 
 ```typst
-#import "@preview/reshikist:0.5.4": chemistry-image, smiles-image
+#import "@preview/reshikist:0.6.0": chemistry-image, smiles-image
 
 #let chemistry-image = chemistry-image.with(
   format: "auto",
@@ -289,6 +290,61 @@ Set defaults once at the top of your document so you don't repeat them on every 
 - `rsk-transparent(data, ..args)` → `chemistry-image(data, format: "rsk", background: "transparent", ..args)`
 
 They are deprecated; prefer `#chemistry-image` or `#chem-image` directly.
+
+### Drawing styles
+
+Override the appearance of chemical drawings with journal presets, inline JSON, or ChemDraw CDS stationeries.
+
+#### Preset names (built-in ReShiki's journal styles)
+
+```typst
+// ACS / JACS (default ReShiki style — no need to specify)
+#chem-image("molecule.rsk", width: 30%, style: "jacs")
+
+// Nature (Helvetica, 6 pt labels, smaller dimensions)
+#chem-image("molecule.rsk", width: 30%, style: "nature")
+
+// RSC guidance
+#chem-image("molecule.rsk", width: 30%, style: "rsc")
+
+// Angewandte Chemie
+#chem-image("molecule.rsk", width: 30%, style: "angewandte")
+
+// SYNLETT / SYNTHESIS
+#chem-image("molecule.rsk", width: 30%, style: "synthesis")
+
+// ACS Document 1996 (ChemDraw bundled stationery)
+#chem-image("molecule.rsk", width: 30%, style: "acs1996")
+
+// Presentation (larger labels, bright colours)
+#chem-image("molecule.rsk", width: 30%, style: "presentation")
+```
+
+#### Inline JSON style
+
+Pass a JSON-serialized `DrawingStyle` object as a string. Override any subset of dimensions, fonts, or line widths:
+
+```text
+// Typst code
+#chem-image("molecule.rsk", width: 30%,
+  style: "{\"name\":\"Custom\",\"bond_length_pt\":20.0,\"font_size_pt\":14.0,\"line_width_pt\":0.8}")
+```
+
+JSON style files (`.reshiki-style`) can also be read and passed directly:
+
+```typst
+#let my-style = read("my-style.reshiki-style")
+#chem-image("molecule.rsk", width: 30%, style: my-style)
+```
+
+#### ChemDraw CDS stationeries
+
+Load a ChemDraw CDS/CDXML stationery file as raw bytes to apply its bond length, font size, and line width:
+
+```typst
+#let acs-cds = read("ACS Document 1996.cds", encoding: none)
+#chem-image("molecule.rsk", width: 30%, style: acs-cds)
+```
 
 ### Background modes
 
@@ -322,7 +378,7 @@ Use outlined text when:
 
 ### Custom fonts (required for rendering)
 
-**Starting with v0.5.4, the WASM plugin no longer embeds any fonts.** You must provide at least one font file for text rendering to work correctly. Without fonts, chemical drawings will render but text labels may be missing or use fallback system fonts.
+**The WASM plugin includes bundled Liberation Sans and ReShikiSymbols** for automatic text fallback. You can additionally load your own fonts to match specific journal requirements or to support non-Latin labels. Without additional fonts, chemical drawings render correctly with the bundled fallback.
 
 Load TrueType or OpenType font files into the WASM renderer before drawing. The fonts persist in the plugin instance for the duration of the Typst compilation.
 
@@ -349,9 +405,9 @@ It is often more convenient to configure fonts once with `.with()`:
 - **Helvetica** — alternative sans-serif
 - **Times New Roman / Liberation Serif** — for specific journal requirements
 
-The font files are read as raw bytes via `read(path, encoding: none)` and registered in ReShiki's global font database. If the drawing specifies a `font-family` that matches a loaded font, the renderer uses it. Without any loaded fonts, the renderer will attempt to use system defaults, which may result in missing glyphs or incorrect text metrics.
+The font files are read as raw bytes via `read(path, encoding: none)` and registered in ReShiki's global font database. If the drawing specifies a `font-family` that matches a loaded font, the renderer uses it. Without any loaded fonts, the bundled Liberation Sans provides automatic fallback for Latin text. For specific typefaces (Helvetica, Times, etc.) or non-Latin labels, load custom fonts.
 
-> **Important:** Always provide fonts when using reshikist. The WASM plugin does not include any embedded fonts as of v0.5.4. This reduces the plugin size by ~1.6 MB.
+> **Note:** The bundled fonts cover most common use cases. Custom fonts are only needed when the drawing specifies a font family other than Arial/Helvetica, or when you need specific glyph coverage.
 
 > **Note:** When `reshikist` is imported as a package, plain string font paths resolve relative to the *package* rather than your project. Use `path("fonts/")` so the path resolves in your document's context.
 
@@ -454,7 +510,7 @@ typst compile example.typ --format pdf example-output.pdf
 ## Binary size
 
 The release WASM is ~17 MB. This includes image codecs, the full ReShiki model/chemistry
-stack, and the multi-format import pipeline. **No fonts are embedded** as of v0.5.4 —
+stack, and the multi-format import pipeline. **No fonts are embedded** as of v0.6.0 —
 fonts must be supplied by the user at compile time. For distribution it is built with:
 - `opt-level = "z"`
 - `lto = "fat"`

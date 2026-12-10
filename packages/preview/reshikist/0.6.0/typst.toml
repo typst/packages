@@ -2,7 +2,7 @@
 
 [package]
 name = "reshikist"
-version = "0.5.4"
+version = "0.6.0"
 entrypoint = "lib.typ"
 authors = ["Abraham Mendoza"]
 license = "MIT OR Apache-2.0"

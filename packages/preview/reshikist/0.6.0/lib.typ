@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------
 
 /// Build the CBOR options dictionary.
-#let _opts(background, outline-text) = {
+#let _opts(background, outline-text, style) = {
   let opts = (:)
   if background == "transparent" {
     opts.background = "transparent"
@@ -21,6 +21,25 @@
   }
   if outline-text {
     opts.outline-text = true
+  }
+  // Style override: string (preset name or inline JSON) or bytes (CDS/JSON)
+  if style != none {
+    if type(style) == str {
+      let presets = ("jacs", "nature", "rsc", "angewandte", "synthesis", "acs1996", "presentation")
+      if style in presets {
+        opts.style-preset = style
+      } else {
+        // Treat as inline JSON
+        opts.style-json = style
+      }
+    } else if type(style) == bytes {
+      // CDS files start with magic byte 0x56 ('V'); JSON/reshiki-style never does.
+      if style.at(0) == 86 {
+        opts.style-cds = style
+      } else {
+        opts.style-json = str(style)
+      }
+    }
   }
   opts
 }
@@ -98,6 +117,12 @@
 /// - `outline-text`: When `true`, convert text to SVG paths. Default `false`.
 /// - `fonts`: Array of font file paths (`str` or `path`) or raw `bytes`
 ///   to load before rendering.
+/// - `style`: Optional drawing style override. Can be:
+///   - A preset name: `"jacs"`, `"nature"`, `"rsc"`, `"angewandte"`,
+///     `"synthesis"`, `"acs1996"`, `"presentation"`
+///   - Inline JSON: `'{ "bond_length_pt": 20, "font_size_pt": 12 }'`
+///   - File bytes: `read("custom.reshiki-style")` or `read("custom.cds", encoding: none)`
+///   Defaults to `none` (keep the document's original style).
 /// - `cmpd-dict`: Optional dictionary for label replacement.
 ///   For CDXML and RSK source files, occurrences of `##key##` in the
 ///   source text are replaced before rendering. Defaults to `none`.
@@ -116,6 +141,7 @@
   background: "canvas",
   outline-text: false,
   fonts: (),
+  style: none,
   cmpd-dict: none,
   main-key: "main",
   separator: "##",
@@ -141,7 +167,7 @@
     (read(data, encoding: none), fmt)
   }
 
-  let opts = _opts(background, outline-text)
+  let opts = _opts(background, outline-text, style)
   let format-bytes = bytes(render-format)
 
   let result = if cmpd-dict != none {
@@ -174,6 +200,15 @@
   }
   if result.len() == 0 {
     return none
+  }
+
+  // Detect WASM error returns (prefix "ERROR: ") and surface them.
+  let result-str = str(result)
+  if result-str.starts-with("ERROR: ") {
+    return text[
+      #set text(fill: red)
+      #result-str
+    ]
   }
 
   image(result, format: "svg", width: width, height: height)
@@ -260,7 +295,7 @@
 /// # Important caveat — package sandboxing
 ///
 /// This wrapper uses `path()` inside its body. When `chem-image` is defined
-/// **inside an installed package** (e.g. `@local/reshikist:0.5.0`), the
+/// **inside an installed package** (e.g. `@local/reshikist:0.6.0`), the
 /// `path()` call resolves relative to the *package* directory, not your
 /// project. This means string file paths will **not** work when using
 /// reshikist as an installed package.
