@@ -5,7 +5,7 @@ A printable logbook for a home cold plunge or ice bath (US Letter):
 - **Cover page** — an ice reference table for *your* tub: pounds (or kilograms) of bagged ice, and bags, to bring tap water down to a few target temperatures; plus short before/after checklists.
 - **Session pages** — date, water and air temperature, time in, rounds, and how you felt.
 
-![Cover page](thumbnail.png)
+![Cover page](https://raw.githubusercontent.com/divelux/brisk-plunge-log/main/thumbnail.png)
 
 ## Usage
 
