@@ -1,4 +1,4 @@
-#import ""@preview/lambda-notes:0.1.2": *"
+#import "@preview/lambda-notes:0.1.2": *
 
 #show: lambda-notes.with(
   title: "Algorithms and Data Structures",
