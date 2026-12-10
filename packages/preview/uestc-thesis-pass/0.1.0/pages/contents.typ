@@ -34,7 +34,7 @@
       f.location(),
       entry.indented(
         entry.prefix(),
-        [#title #box(width: 1fr, repeat[.]) #entry.page()],
+        [#title #box(width: 1fr, repeat[.])#sym.wj#entry.page()],
       ),
     )
   }

@@ -23,7 +23,7 @@
   align(
     center,
     if not front and calc.even(counter(page).get().first()) {
-      config.labels.header
+      if config.anonymous { config.labels.name + "学位论文" } else { config.labels.header }
     } else {
       current
     },

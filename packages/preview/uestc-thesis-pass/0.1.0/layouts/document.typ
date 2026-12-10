@@ -13,7 +13,7 @@
   set document(
     title: config.info.title,
     author: if config.anonymous { () } else { (config.info.author,) },
-    keywords: ("UESTC", "学位论文"),
+    keywords: if config.anonymous { ("学位论文",) } else { ("UESTC", "学位论文") },
   )
   set page(
     paper: "a4",
@@ -142,7 +142,8 @@
     leading: if graduate { 2.1pt } else { (12.6 * 1.391 - 10.5) * unit },
     spacing: 0pt,
   )
-  show math.equation: set text(font: fonts.math, size: 12 * unit)
+  show math.equation: set text(font: fonts.math, size: 1em)
+  show math.equation.where(block: true): set par(leading: 0.45em)
   show math.equation.where(block: true): set block(
     above: if graduate { 6pt } else { 8 * unit },
     below: if graduate { 6pt } else { 8 * unit },
