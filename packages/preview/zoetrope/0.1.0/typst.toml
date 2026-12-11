@@ -1,0 +1,11 @@
+[package]
+name = "zoetrope"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["zral0kh"]
+license = "MIT"
+description = "Videos and Audio without boilerplate!"
+repository = "https://github.com/zral0kh/zoetrope"
+keywords = ["video", "gif", "media", "audio", "html"]
+categories = ["components", "integration", "utility"]
+compiler = "0.15.0"
