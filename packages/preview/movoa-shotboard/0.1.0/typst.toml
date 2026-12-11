@@ -1,0 +1,12 @@
+[package]
+name = "movoa-shotboard"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Movoa Team <https://movoa.ai/>"]
+license = "MIT"
+description = "Lay out multi-shot storyboards with native audio cue sheets."
+homepage = "https://movoa.ai/video/ai-explainer-video-generator"
+repository = "https://github.com/abirhasan7636/movoa-shot-studio-mcp"
+keywords = ["storyboard", "video", "audio", "explainer", "shot-list"]
+categories = ["components", "layout"]
+compiler = "0.11.0"
