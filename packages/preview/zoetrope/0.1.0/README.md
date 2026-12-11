@@ -23,7 +23,7 @@ The HTML document has embedded content but also media on the side at [`examples/
 
 By default the address you provide is read when the html loads, which means the html needs access to the content via the path/URL you specified.
 
-```typ
+```typ no-run
 #video("talk/demo.mp4")
 #video("https://example.org/cat.gif")
 ```
@@ -32,14 +32,14 @@ Given the file as `data`, `embed: true` puts it into the page as a `data:` addre
 
 You can also embed the content into the document by passing it as `data` and setting `embed: true`.
 
-```typ
+```typ no-run
 #let demo = read("demo.mp4", encoding: none)
 #video("demo.mp4", data: demo, embed: true)
 ```
 
 You may also specify multiple files via an array. This gives the browser several to choose from. The extra options passed like `data`, `embed` and the poster should be for the first element.
 
-```typ
+```typ no-run
 #video(("demo.webm", "demo.mp4"))
 ```
 
@@ -47,7 +47,7 @@ You may also specify multiple files via an array. This gives the browser several
 
 Typst's bundle export (`typst compile --features html,bundle --format bundle talk.typ out`) can output a folder with the page and extra files named via `asset`. The video can thus be added as a sibling to the html document without you copying it manually. Because `asset` goes outside of the `document` you have to write that yourself:
 
-```typ
+```typ no-run
 #import "@preview/zoetrope:0.1.0": video
 
 #document("index.html", title: "Talk")[
@@ -83,7 +83,7 @@ By default in HTML, the element is a plain `<video>`, `<audio>` or `<img>` with 
 
 Any other named argument is added as an attribute to the html element. For flags pass `true` or  `false`, and `class` and `style` are added to what zoetrope already sets.
 
-```typ
+```typ no-run
 #video("demo.mp4", width: 12cm, id: "intro", class: "wide", crossorigin: "anonymous")
 ```
 
@@ -104,13 +104,13 @@ A browser lets a video start by itself only without sound, so `autoplay` goes wi
 
 `captions` become `track` elements. A string is the address of a WebVTT file, a dictionary has `src` and may have `lang`, `label`, `kind` and `default`. You may pass several via an array. Like videos, they are named by default, so the html needs access to the file.
 
-```typ
+```typ no-run
 #video("demo.mp4", captions: (src: "de.vtt", lang: "de", label: "Deutsch", kind: "subtitles", default: true))
 ```
 
 If the video is embedded you probably want the captions inside the page too. Pass the text of the file as `data` and it is embedded together with the video if `embed: true` is set, `src` is then only its name. Tracks without `data` stay named.
 
-```typ
+```typ no-run
 #video("demo.mp4", data: demo, embed: true, captions: (src: "de.vtt", data: read("de.vtt"), lang: "de", label: "Deutsch"))
 ```
 
@@ -118,7 +118,7 @@ If the video is embedded you probably want the captions inside the page too. Pas
 
 A package that turns pages into pictures via html.frame cannot make a `<video>` in them. zoetrope marks each poster with the label `<html-overlay>`, and the metadata in the box says which element belongs over it. A viewer can bind to this with two functions and get access to the elements (e.g. touying-html puts it over the slide).
 
-```typ
+```typ no-run
 #import "@preview/zoetrope:0.1.0": bind-overlays, get-assets
 
 // Every poster gets a link whose address says what element belongs over it.
