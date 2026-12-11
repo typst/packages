@@ -1,0 +1,13 @@
+[package]
+name = "docbeacon"
+version = "0.1.0"
+entrypoint = "lib.typ"
+compiler = "0.13.0"
+authors = ["Islam Ayoub <https://utilvo.com>"]
+license = "MIT"
+description = "Audit heading hierarchy, figure alt-text, and link labels."
+homepage = "https://utilvo.com/pdf-tools/pdf-accessibility-checker"
+repository = "https://github.com/utilvo/pdf-ua-inspector"
+categories = ["utility", "model"]
+keywords = ["accessibility", "a11y", "pdf-ua", "wcag", "matterhorn", "alt-text", "headings", "lint"]
+exclude = ["/examples/"]

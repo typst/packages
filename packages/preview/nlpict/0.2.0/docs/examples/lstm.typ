@@ -1,0 +1,1 @@
+#lstm-cell(highlight: "forget")

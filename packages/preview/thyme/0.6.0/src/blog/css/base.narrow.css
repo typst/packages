@@ -1,0 +1,11 @@
+/* thyme / blog: elements below the breakpoint. `theme.breakpoint` sets the width; Typst writes the media query. */
+
+/* Responsive collapse */
+body {
+  padding: var(--page-padding-narrow);
+}
+main {
+  width: 100%;
+  max-width: var(--measure-narrow);
+  margin-inline: auto;
+}
