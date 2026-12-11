@@ -1,11 +1,11 @@
 [package]
-name = "liquidglass"
+name = "liquilens"
 version = "0.1.0"
 entrypoint = "src/lib.typ"
 authors = ["KaranocaVe <@KaranocaVe>"]
 license = "MIT"
 description = "Render refractive Liquid Glass optics and morphing lenses."
 repository = "https://github.com/KaranocaVe/liquid-glass-typst"
-keywords = ["liquidglass", "liquid-glass", "glassmorphism", "refraction", "shader", "ui", "slides"]
+keywords = ["liquilens", "liquidglass", "liquid-glass", "glassmorphism", "refraction", "shader", "ui", "slides"]
 categories = ["visualization", "components", "presentation"]
 compiler = "0.14.0"

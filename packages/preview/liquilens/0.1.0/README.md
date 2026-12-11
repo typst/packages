@@ -1,4 +1,4 @@
-# `liquidglass`
+# `liquilens`
 
 Render refractive Apple Liquid Glass optics and morphing lenses in pure Typst — 100% self-contained in a pure Rust WASM plugin (~529 KB), zero external CLI required, with print-ready **PDF/A-2b** and **PDF/UA-1** compatibility.
 
@@ -28,7 +28,7 @@ Following Apple's Liquid Glass design hierarchy, keep body paragraphs, math, and
 
 <!-- x-release-please-start-version -->
 ```typst
-#import "@preview/liquidglass:0.1.0": glass-canvas, liquid-glass, presets
+#import "@preview/liquilens:0.1.0": glass-canvas, liquid-glass, presets
 
 #set page(width: 640pt, height: 360pt, margin: 0pt)
 #show: glass-canvas(
@@ -58,7 +58,7 @@ Following Apple's Liquid Glass design hierarchy, keep body paragraphs, math, and
 
 <!-- x-release-please-start-version -->
 ```typst
-#import "@preview/liquidglass:0.1.0": glass-box, glass-group, glass-rect, glass-circle
+#import "@preview/liquilens:0.1.0": glass-box, glass-group, glass-rect, glass-circle
 
 #glass-box(
   width: 296pt,
@@ -88,7 +88,7 @@ Following Apple's Liquid Glass design hierarchy, keep body paragraphs, math, and
 
 <!-- x-release-please-start-version -->
 ```typst
-#import "@preview/liquidglass:0.1.0": liquid-glass
+#import "@preview/liquilens:0.1.0": liquid-glass
 
 #let studio-preset = json("liquid-glass-preset.json")
 #liquid-glass(preset: studio-preset)[Styled directly from Liquid Glass Studio]
@@ -101,7 +101,7 @@ To refract arbitrary Typst paragraphs, equations, tables, and vector diagrams be
 
 <!-- x-release-please-start-version -->
 ```typst
-#import "@preview/liquidglass:0.1.0": glass-canvas, liquid-glass
+#import "@preview/liquilens:0.1.0": glass-canvas, liquid-glass
 
 #show: glass-canvas(ppi: 144, loader: p => read(p, encoding: none))
 ```

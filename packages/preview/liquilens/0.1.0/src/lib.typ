@@ -1,4 +1,4 @@
-// Public entrypoint for the `liquidglass` Typst package.
+// Public entrypoint for the `liquilens` Typst package.
 
 #import "state.typ": glass-canvas, glass-box
 #import "glass.typ": liquid-glass
