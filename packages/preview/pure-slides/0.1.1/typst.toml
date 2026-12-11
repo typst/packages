@@ -1,0 +1,22 @@
+[package]
+name = "pure-slides"
+version = "0.1.1"
+entrypoint = "lib.typ"
+authors = ["Martin Rouxel <@happizy>"]
+license = "MIT-0"
+description = "Create slides with speaker notes and dark mode."
+repository = "https://github.com/happizy/typst-slides-theme-pure"
+keywords = ["slides", "speaker notes", "solarized"]
+categories = ["presentation"]
+compiler = "0.15.1"
+exclude = [
+  "/images/",
+  "/assets/",
+  "/theme/fonts/",
+  "/theme/theme-assets/",
+  "/model/",
+  ".DS_Store",
+  "/refs.bib",
+  "/slides.pdf",
+  "/slides.typ",
+]
