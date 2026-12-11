@@ -1,6 +1,6 @@
 #import "@preview/zebraw:0.6.3": *
 
-#let __izzy-speaker-note(body, generated: false) = metadata((
+#let izzy-speaker-note(body, generated: false) = metadata((
   kind: "izzy-speaker-note",
   body: body,
   generated: generated,
@@ -11,7 +11,7 @@
 /// Notes after a section heading belong to its divider slide. Put a note
 /// after an explicit `pagebreak()` within a content slide to attach it to that
 /// continuation. Enable note panels with `slides(speaker-notes: true)`.
-#let speaker-note(body) = __izzy-speaker-note(body)
+#let speaker-note(body) = izzy-speaker-note(body)
 
 // Footnotes run-in ------------------------------------------------------------
 // Override #footnote to render entries in a compact run-in list at the bottom
@@ -21,9 +21,9 @@
 // This override must be defined at module scope because content passed to
 // `slides(...)` is evaluated in the caller's scope before the function call.
 // A wildcard import therefore shadows Typst's native `footnote` in the caller.
-// The theme retains access to the native element through `__std-footnote`.
-#let __std-footnote = footnote
-#let __izzy-fn-breaks = state("izzy-fn-breaks", ())
+// The theme retains access to the native element through `izzy-native-footnote`.
+#let izzy-native-footnote = footnote
+#let izzy-fn-breaks = state("izzy-fn-breaks", ())
 
 /// Replaces Typst's native `footnote` after a wildcard theme import.
 ///
@@ -39,24 +39,24 @@
   // A label reference does not create a numbered entry. Record the line-break
   // flag only for real notes to stay aligned with the global footnote counter.
   let is-ref = args.pos().len() > 0 and type(args.pos().first()) == label
-  if not is-ref { __izzy-fn-breaks.update(a => a + (brk,)) }
-  __std-footnote(..args.pos(), ..fwd)
+  if not is-ref { izzy-fn-breaks.update(a => a + (brk,)) }
+  izzy-native-footnote(..args.pos(), ..fwd)
 }
 
 // Whether page `pg` contains a call to #footnotes-display().
-#let __izzy-page-has-display(pg) = query(metadata).any(m => (
+#let izzy-page-has-display(pg) = query(metadata).any(m => (
   type(m.value) == dictionary
     and m.value.at("kind", default: "") == "izzy-footnotes-display"
     and m.location().page() == pg
 ))
 
 // Build the run-in list from footnote elements. Must be called in context.
-#let __izzy-render-notes(notes) = {
-  let breaks = __izzy-fn-breaks.final()
+#let izzy-render-notes(notes) = {
+  let breaks = izzy-fn-breaks.final()
   set text(0.8em)
   let out = []
   for (index, note) in notes.enumerate() {
-    let k = counter(__std-footnote).at(note.location()).first()
+    let k = counter(izzy-native-footnote).at(note.location()).first()
     let brk = breaks.at(k - 1, default: false)
     let marker = super(numbering(note.numbering, k))
     if index > 0 {
@@ -71,10 +71,10 @@
 /// bottom of the page. Without this call, footnotes remain at the bottom.
 #let footnotes-display() = context {
   let pg = here().page()
-  let notes = query(__std-footnote).filter(n => n.location().page() == pg)
+  let notes = query(izzy-native-footnote).filter(n => n.location().page() == pg)
   if notes.len() > 0 {
     v(0.7em)
-    __izzy-render-notes(notes)
+    izzy-render-notes(notes)
   }
   metadata((kind: "izzy-footnotes-display")) // Suppress the bottom list.
 }
@@ -87,14 +87,14 @@
   title,
 )
 
-#let __izzy-light-card-color(accent) = accent.lighten(90%).darken(2%)
-#let __izzy-card-fill = state("izzy-card-fill", __izzy-light-card-color(blue))
+#let izzy-light-card-color(accent) = accent.lighten(90%).darken(2%)
+#let izzy-card-fill = state("izzy-card-fill", izzy-light-card-color(blue))
 
 /// Creates a full-width box with the deck's card fill and forwards other box options.
 #let card(body, width: 100%, fill: auto, radius: 4pt, inset: 6pt, ..options) = context {
   box(
     width: width,
-    fill: if fill == auto { __izzy-card-fill.get() } else { fill },
+    fill: if fill == auto { izzy-card-fill.get() } else { fill },
     radius: radius,
     inset: inset,
     ..options,
@@ -217,7 +217,7 @@
       background: white,
       text: black,
       panel: accent-color.lighten(95%).transparentize(16%),
-      card: __izzy-light-card-color(accent-color),
+      card: izzy-light-card-color(accent-color),
       block: accent-color.lighten(90%),
       header: accent-color.lighten(65%),
       reference: accent-color.lighten(50%),
@@ -256,7 +256,7 @@
           marker.location().page() == page-num
         ))
         let bottom = height - body-bottom
-        if footnote-area != none and not __izzy-page-has-display(page-num) {
+        if footnote-area != none and not izzy-page-has-display(page-num) {
           bottom = calc.min(bottom, footnote-area.location().position().y - panel-footnote-gap)
         }
         if bottom > panel-top {
@@ -472,7 +472,7 @@
     },
   )
 
-  __izzy-card-fill.update(palette.card)
+  izzy-card-fill.update(palette.card)
 
   show heading.where(level: 1): section => {
     pagebreak(weak: true)
@@ -572,7 +572,7 @@
   // Limitations: page grouping follows marker positions and may be imperfect
   // when many notes overflow; links to empty entries share one visual target.
 
-  set __std-footnote.entry(
+  set izzy-native-footnote.entry(
     clearance: panel-padding + panel-footnote-gap,
     gap: 0pt, // Empty entries must not add inter-entry spacing.
     indent: 0pt,
@@ -584,19 +584,19 @@
     },
   )
 
-  show __std-footnote.entry: it => context {
+  show izzy-native-footnote.entry: it => context {
     let loc = it.note.location()
-    if __izzy-page-has-display(loc.page()) {
+    if izzy-page-has-display(loc.page()) {
       [] // #footnotes-display() owns rendering on this page.
     } else {
-      let notes = query(__std-footnote).filter(n => n.location().page() == loc.page())
-      let this-num = counter(__std-footnote).at(loc).first()
-      let first-num = counter(__std-footnote).at(notes.first().location()).first()
+      let notes = query(izzy-native-footnote).filter(n => n.location().page() == loc.page())
+      let this-num = counter(izzy-native-footnote).at(loc).first()
+      let first-num = counter(izzy-native-footnote).at(notes.first().location()).first()
       if this-num != first-num {
         [] // Non-first entries add no visible content.
       } else {
         // Let the final footnote line use part of the bottom margin.
-        pad(bottom: -footnote-bottom-trim, __izzy-render-notes(notes))
+        pad(bottom: -footnote-bottom-trim, izzy-render-notes(notes))
       }
     }
   }
@@ -702,7 +702,7 @@
           align(left + horizon, logos),
         ))
         #if title-note != none {
-          __izzy-speaker-note(title-note, generated: true)
+          izzy-speaker-note(title-note, generated: true)
         }
       ]
     }
@@ -716,7 +716,7 @@
       footer: slide-footer(contents-label, show-logos: true),
     )
     if toc-note != none {
-      __izzy-speaker-note(toc-note, generated: true)
+      izzy-speaker-note(toc-note, generated: true)
     }
     outline(title: contents-label)
   }
