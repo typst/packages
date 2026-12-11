@@ -19,7 +19,7 @@ import. Any fenced markdown code block with the language `typst`, `typ`,
 
 In cases where the example doesn't compile, or can't even be parsed as valid
 Typst, the code blocks can be annotated with a `no-run` or `ignore` attribute,
-which will instruct the [package-check][typstd-package-check] to ignore errors.
+which will instruct the [package-check][typst-package-check] to ignore errors.
 
 If `no-run` is specified, syntax errors will still be reported, but the code
 won't be compiled:
