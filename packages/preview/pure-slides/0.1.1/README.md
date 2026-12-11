@@ -73,6 +73,8 @@ Level-one headings create section slides. Level-two headings create content
 slides and start a new page. Content that continues onto another page receives
 a Roman continuation suffix such as `(ii)`.
 
+Place the helper snippets below inside the body passed to `slides`.
+
 ## `slides` parameters
 
 The slide height is fixed at `10.5cm`. The `ratio` parameter determines the
@@ -113,7 +115,7 @@ accent-derived card color, 4pt rounded corners, and 6pt of inset. Override
 `width`, `fill`, `radius`, or `inset` as needed. Other named `box()` options
 such as `stroke` and `clip` work too.
 
-```typ
+```typ no-run
 #card[Uses the deck palette.]
 #card(width: 60%, radius: 2pt, inset: 8pt)[A smaller card.]
 ```
@@ -125,7 +127,7 @@ and native image or table arguments in the second. Both boxes default to
 `radius: 4pt` and `clip: true`. The table box also defaults to `stroke: 1pt`.
 Use an image from your own project in place of `figure.png`.
 
-```typ
+```typ no-run
 #rdimage()(path("figure.png"), width: 8cm)
 #rdtable(radius: 6pt, stroke: 0.5pt)(columns: 2, [First], [Second])
 ```
@@ -140,7 +142,7 @@ and uses a bright tint of the accent for text. [Solarized palette](https://ethan
 
 Use `speaker-note` after the heading of the slide it belongs to:
 
-```typ
+```typ no-run
 #speaker-note([Arbitrary Typst content is supported.])
 ```
 
@@ -150,7 +152,7 @@ that section’s notes. Within a content slide, notes follow the segment where
 they are written. To annotate an explicit continuation, put the note after
 its `pagebreak()`:
 
-```typ
+```typ no-run
 #pagebreak()
 #speaker-note([Notes for this continuation.])
 Continuation content
@@ -165,7 +167,7 @@ The automatic ToC contains level-one sections, not individual content slides.
 Use `hidden-section` to create a visible, numbered section slide that is omitted
 from the ToC:
 
-```typ
+```typ no-run
 #hidden-section([Internal section])
 ```
 
@@ -178,7 +180,7 @@ run-in implementation. Footnotes on the same page are rendered compactly on
 one line. The content box ends above the bottom footnote area and gets shorter
 as that area grows. All native arguments remain available, plus `newline: true`:
 
-```typ
+```typ no-run
 A first claim.#footnote[First definition]
 A second claim.#footnote(newline: true)[Start this definition on a new line]
 ```
@@ -186,7 +188,7 @@ A second claim.#footnote(newline: true)[Start this definition on a new line]
 Call `footnotes-display()` to place the current page's footnotes at that point
 inside the content box:
 
-```typ
+```typ no-run
 Text with a footnote.#footnote[This definition appears in the content box.]
 #footnotes-display()
 ```
