@@ -63,7 +63,7 @@
 // The page's margin on `side` as an absolute length. Typst gives one value when
 // all sides are equal, and `auto` is its default of 2.5/21 of the shorter side;
 // a ratio is of the page's width or height along the side's axis. Needs context.
-#let _margin(side) = {
+#let page-margin(side) = {
   let margin = page.margin
   if type(margin) == dictionary {
     margin = margin.at(side)
@@ -80,8 +80,8 @@
 /// on a second screen, the page is doubled into the margin, so this is still
 /// the slide's. Needs context.
 #let content-size() = (
-  page.width - _margin("left") - _margin("right"),
-  page.height - _margin("top") - _margin("bottom"),
+  page.width - page-margin("left") - page-margin("right"),
+  page.height - page-margin("top") - page-margin("bottom"),
 )
 
 /// `body` on a panel of `fill` that reaches to the left edge of the page, styled
@@ -90,14 +90,14 @@
   fill: fill,
   width: 100%,
   height: 100%,
-  outset: (left: _margin("left")),
+  outset: (left: page-margin("left")),
   inset: (right: 1em, y: 1em),
   on-fill(self, fill, text-fill: text-fill, body),
 )
 
 /// `body`, usually an image, filling its column and the page margin to its left.
 /// Images are cropped to cover it.
-#let picture(body) = context pad(left: -_margin("left"), block(
+#let picture(body) = context pad(left: -page-margin("left"), block(
   width: 100%,
   height: 100%,
   clip: true,
@@ -108,7 +108,7 @@
 ))
 
 // Joins two pieces of information with a dash, skipping either if missing.
-#let _join(first, second) = if second in (none, []) {
+#let dash-join(first, second) = if second in (none, []) {
   first
 } else if first in (none, []) {
   second
@@ -117,7 +117,7 @@
 }
 
 // The short form of a piece of information, if set.
-#let _short(info, key) = {
+#let short-info(info, key) = {
   let short = info.at("short-" + key, default: auto)
   if short == auto { info.at(key) } else { short }
 }
@@ -135,12 +135,12 @@
       height: 20pt,
     ),
     {
-      text(weight: "bold", _join(_short(info, "title"), _short(
+      text(weight: "bold", dash-join(short-info(info, "title"), short-info(
         info,
         "subtitle",
       )))
       linebreak()
-      _join(info.author, info.institution)
+      dash-join(info.author, info.institution)
     },
     align(right, context {
       utils.slide-counter.display()

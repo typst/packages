@@ -4,7 +4,7 @@
 
 // The files keep the logo's protection zone around it: this many units on each
 // side, a quarter of the letter height.
-#let _zone = 10.629921
+#let protection-zone = 10.629921
 
 /// The HM logo in `fill`, cropped to the letters and the square, so it lines up
 /// with text. The guidelines allow HM red, a faculty color, black or white.
@@ -19,7 +19,12 @@
   } else {
     ("/img/HM_Logo.svg", 138.188995)
   }
-  let view = (_zone, _zone, width - 2 * _zone, 63.779526 - 2 * _zone)
+  let view = (
+    protection-zone,
+    protection-zone,
+    width - 2 * protection-zone,
+    63.779526 - 2 * protection-zone,
+  )
   let svg = (
     read(path)
       .replace("#FC5555", fill.to-hex())

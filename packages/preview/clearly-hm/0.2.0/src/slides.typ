@@ -126,7 +126,7 @@
 })
 
 // One line of a cover slide; `none` leaves it out.
-#let _line(size: 16pt, ..style, it) = if it != none {
+#let cover-line(size: 16pt, ..style, it) = if it != none {
   block(spacing: .4em, text(size: size, ..style, it))
 }
 
@@ -135,7 +135,7 @@
 // institution beside it, `lines(self)` below them, indented by a quarter, and a
 // large HM logo at the bottom left. `info` overrides `config-info`; `extra`
 // content is added on top.
-#let _cover-slide(
+#let cover-slide(
   config: (:),
   info: (:),
   lines,
@@ -185,21 +185,21 @@
 /// - uppercase (bool): Whether to set the title in capitals.
 /// - args (arguments): Named values override `config-info` for this slide;
 ///   positional content is added on top, e.g. a placed logo.
-#let title-slide(config: (:), uppercase: false, ..args) = _cover-slide(
+#let title-slide(config: (:), uppercase: false, ..args) = cover-slide(
   config: config,
   info: args.named(),
   self => {
     let info = self.info
-    _line(size: 28pt, weight: "bold", if uppercase {
+    cover-line(size: 28pt, weight: "bold", if uppercase {
       upper(info.title)
     } else {
       info.title
     })
     v(.4em)
-    _line(size: 20pt, info.subtitle)
+    cover-line(size: 20pt, info.subtitle)
     v(1em)
-    _line(info.author)
-    _line(size: 14pt, utils.display-info-date(self))
+    cover-line(info.author)
+    cover-line(size: 14pt, utils.display-info-date(self))
   },
   ..args.pos(),
 )
@@ -217,19 +217,19 @@
 ///   documents and "Thank you" otherwise.
 /// - args (arguments): Named values override `config-info` for this slide;
 ///   positional content is added on top.
-#let ending-slide(config: (:), title: auto, ..args) = _cover-slide(
+#let ending-slide(config: (:), title: auto, ..args) = cover-slide(
   config: config,
   info: args.named(),
   self => {
     let info = self.info
-    _line(size: 28pt, weight: "bold", if title == auto {
+    cover-line(size: 28pt, weight: "bold", if title == auto {
       context if text.lang == "de" [Vielen Dank] else [Thank you]
     } else {
       title
     })
     v(1em)
-    _line(info.author)
-    _line(size: 14pt, info.contact)
+    cover-line(info.author)
+    cover-line(size: 14pt, info.contact)
   },
   ..args.pos(),
 )
