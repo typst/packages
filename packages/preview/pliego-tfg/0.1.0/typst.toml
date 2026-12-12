@@ -1,0 +1,18 @@
+[package]
+name = "pliego-tfg"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["AI Checker Humanizer <https://aicheckerhumanizer.com/es>"]
+license = "MIT-0 AND CC-BY-SA-3.0"
+description = "Bachelor's and master's theses (TFG/TFM) in Spanish, for any university."
+repository = "https://github.com/supertj/aicheckerhumanizer-mcp"
+keywords = ["tfg", "tfm", "trabajo fin de grado", "trabajo fin de máster", "tesis", "memoria", "spanish", "español", "apa"]
+categories = ["thesis", "report"]
+disciplines = []
+compiler = "0.15.0"
+exclude = ["docs/*"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
