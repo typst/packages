@@ -1,0 +1,12 @@
+[package]
+name = "ruta-vardadieniai"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Dovanos su vardu <https://dovanasuvardu.lt/>"]
+license = "MIT AND CC-BY-SA-4.0"
+description = "Lithuanian name days (vardadieniai): the names celebrated on any date, and the dates of any name."
+homepage = "https://dovanasuvardu.lt/vardadieniai/"
+repository = "https://github.com/ello-lithuania/lietuviski-vardadieniai"
+keywords = ["lithuanian", "lietuvių", "name days", "vardadieniai", "calendar", "names"]
+categories = ["utility", "languages"]
+compiler = "0.13.0"
