@@ -100,7 +100,7 @@ Imprime la memoria al **tamaño real (100 %)**, nunca con «Ajustar a página» 
 La plantilla trae en `Archivos/funciones.typ` una función `figura` para poner
 borde y nota con un argumento. Se importa al principio del capítulo que la use:
 
-```typst
+```typst no-run
 #import "funciones.typ": figura
 
 #figura(
@@ -121,7 +121,7 @@ siendo solo la línea del `#import` del `main.typ`.
 
 ## Ejemplo de main.typ
 
-```typst
+```typst no-run
 #import "@preview/visillos-excelencia:0.4.0": *
 
 #show: proyecto.with(

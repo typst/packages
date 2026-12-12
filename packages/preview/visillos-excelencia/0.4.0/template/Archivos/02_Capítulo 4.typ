@@ -10,10 +10,10 @@
 #let con-tapa = datos.map(f => float(f.con_tapa))
 
 // Valores del ajuste (ver la tabla de resultados) y temperatura ambiente
-#let Ta = 22.0
+#let t-amb = 22.0
 #let k-sin = 0.0451
 #let k-con = 0.0280
-#let modelo(k) = t => Ta + (85.0 - Ta) * calc.exp(-k * t)
+#let modelo(k) = t => t-amb + (85.0 - t-amb) * calc.exp(-k * t)
 
 // Un color para cada taza: el mismo en los puntos y en su curva
 #let azul = rgb("#3a7dc9")
@@ -70,8 +70,8 @@ Si el enfriamiento sigue la ley de Newton, al representar $ln(T - T_a)$ frente a
     height: 6cm,
     xlabel: [Tiempo (min)],
     ylabel: $ln(T - T_a)$,
-    lq.plot(tiempo, sin-tapa.map(T => calc.ln(T - Ta)), stroke: none, mark: "o", color: azul, label: [Sin tapa]),
-    lq.plot(tiempo, con-tapa.map(T => calc.ln(T - Ta)), stroke: none, mark: "s", color: naranja, label: [Con tapa]),
+    lq.plot(tiempo, sin-tapa.map(temp => calc.ln(temp - t-amb)), stroke: none, mark: "o", color: azul, label: [Sin tapa]),
+    lq.plot(tiempo, con-tapa.map(temp => calc.ln(temp - t-amb)), stroke: none, mark: "s", color: naranja, label: [Con tapa]),
   ),
   caption: [Linealización de las medidas],
 ) <fig-lineal>
