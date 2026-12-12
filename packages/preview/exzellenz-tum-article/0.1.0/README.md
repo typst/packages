@@ -16,7 +16,7 @@ on the dashboard and searching for `exzellenz-tum-article`.
 
 Alternatively, you can use the CLI to kick this project off using the command
 
-```
+```bash
 typst init @preview/exzellenz-tum-article
 ```
 
@@ -87,7 +87,7 @@ where you want a line.
 
 The source code is at https://github.com/jhagerer/tum-article-typst.
 
-- `src/lib.typ` contains the template, `template/main.typ` the starter document.
+- `src/lib.typ` exports the public functions, `src/article.typ` contains the template and `template/main.typ` the starter document.
 - `scripts/package.sh @preview` installs the package locally as `@preview/exzellenz-tum-article`,
   so that `template/main.typ` compiles before the package is published.
 - With [just](https://github.com/casey/just): `just test` (install and compile),
