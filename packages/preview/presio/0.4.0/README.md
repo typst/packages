@@ -37,7 +37,7 @@ rebuilt, so run `typst watch` and keep it open while you write.
 
 ### Speaker notes
 
-```typ
+```typ no-run
 = Introduction
 
 Hello world.
@@ -53,7 +53,7 @@ attachment, in source order.
 
 ### Embedded media (local file)
 
-```typ
+```typ no-run
 #media(path("figures/demo.gif"), width: 60%)
 ```
 
@@ -68,7 +68,7 @@ image("poster.png")`, or `placeholder: none` to get a dark block.
 
 ### Embedded media (URL)
 
-```typ
+```typ no-run
 #media(
   "https://upload.wikimedia.org/wikipedia/commons/2/2c/Rotating_earth_%28large%29.gif",
   width: 40%,
@@ -88,7 +88,7 @@ and any subdomain such as `m.youtube.com`) and Vimeo (`vimeo.com/<id>`,
 are detected automatically and emitted with `kind: "youtube"` / `kind: "vimeo"` plus an extracted `video_id`
 the viewer can use to build an iframe embed.
 
-```typ
+```typ no-run
 #media("https://www.youtube.com/watch?v=dQw4w9WgXcQ", width: 60%, aspect-ratio: 16/9)
 #media("https://vimeo.com/76979871", width: 60%, aspect-ratio: 16/9)
 ```
@@ -102,7 +102,7 @@ Animations, SVG animations and `<video>` all follow it. List the files the
 page loads in `assets`; each is attached to the PDF and reached by the page at
 its path relative to the page.
 
-```typ
+```typ no-run
 #media(
   path("orbit/index.html"),
   assets: (path("orbit/js/main.js"), path("orbit/js/planets.js"), path("orbit/css/style.css")),
@@ -123,7 +123,7 @@ restart, a scrubber when the length is known) and its own clicks and drags.
 The presenter can switch between the two at any time from the animation's
 controls.
 
-```typ
+```typ no-run
 #media(path("explorer.html"), sync: "independent", duration: 12, width: 80%)
 ```
 

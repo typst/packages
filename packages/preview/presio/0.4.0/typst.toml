@@ -10,3 +10,7 @@ keywords = ["presentation", "slides", "speaker-notes", "video", "pdf"]
 categories = ["visualization"]
 compiler = "0.15.0"
 exclude = ["examples/**", "tests/**", "scripts/**", "build/**"]
+
+# Names starting with "_" are the package's private helpers, not its API.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }
