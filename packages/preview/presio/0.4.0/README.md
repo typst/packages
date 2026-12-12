@@ -14,6 +14,7 @@ template.
 [![Present the HTML animation demo](https://img.shields.io/badge/Present%20the%20HTML%20animation%20demo-7C3AED)](https://presio.xyz/present?from=https://github.com/benedict-armstrong/presio-typst-package/blob/v0.4.0/examples/html-animation/example.pdf)
 [![Present the workshop demo](https://img.shields.io/badge/Present%20the%20workshop%20demo-7C3AED)](https://presio.xyz/present?from=https://github.com/benedict-armstrong/presio-typst-package/blob/v0.4.0/examples/workshop/example.pdf)
 [![Present the plain demo](https://img.shields.io/badge/Present%20the%20plain%20demo-7C3AED)](https://presio.xyz/present?from=https://github.com/benedict-armstrong/presio-typst-package/blob/v0.4.0/examples/plain/example.pdf)
+[![Preview in VS Code](https://img.shields.io/badge/Preview%20in%20VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=presio.presio-preview)
 
 ## Install
 
@@ -24,6 +25,13 @@ template.
 Requires Typst 0.15 or newer (for the file `path` type). Users on Typst
 0.13–0.14 can pin to `@preview/presio:0.1.0`, which has a slightly more
 verbose bytes-based API.
+
+### Preview in VS Code
+
+The [Presio Preview](https://marketplace.visualstudio.com/items?itemName=presio.presio-preview) extension shows a compiled deck next to its source,
+drawn by Presio's own renderer: videos, GIFs and HTML animations play on their
+slides, with the speaker notes alongside. It reloads whenever the PDF is
+rebuilt, so run `typst watch` and keep it open while you write.
 
 ## Usage
 
