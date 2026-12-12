@@ -53,10 +53,10 @@
 
 /// 编号图片
 /// - caption (string | none): 图片标题。
-/// - image_content (content): 图片。
+/// - image-content (content): 图片。
 /// -> figure
-#let img(caption: none, image_content) = {
-  return figure(image_content, caption: caption, kind: image)
+#let img(caption: none, image-content) = {
+  return figure(image-content, caption: caption, kind: image)
 }
 
 

@@ -1,4 +1,6 @@
-一个简洁的 Typst 中文报告模板，开箱即用，适用于课程笔记、实验报告等场景。
+一个简洁的 Typst 中文报告模板，适用于课程笔记、实验报告等场景。
+
+A clean Chinese report template for course notes and lab reports.
 
 ## 快速开始
 
