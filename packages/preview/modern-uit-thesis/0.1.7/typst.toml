@@ -1,0 +1,25 @@
+[package]
+name = "modern-uit-thesis"
+version = "0.1.7"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["Moritz Jörg <@mrtz-j>", "Ole Tytlandsvik <@otytlandsvik>"]
+license = "MIT"
+description = "A modern thesis template for UiT The Arctic University of Norway."
+repository = "https://github.com/mrtz-j/typst-thesis-template"
+keywords = ["thesis", "master", "uit", "bachelor", "university"]
+categories = ["thesis"]
+exclude = [
+".git",
+".gitignore",
+".github",
+"nix",
+"flake.nix",
+"flake.lock",
+"**/*.pdf",
+]
+
+[template]
+path = "template"
+entrypoint = "thesis.typ"
+thumbnail = "thumbnail.png"
