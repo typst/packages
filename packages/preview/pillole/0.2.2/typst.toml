@@ -10,3 +10,7 @@ keywords = ["label", "badge", "pill", "gitlab", "scoped-label"]
 categories = ["components"]
 compiler = "0.14.0"
 exclude = ["manual.typ", "manual.pdf", "tests"]
+
+[tool.package-check.lints]
+# Leading underscore marks private helpers (_lum, _ink, _plain).
+"src/kebab-case" = { allow.matches = ["_[a-z]+"] }
