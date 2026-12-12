@@ -23,3 +23,6 @@ exclude = [
 path = "template"
 entrypoint = "thesis.typ"
 thumbnail = "thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["TeX", "LaTeX", "BibTeX"] }
