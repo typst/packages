@@ -55,10 +55,10 @@
 //     - 'She likes apples'
 //   ] <eg-multi>
 
-#import "eg.typ": _check-nonneg, _judgment-cell, example-counter, letters, subex-counter
+#import "eg.typ": check-nonneg, judgment-cell, example-counter, letters, subex-counter
 
 // Extract list items from body (may be nested in a sequence)
-#let _extract-items(body) = {
+#let extract-items(body) = {
   if body.func() == list.item { return (body,) }
   if body.has("children") {
     return body.children.filter(c => c.func() == list.item)
@@ -68,7 +68,7 @@
 
 // Recursively convert Typst content to a plain string
 // Handles text nodes, sequences, and spaces
-#let _content-to-string(c) = {
+#let content-to-string(c) = {
   if type(c) == str { return c }
   if c.has("text") { return c.text }
   if c.has("children") {
@@ -87,7 +87,7 @@
 
 // Format a single gloss token: text inside {} gets small-capped
 // "like-{1prs.sg}" → like- + sc(1prs.sg)
-#let _format-gloss-token(token) = {
+#let format-gloss-token(token) = {
   if not token.contains("{") { return [#token] }
   // Split by { and } to find small-cap regions
   let result = []
@@ -114,7 +114,7 @@
 }
 
 // Tokenize alignment lines into arrays of tokens
-#let _tokenize-lines(line-strings) = {
+#let tokenize-lines(line-strings) = {
   line-strings.map(line => line.split(regex("\\s+")).filter(s => s != ""))
 }
 
@@ -124,7 +124,7 @@
 // prefix-cells: flat array of cells to prepend to each row (prefix-widths.len() per row)
 // judged: whether the judgment column exists (kept for every group of a gloss so
 //   sub-glosses stay aligned); judgment: the mark for this group's first line
-#let _build-full-gloss(
+#let build-full-gloss(
   items,
   spacing,
   title: none,
@@ -142,8 +142,8 @@
   let align-items = items.slice(0, n - 1)
   let free-trans = items.last().body
 
-  let line-strings = align-items.map(it => _content-to-string(it.body))
-  let tokenized = _tokenize-lines(line-strings)
+  let line-strings = align-items.map(it => content-to-string(it.body))
+  let tokenized = tokenize-lines(line-strings)
   // Escaped lines don't contribute to column count (they span all columns)
   let non-escaped-tokens = tokenized.enumerate().filter(((i, _)) => i not in escape).map(((_, t)) => t)
   let max-token-cols = if non-escaped-tokens.len() > 0 {
@@ -190,7 +190,7 @@
     } else {
       for col in range(max-token-cols) {
         if col < row.len() {
-          cells.push(_format-gloss-token(row.at(col)))
+          cells.push(format-gloss-token(row.at(col)))
         } else {
           cells.push([])
         }
@@ -260,7 +260,7 @@
   judgment-width: auto,
   body,
 ) = {
-  _check-nonneg("gloss", (
+  check-nonneg("gloss", (
     spacing: spacing,
     indent: indent,
     num-width: num-width,
@@ -271,7 +271,7 @@
     judgment-width: judgment-width,
   ))
 
-  let items = _extract-items(body)
+  let items = extract-items(body)
   let sub-mode = per != none and items.len() > per
 
   if sub-mode and judgments != none and type(judgments) != array {
@@ -281,9 +281,9 @@
   let group-judgments = if judgments == none {
     ()
   } else if type(judgments) == array {
-    judgments.map(_judgment-cell)
+    judgments.map(judgment-cell)
   } else {
-    (_judgment-cell(judgments),)
+    (judgment-cell(judgments),)
   }
   // The judgment column exists when a mark is given or its width is fixed
   let judged = group-judgments.any(j => j != none) or judgment-width != auto
@@ -347,7 +347,7 @@
       }
 
       let group-title = if gi == 0 { title } else { none }
-      sub-blocks.push(_build-full-gloss(
+      sub-blocks.push(build-full-gloss(
         group,
         spacing,
         title: group-title,
@@ -379,7 +379,7 @@
       }
     }
 
-    _build-full-gloss(
+    build-full-gloss(
       items,
       spacing,
       title: title,

@@ -5,10 +5,10 @@
 //              arrows: ((from: "who2", to: "who1"),))
 
 #import "@preview/cetz:0.5.3"
-#import "_symbols.typ": apply-symbols as _apply-symbols, symbol-map as _symbol-map
+#import "_symbols.typ": apply-symbols, symbol-map
 
 // Draw a delink mark (two perpendicular bars) at a point along a line.
-#let _draw-delink(mx, my, tang-x, tang-y, sw) = {
+#let draw-delink(mx, my, tang-x, tang-y, sw) = {
   let len = calc.sqrt(tang-x * tang-x + tang-y * tang-y)
   if len == 0 { return }
   let dir-x = tang-x / len
@@ -35,16 +35,16 @@
   stroke: (bottom: 0.5pt + black),
 )
 
-// Internal helpers — shared between _move-layout and move() rendering
+// Internal helpers — shared between move-layout and move() rendering
 // so measurements stay consistent.
-#let _blank-box() = box(width: 2em, height: 0.8em, stroke: (bottom: 0.5pt + black))
+#let blank-box() = box(width: 2em, height: 0.8em, stroke: (bottom: 0.5pt + black))
 
-#let _t-trace-box(subscript, fsz, sub-fsz) = {
-  text(size: fsz, style: "italic", "t") + text(size: sub-fsz, baseline: 0.2em, style: "italic", _apply-symbols(subscript))
+#let t-trace-box(subscript, fsz, sub-fsz) = {
+  text(size: fsz, style: "italic", "t") + text(size: sub-fsz, baseline: 0.2em, style: "italic", apply-symbols(subscript))
 }
 
 // ── Classify a word buffer into word / blank / t-trace ────────────────────
-#let _classify-word(buf) = {
+#let classify-word(buf) = {
   if buf == "__" {
     (type: "blank")
   } else if buf.len() >= 3 and buf.starts-with("t_") {
@@ -61,7 +61,7 @@
 //   ]       → bracket-close
 //   <name>  → trace marker (visible, creates anchor)
 //   word    → bare word
-#let _move-tokenize(input) = {
+#let move-tokenize(input) = {
   let tokens = ()
   let chars = input.clusters()
   let i = 0
@@ -74,7 +74,7 @@
     if ch == "[" {
       // Flush word buffer
       if buf != "" {
-        tokens.push(_classify-word(buf))
+        tokens.push(classify-word(buf))
         buf = ""
       }
       // Scan label after [
@@ -103,14 +103,14 @@
       tokens.push((type: "bracket-open", label: label))
     } else if ch == "]" {
       if buf != "" {
-        tokens.push(_classify-word(buf))
+        tokens.push(classify-word(buf))
         buf = ""
       }
       tokens.push((type: "bracket-close"))
       i = i + 1
     } else if ch == "<" {
       if buf != "" {
-        tokens.push(_classify-word(buf))
+        tokens.push(classify-word(buf))
         buf = ""
       }
       // Scan trace name until >
@@ -124,7 +124,7 @@
       tokens.push((type: "trace", name: name))
     } else if ch == " " {
       if buf != "" {
-        tokens.push(_classify-word(buf))
+        tokens.push(classify-word(buf))
         buf = ""
       }
       i = i + 1
@@ -133,7 +133,7 @@
       i = i + 1
     }
   }
-  if buf != "" { tokens.push(_classify-word(buf)) }
+  if buf != "" { tokens.push(classify-word(buf)) }
   tokens
 }
 
@@ -142,7 +142,7 @@
 // Bracket labels get their own anchors too.
 // Strip punctuation and symbol shortcuts for anchor naming
 // \lambda → lambda, chocolate? → chocolate
-#let _strip-anchor(s) = {
+#let strip-anchor(s) = {
   let result = s
   // Strip subscript suffix: Who_i → Who
   let upos = result.position("_")
@@ -157,7 +157,7 @@
     result = result.replace(p, "")
   }
   // Strip backslash from symbol shortcuts: \lambda → lambda
-  for (key, _val) in _symbol-map {
+  for (key, _) in symbol-map {
     if result.contains(key) {
       result = result.replace(key, key.slice(1))
     }
@@ -168,7 +168,7 @@
 // ── Format a word for move(): handles *italic*, **bold**, @smallcaps@,
 // &underline&, ~strike~, and Word_i subscripts.
 // Returns Typst content ready for rendering.
-#let _move-format-word(raw, fsz, sub-fsz) = {
+#let move-format-word(raw, fsz, sub-fsz) = {
   // Split subscript: Who_i → main="Who", sub-text="i"
   let main = raw
   let sub-text = none
@@ -194,7 +194,7 @@
     else { main }
 
   // Apply symbol substitution
-  let display = _apply-symbols(inner)
+  let display = apply-symbols(inner)
 
   // Apply formatting
   let body = if is-bold { text(size: fsz, weight: "bold", display) }
@@ -202,22 +202,22 @@
     else if is-smallcaps { text(size: fsz, smallcaps(display)) }
     else if is-underline { text(size: fsz, underline(display)) }
     else if is-strike { text(size: fsz, strike(display)) }
-    else { text(size: fsz, _apply-symbols(main)) }
+    else { text(size: fsz, apply-symbols(main)) }
 
   // Append subscript
   if sub-text != none {
-    body + text(size: sub-fsz, baseline: 0.2em, style: "italic", _apply-symbols(sub-text))
+    body + text(size: sub-fsz, baseline: 0.2em, style: "italic", apply-symbols(sub-text))
   } else {
     body
   }
 }
 
-#let _move-assign-anchors(tokens) = {
+#let move-assign-anchors(tokens) = {
   let counts = (:)
   let result = ()
   for tok in tokens {
     if tok.type == "word" {
-      let key = _strip-anchor(lower(tok.text)).replace("'", "bar").replace("'", "bar").replace(" ", "-")
+      let key = strip-anchor(lower(tok.text)).replace("'", "bar").replace("'", "bar").replace(" ", "-")
       let c = counts.at(key, default: 0) + 1
       counts.insert(key, c)
       result.push((..tok, anchor: key + str(c)))
@@ -252,7 +252,7 @@
 // ── Compute layout positions for move tokens (measure-based) ────────────────
 // Must be called inside a context block. Uses measure() for accurate widths.
 // Returns array of layout entries with x-positions, plus total width.
-#let _move-layout(tokens, fsz, sub-fsz, scale-factor) = {
+#let move-layout(tokens, fsz, sub-fsz, scale-factor) = {
   let unit = scale-factor * 1cm // canvas unit length
   let space-w = measure(text(size: fsz, " ")).width / unit
   let x = 0.0
@@ -271,7 +271,7 @@
       // Subscript label width
       let sub-w = 0.0
       if tok.label != "" {
-        sub-w = measure(text(size: sub-fsz, _apply-symbols(tok.label))).width / unit
+        sub-w = measure(text(size: sub-fsz, apply-symbols(tok.label))).width / unit
         x = x + sub-w
       }
       entries.push((..tok, x: entry-x, width: bw + sub-w, bw: bw, anchor-x: entry-x + bw * 0.5))
@@ -286,7 +286,7 @@
     } else if tok.type == "trace" {
       if prev-type != none { x = x + space-w }
       let entry-x = x
-      let display = "⟨" + _apply-symbols(tok.name) + "⟩"
+      let display = "⟨" + apply-symbols(tok.name) + "⟩"
       let w = measure(text(size: fsz, display)).width / unit
       x = x + w
       entries.push((..tok, x: entry-x, width: w, anchor-x: entry-x + w * 0.5))
@@ -294,21 +294,21 @@
     } else if tok.type == "word" {
       if prev-type != none { x = x + space-w }
       let entry-x = x
-      let w = measure(_move-format-word(tok.text, fsz, sub-fsz)).width / unit
+      let w = measure(move-format-word(tok.text, fsz, sub-fsz)).width / unit
       x = x + w
       entries.push((..tok, x: entry-x, width: w, anchor-x: entry-x + w * 0.5))
       prev-type = "word"
     } else if tok.type == "blank" {
       if prev-type != none { x = x + space-w }
       let entry-x = x
-      let w = measure(_blank-box()).width / unit
+      let w = measure(blank-box()).width / unit
       x = x + w
       entries.push((..tok, x: entry-x, width: w, anchor-x: entry-x + w * 0.5))
       prev-type = "blank"
     } else if tok.type == "t-trace" {
       if prev-type != none { x = x + space-w }
       let entry-x = x
-      let w = measure(_t-trace-box(tok.subscript, fsz, sub-fsz)).width / unit
+      let w = measure(t-trace-box(tok.subscript, fsz, sub-fsz)).width / unit
       x = x + w
       entries.push((..tok, x: entry-x, width: w, anchor-x: entry-x + w * 0.5))
       prev-type = "t-trace"
@@ -353,8 +353,8 @@
   let scale-factor = scale
 
   // Tokenize and assign anchors
-  let tokens = _move-tokenize(input)
-  let tokens = _move-assign-anchors(tokens)
+  let tokens = move-tokenize(input)
+  let tokens = move-assign-anchors(tokens)
 
   // Render (layout computed inside context for accurate measure())
   context {
@@ -362,7 +362,7 @@
     let sub-fsz = fsz * 0.65
 
     // Layout with real measurements
-    let layout = _move-layout(tokens, fsz, sub-fsz, scale-factor)
+    let layout = move-layout(tokens, fsz, sub-fsz, scale-factor)
     let entries = layout.entries
 
     // Build name-to-pos mapping: anchor → x-center
@@ -379,7 +379,7 @@
         name-to-pos.insert(alias, e.anchor-x)
       }
     }
-    let _norm = luma(15%)
+    let norm = luma(15%)
     let sw = 0.018 * line-width
     let arrow-mark-scale = 0.5
 
@@ -394,51 +394,51 @@
         // ── Render text elements ──────────────────────────────
         // Fixed-height box ensures consistent baseline alignment across all elements.
         let ref-h = measure(text(size: fsz, "Hgy[")).height
-        let _aligned(body) = box(height: ref-h, align(horizon, body))
+        let align-mid(body) = box(height: ref-h, align(horizon, body))
 
         for e in entries {
           if e.type == "bracket-open" {
             content(
               (e.x, 0),
-              _aligned(text(size: fsz, "[")),
+              align-mid(text(size: fsz, "[")),
               anchor: "west",
             )
             // Draw subscript label
             if e.label != "" {
               content(
                 (e.x + e.bw, -0.08),
-                text(size: sub-fsz, _apply-symbols(e.label)),
+                text(size: sub-fsz, apply-symbols(e.label)),
                 anchor: "north-west",
               )
             }
           } else if e.type == "bracket-close" {
             content(
               (e.x, 0),
-              _aligned(text(size: fsz, "]")),
+              align-mid(text(size: fsz, "]")),
               anchor: "west",
             )
           } else if e.type == "trace" {
             content(
               (e.x, 0),
-              _aligned(text(size: fsz, "⟨" + _apply-symbols(e.name) + "⟩")),
+              align-mid(text(size: fsz, "⟨" + apply-symbols(e.name) + "⟩")),
               anchor: "west",
             )
           } else if e.type == "word" {
             content(
               (e.x, 0),
-              _aligned(_move-format-word(e.text, fsz, sub-fsz)),
+              align-mid(move-format-word(e.text, fsz, sub-fsz)),
               anchor: "west",
             )
           } else if e.type == "blank" {
             content(
               (e.x, 0),
-              _aligned(_blank-box()),
+              align-mid(blank-box()),
               anchor: "west",
             )
           } else if e.type == "t-trace" {
             content(
               (e.x, 0),
-              _aligned(_t-trace-box(e.subscript, fsz, sub-fsz)),
+              align-mid(t-trace-box(e.subscript, fsz, sub-fsz)),
               anchor: "west",
             )
           }
@@ -461,7 +461,7 @@
                 + "\", which is not in the sentence. Anchors: " + known.join(", "))
             }
           }
-          let paint = if is-dict { arrow.at("color", default: _norm) } else { _norm }
+          let paint = if is-dict { arrow.at("color", default: norm) } else { norm }
           let dash-style = if is-dict { arrow.at("dash", default: "solid") } else { "solid" }
           let arrow-lw = if is-dict { arrow.at("line-width", default: 1.0) } else { 1.0 }
 
@@ -493,7 +493,7 @@
               let samples-per-cycle = 12 // points per cycle for smoothness
 
               // Sine-wave along a vertical segment
-              let _wavy-v(x0, y0, y1, stk) = {
+              let wavy-v(x0, y0, y1, stk) = {
                 let dist = calc.abs(y1 - y0)
                 let sgn = if y1 > y0 { 1 } else { -1 }
                 let cycles = calc.max(1, calc.round(dist / wlen))
@@ -510,7 +510,7 @@
               }
 
               // Sine-wave along a horizontal segment
-              let _wavy-h(y0, x0, x1, stk) = {
+              let wavy-h(y0, x0, x1, stk) = {
                 let dist = calc.abs(x1 - x0)
                 let sgn = if x1 > x0 { 1 } else { -1 }
                 let cycles = calc.max(1, calc.round(dist / wlen))
@@ -527,12 +527,12 @@
               }
 
               // From: drop down (wavy)
-              _wavy-v(fx, drop-y, bar-y, shaft-stroke)
+              wavy-v(fx, drop-y, bar-y, shaft-stroke)
               // Horizontal bar (wavy)
-              _wavy-h(bar-y, fx, tx, shaft-stroke)
+              wavy-h(bar-y, fx, tx, shaft-stroke)
               // To: rise up (wavy stops early, straight into arrowhead)
               let clear = 0.18 // clearance for a clean arrowhead
-              _wavy-v(tx, bar-y, drop-y - clear, shaft-stroke)
+              wavy-v(tx, bar-y, drop-y - clear, shaft-stroke)
               line((tx, drop-y - clear), (tx, drop-y - head-back), stroke: shaft-stroke)
               let tiny = 0.01
               line((tx, drop-y - head-back - tiny), (tx, drop-y), stroke: head-stroke, mark: mark-style)
@@ -551,7 +551,7 @@
             // Delinks count arrows in the order they are written in `arrows`.
             if arrow-idx in delinks {
               let mid-x = (fx + tx) / 2
-              _draw-delink(mid-x, bar-y, 1.0, 0.0, (paint: paint, thickness: a-sw))
+              draw-delink(mid-x, bar-y, 1.0, 0.0, (paint: paint, thickness: a-sw))
             }
           }
         }

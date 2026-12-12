@@ -3,17 +3,17 @@
 // Usage: #tree("[CP [C' [C did] [TP [DP she] [T' [T e] [VP [V leave]]]]]]")
 
 #import "@preview/cetz:0.5.3"
-#import "_symbols.typ": apply-symbols as _apply-symbols, symbol-map as _symbol-map
+#import "_symbols.typ": apply-symbols, symbol-map
 
 // ── Constants ────────────────────────────────────────────────────────────────
-#let _leaf-w = 1.0        // horizontal width per leaf
-#let _v-gap = 1.2         // vertical gap between levels
-#let _loff = 0.25         // label offset for anchor connections
+#let default-leaf-w = 1.0        // horizontal width per leaf
+#let default-v-gap = 1.2         // vertical gap between levels
+#let loff = 0.25         // label offset for anchor connections
 
 
 // ── Tokenizer ────────────────────────────────────────────────────────────────
 // Splits bracket notation into tokens: "[", "]", and word strings.
-#let _tokenize(input) = {
+#let tokenize(input) = {
   let tokens = ()
   let buf = ""
   let brace-depth = 0
@@ -59,7 +59,7 @@
 
 // ── Strip formatting markers for anchor naming ──────────────────────────────
 // Removes *, **, _subscript, and ^superscript from a label to get the bare name.
-#let _strip-fmt(label) = {
+#let strip-fmt(label) = {
   let s = label
   // Remove escapes for literal formatting characters before stripping markers.
   // This keeps anchors usable for labels like \muP\* -> muP, not muP\.
@@ -99,7 +99,7 @@
   s = s.replace(">", "")
   s = s.replace(",", "")
   // Strip symbol shortcuts: \lambda → lambda, \phiP → phiP, etc.
-  for (key, _val) in _symbol-map {
+  for (key, _) in symbol-map {
     if s.contains(key) {
       s = s.replace(key, key.slice(1)) // \lambda → lambda
     }
@@ -110,7 +110,7 @@
 // ── Bracket check ────────────────────────────────────────────────────────────
 // Unbalanced brackets used to fail deep in the parser ("array index out of
 // bounds") or, with an extra "]", to pass silently. Report them up front.
-#let _check-brackets(fn, input, tokens) = {
+#let check-brackets(fn, input, tokens) = {
   if tokens.len() == 0 {
     panic(fn + "(): the tree is empty. Write it in brackets, e.g. \"[S [NP] [VP]]\".")
   }
@@ -138,7 +138,7 @@
 // tree. `known` holds every plain reference (dictionary keys or an array).
 // Accepted suffixes on top of a plain reference: "-down", "-top", "up", and an
 // arrow degree such as "-45".
-#let _ref-ok(name, known) = {
+#let ref-ok(name, known) = {
   if type(name) != str { return true }
   let cands = (name,)
   let m = name.match(regex("^(.+)-\d{1,3}$"))
@@ -154,9 +154,9 @@
 
 // Panics on the first name in `names` that is not a reference of the tree.
 // `listed` is what the message shows as the valid references.
-#let _check-refs(fn, arg, names, known, listed) = {
+#let check-refs(fn, arg, names, known, listed) = {
   for name in names {
-    if not _ref-ok(name, known) {
+    if not ref-ok(name, known) {
       panic(
         fn + "(): " + arg + " refers to \"" + str(name) + "\", which is not in the tree. "
           + "References are case-sensitive; add show-refs: true to see them on the tree. "
@@ -168,21 +168,21 @@
 
 // ── Anchor key ───────────────────────────────────────────────────────────────
 // Canonical anchor stem used everywhere labels become automatic anchor names.
-#let _anchor-key(label) = {
-  _strip-fmt(label).replace("'", "bar").replace("\u{2019}", "bar").replace(" ", "-")
+#let anchor-key(label) = {
+  strip-fmt(label).replace("'", "bar").replace("\u{2019}", "bar").replace(" ", "-")
 }
 
 // ── Anchor name ──────────────────────────────────────────────────────────────
 // Normalizes a label into an anchor name: lowercase, ' → p, spaces → -, append count.
-#let _anchor-name(label, count) = {
-  _anchor-key(label) + str(count)
+#let anchor-name(label, count) = {
+  anchor-key(label) + str(count)
 }
 
 // ── Parser ───────────────────────────────────────────────────────────────────
 // Recursive descent parser: tokens → tree node.
 // Returns (node, next-position, updated-counts).
 // Node: (label: str, anchor: str, children: array, is-leaf: bool)
-#let _parse(tokens, pos, counts) = {
+#let parse(tokens, pos, counts) = {
   if tokens.at(pos) == "[" {
     // Empty node: [ ] → blank placeholder
     if tokens.at(pos + 1) == "]" {
@@ -202,7 +202,7 @@
     }
     // Non-terminal: [LABEL children... ]
     let label = tokens.at(pos + 1)
-    let key = _anchor-key(label)
+    let key = anchor-key(label)
     let c = counts.at(key, default: 0) + 1
     counts.insert(key, c)
     let anchor = key + str(c)
@@ -210,14 +210,14 @@
     let p = pos + 2
     while tokens.at(p) != "]" {
       if tokens.at(p) == "[" {
-        let (child, np, nc) = _parse(tokens, p, counts)
+        let (child, np, nc) = parse(tokens, p, counts)
         children.push(child)
         p = np
         counts = nc
       } else {
         // Bare word = leaf child
         let leaf-label = tokens.at(p)
-        let lk = _anchor-key(leaf-label)
+        let lk = anchor-key(leaf-label)
         let lc = counts.at(lk, default: 0) + 1
         counts.insert(lk, lc)
         children.push((
@@ -243,7 +243,7 @@
   } else {
     // Bare word at top level
     let label = tokens.at(pos)
-    let key = _anchor-key(label)
+    let key = anchor-key(label)
     let c = counts.at(key, default: 0) + 1
     counts.insert(key, c)
     (
@@ -262,38 +262,38 @@
 
 // ── Collect all leaf labels under a node ─────────────────────────────────────
 // ── Collect every anchor in a parsed tree, in document order ────────────────
-#let _all-anchors(node) = {
+#let all-anchors(node) = {
   let result = (node.anchor,)
-  for child in node.children { result += _all-anchors(child) }
+  for child in node.children { result += all-anchors(child) }
   result
 }
 
-#let _collect-leaves(node) = {
+#let collect-leaves(node) = {
   if node.is-leaf or node.children.len() == 0 { return (node.label,) }
   let result = ()
   for child in node.children {
-    result = result + _collect-leaves(child)
+    result = result + collect-leaves(child)
   }
   result
 }
 
 // ── Find a node by anchor in the parsed tree ─────────────────────────────────
-#let _find-node(node, anchor) = {
+#let find-node(node, anchor) = {
   if node.anchor == anchor { return node }
   if node.children.len() == 0 { return none }
   for child in node.children {
-    let found = _find-node(child, anchor)
+    let found = find-node(child, anchor)
     if found != none { return found }
   }
   none
 }
 
 // ── Collect all leaf anchors under a node ────────────────────────────────────
-#let _collect-leaf-anchors(node) = {
+#let collect-leaf-anchors(node) = {
   if node.is-leaf or node.children.len() == 0 { return (node.anchor,) }
   let result = ()
   for child in node.children {
-    result = result + _collect-leaf-anchors(child)
+    result = result + collect-leaf-anchors(child)
   }
   result
 }
@@ -302,7 +302,7 @@
 // A trace is any leaf whose label starts with *t* (explicit italic marker).
 // Plain t/T is only a trace when followed by a subscript: t_i, T_DP, etc.
 // Bare t or T without subscript is treated as a regular node (e.g., tense head).
-#let _is-trace(label) = {
+#let is-trace(label) = {
   let s = label
   // Explicit italic markers → always a trace
   if s.starts-with("*t*") or s.starts-with("*T*") { return true }
@@ -315,51 +315,51 @@
 }
 
 // Walk tree and collect trace info: (trace-number, leaf-anchor, parent-anchor, word-index-in-parent)
-#let _find-traces(node, parent-anchor: none) = {
+#let find-traces(node, parent-anchor: none) = {
   // Match traces as leaves OR as bracketed nodes with no children (e.g., [*t*_DP])
-  if node.is-leaf or (node.children.len() == 0 and _is-trace(node.label)) {
-    if _is-trace(node.label) {
+  if node.is-leaf or (node.children.len() == 0 and is-trace(node.label)) {
+    if is-trace(node.label) {
       return ((leaf-anchor: node.anchor, parent-anchor: parent-anchor, label: node.label),)
     }
     return ()
   }
   let result = ()
   for child in node.children {
-    result = result + _find-traces(child, parent-anchor: node.anchor)
+    result = result + find-traces(child, parent-anchor: node.anchor)
   }
   result
 }
 
 // ── Estimate rendered character count (strips formatting markers) ────────────
 // Counts visible characters after stripping *, @, &, _subscript, and ^superscript.
-#let _esc-star = "\u{FFFD}" // placeholder for escaped \*
-#let _esc-at = "\u{FFFC}"
-#let _esc-amp = "\u{FFFB}"
-#let _esc-tilde = "\u{FFFA}"
-#let _esc-lbrack = "\u{FFF9}"
-#let _esc-rbrack = "\u{FFF8}"
+#let esc-star = "\u{FFFD}" // placeholder for escaped \*
+#let esc-at = "\u{FFFC}"
+#let esc-amp = "\u{FFFB}"
+#let esc-tilde = "\u{FFFA}"
+#let esc-lbrack = "\u{FFF9}"
+#let esc-rbrack = "\u{FFF8}"
 
-#let _normalize-escapes(s) = {
+#let normalize-escapes(s) = {
   s
-    .replace("\\*", _esc-star)
-    .replace("\\@", _esc-at)
-    .replace("\\&", _esc-amp)
-    .replace("\\~", _esc-tilde)
-    .replace("\\[", _esc-lbrack)
-    .replace("\\]", _esc-rbrack)
+    .replace("\\*", esc-star)
+    .replace("\\@", esc-at)
+    .replace("\\&", esc-amp)
+    .replace("\\~", esc-tilde)
+    .replace("\\[", esc-lbrack)
+    .replace("\\]", esc-rbrack)
 }
 
-#let _restore-escapes(s) = {
+#let restore-escapes(s) = {
   s
-    .replace(_esc-star, "*")
-    .replace(_esc-at, "@")
-    .replace(_esc-amp, "&")
-    .replace(_esc-tilde, "~")
-    .replace(_esc-lbrack, "[")
-    .replace(_esc-rbrack, "]")
+    .replace(esc-star, "*")
+    .replace(esc-at, "@")
+    .replace(esc-amp, "&")
+    .replace(esc-tilde, "~")
+    .replace(esc-lbrack, "[")
+    .replace(esc-rbrack, "]")
 }
 
-#let _find-brace-end(s) = {
+#let find-brace-end(s) = {
   let depth = 0
   for (i, ch) in s.clusters().enumerate() {
     if ch == "{" { depth = depth + 1 }
@@ -371,7 +371,7 @@
   none
 }
 
-#let _annotation-boundary(ch) = {
+#let annotation-boundary(ch) = {
   (
     ch == " "
     or ch == "\t"
@@ -385,13 +385,13 @@
   )
 }
 
-#let _is-bracketed-subscript(s) = {
+#let is-bracketed-subscript(s) = {
   if type(s) != str { return false }
   let trimmed = s.trim()
   trimmed.starts-with("[") and trimmed.ends-with("]")
 }
 
-#let _parse-label-parts(label) = {
+#let parse-label-parts(label) = {
   let chars = label.clusters()
   let main-chars = ()
   let rest-chars = ()
@@ -498,12 +498,12 @@
   )
 }
 
-#let _rendered-len(s) = {
-  let parts = _parse-label-parts(_normalize-escapes(_apply-symbols(s)))
+#let rendered-len(s) = {
+  let parts = parse-label-parts(normalize-escapes(apply-symbols(s)))
   let result = parts.main + parts.tail-text
   // Strip formatting markers and braces
   result = result.replace("*", "").replace("@", "").replace("&", "").replace("~", "").replace("{", "").replace("}", "")
-  result = _restore-escapes(result)
+  result = restore-escapes(result)
   // Strip sub/superscript markers but keep the content (it contributes to width)
   // _text and ^text → text is rendered smaller, count at ~0.7x
   let words = result.split(" ")
@@ -515,7 +515,7 @@
   let ann = ""
   if parts.sup-text != none { ann = ann + parts.sup-text }
   if parts.sub-text != none { ann = ann + parts.sub-text }
-  ann = _restore-escapes(_apply-symbols(ann).replace("*", "").replace("@", "").replace("&", "").replace("~", ""))
+  ann = restore-escapes(apply-symbols(ann).replace("*", "").replace("@", "").replace("&", "").replace("~", ""))
   total = total + calc.ceil(ann.clusters().len() * 0.7)
   calc.max(0, total - 1) // remove trailing space
 }
@@ -524,21 +524,21 @@
 // If a node is in the triangle set, use at least 2 leaf widths for spacing.
 // When \n breaks are present, use the widest line's word count instead of total.
 // Wide leaf labels claim proportionally more slots.
-#let _leaf-count(node, tri-set, leaf-w: 1.0, content-size: 0.8, annotation-leaf-widths: (:), is-horiz: false) = {
+#let leaf-count(node, tri-set, leaf-w: 1.0, content-size: 0.8, annotation-leaf-widths: (:), is-horiz: false) = {
   if node.is-leaf or node.children.len() == 0 {
     if is-horiz {
       return 1
     }
     // Check if the label is wider than one slot
     let char-w = 0.22 * content-size
-    let label-w = _rendered-len(node.label) * char-w
+    let label-w = rendered-len(node.label) * char-w
     let slots = calc.max(1, calc.ceil(label-w / leaf-w))
     return slots
   }
   if node.anchor in tri-set {
     if is-horiz {
-      let lines = _collect-leaves(node).join(" ").split(" \\n ")
-      let lines = if lines.len() == 1 { _collect-leaves(node).join(" ").split("\\n") } else { lines }
+      let lines = collect-leaves(node).join(" ").split(" \\n ")
+      let lines = if lines.len() == 1 { collect-leaves(node).join(" ").split("\\n") } else { lines }
       return calc.max(1, lines.len())
     }
     // Use minimal slot count — triangle text overflows visually,
@@ -547,7 +547,7 @@
   }
   let total = 0
   for child in node.children {
-    total = total + _leaf-count(
+    total = total + leaf-count(
       child,
       tri-set,
       leaf-w: leaf-w,
@@ -564,7 +564,7 @@
   // ⟨st,⟨st,t⟩⟩ need more slots than their leaf count would suggest.
   // Uses exact (non-ceiled) width to avoid over-spacing.
   let char-w = 0.22
-  let label-w = _rendered-len(node.label) * char-w
+  let label-w = rendered-len(node.label) * char-w
   let needed = label-w / leaf-w
   let annotation-needed = annotation-leaf-widths.at(node.anchor, default: 0)
   calc.max(total, needed, annotation-needed)
@@ -574,7 +574,7 @@
 // Recursive layout: positions each node based on leaf-proportional spacing.
 // Triangle nodes are collapsed to a single leaf with combined label.
 // Returns flat list of (label, anchor, x, y, parent-xy, is-leaf, is-triangle).
-#let _syntax-layout(
+#let syntax-layout(
   node,
   x0,
   y,
@@ -614,7 +614,7 @@
 
   // Triangle node: collapse entire subtree into parent + single combined leaf
   if node.anchor in tri-set {
-    let lc = _leaf-count(
+    let lc = leaf-count(
       node,
       tri-set,
       leaf-w: leaf-w,
@@ -623,9 +623,9 @@
       is-horiz: is-horiz,
     )
     let my-x = x0 + lc * leaf-w / 2
-    let leaves = _collect-leaves(node)
+    let leaves = collect-leaves(node)
     let combined-label = leaves.join(" ")
-    let tri-leaves = leaves // individual labels for _display-label rendering
+    let tri-leaves = leaves // individual labels for display-label rendering
     return (
       (
         label: node.label,
@@ -654,7 +654,7 @@
   // the parent annotation enough room at the next level up.
   let natural-w = node
     .children
-    .map(c => _leaf-count(
+    .map(c => leaf-count(
       c,
       tri-set,
       leaf-w: leaf-w,
@@ -671,7 +671,7 @@
   let cursor = x0 + calc.max(0, (reserved-w - natural-w) / 2)
 
   for (i, child) in node.children.enumerate() {
-    let child-leaves = _leaf-count(
+    let child-leaves = leaf-count(
       child,
       tri-set,
       leaf-w: leaf-w,
@@ -690,33 +690,33 @@
     let child-width = child-leaves * leaf-w
     // Pre-check: if this child is a single leaf, check if its label overflows
     // leftward into the previous sibling's space. If so, push cursor right.
-    let _overflow-pad = 0.2 * calc.min(child-width, 1.0) // scale padding with effective slot width
+    let overflow-pad = 0.2 * calc.min(child-width, 1.0) // scale padding with effective slot width
     if child.is-leaf and not is-horiz {
       let char-w = 0.22 * content-size
-      let label-chars = _rendered-len(child.label)
+      let label-chars = rendered-len(child.label)
       let text-half-w = calc.max(label-chars * char-w / 2, 0.3 * calc.min(child-width, 1.0))
       let slot-half-w = child-width / 2
       let left-overflow = text-half-w - slot-half-w
       if left-overflow > 0 {
-        cursor = cursor + left-overflow + _overflow-pad
+        cursor = cursor + left-overflow + overflow-pad
       }
     }
     // Pre-check: if this child is a triangle, check if its text would overflow
     // leftward into the previous sibling's space. If so, push cursor right first.
     if child.anchor in tri-set and not is-horiz {
-      let leaves = _collect-leaves(child)
+      let leaves = collect-leaves(child)
       let joined = leaves.join(" ")
       let lines = joined.split(" \\n ")
       let lines = if lines.len() == 1 { joined.split("\\n") } else { lines }
       let char-w = 0.22 * content-size
       let widest-chars = lines.fold(0, (acc, l) => {
-        calc.max(acc, _rendered-len(l.trim()))
+        calc.max(acc, rendered-len(l.trim()))
       })
       let text-half-w = calc.max(widest-chars * char-w / 2, 0.3 * calc.min(child-width, 1.0))
       let slot-half-w = child-width / 2
       let left-overflow = text-half-w - slot-half-w
       if left-overflow > 0 {
-        cursor = cursor + left-overflow + _overflow-pad
+        cursor = cursor + left-overflow + overflow-pad
       }
     }
     // Per-child vertical gap: node-specific override > level override > default
@@ -732,7 +732,7 @@
     if node.anchor in annotation-gaps {
       child-gap = child-gap + annotation-gaps.at(node.anchor)
     }
-    let child-nodes = _syntax-layout(
+    let child-nodes = syntax-layout(
       child,
       cursor,
       y - child-gap,
@@ -765,34 +765,34 @@
     // overflows its slot width. Push cursor so the next sibling doesn't overlap.
     // In horizontal trees, triangle text extends outward, not into sibling space.
     if child.anchor in tri-set and not is-horiz {
-      let leaves = _collect-leaves(child)
+      let leaves = collect-leaves(child)
       let joined = leaves.join(" ")
       let lines = joined.split(" \\n ")
       let lines = if lines.len() == 1 { joined.split("\\n") } else { lines }
       let char-w = 0.22 * content-size
       let widest-chars = lines.fold(0, (acc, l) => {
-        calc.max(acc, _rendered-len(l.trim()))
+        calc.max(acc, rendered-len(l.trim()))
       })
       let text-half-w = calc.max(widest-chars * char-w / 2, 0.3 * calc.min(child-width, 1.0))
       let slot-half-w = child-width / 2
       let overflow = text-half-w - slot-half-w
       if overflow > 0 {
-        cursor = cursor + overflow + _overflow-pad
+        cursor = cursor + overflow + overflow-pad
       }
     }
     // Post-check: scan the child's entire subtree for rightward overflow.
     // Any node whose label extends past cursor pushes cursor further right,
     // preventing cross-depth overlaps with the next sibling's subtree.
     if not is-horiz and child-nodes.len() > 0 {
-      let _post-pad = 0.15 * calc.min(child-width, 1.0)
+      let post-pad = 0.15 * calc.min(child-width, 1.0)
       for cn in child-nodes {
         let cw = if cn.is-leaf or cn.at("is-terminal", default: false) {
           0.22 * content-size
         } else { 0.22 }
-        let hw = _rendered-len(cn.label) * cw / 2
+        let hw = rendered-len(cn.label) * cw / 2
         let right-edge = cn.x + hw
         if right-edge > cursor {
-          cursor = right-edge + _post-pad
+          cursor = right-edge + post-pad
         }
       }
     }
@@ -800,12 +800,12 @@
     // rightward into the next sibling's space. Push cursor if so.
     if child.is-leaf and not is-horiz {
       let char-w = 0.22 * content-size
-      let label-chars = _rendered-len(child.label)
+      let label-chars = rendered-len(child.label)
       let text-half-w = calc.max(label-chars * char-w / 2, 0.3 * calc.min(child-width, 1.0))
       let slot-half-w = child-width / 2
       let overflow = text-half-w - slot-half-w
       if overflow > 0 {
-        cursor = cursor + overflow + _overflow-pad
+        cursor = cursor + overflow + overflow-pad
       }
     }
     // If this child has an append annotation, push cursor to make room
@@ -824,7 +824,7 @@
     // 0.5 halves the local spread, 1.5 increases it by 50%.
     if i < node.children.len() - 1 {
       let next-child = node.children.at(i + 1)
-      let next-leaves = _leaf-count(
+      let next-leaves = leaf-count(
         next-child,
         tri-set,
         leaf-w: leaf-w,
@@ -878,34 +878,34 @@
 //   label_x → subscript x
 //   label^x → superscript x
 //   label^x_y → both superscript and subscript
-#let _display-label(label) = {
+#let display-label(label) = {
   // ── Angle bracket protector: <et,t> → ⟨et,t⟩ ──
-  let label = _normalize-escapes(label.replace("<", "⟨").replace(">", "⟩"))
+  let label = normalize-escapes(label.replace("<", "⟨").replace(">", "⟩"))
   // ── Auto-italic traces: t_X or T_X → *t*_X or *T*_X ──
   // Only when there is a subscript (bare t/T without subscript is a regular node)
   let label = {
-    let label-parts = _parse-label-parts(label)
+    let label-parts = parse-label-parts(label)
     let main = label-parts.main
     let bare = main.replace("*", "").replace("@", "").replace("&", "").replace("~", "")
     if not bare.contains("0") and (bare == "t" or bare == "T") and label-parts.sub-text != none {
       "*" + main + "*" + if label.len() > main.len() { label.slice(main.len()) } else { "" }
     } else { label }
   }
-  let parts = _parse-label-parts(label)
+  let parts = parse-label-parts(label)
   let main = parts.main
   let sub-text = parts.sub-text
   let sup-text = parts.sup-text
   let tail-text = parts.tail-text
   // Helper: italicize Greek Unicode characters within a string
-  let _greek-set = "αβγδεζηθικλμνξπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΠΡΣΤΥΦΧΨΩ"
-  let _italicize-greek(s) = {
+  let greek-set = "αβγδεζηθικλμνξπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΠΡΣΤΥΦΧΨΩ"
+  let italicize-greek(s) = {
     if type(s) != str { return s }
     let chars = s.clusters()
-    if not chars.any(c => _greek-set.contains(c)) { return s }
+    if not chars.any(c => greek-set.contains(c)) { return s }
     let out = []
     let buf = ""
     for c in chars {
-      if _greek-set.contains(c) {
+      if greek-set.contains(c) {
         if buf != "" { out = out + [#buf]; buf = "" }
         out = out + emph(c)
       } else {
@@ -915,8 +915,8 @@
     if buf != "" { out = out + [#buf] }
     out
   }
-  let _display-chars(s) = {
-    let display = _restore-escapes(_apply-symbols(s))
+  let display-chars(s) = {
+    let display = restore-escapes(apply-symbols(s))
     let display = if display.contains("'") or display.contains("'") {
       let parts = display.split("'")
       let parts = if parts.len() == 1 { display.split("'") } else { parts }
@@ -942,7 +942,7 @@
         if p.keys().contains("zero") {
           out = out + [#super[0]]
         } else {
-          out = out + _italicize-greek(p.text)
+          out = out + italicize-greek(p.text)
         }
       }
       out
@@ -950,15 +950,15 @@
       display // plain string, no zeros to superscript
     }
   }
-  let _plain-content(s) = {
-    let content = _display-chars(s)
+  let plain-content(s) = {
+    let content = display-chars(s)
     if type(content) == str {
-      _italicize-greek(content)
+      italicize-greek(content)
     } else {
       content
     }
   }
-  let _inline-content(s) = {
+  let inline-content(s) = {
     let pieces = ()
     let active = none
     let active-buf = ""
@@ -1000,7 +1000,7 @@
     if buf != "" { pieces.push((text: buf, style: none)) }
     let out = []
     for piece in pieces {
-      let body = _plain-content(piece.text)
+      let body = plain-content(piece.text)
       if piece.style == "**" {
         out = out + [*#body*]
       } else if piece.style == "*" {
@@ -1017,28 +1017,28 @@
     }
     out
   }
-  let _sub-content(s) = if _is-bracketed-subscript(s) {
-    _inline-content(s)
+  let sub-content(s) = if is-bracketed-subscript(s) {
+    inline-content(s)
   } else {
-    emph(_inline-content(s))
+    emph(inline-content(s))
   }
-  let body = _inline-content(main)
+  let body = inline-content(main)
   let result = if sup-text != none and sup-text != "" and sub-text != none and sub-text != "" {
-    let sup-display = _inline-content(sup-text)
-    let sub-display = _sub-content(sub-text)
+    let sup-display = inline-content(sup-text)
+    let sub-display = sub-content(sub-text)
     let sup-r = [#super[#sup-display]]
     let sub-r = [#sub[#sub-display]]
     [#body#sup-r#sub-r]
   } else if sup-text != none and sup-text != "" {
-    let sup-display = _inline-content(sup-text)
+    let sup-display = inline-content(sup-text)
     [#body#super[#sup-display]]
   } else if sub-text != none and sub-text != "" {
-    let sub-display = _sub-content(sub-text)
+    let sub-display = sub-content(sub-text)
     [#body#sub[#sub-display]]
   } else { body }
   // Append tail text (e.g., +T+mangez after _{[+Q]})
   let final = if tail-text != "" {
-    [#result#_inline-content(tail-text)]
+    [#result#inline-content(tail-text)]
   } else { result }
   final
 }
@@ -1046,7 +1046,7 @@
 // ── Inline formatter for append text ────────────────────────────────────────
 // Processes @...@ segments as smallcaps, &...& as underline, *...* as italic,
 // **...** as bold. Everything else is plain text.
-#let _format-inline(s) = {
+#let format-inline(s) = {
   let parts = s.split("@")
   let result = ()
   for (i, part) in parts.enumerate() {
@@ -1062,28 +1062,28 @@
 
 // ── Estimate label half-width in canvas units ───────────────────────────────
 // Used for horizontal trees where branch offsets must clear the label width.
-#let _label-half-w(label) = {
-  let stripped = _strip-fmt(label)
+#let label-half-w(label) = {
+  let stripped = strip-fmt(label)
   let char-w = 0.28 // approximate character width in canvas units
-  _apply-symbols(stripped).clusters().len() * char-w / 2 + 0.05
+  apply-symbols(stripped).clusters().len() * char-w / 2 + 0.05
 }
 
 // ── Delink mark ─────────────────────────────────────────────────────────────
 // Box drawn by highlight. Outset keeps the word where it would be without a box.
 // The bottom edge always clears descenders, so boxes in one row line up. Must be
 // called inside a context block.
-#let _highlight-box(body, size, col) = {
+#let highlight-box(body, size, col) = {
   let descent = measure(text(size: size, top-edge: "baseline", bottom-edge: "bounds", "gjpqy")).height
   box(stroke: 0.5pt + col, outset: (x: 2pt, top: 2pt, bottom: descent + 1pt), body)
 }
 
 // Extra distance for a show-refs tag on a label anchored at one edge: the word
 // grows away from its point, so the tag must clear it.
-#let _ref-clear(anchor) = if anchor in ("north", "base") { 0.14 } else { 0 }
+#let ref-clear(anchor) = if anchor in ("north", "base") { 0.14 } else { 0 }
 
 // Debug tag printed by show-refs: a reference name in a small box, placed on
 // the given side of pos ("below", "above", "before" or "after").
-#let _ref-tag(pos, name, side, fsz) = {
+#let ref-tag(pos, name, side, fsz) = {
   let (x, y) = pos
   let off = 0.26
   let (rx, ry, anch) = if side == "below" {
@@ -1109,7 +1109,7 @@
 
 // Draws two perpendicular bars at a given point along a given tangent direction.
 // (mx, my): midpoint on the path; (tang-x, tang-y): tangent direction (will be normalized).
-#let _draw-delink(mx, my, tang-x, tang-y, sw) = {
+#let draw-delink(mx, my, tang-x, tang-y, sw) = {
   let len = calc.sqrt(tang-x * tang-x + tang-y * tang-y)
   if len == 0 { return }
   let dir-x = tang-x / len
@@ -1246,8 +1246,8 @@
   let v-gap = if is-horiz { 1.2 * drop * 1.05 } else { 1.2 * drop }
 
   // ── Build drop-local lookup maps ─────────────────────
-  let _drop-map = (:) // str(level) → multiplier
-  let _node-spacing-map = (:) // anchor → multiplier
+  let drop-lookup = (:) // str(level) → multiplier
+  let node-spacing-lookup = (:) // anchor → multiplier
   // Normalize: single entry → array
   let ls-entries = if drop-local == () {
     ()
@@ -1260,15 +1260,15 @@
     let key = entry.at(0)
     let mult = entry.at(1)
     if type(key) == int {
-      _drop-map.insert(str(key), mult)
+      drop-lookup.insert(str(key), mult)
     } else if type(key) == str {
-      _node-spacing-map.insert(key, mult)
+      node-spacing-lookup.insert(key, mult)
     }
   }
 
   // ── Build spread-local lookup maps ──────────────────────────────
-  let _sister-spacing-map = (:) // str(level) → multiplier
-  let _sister-node-map = (:) // anchor → multiplier
+  let sister-spacing-lookup = (:) // str(level) → multiplier
+  let sister-node-lookup = (:) // anchor → multiplier
   let ss-entries = if spread-local == () {
     ()
   } else if type(spread-local.at(0, default: none)) != array {
@@ -1280,9 +1280,9 @@
     let key = entry.at(0)
     let mult = entry.at(1)
     if type(key) == int {
-      _sister-spacing-map.insert(str(key), mult)
+      sister-spacing-lookup.insert(str(key), mult)
     } else if type(key) == str {
-      _sister-node-map.insert(key, mult)
+      sister-node-lookup.insert(key, mult)
     }
   }
 
@@ -1322,18 +1322,18 @@
   let terminal-branch = if bottom { true } else { terminal-branch }
 
   // Parse
-  let tokens = _tokenize(input)
-  _check-brackets("tree", input, tokens)
-  let (tree, _, _) = _parse(tokens, 0, (:))
+  let tokens = tokenize(input)
+  check-brackets("tree", input, tokens)
+  let (tree, _, _) = parse(tokens, 0, (:))
 
   // Every name the user passed must be a reference of this tree. A typo used
   // to draw nothing, with no error. Checked here, outside `context`, so the
   // error is raised as soon as tree() is called.
   {
-    let known = _all-anchors(tree)
+    let known = all-anchors(tree)
     let check(arg, names) = {
       let names = if type(names) == str { (names,) } else { names }
-      _check-refs("tree", arg, names, known, known)
+      check-refs("tree", arg, names, known, known)
     }
     let pairs-of(arg) = {
       // A single entry (a dict, or a tuple of strings) or an array of entries.
@@ -1363,10 +1363,10 @@
   let tri-set = triangle
 
   // Auto-triangle: phrase nodes (label len > 1, ends in P) with only leaf children
-  let _auto-tri(node) = {
+  let auto-tri(node) = {
     let result = ()
     if not node.is-leaf and node.children.len() > 0 {
-      let stripped = _strip-fmt(node.label)
+      let stripped = strip-fmt(node.label)
       let is-phrase = (stripped.len() > 1 and lower(stripped).ends-with("p")) or node.label.ends-with(">")
       let all-leaves = node.children.all(c => c.is-leaf)
 
@@ -1375,12 +1375,12 @@
       }
 
       for child in node.children {
-        result = result + _auto-tri(child)
+        result = result + auto-tri(child)
       }
     }
     result
   }
-  let tri-set = tri-set + _auto-tri(tree)
+  let tri-set = tri-set + auto-tri(tree)
 
   // Build append map: anchor → formatted subscript text
   let append-map = (:)
@@ -1397,7 +1397,7 @@
   }
   let annotation-gap = calc.max(annotation-size * (0.45 / 0.70), 0.25)
 
-  let _body = context {
+  let tree-body = context {
     let em-in-cu = text.size / (scale-factor * 1cm)
     let fsz = 12 * scale-factor * 1pt
 
@@ -1423,7 +1423,7 @@
     }
 
     // Layout (triangle-aware)
-    let nodes = _syntax-layout(
+    let nodes = syntax-layout(
       tree,
       0.0,
       0.0,
@@ -1436,10 +1436,10 @@
       append-map: append-map,
       content-size: content-size,
       level: 0,
-      drop-map: _drop-map,
-      node-spacing-map: _node-spacing-map,
-      sister-spacing-map: _sister-spacing-map,
-      sister-node-map: _sister-node-map,
+      drop-map: drop-lookup,
+      node-spacing-map: node-spacing-lookup,
+      sister-spacing-map: sister-spacing-lookup,
+      sister-node-map: sister-node-lookup,
       annotation-map: annotation-map,
       annotation-leaf-widths: annotation-leaf-widths,
       annotation-gaps: annotation-gaps,
@@ -1505,7 +1505,7 @@
     }
 
     // Direction transform: map layout coords (always computed as "down") to final coords
-    let _tx(x, y) = {
+    let to-final(x, y) = {
       if direction == "up" { (x, -y) } else if direction == "right" { (-y, -x) } else if direction == "left" {
         (y, -x)
       } else { (x, y) }
@@ -1519,95 +1519,95 @@
 
     // Build per-node outgoing offset (from center to where branch departs)
     // and incoming offset (from center to where branch arrives).
-    // Vertical: symmetric, fixed _loff.
+    // Vertical: symmetric, fixed loff.
     // Horizontal: labels are aligned (left for "right", right for "left"),
     //   so outgoing = full label width, incoming = small gap.
     let node-out = (:) // offset for branches leaving this node
     let node-in = (:) // offset for branches arriving at this node
     for e in nodes {
       if is-horiz {
-        let full-w = _label-half-w(e.label) * 2
+        let full-w = label-half-w(e.label) * 2
         let is-tri = e.at("is-triangle", default: false)
         node-out.insert(e.anchor, if is-tri { full-w + 0.25 } else { full-w })
         node-in.insert(e.anchor, 0.05)
       } else {
-        node-out.insert(e.anchor, _loff)
-        node-in.insert(e.anchor, _loff)
+        node-out.insert(e.anchor, loff)
+        node-in.insert(e.anchor, loff)
       }
     }
 
     // Increase node-out for nodes with annotations to push branches below the annotation
     for (anchor, _) in annotation-map {
-      let current = node-out.at(anchor, default: _loff)
+      let current = node-out.at(anchor, default: loff)
       node-out.insert(anchor, current + annotation-gaps.at(anchor, default: annotation-gap))
     }
 
     // Transform all node coordinates
     nodes = nodes.map(e => {
-      let (nx, ny) = _tx(e.x, e.y)
+      let (nx, ny) = to-final(e.x, e.y)
       let new-par = if e.par != none {
-        let (px, py) = _tx(e.par.at(0), e.par.at(1))
+        let (px, py) = to-final(e.par.at(0), e.par.at(1))
         (px, py)
       } else { none }
       let result = (..e, x: nx, y: ny, par: new-par)
       if e.at("is-triangle", default: false) {
-        let (_, ty-raw) = _tx(e.x, e.at("tri-y"))
+        let (_, ty-raw) = to-final(e.x, e.at("tri-y"))
         // For horizontal directions, tri position needs both coords
-        let (tri-nx, tri-ny) = _tx(e.x, e.at("tri-y"))
+        let (tri-nx, tri-ny) = to-final(e.x, e.at("tri-y"))
         (..result, tri-y: tri-ny, tri-x: tri-nx)
       } else { result }
     })
 
     // Build name-to-pos dict (outside canvas, following geom.typ pattern)
     // Also build arrow-off-map: per-anchor arrow clearance (distance from reference to below text)
-    let _text-half-h = 0.2
-    let _arrow-gap = 0.25
+    let text-half-h = 0.2
+    let arrow-gap = 0.25
     let name-to-pos = (:)
     let arrow-off-map = (:)
     let label-hw-map = (:) // per-anchor label half-width (horizontal semi-axis for degree arrows)
-    let regular-off = _text-half-h + _arrow-gap // 0.45: from text center to below text + gap
+    let regular-off = text-half-h + arrow-gap // 0.45: from text center to below text + gap
     for e in nodes {
-      name-to-pos.insert(e.anchor, (e.x, e.y, _loff))
+      name-to-pos.insert(e.anchor, (e.x, e.y, loff))
       arrow-off-map.insert(e.anchor, regular-off)
-      label-hw-map.insert(e.anchor, _rendered-len(e.label) * 0.28 / 2 + 0.05)
+      label-hw-map.insert(e.anchor, rendered-len(e.label) * 0.28 / 2 + 0.05)
     }
 
     // Add "down" positions: point to leaf content below each non-leaf node.
     // Walk the parsed tree to find leaf descendants for each node.
-    let _build-down(node, ntp, aom, lhw) = {
+    let build-down(node, ntp, aom, lhw) = {
       if node.is-leaf or node.children.len() == 0 {
         // Leaf: "-down" is same as the node
         ntp.insert(node.anchor + "-down", ntp.at(node.anchor))
         aom.insert(node.anchor + "-down", regular-off)
-        lhw.insert(node.anchor + "-down", _rendered-len(node.label) * 0.28 / 2 + 0.05)
+        lhw.insert(node.anchor + "-down", rendered-len(node.label) * 0.28 / 2 + 0.05)
         return (ntp, aom, lhw)
       }
       // Triangle node: "-down" = the combined label position (tri-y)
       let tri-entry = nodes.filter(e => e.anchor == node.anchor and e.at("is-triangle", default: false))
       if tri-entry.len() > 0 {
         let te = tri-entry.at(0)
-        ntp.insert(node.anchor + "-down", (te.x, te.at("tri-y"), _loff))
+        ntp.insert(node.anchor + "-down", (te.x, te.at("tri-y"), loff))
         // Triangle text: top is at tri-y + gdy*tri-text-gap, so offset = tri-text-gap + text-height + gap
-        let tri-off = 0.05 + _text-half-h * 2 + _arrow-gap
+        let tri-off = 0.05 + text-half-h * 2 + arrow-gap
         aom.insert(node.anchor + "-down", tri-off)
         // Triangle text width: use the widest line of the combined label
         let tri-label = te.at("tri-label")
         let tri-lines = tri-label.split(" \\n ")
         let tri-lines = if tri-lines.len() == 1 { tri-label.split("\\n") } else { tri-lines }
-        let widest = tri-lines.fold(0, (acc, l) => calc.max(acc, _rendered-len(l.trim())))
+        let widest = tri-lines.fold(0, (acc, l) => calc.max(acc, rendered-len(l.trim())))
         let char-w = 0.22 * content-size
         let tri-hw = calc.max(widest * char-w / 2, 0.3)
         lhw.insert(node.anchor + "-down", tri-hw)
         return (ntp, aom, lhw)
       }
       // Non-triangle non-leaf: find leaf descendants, average their positions
-      let leaf-anchors = _collect-leaf-anchors(node)
+      let leaf-anchors = collect-leaf-anchors(node)
       let found = leaf-anchors.filter(a => a in ntp)
       if found.len() > 0 {
         let avg-x = found.map(a => ntp.at(a).at(0)).fold(0.0, (a, b) => a + b) / found.len()
         let ys = found.map(a => ntp.at(a).at(1))
         let leaf-y = if gdy < 0 { calc.min(..ys) } else { calc.max(..ys) }
-        ntp.insert(node.anchor + "-down", (avg-x, leaf-y, _loff))
+        ntp.insert(node.anchor + "-down", (avg-x, leaf-y, loff))
         aom.insert(node.anchor + "-down", regular-off)
         // Span of leaf descendants as half-width
         let xs = found.map(a => ntp.at(a).at(0))
@@ -1615,7 +1615,7 @@
           (calc.max(..xs) - calc.min(..xs)) / 2 + 0.3
         } else {
           (
-            _rendered-len(nodes.filter(e => e.anchor == found.at(0)).at(0, default: (label: "XX")).label) * 0.28 / 2
+            rendered-len(nodes.filter(e => e.anchor == found.at(0)).at(0, default: (label: "XX")).label) * 0.28 / 2
               + 0.05
           )
         }
@@ -1623,14 +1623,14 @@
       }
       // Recurse into children
       for child in node.children {
-        (ntp, aom, lhw) = _build-down(child, ntp, aom, lhw)
+        (ntp, aom, lhw) = build-down(child, ntp, aom, lhw)
       }
       (ntp, aom, lhw)
     }
-    (name-to-pos, arrow-off-map, label-hw-map) = _build-down(tree, name-to-pos, arrow-off-map, label-hw-map)
+    (name-to-pos, arrow-off-map, label-hw-map) = build-down(tree, name-to-pos, arrow-off-map, label-hw-map)
 
     // Give every trace's own anchor its trace-specific position/offset.
-    let trace-infos = _find-traces(tree)
+    let trace-infos = find-traces(tree)
     // Traces swallowed by a triangle render no node of their own, so show-refs
     // never sees them; collect their positions here and inject them below.
     let trace-tri-refs = ()
@@ -1652,7 +1652,7 @@
           let total-words = tri-leaves.filter(w => w != "\\n").len()
           for (i, leaf) in tri-leaves.enumerate() {
             if leaf == "\\n" { continue }
-            if _is-trace(leaf) { break }
+            if is-trace(leaf) { break }
             word-idx = word-idx + 1
           }
           // Use the triangle's "down" position as base (same y that works for arrows)
@@ -1665,7 +1665,7 @@
             let tri-label = te.at("tri-label")
             let tri-text-lines = tri-label.split(" \\n ")
             let tri-text-lines = if tri-text-lines.len() == 1 { tri-label.split("\\n") } else { tri-text-lines }
-            let widest = tri-text-lines.fold(0, (acc, l) => calc.max(acc, _rendered-len(l.trim())))
+            let widest = tri-text-lines.fold(0, (acc, l) => calc.max(acc, rendered-len(l.trim())))
             let half-w = calc.max(widest * char-w / 2, 0.3)
             let vert-growth = direction == "down" or direction == "up"
             let frac = (word-idx + 0.5) / total-words
@@ -1674,7 +1674,7 @@
             // Regular nodes use anchor "center", so their position IS the center.
             // To match, offset by tri-text-gap + text-half-height toward growth.
             let tri-text-gap = 0.05
-            let center-shift = tri-text-gap + _text-half-h * content-size
+            let center-shift = tri-text-gap + text-half-h * content-size
             // sub[] extends the trace word visually to the right (in physical
             // units), shifting its apparent center; compensate in canvas units.
             // Only subscripted traces (t_i) carry a sub[]; *t* does not.
@@ -1685,10 +1685,10 @@
             } else {
               (down-x + gdx * center-shift, down-y - half-w + frac * 2 * half-w + x-sub-correction)
             }
-            name-to-pos.insert(trace-anchor, (trace-x, trace-y, _loff))
+            name-to-pos.insert(trace-anchor, (trace-x, trace-y, loff))
             // Arrows resolve a bare name to its "-down" form when one exists,
             // so the trace tuning has to live under both keys.
-            name-to-pos.insert(trace-anchor + "-down", (trace-x, trace-y, _loff))
+            name-to-pos.insert(trace-anchor + "-down", (trace-x, trace-y, loff))
             trace-tri-refs.push((pos: (trace-x, trace-y), name: trace-anchor))
             // Extra clearance: Typst's sub[] positions subscripts beyond the
             // content bounding box that CeTZ measures for anchor placement.
@@ -1697,7 +1697,7 @@
             let trace-off = regular-off + (if has-sub { 0.20 / scale } else { 0.0 })
             arrow-off-map.insert(trace-anchor, trace-off)
             arrow-off-map.insert(trace-anchor + "-down", trace-off)
-            let trace-hw = _rendered-len(ti.label) * 0.28 / 2 + 0.05
+            let trace-hw = rendered-len(ti.label) * 0.28 / 2 + 0.05
             label-hw-map.insert(trace-anchor, trace-hw)
             label-hw-map.insert(trace-anchor + "-down", trace-hw)
           }
@@ -1706,8 +1706,8 @@
         // Non-triangle: trace is a regular leaf, use its position
         if ti.leaf-anchor in name-to-pos {
           let trace-pos = name-to-pos.at(ti.leaf-anchor)
-          let trace-off = _text-half-h + 0.05
-          let trace-hw = _label-half-w(ti.label)
+          let trace-off = text-half-h + 0.05
+          let trace-hw = label-half-w(ti.label)
           // Arrows resolve a bare name to its "-down" form when one exists, so
           // the trace tuning has to live under both keys.
           for key in (trace-anchor, trace-anchor + "-down") {
@@ -1726,9 +1726,9 @@
     for h in highlight {
       if h.ends-with("-down") {
         let base = h.slice(0, h.len() - 5)
-        let target = _find-node(tree, base)
+        let target = find-node(tree, base)
         if target != none {
-          box-set = box-set + _collect-leaf-anchors(target)
+          box-set = box-set + collect-leaf-anchors(target)
         }
       } else if h.ends-with("up") {
         let base = h.slice(0, h.len() - 2)
@@ -1748,18 +1748,18 @@
           index-map.insert(k.slice(0, k.len() - 2), v)
         } else if k.ends-with("-down") {
           let base = k.slice(0, k.len() - 5)
-          let target = _find-node(tree, base)
+          let target = find-node(tree, base)
           if target != none {
-            for leaf in _collect-leaf-anchors(target) {
+            for leaf in collect-leaf-anchors(target) {
               index-map.insert(leaf, v)
             }
           }
         } else {
           // Bare name: default to "down" only if node has exactly one leaf descendant.
           // For complex nodes (CP with many children), stay on the node itself.
-          let target = _find-node(tree, k)
+          let target = find-node(tree, k)
           if target != none and not target.is-leaf and target.children.len() > 0 {
-            let leaves = _collect-leaf-anchors(target)
+            let leaves = collect-leaf-anchors(target)
             if leaves.len() == 1 {
               index-map.insert(leaves.at(0), v)
             } else {
@@ -1774,7 +1774,7 @@
 
     // Build numbers lookup: anchor → circled digit
     let numbers-map = (:)
-    let _circled = ("①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩",
+    let circled-digits = ("①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩",
                      "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳")
     // Normalize: single entry (("a", 1),) vs array of entries
     let num-entries = if numbers.len() > 0 and type(numbers.at(0)) == str {
@@ -1783,7 +1783,7 @@
     for entry in num-entries {
       let anchor = entry.at(0)
       let n = entry.at(1)
-      let display = if n >= 1 and n <= 20 { _circled.at(n - 1) } else { "(" + str(n) + ")" }
+      let display = if n >= 1 and n <= 20 { circled-digits.at(n - 1) } else { "(" + str(n) + ")" }
       numbers-map.insert(anchor, display)
     }
 
@@ -1798,7 +1798,7 @@
     } else { arrows }
 
     // Colors
-    let _norm = luma(15%)
+    let norm = luma(15%)
 
     box(inset: inset, baseline: 40%, {
       cetz.canvas(length: scale-factor * 1cm, {
@@ -1813,7 +1813,7 @@
         let ref-items = ()
 
         let draw-ref(pos, name, side) = {
-          if show-refs { _ref-tag(pos, name, side, ref-fsz) }
+          if show-refs { ref-tag(pos, name, side, ref-fsz) }
         }
 
         let ref-side-node = if direction == "up" { "above" } else if direction == "right" {
@@ -1836,7 +1836,7 @@
         for e in nodes {
           if e.par != none and (terminal-branch or not e.at("is-terminal", default: false)) {
             let branch-key = e.at("par-anchor", default: "") + "|" + e.anchor
-            let col = branch-color-map.at(branch-key, default: _norm)
+            let col = branch-color-map.at(branch-key, default: norm)
             let is-dashed = (
               e.at("par-anchor", default: none) != none
                 and dash-branches.any(pair => {
@@ -1848,8 +1848,8 @@
             } else {
               (paint: col, thickness: sw)
             }
-            let par-off = node-out.at(e.par-anchor, default: _loff)
-            let child-off = node-in.at(e.anchor, default: _loff)
+            let par-off = node-out.at(e.par-anchor, default: loff)
+            let child-off = node-in.at(e.anchor, default: loff)
             line(
               (e.par.at(0) + gdx * par-off, e.par.at(1) + gdy * par-off),
               (e.x - gdx * child-off, e.y - gdy * child-off),
@@ -1861,7 +1861,7 @@
         // ── Draw triangles ──────────────────────────────────────────────
         for e in nodes {
           if e.at("is-triangle", default: false) {
-            let col = _norm
+            let col = norm
             let tri-label = e.at("tri-label")
             // Triangle label position
             let tlx = e.at("tri-x", default: e.x)
@@ -1873,7 +1873,7 @@
               let char-w = 0.22 * content-size
               let tri-text-lines = tri-label.split(" \\n ")
               let tri-text-lines = if tri-text-lines.len() == 1 { tri-label.split("\\n") } else { tri-text-lines }
-              let widest = tri-text-lines.fold(0, (acc, l) => calc.max(acc, _rendered-len(l.trim())))
+              let widest = tri-text-lines.fold(0, (acc, l) => calc.max(acc, rendered-len(l.trim())))
               calc.max(widest * char-w / 2, 0.3)
             } else {
               // Horizontal trees: base height proportional to number of text lines
@@ -1885,17 +1885,17 @@
             }
             // Apex: node center offset toward children (same as branch offset)
             let has-sub = e.anchor in annotation-map
-            let tri-off = node-out.at(e.anchor, default: _loff)
+            let tri-off = node-out.at(e.anchor, default: loff)
             let apex = (e.x + gdx * tri-off, e.y + gdy * tri-off)
             // Base endpoints (perpendicular to growth)
             let (b1, b2) = if vert-growth {
               (
-                (tlx - half-w, tly - gdy * _loff),
-                (tlx + half-w, tly - gdy * _loff),
+                (tlx - half-w, tly - gdy * loff),
+                (tlx + half-w, tly - gdy * loff),
               )
             } else {
               // Extend base outward so the triangle depth matches the apex-to-text distance
-              let base-ext = _loff
+              let base-ext = loff
               (
                 (tlx + gdx * base-ext, tly - half-w),
                 (tlx + gdx * base-ext, tly + half-w),
@@ -1910,23 +1910,23 @@
         // ── Draw node labels ────────────────────────────────────────────
         for e in nodes {
           let col = if e.at("is-terminal", default: false) {
-            down-color-map.at(e.at("par-anchor", default: ""), default: _norm)
+            down-color-map.at(e.at("par-anchor", default: ""), default: norm)
           } else {
-            node-color-map.at(e.anchor, default: _norm)
+            node-color-map.at(e.anchor, default: norm)
           }
-          let display = _display-label(e.label)
+          let display = display-label(e.label)
           // Use smaller font for terminal content (leaves), full size for node labels.
           // Also treat bracketed nodes with no uppercase letters as content-sized
           // (e.g., [and] is a conjunction, not a syntactic category).
-          let _has-upper = _strip-fmt(e.label).match(regex("[A-Z]")) != none
-          let sz = if e.at("is-terminal", default: false) or (e.is-leaf and not _has-upper) { content-fsz } else {
+          let has-upper = strip-fmt(e.label).match(regex("[A-Z]")) != none
+          let sz = if e.at("is-terminal", default: false) or (e.is-leaf and not has-upper) { content-fsz } else {
             node-fsz
           }
           // Append coreference subscript if present
           let idx = index-map.at(e.anchor, default: none)
           // Build base label with optional coreference index
           let base-label = if idx != none {
-            let idx-style = if _is-bracketed-subscript(idx) { "normal" } else { "italic" }
+            let idx-style = if is-bracketed-subscript(idx) { "normal" } else { "italic" }
             // No font here: `set text(font: font)` around the tree covers it,
             // and text(font: none) is an error when `font` is left at none.
             [#text(size: sz, fill: col, display)#sub[#text(
@@ -1942,7 +1942,7 @@
           let label-content = base-label
           let boxed = e.anchor in box-set
           let label-body = if boxed {
-            _highlight-box(label-content, sz, col)
+            highlight-box(label-content, sz, col)
           } else {
             label-content
           }
@@ -1954,10 +1954,10 @@
             // Draw the node label (e.g. "DP")
             content((e.x, e.y), label-body, anchor: label-anchor)
             if show-refs { ref-items.push((pos: (e.x, e.y), name: e.anchor, side: ref-side-node)) }
-            // Draw combined triangle label using _display-label for formatting
+            // Draw combined triangle label using display-label for formatting
             let tri-leaves = e.at("tri-leaves")
             let tri-leaf-boxed = highlight.any(h => h == e.anchor + "-down")
-            let tri-col = down-color-map.at(e.anchor, default: _norm)
+            let tri-col = down-color-map.at(e.anchor, default: norm)
             // Build rendered content for each leaf, split by \n markers
             let lines = ((),) // array of arrays (one per line)
             for leaf in tri-leaves {
@@ -1970,9 +1970,9 @@
             let line-contents = lines.map(words => {
               // Render each word, then join into a single text element
               // to avoid paragraph-level line spacing from content joins
-              let rendered = words.map(w => _display-label(w))
+              let rendered = words.map(w => display-label(w))
               let joined = text(size: content-fsz, fill: tri-col, rendered.join([ ]))
-              if tri-leaf-boxed { _highlight-box(joined, content-fsz, tri-col) } else { joined }
+              if tri-leaf-boxed { highlight-box(joined, content-fsz, tri-col) } else { joined }
             })
             let tri-align = if direction == "right" { left } else if direction == "left" { right } else { center }
             let tri-body = if line-contents.len() > 1 {
@@ -2023,14 +2023,14 @@
             }
             content((lx, ly), label-body, anchor: cur-anchor)
             if show-refs {
-              let ref-pos = (lx + gdx * _ref-clear(cur-anchor), ly + gdy * _ref-clear(cur-anchor))
+              let ref-pos = (lx + gdx * ref-clear(cur-anchor), ly + gdy * ref-clear(cur-anchor))
               ref-items.push((pos: ref-pos, name: e.anchor, side: ref-side-node))
             }
           }
           // Draw circled number to the left of the node
           let num-display = numbers-map.at(e.anchor, default: none)
           if num-display != none {
-            let label-hw = _label-half-w(e.label)
+            let label-hw = label-half-w(e.label)
             let num-body = text(size: sz * numbers-size, num-display)
             let num-gap = 0.08 // small gap between number and label
             content((e.x - label-hw - num-gap, e.y), num-body, anchor: "east")
@@ -2038,17 +2038,17 @@
           // Draw append subscript as separate content (doesn't affect branch targeting)
           let app = append-map.at(e.anchor, default: none)
           if app != none {
-            let app-content = _format-inline(app)
+            let app-content = format-inline(app)
             let app-body = sub[#text(size: sz * 0.75, fill: col, app-content)]
             // Estimate label half-width to position append at the right edge
-            let label-hw = _label-half-w(e.label)
+            let label-hw = label-half-w(e.label)
             // Position to the right of the label, anchored at west (left edge of append)
             content((e.x + label-hw, e.y), app-body, anchor: "north-west")
           }
           // Draw annotation between node label and branches
           let annotation-content = annotation-map.at(e.anchor, default: none)
           if annotation-content != none and not e.at("is-terminal", default: false) {
-            let annotation-y-off = _loff + 0.10
+            let annotation-y-off = loff + 0.10
             let annotation-body = {
               set text(size: fsz * annotation-size, fill: col)
               set par(leading: annotation-leading-val)
@@ -2093,7 +2093,7 @@
           // Parse degree suffix: "np1-300" → (base: "np1", degree: 300)
           // Checks full name in name-to-pos first to avoid conflicts with
           // anchors that naturally end in dash-digits (e.g. "n-31" from label "N 3").
-          let _parse-deg(name) = {
+          let parse-deg(name) = {
             if name in name-to-pos { return (name, none) }
             let m = name.match(regex("^(.+)-(\d{1,3})$"))
             if m != none {
@@ -2107,7 +2107,7 @@
           // Resolve arrow names:
           // - "vp3" or "vp3-down" → leaf content below node (default)
           // - "vp3-top" → node label itself (arrow exits from side)
-          let _resolve(name) = {
+          let resolve-name(name) = {
             if name.ends-with("-top") or name.ends-with("-down") {
               name
             } else {
@@ -2130,17 +2130,17 @@
               let is-dict = type(arrow) == dictionary
               let raws = if is-dict { (arrow.at("from"), arrow.at("to")) } else { (arrow.at(0), arrow.at(1)) }
               for (i, raw) in raws.enumerate() {
-                let (base, deg) = _parse-deg(raw)
+                let (base, deg) = parse-deg(raw)
                 // -top endpoints exit sideways at label height: never near the floor
                 if base.ends-with("-top") { continue }
-                let name = _resolve(base)
+                let name = resolve-name(base)
                 if name not in name-to-pos { continue }
                 let (px, py, _) = name-to-pos.at(name)
                 // Same offsets as the endpoint code below (from gets +0.15)
                 let off = arrow-off-map.at(name, default: 0.45) + (if i == 0 { 0.15 } else { 0.0 })
                 let (ex, ey) = if deg != none {
                   let rad = deg * calc.pi / 180
-                  let hw = label-hw-map.at(name, default: 0.35) + 0.25 // _deg-h-pad
+                  let hw = label-hw-map.at(name, default: 0.35) + 0.25 // deg-h-pad
                   (px + hw * calc.cos(rad), py + off * calc.sin(rad))
                 } else {
                   (px + gdx * off, py + gdy * off)
@@ -2157,9 +2157,9 @@
             let is-dict = type(arrow) == dictionary
             let raw-from = if is-dict { arrow.at("from") } else { arrow.at(0) }
             let raw-to = if is-dict { arrow.at("to") } else { arrow.at(1) }
-            let paint = if is-dict { arrow.at("color", default: _norm) } else if arrow.len() >= 3 {
+            let paint = if is-dict { arrow.at("color", default: norm) } else if arrow.len() >= 3 {
               arrow.at(2)
-            } else { _norm }
+            } else { norm }
             let bend-val = if is-dict { arrow.at("bend", default: none) } else { none }
             let shift-val = if is-dict { arrow.at("shift", default: 0.0) } else { 0.0 }
             let dash-style = if is-dict { arrow.at("dash", default: "dashed") } else { "dashed" }
@@ -2168,14 +2168,14 @@
             // Check if this arrow should be delinked (match raw from or to name)
             let is-delinked = delinks.any(d => d == raw-from or d == raw-to)
 
-            let (from-base, from-deg) = _parse-deg(raw-from)
-            let (to-base, to-deg) = _parse-deg(raw-to)
+            let (from-base, from-deg) = parse-deg(raw-from)
+            let (to-base, to-deg) = parse-deg(raw-to)
 
             // Check for -top suffix (node label as endpoint)
             let from-is-top = from-base.ends-with("-top")
             let to-is-top = to-base.ends-with("-top")
-            let from-name = _resolve(from-base)
-            let to-name = _resolve(to-base)
+            let from-name = resolve-name(from-base)
+            let to-name = resolve-name(to-base)
             // For -top: strip suffix and use the node position directly
             if from-is-top {
               from-name = from-base.slice(0, from-base.len() - 4)
@@ -2200,15 +2200,15 @@
               // Vertical semi-axis = arrow offset (already includes gap)
               // For -top: exit horizontally from label side
               // Default: offset in growth direction (below text)
-              let _deg-h-pad = 0.25 // horizontal padding beyond text edge
+              let deg-h-pad = 0.25 // horizontal padding beyond text edge
               if from-deg != none {
                 let rad = from-deg * calc.pi / 180
-                let hw = label-hw-map.at(from-name, default: 0.35) + _deg-h-pad
+                let hw = label-hw-map.at(from-name, default: 0.35) + deg-h-pad
                 fx = fx + hw * calc.cos(rad)
                 fy = fy + f-off * calc.sin(rad)
               } else if from-is-top {
                 let side = if tx < fx { -1 } else { 1 } // left or right based on target
-                let hw = _label-half-w(nodes.filter(e => e.anchor == from-name).at(0, default: (label: "XX")).label)
+                let hw = label-half-w(nodes.filter(e => e.anchor == from-name).at(0, default: (label: "XX")).label)
                 fx = fx + side * hw
               } else {
                 // Offset in growth direction (same as "to" endpoint)
@@ -2217,12 +2217,12 @@
               }
               if to-deg != none {
                 let rad = to-deg * calc.pi / 180
-                let hw = label-hw-map.at(to-name, default: 0.35) + _deg-h-pad
+                let hw = label-hw-map.at(to-name, default: 0.35) + deg-h-pad
                 tx = tx + hw * calc.cos(rad)
                 ty = ty + t-off * calc.sin(rad)
               } else if to-is-top {
                 let side = if fx < tx { -1 } else { 1 }
-                let hw = _label-half-w(nodes.filter(e => e.anchor == to-name).at(0, default: (label: "XX")).label)
+                let hw = label-half-w(nodes.filter(e => e.anchor == to-name).at(0, default: (label: "XX")).label)
                 tx = tx + side * hw
               } else {
                 tx = tx + gdx * t-off
@@ -2289,7 +2289,7 @@
                   // Cubic tangent at t=0.5
                   let dtx = 3 * (0.25 * (c1.at(0) - fx) + 0.5 * (c2.at(0) - c1.at(0)) + 0.25 * (hax - c2.at(0)))
                   let dty = 3 * (0.25 * (c1.at(1) - fy) + 0.5 * (c2.at(1) - c1.at(1)) + 0.25 * (hay - c2.at(1)))
-                  _draw-delink(mx, my, dtx, dty, (paint: paint, thickness: sw))
+                  draw-delink(mx, my, dtx, dty, (paint: paint, thickness: sw))
                 }
               } else {
                 // Rectangular (right-angle) path along growth axis
@@ -2308,7 +2308,7 @@
                   line((tx + gdx * (hb + tiny), ty), (tx, ty), stroke: head-stroke, mark: mark-style)
                   if is-delinked {
                     let mid-y = (fy + ty) / 2
-                    _draw-delink(bar-val, mid-y, 0.0, 1.0, (paint: paint, thickness: sw))
+                    draw-delink(bar-val, mid-y, 0.0, 1.0, (paint: paint, thickness: sw))
                   }
                 } else {
                   // Vertical growth: horizontal bar
@@ -2319,7 +2319,7 @@
                   line((tx, ty + gdy * (hb + tiny)), (tx, ty), stroke: head-stroke, mark: mark-style)
                   if is-delinked {
                     let mid-x = (fx + tx) / 2
-                    _draw-delink(mid-x, bar-val, 1.0, 0.0, (paint: paint, thickness: sw))
+                    draw-delink(mid-x, bar-val, 1.0, 0.0, (paint: paint, thickness: sw))
                   }
                 }
               }
@@ -2342,7 +2342,7 @@
           let raw-from = if is-dict { entry.at("from") } else { entry.at(0) }
           let raw-to = if is-dict { entry.at("to") } else { entry.at(1) }
           let ctrl-val = if is-dict { entry.at("ctrl", default: none) } else { none }
-          let dom-color = if is-dict { entry.at("color", default: _norm) } else { _norm }
+          let dom-color = if is-dict { entry.at("color", default: norm) } else { norm }
           let dom-dash = if is-dict { entry.at("dash", default: "solid") } else { "solid" }
 
           if raw-from in name-to-pos and raw-to in name-to-pos {
@@ -2350,8 +2350,8 @@
             let (tx, ty, _) = name-to-pos.at(raw-to)
 
             // Depart south (node-out), arrive north (node-in) — matching branches
-            let f-out = node-out.at(raw-from, default: _loff)
-            let t-in = node-in.at(raw-to, default: _loff)
+            let f-out = node-out.at(raw-from, default: loff)
+            let t-in = node-in.at(raw-to, default: loff)
             fx = fx + gdx * f-out
             fy = fy + gdy * f-out
             tx = tx - gdx * t-in
@@ -2394,9 +2394,9 @@
 
   if font != none {
     set text(font: font)
-    _body
+    tree-body
   } else {
-    _body
+    tree-body
   }
 }
 
@@ -2435,11 +2435,11 @@
     let known = ()
     for (idx, spec) in specs.enumerate() {
       let input = spec.at("input")
-      let tokens = _tokenize(input)
-      _check-brackets("garden", input, tokens)
-      let (parsed, _, _) = _parse(tokens, 0, (:))
+      let tokens = tokenize(input)
+      check-brackets("garden", input, tokens)
+      let (parsed, _, _) = parse(tokens, 0, (:))
       let sfx = str(idx + 1)
-      for a in _all-anchors(parsed) { known += (a + "-" + sfx, a + "-down-" + sfx) }
+      for a in all-anchors(parsed) { known += (a + "-" + sfx, a + "-down-" + sfx) }
     }
     let eq-entries = if equivalence.len() > 0 and type(equivalence.at(0)) == str {
       (equivalence,)
@@ -2447,13 +2447,13 @@
     let listed = known.filter(k => not k.contains("-down-"))
     for eq in eq-entries {
       let names = if type(eq) == dictionary { (eq.at("from"), eq.at("to")) } else { eq.slice(0, 2) }
-      _check-refs("garden", "equivalence", names, known, listed)
+      check-refs("garden", "equivalence", names, known, listed)
     }
   }
 
-  let _body = context {
+  let tree-body = context {
     let fsz = 12 * scale-factor * 1pt
-    let _norm = luma(15%)
+    let norm = luma(15%)
 
     // ── Per-tree computation ──────────────────────────────────────────────
     let all-td = () // array of tree-data dicts
@@ -2475,26 +2475,26 @@
       let v-gap = if is-horiz { 1.2 * drop-val * 1.05 } else { 1.2 * drop-val }
 
       // Parse
-      let tokens = _tokenize(input)
-      let (tree, _, _) = _parse(tokens, 0, (:))
+      let tokens = tokenize(input)
+      let (tree, _, _) = parse(tokens, 0, (:))
 
       // Auto-triangle
       let tri-set = triangle-arg
-      let _auto-tri(node) = {
+      let auto-tri(node) = {
         let result = ()
         if not node.is-leaf and node.children.len() > 0 {
-          let stripped = _strip-fmt(node.label)
+          let stripped = strip-fmt(node.label)
           let is-phrase = stripped.len() > 1 and lower(stripped).ends-with("p")
           let all-leaves = node.children.all(c => c.is-leaf)
           if is-phrase and all-leaves { result.push(node.anchor) }
-          for child in node.children { result = result + _auto-tri(child) }
+          for child in node.children { result = result + auto-tri(child) }
         }
         result
       }
-      let tri-set = tri-set + _auto-tri(tree)
+      let tri-set = tri-set + auto-tri(tree)
 
       // Layout
-      let nodes = _syntax-layout(
+      let nodes = syntax-layout(
         tree,
         0.0,
         0.0,
@@ -2540,7 +2540,7 @@
       }
 
       // Direction transform
-      let _tx(x, y) = {
+      let to-final(x, y) = {
         if direction == "up" { (x, -y) } else if direction == "right" { (-y, -x) } else if direction == "left" {
           (y, -x)
         } else { (x, y) }
@@ -2554,80 +2554,80 @@
       let node-in = (:)
       for e in nodes {
         if is-horiz {
-          let full-w = _label-half-w(e.label) * 2
+          let full-w = label-half-w(e.label) * 2
           let is-tri = e.at("is-triangle", default: false)
           node-out.insert(e.anchor, if is-tri { full-w + 0.25 } else { full-w })
           node-in.insert(e.anchor, 0.05)
         } else {
-          node-out.insert(e.anchor, _loff)
-          node-in.insert(e.anchor, _loff)
+          node-out.insert(e.anchor, loff)
+          node-in.insert(e.anchor, loff)
         }
       }
 
       // Transform coordinates
       nodes = nodes.map(e => {
-        let (nx, ny) = _tx(e.x, e.y)
+        let (nx, ny) = to-final(e.x, e.y)
         let new-par = if e.par != none {
-          let (px, py) = _tx(e.par.at(0), e.par.at(1))
+          let (px, py) = to-final(e.par.at(0), e.par.at(1))
           (px, py)
         } else { none }
         let result = (..e, x: nx, y: ny, par: new-par)
         if e.at("is-triangle", default: false) {
-          let (tri-nx, tri-ny) = _tx(e.x, e.at("tri-y"))
+          let (tri-nx, tri-ny) = to-final(e.x, e.at("tri-y"))
           (..result, tri-y: tri-ny, tri-x: tri-nx)
         } else { result }
       })
 
       // Build name-to-pos, arrow-off-map, label-hw-map with tree-index suffix
-      let _text-half-h = 0.2
-      let _arrow-gap = 0.25
-      let regular-off = _text-half-h + _arrow-gap
+      let text-half-h = 0.2
+      let arrow-gap = 0.25
+      let regular-off = text-half-h + arrow-gap
       let ntp = (:)
       let aom = (:)
       let lhw = (:)
       let sfx = "-" + str(tidx)
       for e in nodes {
-        ntp.insert(e.anchor + sfx, (e.x, e.y, _loff))
+        ntp.insert(e.anchor + sfx, (e.x, e.y, loff))
         aom.insert(e.anchor + sfx, regular-off)
-        lhw.insert(e.anchor + sfx, _rendered-len(e.label) * 0.28 / 2 + 0.05)
+        lhw.insert(e.anchor + sfx, rendered-len(e.label) * 0.28 / 2 + 0.05)
       }
 
       // Build -down entries (leaf content positions)
-      let _build-down-g(node, ntp, aom, lhw) = {
+      let build-down-g(node, ntp, aom, lhw) = {
         if node.is-leaf or node.children.len() == 0 {
           ntp.insert(node.anchor + "-down" + sfx, ntp.at(node.anchor + sfx))
           aom.insert(node.anchor + "-down" + sfx, regular-off)
-          lhw.insert(node.anchor + "-down" + sfx, _rendered-len(node.label) * 0.28 / 2 + 0.05)
+          lhw.insert(node.anchor + "-down" + sfx, rendered-len(node.label) * 0.28 / 2 + 0.05)
           return (ntp, aom, lhw)
         }
         let tri-entry = nodes.filter(e => e.anchor == node.anchor and e.at("is-triangle", default: false))
         if tri-entry.len() > 0 {
           let te = tri-entry.at(0)
-          ntp.insert(node.anchor + "-down" + sfx, (te.x, te.at("tri-y"), _loff))
-          let tri-off = 0.05 + _text-half-h * 2 + _arrow-gap
+          ntp.insert(node.anchor + "-down" + sfx, (te.x, te.at("tri-y"), loff))
+          let tri-off = 0.05 + text-half-h * 2 + arrow-gap
           aom.insert(node.anchor + "-down" + sfx, tri-off)
           let tri-label = te.at("tri-label")
           let tri-lines = tri-label.split(" \\n ")
           let tri-lines = if tri-lines.len() == 1 { tri-label.split("\\n") } else { tri-lines }
-          let widest = tri-lines.fold(0, (acc, l) => calc.max(acc, _rendered-len(l.trim())))
+          let widest = tri-lines.fold(0, (acc, l) => calc.max(acc, rendered-len(l.trim())))
           let char-w = 0.22 * content-size
           lhw.insert(node.anchor + "-down" + sfx, calc.max(widest * char-w / 2, 0.3))
           return (ntp, aom, lhw)
         }
-        let leaf-anchors = _collect-leaf-anchors(node)
+        let leaf-anchors = collect-leaf-anchors(node)
         let found = leaf-anchors.map(a => a + sfx).filter(a => a in ntp)
         if found.len() > 0 {
           let avg-x = found.map(a => ntp.at(a).at(0)).fold(0.0, (a, b) => a + b) / found.len()
           let ys = found.map(a => ntp.at(a).at(1))
           let leaf-y = if gdy < 0 { calc.min(..ys) } else { calc.max(..ys) }
-          ntp.insert(node.anchor + "-down" + sfx, (avg-x, leaf-y, _loff))
+          ntp.insert(node.anchor + "-down" + sfx, (avg-x, leaf-y, loff))
           aom.insert(node.anchor + "-down" + sfx, regular-off)
           let xs = found.map(a => ntp.at(a).at(0))
           let span-hw = if xs.len() > 1 {
             (calc.max(..xs) - calc.min(..xs)) / 2 + 0.3
           } else {
             (
-              _rendered-len(
+              rendered-len(
                 nodes.filter(e => e.anchor + sfx == found.at(0)).at(0, default: (label: "XX")).label,
               )
                 * 0.28
@@ -2638,11 +2638,11 @@
           lhw.insert(node.anchor + "-down" + sfx, span-hw)
         }
         for child in node.children {
-          (ntp, aom, lhw) = _build-down-g(child, ntp, aom, lhw)
+          (ntp, aom, lhw) = build-down-g(child, ntp, aom, lhw)
         }
         (ntp, aom, lhw)
       }
-      (ntp, aom, lhw) = _build-down-g(tree, ntp, aom, lhw)
+      (ntp, aom, lhw) = build-down-g(tree, ntp, aom, lhw)
 
       // Compute tree vertical extents
       let y-min = nodes.fold(0.0, (acc, e) => {
@@ -2737,12 +2737,12 @@
           // ── Edges ──
           for e in nodes {
             if e.par != none and (td.terminal-branch or not e.at("is-terminal", default: false)) {
-              let par-off = td.node-out.at(e.at("par-anchor", default: ""), default: _loff)
-              let child-off = td.node-in.at(e.anchor, default: _loff)
+              let par-off = td.node-out.at(e.at("par-anchor", default: ""), default: loff)
+              let child-off = td.node-in.at(e.anchor, default: loff)
               line(
                 (e.par.at(0) + gdx * par-off, e.par.at(1) + gdy * par-off),
                 (e.x - gdx * child-off, e.y - gdy * child-off),
-                stroke: (paint: _norm, thickness: sw),
+                stroke: (paint: norm, thickness: sw),
               )
             }
           }
@@ -2758,34 +2758,34 @@
                 let char-w = 0.22 * td.content-size
                 let tl = tri-label.split(" \\n ")
                 let tl = if tl.len() == 1 { tri-label.split("\\n") } else { tl }
-                calc.max(tl.fold(0, (acc, l) => calc.max(acc, _rendered-len(l.trim()))) * char-w / 2, 0.3)
+                calc.max(tl.fold(0, (acc, l) => calc.max(acc, rendered-len(l.trim()))) * char-w / 2, 0.3)
               } else {
                 let tl = tri-label.split(" \\n ")
                 let tl = if tl.len() == 1 { tri-label.split("\\n") } else { tl }
                 calc.max(tl.len() * 0.55 / 2, 0.4)
               }
-              let tri-off = td.node-out.at(e.anchor, default: _loff)
+              let tri-off = td.node-out.at(e.anchor, default: loff)
               let apex = (e.x + gdx * tri-off, e.y + gdy * tri-off)
               let (b1, b2) = if vert {
-                ((tlx - half-w, tly - gdy * _loff), (tlx + half-w, tly - gdy * _loff))
+                ((tlx - half-w, tly - gdy * loff), (tlx + half-w, tly - gdy * loff))
               } else {
-                let bx = _loff
+                let bx = loff
                 ((tlx + gdx * bx, tly - half-w), (tlx + gdx * bx, tly + half-w))
               }
-              line(apex, b1, stroke: (paint: _norm, thickness: sw))
-              line(apex, b2, stroke: (paint: _norm, thickness: sw))
-              line(b1, b2, stroke: (paint: _norm, thickness: sw))
+              line(apex, b1, stroke: (paint: norm, thickness: sw))
+              line(apex, b2, stroke: (paint: norm, thickness: sw))
+              line(b1, b2, stroke: (paint: norm, thickness: sw))
             }
           }
 
           // ── Labels ──
           for e in nodes {
-            let display = _display-label(e.label)
-            let _has-upper = _strip-fmt(e.label).match(regex("[A-Z]")) != none
-            let sz = if e.at("is-terminal", default: false) or (e.is-leaf and not _has-upper) {
+            let display = display-label(e.label)
+            let has-upper = strip-fmt(e.label).match(regex("[A-Z]")) != none
+            let sz = if e.at("is-terminal", default: false) or (e.is-leaf and not has-upper) {
               content-fsz
             } else { node-fsz }
-            let label-body = text(size: sz, fill: _norm, display)
+            let label-body = text(size: sz, fill: norm, display)
             let label-anchor = if direction == "right" { "west" } else if direction == "left" { "east" } else {
               "center"
             }
@@ -2799,7 +2799,7 @@
                 if leaf == "\\n" { lines.push(()) } else { lines.at(-1).push(leaf) }
               }
               let line-contents = lines.map(words => {
-                text(size: content-fsz, fill: _norm, words.map(w => _display-label(w)).join([ ]))
+                text(size: content-fsz, fill: norm, words.map(w => display-label(w)).join([ ]))
               })
               let tri-align = if direction == "right" { left } else if direction == "left" { right } else { center }
               let tri-body = if line-contents.len() > 1 {
@@ -2827,7 +2827,7 @@
               content((lx, ly), label-body, anchor: cur-anchor)
               if show-refs {
                 let ref-name = e.anchor + td.sfx + if e.is-leaf { "" } else { "-top" }
-                let ref-pos = (lx + gdx * _ref-clear(cur-anchor), ly + gdy * _ref-clear(cur-anchor))
+                let ref-pos = (lx + gdx * ref-clear(cur-anchor), ly + gdy * ref-clear(cur-anchor))
                 ref-items.push((pos: ref-pos, name: ref-name, side: ref-side-node))
               }
             }
@@ -2843,13 +2843,13 @@
           let is-dict = type(eq) == dictionary
           let raw-from = if is-dict { eq.at("from") } else { eq.at(0) }
           let raw-to = if is-dict { eq.at("to") } else { eq.at(1) }
-          let eq-color = if is-dict { eq.at("color", default: _norm) } else { _norm }
+          let eq-color = if is-dict { eq.at("color", default: norm) } else { norm }
           let eq-dash = if is-dict { eq.at("dash", default: "dashed") } else { "dashed" }
           let eq-lw = if is-dict { eq.at("line-width", default: 1.0) } else { 1.0 }
 
           // Resolve: bare "np1-1" → "np1-down-1" if available (default to leaf text).
           // "np1-1-top" → "np1-1" (node label position, stripping -top).
-          let _resolve-eq(name) = {
+          let resolve-eq(name) = {
             // -top: strip suffix, target node label
             if name.ends-with("-top") {
               return name.slice(0, name.len() - 4)
@@ -2866,20 +2866,20 @@
             }
             name
           }
-          let from-name = _resolve-eq(raw-from)
-          let to-name = _resolve-eq(raw-to)
+          let from-name = resolve-eq(raw-from)
+          let to-name = resolve-eq(raw-to)
 
           if from-name in shared-ntp and to-name in shared-ntp {
             let (fx, fy, _) = shared-ntp.at(from-name)
             let (tx, ty, _) = shared-ntp.at(to-name)
 
             // Offset endpoints in their respective tree's growth direction
-            let _get-tidx(name) = {
+            let get-tidx(name) = {
               let m = name.match(regex("-(\d+)$"))
               if m != none { int(m.captures.at(0)) } else { 1 }
             }
-            let from-td = all-td.at(_get-tidx(from-name) - 1)
-            let to-td = all-td.at(_get-tidx(to-name) - 1)
+            let from-td = all-td.at(get-tidx(from-name) - 1)
+            let to-td = all-td.at(get-tidx(to-name) - 1)
             // Uniform offset for equivalence lines so endpoints align vertically
             let eq-off = 0.45
             let f-off = eq-off
@@ -2901,7 +2901,7 @@
 
         // ── Draw debug references last so they stay in the foreground ───
         for ref-item in ref-items {
-          _ref-tag(ref-item.pos, ref-item.name, ref-item.side, ref-fsz)
+          ref-tag(ref-item.pos, ref-item.name, ref-item.side, ref-fsz)
         }
       })
     })
@@ -2909,8 +2909,8 @@
 
   if font != none {
     set text(font: font)
-    _body
+    tree-body
   } else {
-    _body
+    tree-body
   }
 }

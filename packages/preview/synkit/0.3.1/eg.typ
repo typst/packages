@@ -68,7 +68,7 @@
 
 // Classify body content to determine rendering mode
 // Typst's `- item` syntax creates list.item elements in a sequence (not wrapped in a list)
-#let _classify-body(body) = {
+#let classify-body(body) = {
   if body.func() == list.item { return "list" }
   if body.func() == table { return "legacy" }
   if body.has("children") {
@@ -81,7 +81,7 @@
 }
 
 // Extract list items from body (may be nested in a sequence)
-#let _extract-items(body) = {
+#let extract-items(body) = {
   if body.func() == list.item { return (body,) }
   if body.has("children") {
     return body.children.filter(c => c.func() == list.item)
@@ -92,7 +92,7 @@
 // Reject negative spacing: it makes lines overlap. A length mixing em and pt
 // (e.g. 1em - 2pt) is only rejected when neither part is positive.
 // Shared by eg() and gloss(); `fname` names the caller in the error.
-#let _check-nonneg(fname, args) = {
+#let check-nonneg(fname, args) = {
   for (name, value) in args {
     // Split into length and ratio parts; auto and fr values are not checked
     let (len, rat) = if type(value) == relative {
@@ -111,14 +111,14 @@
 }
 
 // Normalize a judgment value to content (none when there is no mark)
-#let _judgment-cell(j) = {
+#let judgment-cell(j) = {
   if j == none or j == "" or j == [] { return none }
   if type(j) == str { text(j) } else { j }
 }
 
 // A judgment cell. With a fixed `judgment-width`, a zero-height strut keeps the
 // column at least that wide (a wider mark still widens it, so nothing overlaps).
-#let _jcell(j, judgment-width) = {
+#let jcell(j, judgment-width) = {
   let mark = if j == none { [] } else { j }
   if judgment-width == auto { mark } else {
     stack(dir: ttb, box(width: judgment-width, height: 0pt), mark)
@@ -126,16 +126,16 @@
 }
 
 // True when any judgment is given
-#let _has-judgments(judgments) = {
+#let has-judgments(judgments) = {
   if judgments == none { return false }
   if type(judgments) == array {
-    return judgments.any(j => _judgment-cell(j) != none)
+    return judgments.any(j => judgment-cell(j) != none)
   }
-  _judgment-cell(judgments) != none
+  judgment-cell(judgments) != none
 }
 
 // Build a grid from list items with auto numbering and lettering
-#let _build-subex-grid(
+#let build-subex-grid(
   items,
   labels,
   numbered: true,
@@ -150,7 +150,7 @@
     panic("eg(): with sub-examples, `judgments` must be an array with one entry per sub-example, e.g. (\"\", \"*\").")
   }
   // The judgment column exists when a mark is given or its width is fixed
-  let judged = _has-judgments(judgments) or judgment-width != auto
+  let judged = has-judgments(judgments) or judgment-width != auto
   let cells = ()
   for (i, item) in items.enumerate() {
     // Column 1: example number on first row only (skip when title handles numbering)
@@ -188,9 +188,9 @@
     cells.push(letter-cell)
     if judged {
       let j = if judgments != none and i < judgments.len() {
-        _judgment-cell(judgments.at(i))
+        judgment-cell(judgments.at(i))
       } else { none }
-      cells.push(_jcell(j, judgment-width))
+      cells.push(jcell(j, judgment-width))
     }
     cells.push(item.body)
   }
@@ -239,7 +239,7 @@
   judgment-width: auto,
   body,
 ) = {
-  _check-nonneg("eg", (
+  check-nonneg("eg", (
     judgment-width: judgment-width,
     indent: indent,
     num-width: num-width,
@@ -261,9 +261,9 @@
   let single-judgment = if judgments == none {
     none
   } else if type(judgments) == array {
-    if judgments.len() > 0 { _judgment-cell(judgments.first()) } else { none }
+    if judgments.len() > 0 { judgment-cell(judgments.first()) } else { none }
   } else {
-    _judgment-cell(judgments)
+    judgment-cell(judgments)
   }
 
   // Number column and gap for single/title modes
@@ -274,7 +274,7 @@
   // The judgment gets its own column in the same grid rather than a nested
   // grid, so document-level `show grid` rules can't separate it from the number.
   let single-judged = single-judgment != none or judgment-width != auto
-  let single-jcell = _jcell(single-judgment, judgment-width)
+  let single-jcell = jcell(single-judgment, judgment-width)
   let single-cols = if single-judged {
     (single-num-col, auto, 1fr)
   } else {
@@ -287,7 +287,7 @@
     (left + top, left + top)
   }
   // A row of the single layout: num, then content spanning judgment + body
-  let _span-row(first, rest) = if single-judged {
+  let span-row(first, rest) = if single-judged {
     (first, grid.cell(colspan: 2, align: left + top, rest))
   } else {
     (first, rest)
@@ -300,9 +300,9 @@
       example-counter.step()
       [(#(example-counter.get().first() + 1))]
     }
-    let body-row = if _classify-body(body) == "list" {
-      let items = _extract-items(body)
-      _span-row([], _build-subex-grid(items, labels, numbered: false, ..grid-opts))
+    let body-row = if classify-body(body) == "list" {
+      let items = extract-items(body)
+      span-row([], build-subex-grid(items, labels, numbered: false, ..grid-opts))
     } else if single-judged {
       ([], single-jcell, body)
     } else {
@@ -313,15 +313,15 @@
       column-gutter: single-gutters,
       row-gutter: row-gap,
       align: single-aligns,
-      .._span-row(num, title),
+      ..span-row(num, title),
       ..body-row,
     )
   } else {
-    let mode = _classify-body(body)
+    let mode = classify-body(body)
     if mode == "list" {
       // List mode: auto number + auto letter sub-examples
-      let items = _extract-items(body)
-      _build-subex-grid(items, labels, ..grid-opts)
+      let items = extract-items(body)
+      build-subex-grid(items, labels, ..grid-opts)
     } else if mode == "single" {
       // Single-item mode: auto number to the left
       let num = context {

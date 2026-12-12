@@ -4,7 +4,7 @@
 
 #import "@preview/cetz:0.5.3"
 
-#let _rotate(point, angle) = {
+#let rotate-point(point, angle) = {
   let (x, y) = point
   let theta = angle * 1deg
   (
@@ -13,30 +13,30 @@
   )
 }
 
-#let _parabola-point(vertex, angle, opening, t) = {
-  let offset = _rotate((opening * t * t, t), angle)
+#let parabola-point(vertex, angle, opening, t) = {
+  let offset = rotate-point((opening * t * t, t), angle)
   (vertex.at(0) + offset.at(0), vertex.at(1) + offset.at(1))
 }
 
-#let _tail-extent(vertex, angle, opening, target-radius, side) = {
+#let tail-extent(vertex, angle, opening, target-radius, side) = {
   let extent = 0.0
   let point = vertex
   while calc.sqrt(point.at(0) * point.at(0) + point.at(1) * point.at(1)) <= target-radius {
     extent += 0.025
-    point = _parabola-point(vertex, angle, opening, side * extent)
+    point = parabola-point(vertex, angle, opening, side * extent)
     assert(extent < 10, message: "spheres: could not extend parabola beyond the outermost circle")
   }
   extent
 }
 
-#let _parabola-points(vertex, angle, opening, negative-extent, positive-extent, steps: 64) = {
+#let parabola-points(vertex, angle, opening, negative-extent, positive-extent, steps: 64) = {
   range(steps + 1).map(i => {
     let t = -negative-extent + ((negative-extent + positive-extent) * i / steps)
-    _parabola-point(vertex, angle, opening, t)
+    parabola-point(vertex, angle, opening, t)
   })
 }
 
-#let _normalize-ids(value) = {
+#let normalize-ids(value) = {
   if value == () {
     ()
   } else if type(value) == str {
@@ -46,7 +46,7 @@
   }
 }
 
-#let _simple-shade-region(id, value) = {
+#let simple-shade-region(id, value) = {
   if type(value) == array {
     assert(value.len() == 2, message: "spheres: shade must be a pair of circle depths")
     (inside: id, band: value)
@@ -138,15 +138,15 @@
         shade
       }
       for entry in entries {
-        shading-regions.push(_simple-shade-region(spec.id, entry))
+        shading-regions.push(simple-shade-region(spec.id, entry))
       }
     }
   }
 
   for region in shading-regions {
     assert(type(region) == dictionary, message: "spheres: every shading region must be a dictionary")
-    let inside = _normalize-ids(region.at("inside", default: ()))
-    let outside = _normalize-ids(region.at("outside", default: ()))
+    let inside = normalize-ids(region.at("inside", default: ()))
+    let outside = normalize-ids(region.at("outside", default: ()))
     assert(inside.len() > 0, message: "spheres: a shading region needs at least one inside parabola")
     for id in inside + outside {
       assert(id in ids, message: "spheres: shading refers to unknown parabola " + repr(id))
@@ -168,27 +168,27 @@
   let curve-stroke = stroke
 
   let parabola-data = normalized-parabolas.map(spec => {
-    let vertex = _rotate((spec.depth * radius-step, 0), spec.at("touch-angle", default: spec.angle))
+    let vertex = rotate-point((spec.depth * radius-step, 0), spec.at("touch-angle", default: spec.angle))
     let target-radius = (5 + parabola-tail-gap) * radius-step
-    let negative-extent = _tail-extent(
+    let negative-extent = tail-extent(
       vertex,
       spec.angle,
       parabola-opening,
       target-radius,
       -1,
     )
-    let positive-extent = _tail-extent(
+    let positive-extent = tail-extent(
       vertex,
       spec.angle,
       parabola-opening,
       target-radius,
       1,
     )
-    let outside-negative = _tail-extent(vertex, spec.angle, parabola-opening, 5 * radius-step, -1)
-    let outside-positive = _tail-extent(vertex, spec.angle, parabola-opening, 5 * radius-step, 1)
+    let outside-negative = tail-extent(vertex, spec.angle, parabola-opening, 5 * radius-step, -1)
+    let outside-positive = tail-extent(vertex, spec.angle, parabola-opening, 5 * radius-step, 1)
     let target-average = (negative-extent + positive-extent) / 2
     let extent = calc.max(target-average, outside-negative, outside-positive)
-    let points = _parabola-points(
+    let points = parabola-points(
       vertex,
       spec.angle,
       parabola-opening,
@@ -210,12 +210,12 @@
   cetz.canvas(length: scale * 1cm, {
     import cetz.draw: *
 
-    let _parabola-region(id) = {
+    let parabola-region(id) = {
       let points = parabola-map.at(id).points
       line(..points, close: true, stroke: none, fill: none)
     }
 
-    let _radial-band(inner, outer) = {
+    let radial-band(inner, outer) = {
       if inner == 0 {
         circle((0, 0), radius: outer * radius-step, stroke: none, fill: none)
       } else {
@@ -234,19 +234,19 @@
 
     // Declarative shaded intersections.
     for region in shading-regions {
-      let inside = _normalize-ids(region.at("inside", default: ()))
-      let outside = _normalize-ids(region.at("outside", default: ()))
+      let inside = normalize-ids(region.at("inside", default: ()))
+      let outside = normalize-ids(region.at("outside", default: ()))
       let band = region.at("band", default: (0, 5))
-      let shape = _parabola-region(inside.first())
+      let shape = parabola-region(inside.first())
       for id in inside.slice(1) {
-        shape = boolean(shape, _parabola-region(id), op: "intersection", stroke: none, fill: none)
+        shape = boolean(shape, parabola-region(id), op: "intersection", stroke: none, fill: none)
       }
       for id in outside {
-        shape = boolean(shape, _parabola-region(id), op: "difference", stroke: none, fill: none)
+        shape = boolean(shape, parabola-region(id), op: "difference", stroke: none, fill: none)
       }
       boolean(
         shape,
-        _radial-band(band.at(0), band.at(1)),
+        radial-band(band.at(0), band.at(1)),
         op: "intersection",
         stroke: none,
         fill: region.at("fill", default: shading-fill),
@@ -271,7 +271,7 @@
 
       let label-t = spec.at("label-position", default: -0.72)
       let t = label-t * data.extent
-      let base = _parabola-point(data.vertex, spec.angle, parabola-opening, t)
+      let base = parabola-point(data.vertex, spec.angle, parabola-opening, t)
       let offset = spec.at("label-offset", default: (0, 0))
       let label-pos = (base.at(0) + offset.at(0), base.at(1) + offset.at(1))
       content(label-pos, spec.at("label"), anchor: "west")
