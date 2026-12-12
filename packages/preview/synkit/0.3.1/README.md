@@ -24,7 +24,7 @@
 
 If you are working from a local clone instead, import `lib.typ` directly:
 
-```typst
+```typst no-run
 #import "synkit/lib.typ": *
 ```
 
@@ -33,6 +33,8 @@ If you are working from a local clone instead, import `lib.typ` directly:
 A tree is a bracketed string. Nothing else is required:
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 #tree("[S [NP [Det the] [N cat]] [VP [V sat] [PP [P on] [NP [Det the] [N mat]]]]]")
 ```
 
@@ -40,7 +42,7 @@ Spacing inside the string is up to you: `[NP[Det][N]]` and `[NP [Det ] [N] ]` pa
 
 ## Examples
 
-Every example below is complete: paste it under the import line and it compiles. Each one is also available as a standalone file in [`gallery/`](gallery/).
+Every example below is complete and compiles as is. Each one is also available as a standalone file in [`gallery/`](gallery/).
 
 ### Movement arrows
 
@@ -51,6 +53,8 @@ Nodes become targetable labels automatically, so arrows are declared separately 
 </div>
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 // Tree from Carnie (2013).
 #tree(
   "[ CP [] [ C' [ C Ø_{\[+Q\]+T+Mangez} ] [ TP [ DP vous ] [ T' [ T *t*_i ] [ VP [ *t*_{DP} ] [ V' [V *t*_i ] [DP des pommes] ] ]  ] ] ] ]",
@@ -68,6 +72,8 @@ Nodes become targetable labels automatically, so arrows are declared separately 
 You never create labels yourself, so the question is how to discover them. While they are meant to be intuitive because they simply follow the name of a given node (plus a number), things can get less clear as your trees become more convoluted and your nodes contain specific symbols. In those scenarios, you can add `show-refs: true` to any tree and every reference name is printed next to its node:
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 #tree(
   "[ CP [] [ C' [ C Ø_{\[+Q\]+T+Mangez} ] [ TP [ DP vous ] [ T' [ T *t*_i ] [ VP [ *t*_{DP} ] [ V' [V *t*_i ] [DP des pommes] ] ]  ] ] ] ]",
   arrows: (
@@ -95,6 +101,8 @@ Annotations attach to node labels; `dominance` draws multidominance links with o
 </div>
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 // Tree from Fox & Johnson (2016, p. 10).
 #tree(
   "[IP [IP [IP [IP [DP† [D the_2] [\\muP every woman] ] [IP [I] [VP is smiling] ] ] [IP [and] [IP [DP‡ [D the_2] [\\muP every man] ] [IP [I] [VP is frowning] ] ] ] ] [\\lambda2] ] [QP [Q \\forall ] [\\muP\\* [\\muP] [CP who came in together] ] ] ]",
@@ -144,6 +152,8 @@ Annotations attach to node labels; `dominance` draws multidominance links with o
 </div>
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 // Tree adapted from David Chiang's tutorial on tikz-qtree.
 #garden(
   (
@@ -179,6 +189,8 @@ Anything that appears in the string is a label, emoji included, so styling targe
 </div>
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 #tree(
   "[S [NP the 🐈] [VP[V sat][PP[P on] [NP the mat]]]]",
   content-size: 1,
@@ -208,6 +220,8 @@ Anything that appears in the string is a label, emoji included, so styling targe
 </div>
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 #show: eg-rules
 
 #eg(labels: (<s-plain>, <s-move>))[
@@ -228,6 +242,8 @@ Anything that appears in the string is a label, emoji included, so styling targe
 </div>
 
 ```typst
+#import "@preview/synkit:0.3.1": *
+
 #show: eg-rules
 
 #gloss(spacing: 1.2em, caption: [An example from Portuguese])[
