@@ -1,0 +1,16 @@
+[package]
+name = "uestc-thesis-pass"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Tianyu Xiong <@tianyuxbear>"]
+license = "MIT AND MIT-0 AND CC-BY-SA-3.0"
+description = "Thesis for the University of Electronic Science and Technology of China (UESTC). 电子科技大学学位论文。"
+repository = "https://github.com/tianyuxbear/uestc-thesis-pass"
+keywords = ["UESTC", "University of Electronic Science and Technology of China", "电子科技大学", "thesis", "dissertation"]
+categories = ["thesis"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "thesis.typ"
+thumbnail = "thumbnail.png"

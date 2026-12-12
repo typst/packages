@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200">
+  <g fill="white" stroke="#222" stroke-width="2">
+    <rect x="10" y="50" width="230" height="100" rx="4"/>
+    <rect x="335" y="50" width="230" height="100" rx="4"/>
+    <rect x="660" y="50" width="230" height="100" rx="4"/>
+    <path d="M240 100H320m-12-7 12 7-12 7M565 100H645m-12-7 12 7-12 7" fill="none"/>
+  </g>
+  <g fill="#111" font-family="SimSun, Songti SC, Noto Serif CJK SC, serif" font-size="24" text-anchor="middle">
+    <text x="125" y="94">内容写作</text><text x="125" y="126">文字·数据·插图</text>
+    <text x="450" y="94">模板排版</text><text x="450" y="126">版式·编号</text>
+    <text x="775" y="94">论文输出</text><text x="775" y="126">PDF·参考文献</text>
+  </g>
+</svg>
