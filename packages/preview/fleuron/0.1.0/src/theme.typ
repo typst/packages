@@ -7,7 +7,7 @@
 #let sans = ("Inter", "Libertinus Serif")
 #let mono = ("JetBrains Mono", "DejaVu Sans Mono")
 
-#let _semantic = (
+#let semantic = (
   info: rgb("#2563eb"),
   success: rgb("#16a34a"),
   warning: rgb("#d97706"),
@@ -30,7 +30,7 @@
     radius: 6pt,
     font: sans,
     mono: mono,
-    .._semantic,
+    ..semantic,
   ),
   stone: (
     name: "stone",
@@ -46,7 +46,7 @@
     radius: 4pt,
     font: ("Libertinus Serif", "New Computer Modern"),
     mono: mono,
-    .._semantic,
+    ..semantic,
   ),
   midnight: (
     name: "midnight",
@@ -86,7 +86,7 @@
     size: 9.5pt,
     font: mono,
     mono: mono,
-    .._semantic,
+    ..semantic,
     accent: rgb("#e8590c"),  // one accent, like ink: "important" and accent badges match the charts
   ),
   ink: (

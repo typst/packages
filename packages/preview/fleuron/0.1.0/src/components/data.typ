@@ -1,7 +1,7 @@
 #import "../theme.typ": theme-state, tint, fill-height
-#import "../look.typ": is-editorial, ink, label as _label, nz, need, two-plus
+#import "../look.typ": is-editorial, ink, label as quiet-label, nz, need, two-plus
 
-#let _fmt(v, unit) = {
+#let fmt-unit(v, unit) = {
   let s = if type(v) == float and calc.fract(v) != 0 { str(calc.round(v, digits: 1)) } else { str(v) }
   s + unit
 }
@@ -34,7 +34,7 @@
   let t = theme-state.get()
   let ed = is-editorial(t)
   block(width: 100%, height: fill-height(), breakable: false, fill: t.card, stroke: (paint: t.border, thickness: 0.6pt, dash: if ed { (3pt, 2pt) } else { none }), radius: t.radius * 1.5, inset: 14pt, {
-    _label(t, label, size: 0.82em)
+    quiet-label(t, label, size: 0.82em)
     v(0.45em, weak: true)
     // The sparkline takes whatever width the value leaves (max 60pt), so
     // narrow tiles never overlap; below 24pt it is dropped.
@@ -49,7 +49,7 @@
       if delta != none {
         let good = (delta >= 0) != invert
         let c = if good { t.success } else { t.danger }
-        text(size: 0.82em, weight: 600, fill: c, (if delta >= 0 { "+" } else { "−" }) + _fmt(calc.abs(delta), unit))
+        text(size: 0.82em, weight: 600, fill: c, (if delta >= 0 { "+" } else { "−" }) + fmt-unit(calc.abs(delta), unit))
         h(4pt)
       }
       if caption != none { text(size: 0.82em, fill: t.muted-foreground, caption) }
@@ -70,7 +70,7 @@
       text(size: 0.88em, label),
       box(width: 100%, height: height, radius: r, fill: t.muted,
         box(width: 100% * (v / m), height: height, radius: r, fill: c)),
-      text(size: 0.88em, weight: 600, font: t.mono, _fmt(v, unit)),
+      text(size: 0.88em, weight: 600, font: t.mono, fmt-unit(v, unit)),
     )).flatten(),
   )
 }

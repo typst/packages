@@ -4,14 +4,14 @@
 /// One item for `steps` or `timeline`: `step("Install")[Run the installer.]`
 #let step(title, ..body) = (title: title, body: body.pos().at(0, default: none), _fleuron: "item")
 
-#let _normalize(it) = if type(it) == dictionary and it.at("_fleuron", default: none) == "item" {
+#let normalize-item(it) = if type(it) == dictionary and it.at("_fleuron", default: none) == "item" {
   it
 } else {
   (title: none, body: it)
 }
 
 // A rail item: marker sits on a vertical line that runs down to the next item.
-#let _rail-item(t, marker, marker-w, last, gap, content) = {
+#let rail-item(t, marker, marker-w, last, gap, content) = {
   let half = marker-w / 2
   block(above: 0pt, below: 0pt, inset: (left: half), block(
     width: 100%, breakable: true, above: 0pt, below: 0pt,
@@ -34,7 +34,7 @@
 /// ```
 #let steps(gap: 14pt, ..items) = context {
   let t = theme-state.get()
-  let items = items.pos().map(_normalize)
+  let items = items.pos().map(normalize-item)
   let w = 20pt
   let ed = is-editorial(t)
   block(above: 1em, below: 1em, for (i, it) in items.enumerate() {
@@ -46,7 +46,7 @@
       box(width: w, height: w, circle(radius: w / 2, fill: t.muted, stroke: 0.6pt + t.border,
         align(center + horizon, text(size: 0.8em, weight: 650, str(i + 1)))))
     }
-    _rail-item(t, marker, w, i == items.len() - 1, gap, {
+    rail-item(t, marker, w, i == items.len() - 1, gap, {
       v(2.5pt)
       if it.title != none { text(weight: 650, it.title); v(0.4em, weak: true) }
       if it.body != none { it.body }
@@ -60,12 +60,12 @@
 #let timeline(gap: 14pt, color: auto, ..items) = context {
   let t = theme-state.get()
   let c = if color == auto { ink(t) } else { color }
-  let items = items.pos().map(_normalize)
+  let items = items.pos().map(normalize-item)
   let w = 9pt
   let ed = is-editorial(t)
   block(above: 1em, below: 1em, for (i, it) in items.enumerate() {
     let marker = box(width: w, height: w, move(dy: 3pt, if ed { square(size: w, fill: t.background, stroke: 1.4pt + c) } else { circle(radius: w / 2, fill: t.background, stroke: 1.6pt + c) }))
-    _rail-item(t, marker, w, i == items.len() - 1, gap, {
+    rail-item(t, marker, w, i == items.len() - 1, gap, {
       if it.title != none { text(size: 0.82em, weight: 600, fill: t.muted-foreground, tracking: 0.03em, it.title); v(0.35em, weak: true) }
       if it.body != none { it.body }
     })

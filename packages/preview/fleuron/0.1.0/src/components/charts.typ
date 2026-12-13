@@ -3,7 +3,7 @@
 #import "../theme.typ": theme-state, tint
 #import "../look.typ": *
 
-#let _max(data) = calc.max(..data)
+#let max-of(data) = calc.max(..data)
 
 /// Vertical columns with value labels. `data`: array of (label, value).
 /// `highlight`: index (or label) of a column to emphasise; the rest fade.
@@ -12,7 +12,7 @@
   let ed = is-editorial(t)
   let c = ink(t)
   need(data, "column-chart")
-  let m = nz(_max(data.map(d => d.at(1))))
+  let m = nz(max-of(data.map(d => d.at(1))))
   let hi-i = if type(highlight) == str { data.position(d => d.at(0) == highlight) } else { highlight }
   panel(t, title: title, note: note, frame: frame, {
     let bars = data.enumerate().map(((i, (l, v))) => {
@@ -89,7 +89,7 @@
 }
 
 // Points along an arc, for donut segments.
-#let _arc(cx, cy, r, a0, a1) = {
+#let arc-points(cx, cy, r, a0, a1) = {
   let steps = calc.max(2, int(calc.abs(a1 - a0) / 3deg))
   range(steps + 1).map(i => {
     let a = a0 + (a1 - a0) * i / steps
@@ -111,8 +111,8 @@
       let a = -90deg
       for (i, (l, v)) in data.enumerate() {
         let sweep = 360deg * v / total
-        let outer = _arc(r, r, r, a, a + sweep)
-        let inner = _arc(r, r, ri, a + sweep, a)
+        let outer = arc-points(r, r, r, a, a + sweep)
+        let inner = arc-points(r, r, ri, a + sweep, a)
         place(polygon(fill: colors.at(i), stroke: 1.2pt + t.background, ..outer, ..inner))
         a += sweep
       }

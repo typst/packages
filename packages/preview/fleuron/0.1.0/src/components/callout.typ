@@ -1,7 +1,7 @@
 #import "../theme.typ": theme-state, tint
 #import "../look.typ": is-editorial
 
-#let _kinds = (
+#let kinds = (
   note: (color: "info", label: "Note", glyph: "i"),
   tip: (color: "success", label: "Tip", glyph: "+"),
   important: (color: "accent", label: "Important", glyph: "!"),
@@ -9,7 +9,7 @@
   caution: (color: "danger", label: "Caution", glyph: "×"),
 )
 
-#let _icon(color, glyph, fg) = box(
+#let kind-icon(color, glyph, fg) = box(
   baseline: 2.5pt,
   circle(radius: 6.5pt, fill: color, stroke: none, inset: 0pt,
     align(center + horizon, text(size: 8pt, weight: 800, fill: fg, glyph))),
@@ -22,8 +22,8 @@
 /// ```
 #let callout(kind: "note", title: auto, body) = context {
   let t = theme-state.get()
-  assert(kind in _kinds, message: "callout: kind must be one of " + _kinds.keys().join(", "))
-  let k = _kinds.at(kind)
+  assert(kind in kinds, message: "callout: kind must be one of " + kinds.keys().join(", "))
+  let k = kinds.at(kind)
   let c = t.at(k.color)
   let title = if title == auto { k.label } else { title }
   // Editorial: no fill or icon, a coloured rule and a lowercase mono label.
@@ -41,7 +41,7 @@
     inset: (x: 12pt, y: 10pt),
     grid(
       columns: (auto, 1fr), column-gutter: 9pt,
-      _icon(c, k.glyph, t.background),
+      kind-icon(c, k.glyph, t.background),
       {
         if title != none { text(weight: 650, fill: c, title); v(0.35em, weak: true) }
         body

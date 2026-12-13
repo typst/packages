@@ -2,7 +2,7 @@
 #import "../theme.typ": theme-state, tint, without-raw-style
 #import "../look.typ": *
 
-#let _src(body) = if type(body) == str { body } else if body.has("text") { body.text } else {
+#let source-text(body) = if type(body) == str { body } else if body.has("text") { body.text } else {
   panic("expected a string or a raw block")
 }
 
@@ -20,7 +20,7 @@
 #let tree(body, title: none, frame: true) = context {
   let t = theme-state.get()
   let ed = is-editorial(t)
-  let lines = _src(body).trim("\n").split("\n").filter(l => l.trim() != "")
+  let lines = source-text(body).trim("\n").split("\n").filter(l => l.trim() != "")
   let items = lines.map(l => {
     let depth = int((l.len() - l.trim(at: start).len()) / 2)
     let rest = l.trim()
@@ -77,7 +77,7 @@
 #let diff(body, file: none, frame: true) = context {
   let t = theme-state.get()
   let ed = is-editorial(t)
-  let lines = _src(body).trim("\n").split("\n")
+  let lines = source-text(body).trim("\n").split("\n")
   // File headers (`diff`, `---`, `+++`) aren't edits: drop them before counting.
   let lines = lines.filter(l => not (l.starts-with("+++") or l.starts-with("---") or l.starts-with("diff ") or l.starts-with("index ")))
   let added = lines.filter(l => l.starts-with("+")).len()
@@ -117,14 +117,14 @@
   }))
 }
 
-#let _method-color(t, m) = (GET: t.info, POST: t.success, PUT: t.warning, PATCH: t.warning, DELETE: t.danger).at(m, default: t.muted-foreground)
+#let method-color(t, m) = (GET: t.info, POST: t.success, PUT: t.warning, PATCH: t.warning, DELETE: t.danger).at(m, default: t.muted-foreground)
 
 /// An HTTP route: method badge, path with `{params}` highlighted, a
 /// description, a parameter list and an optional example response.
 #let endpoint(method, path, body, params: (), response: none) = context {
   let t = theme-state.get()
   let ed = is-editorial(t)
-  let mc = _method-color(t, method)
+  let mc = method-color(t, method)
   let parts = path.split(regex("(\{[^}]+\})"))
   let ps = path.matches(regex("\{[^}]+\}")).map(m => m.text)
   let p = ()
@@ -156,7 +156,7 @@
         label(t, "Response", size: 0.74em)
         v(5pt, weak: true)
         block(width: 100%, fill: t.muted, radius: if ed { 0pt } else { 3pt }, inset: (x: 9pt, y: 7pt),
-          text(font: t.mono, size: 0.76em, raw(_src(response), lang: if type(response) != str and response.has("lang") { response.lang } else { none })))
+          text(font: t.mono, size: 0.76em, raw(source-text(response), lang: if type(response) != str and response.has("lang") { response.lang } else { none })))
       }
     })
   })
