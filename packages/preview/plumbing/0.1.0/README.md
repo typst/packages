@@ -59,6 +59,24 @@ in the list counts from the project folder.
 
 Any function works, built-in or your own, with nothing to define or wrap.
 
+## Finding errors
+
+A file with no pipes, including no piped files, is handed to Typst as it is, so
+its errors give the file and line. (Passing `scope:`, or using `bold` or
+`italics`, keeps a file from being handed over.)
+
+A file with pipes is run with `eval`, and Typst's errors from it give no line.
+To find one, ask for the rewritten code:
+
+```typ no-run
+#pipeset("doc.typ", debug: true)
+```
+
+Nothing is run. You get a page for each file that pipes, with the pipes turned
+into ordinary calls. Paste it into a `.typ` file beside the original and compile
+that: Typst then points at the line. Line numbers shift where a pipe ran over
+several lines.
+
 ## Rules
 
 - The value is the first argument. `.` puts it elsewhere: `#card[8pt, .]` or `fill: .`.
@@ -86,8 +104,8 @@ Any function works, built-in or your own, with nothing to define or wrap.
 - To hold a path in a variable, make it with `path`: `#let logo = path("logo.svg")`.
   A plain string in a variable is not found, nor are paths listed in an array, as in
   `bibliography(("a.bib", "b.bib"))`.
-- `doc.typ` is run with `eval`, so error messages from Typst do not point to its lines.
-  The pipe's own errors give the line number.
+- Errors from Typst in a file with pipes give no line; see "Finding errors". The
+  pipe's own errors do.
 - From a file that uses pipes, name what you import (`: a, b` or `: *`).
   `#import "it.typ"` or `as` on its own stops with an error, and so does an import
   inside `#{ }`. `: *` finds names defined by `#let name` at the start of a line.

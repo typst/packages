@@ -36,10 +36,10 @@
 // Whether a file, or anything it includes or imports, uses the pipe.
 // `find(location)` makes the path of a project file. `skip` lists files that
 // are left to Typst as they are.
-#let _piped(location, seen, find, skip) = {
+#let _piped(location, seen, find, skip, source: none) = {
   if location in skip { return false }
   assert(location not in seen, message: "plumbing: " + location.trim("/", at: start) + " includes itself")
-  let source = read(find(location))
+  if source == none { source = read(find(location)) }
   let link(kind, text) = {
     let found = _parse(text)
     if found == none { return none }
@@ -127,4 +127,50 @@
     },
   )
   eval(aliases + source + ending, mode: "markup", scope: helpers + scope)
+}
+
+// Whether a file says `bold` or `italics` where it could mean the alias.
+#let _alias = regex("(=>?|[#:(,{;])[ \t]*(bold|italics)\\b|\\b(bold|italics)[\\[(]")
+
+// Run one of the files handed to `pipeset`. Typst's own errors give no line in
+// a file that is run with `eval`, so one that needs nothing from that is left to
+// Typst: no pipe in it or in what it includes, and no alias or variable.
+#let run(location, find, given: none, scope: (:), skip: ()) = {
+  let file = if given == none { find(location) } else { given }
+  if location in skip { return include file }
+  let source = read(file)
+  let plain = (
+    scope == (:) and not source.contains("|>") and source.match(_alias) == none
+      and not _piped(location, (), find, skip, source: source)
+  )
+  if plain { include file } else {
+    evaluate(location, find, given: given, scope: scope, skip: skip)
+  }
+}
+
+// What `debug` shows: the file at `location` and the ones it reaches, as
+// `(name, code)` for each that pipes, with the pipes turned into calls. Nothing
+// is run. `load` gives a file's source.
+#let listing(location, load, skip, seen: ()) = {
+  if location in skip or location in seen { return () }
+  let source = load(location)
+  // Leave each statement as it is, followed by the file it names.
+  let link(kind, text) = {
+    let found = _parse(text)
+    if found == none { return none }
+    let keyword = if kind == "include" { "include" } else { "import" }
+    let gap = if text.starts-with(" ") { "" } else { " " }
+    keyword + gap + text + "\u{E002}" + _resolve(found.captures.first(), folder-of(location)) + "\u{E002}"
+  }
+  let code = rewrite(source, ctx: _context(location, link))
+  let marker = regex("\u{E002}([^\u{E002}]*)\u{E002}")
+  let targets = code.matches(marker).map(m => m.captures.first())
+  code = code.replace(marker, "")
+  let files = ()
+  if code != source {
+    if code.match(_alias) != none { code = aliases + code }
+    files.push((location.trim("/", at: start), code))
+  }
+  for target in targets { files += listing(target, load, skip, seen: seen + (location,)) }
+  files.dedup()
 }

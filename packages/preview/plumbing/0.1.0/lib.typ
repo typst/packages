@@ -11,7 +11,7 @@
 //   #pipeset("doc.typ")
 
 #import "src/rewrite.typ": rewrite
-#import "src/files.typ": evaluate, normalize
+#import "src/files.typ": listing, normalize, run
 
 // Compile a document with pipes in it. `scope` hands it variables. A plain
 // name is counted from the project folder. For a main file anywhere else, pass
@@ -21,6 +21,10 @@
 // Each file in a list is run on its own, like `#include`. Files that these
 // include or import get their pipes applied too, except the ones named in
 // `exclude`, which are left to Typst as they are.
+//
+// Typst's errors from a file with pipes give no line. `debug: true` runs nothing
+// and shows each such file with its pipes turned into calls: paste one into a
+// `.typ` file and compile that to see where the error is.
 
 // Where a file is, counted from the project root.
 #let _location(file) = if type(file) == path {
@@ -34,17 +38,28 @@
 // package is imported by file path.
 #let _here(location) = path(location)
 
-#let pipeset(files, scope: (:), exclude: (), find: _here) = {
+// A page as wide as its longest line, so that copied code has no added breaks.
+#let _show-code((name, code)) = page(width: auto, height: auto, margin: 1cm)[
+  *#name* #raw(code, block: true, lang: "typ")
+]
+
+#let pipeset(files, scope: (:), exclude: (), find: _here, debug: false) = {
   let listed = if type(files) == array { files } else { (files,) }
   let skip = if type(exclude) == array { exclude } else { (exclude,) }
   let skip = skip.map(_location)
+  let shown = ()
   for file in listed {
     let location = _location(file)
     let given = if type(file) == path { file }
-    if location in skip {
-      include if given == none { find(location) } else { given }
+    if debug {
+      let load(target) = read(if target == location and given != none { given } else { find(target) })
+      shown += listing(location, load, skip)
     } else {
-      evaluate(location, find, given: given, scope: scope, skip: skip)
+      run(location, find, given: given, scope: scope, skip: skip)
     }
+  }
+  if debug {
+    if shown == () [plumbing: no pipes found]
+    for file in shown.dedup() { _show-code(file) }
   }
 }
