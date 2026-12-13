@@ -22,9 +22,8 @@
 // include or import get their pipes applied too, except the ones named in
 // `exclude`, which are left to Typst as they are.
 //
-// Typst's errors from a file with pipes give no line. `debug: true` runs nothing
-// and shows each such file with its pipes turned into calls: paste one into a
-// `.typ` file and compile that to see where the error is.
+// Typst's errors from a file with pipes name its line and file. `debug: true`
+// runs nothing and shows each such file with its pipes turned into calls.
 
 // Where a file is, counted from the project root.
 #let _location(file) = if type(file) == path {
@@ -47,6 +46,8 @@
   let listed = if type(files) == array { files } else { (files,) }
   let skip = if type(exclude) == array { exclude } else { (exclude,) }
   let skip = skip.map(_location)
+  // A name that is mistyped would be left out without a word.
+  for location in skip { let _ = read(find(location), encoding: none) }
   let shown = ()
   for file in listed {
     let location = _location(file)

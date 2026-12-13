@@ -76,8 +76,8 @@ error: unknown variable: uper
 ```
 
 - The line is where the statement or paragraph starts. There is no column.
-- It does not name the file. With several files, look at that line in each, or
-  use `debug: true`.
+- The file is in the list under the error: ``while calling `in-ch-two-typ` `` is
+  `ch/two.typ`. The first such entry is the file the line is in.
 
 `#pipeset("doc.typ", debug: true)` runs nothing and prints each file that pipes,
 with the pipes turned into ordinary calls.
@@ -104,7 +104,8 @@ page layout, and files with no pipes count toward the line that includes them.
 
 ## Rules
 
-- The value is the first argument. `.` puts it elsewhere: `#card[8pt, .]` or `fill: .`.
+- The value is the first argument. `.` puts it elsewhere: `#card[8pt, .]`,
+  `fill: .`, or inside an expression, as in `. + 1` and `.len()`.
 - Arguments go in `[...]` or `(...)`, written as code: `#f[3pt, fill: red]`.
   To pass content, give it its own brackets: `#f[[some text]]`. Brackets right after
   others add to them: `#f(a)[b]` is `#f(a, b)`.
@@ -117,7 +118,9 @@ page layout, and files with no pipes count toward the line that includes them.
 - To hand variables from the main file, use `#pipeset("doc.typ", scope: (title: "Report"))`.
   Files it includes or imports do not see them.
 - A chain can run over several lines, with comments between steps. A blank line ends it.
-- `|>` not followed by `#` is printed as written, as are pipes in raw text, math and comments.
+- `|>` not followed by `#` is printed as written, as are pipes in raw text, math and
+  comments. So in text every step of a chain needs its `#`. After a statement, a line
+  starting `|>` carries it on only if a `#` or a call follows, as in `|> upper()`.
 - `bold` and `italics` are other names for `strong` and `emph`, unless you define them
   yourself. In math, `bold` and `italic` are still math's own.
 
@@ -127,14 +130,15 @@ page layout, and files with no pipes count toward the line that includes them.
   are handed to Typst as they are, so they cost about the same as plain Typst.
 - A plain name such as `"doc.typ"` is looked up in the project folder. If `main.typ`
   is in a subfolder of the project, write `#pipeset(path("doc.typ"))`.
-- `pipeset` finds relative paths in `#import`, `#include`, `image`, the data loaders,
-  and `style:`, `theme:` and `syntaxes:` files, when they are written out in the call,
-  not held in a variable.
-- To hold a path in a variable, make it with `path`: `#let logo = path("logo.svg")`.
-  A plain string in a variable is not found, nor are paths listed in an array, as in
-  `bibliography(("a.bib", "b.bib"))`.
-- Errors from Typst in a file with pipes give the line, but not the file or
-  column; see "Finding errors". A file over 6000 lines gets no line, and
+- `pipeset` finds relative paths in `#import`, `#include`, `image`, the data
+  loaders, and `style:`, `theme:` and `syntaxes:` files. A path held in a variable
+  or a parameter's default is found too, counted from the file that loads it.
+- `style:`, `theme:` and `syntaxes:` paths must be written out in the call.
+- A loader under another name is found in the file that renames it, as in
+  `#let img = image.with(width: 2cm)`, but not in a file that imports `img`.
+- An include inside a function, `if` or loop is opened only if it runs.
+- Errors from Typst in a file with pipes give the file and line, but no column;
+  see "Finding errors". A file over 6000 lines gets no line, and
   after 100 `set` or `show` rules the rest of a file counts as one statement.
 - A very long single expression, some hundreds of `+`, methods or `else if`s, is
   refused with its line. Split it with `#let`.

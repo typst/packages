@@ -40,7 +40,9 @@
       let text = if at == location and source != none { source } else { read(find(at)) }
       let found = scan(text, file: _name(at))
       changes = changes or found.changes
-      let targets = found.links.map(link => _resolve(link.path, folder-of(at))).filter(target => target not in skip)
+      // An include that may never run is looked at when it does.
+      changes = changes or found.links.any(link => link.lazy)
+      let targets = found.links.filter(link => not link.lazy).map(link => _resolve(link.path, folder-of(at))).filter(target => target not in skip)
       graph.insert(at, targets)
       next += targets
     }
@@ -67,11 +69,20 @@
 // The names that `#import <from>: *` brings in: a file's, a package's, or
 // those of one of Typst's own modules.
 #let _names-from(from, location, find) = {
-  if from.starts-with("@") {
-    return dictionary(eval("{ import " + repr(from) + " as module; module }")).keys()
-  }
-  if not from.ends-with(".typ") {
-    return if from in dictionary(std) { dictionary(dictionary(std).at(from)).keys() } else { () }
+  // `#sub` after the source is a module inside it.
+  let (source, ..inside) = from.split("#")
+  if not source.ends-with(".typ") {
+    let module = if source.starts-with("@") {
+      eval("{ import " + repr(source) + " as module; module }")
+    } else if source == "std" {
+      std
+    } else {
+      dictionary(std).at(source, default: none)
+    }
+    for field in inside {
+      if module != none { module = dictionary(module).at(field, default: none) }
+    }
+    return if module == none { () } else { dictionary(module).keys() }
   }
   let target = _resolve(from, folder-of(location))
   let found = bindings(read(find(target)))
@@ -84,6 +95,7 @@
 // `none` to leave the statement to Typst.
 #let _link(location, find, skip, link) = {
   let target = _resolve(link.path, folder-of(location))
+  if link.lazy { return (target: target, lazy: true, names: none) }
   if not _needs-run(target, find, skip) { return none }
   if link.kind == "include" { return (target: target, names: none) }
 
@@ -96,6 +108,16 @@
   )
   if link.alias != none {
     assert(false, message: here + "remove `as " + link.alias + "`: from a file with pipes only names can be imported")
+  }
+  if link.items != "*" {
+    let found = bindings(read(find(target)))
+    // Only when all the file's names can be told from its source.
+    if not found.unknown and found.stars.len() == 0 {
+      for (name, _) in link.items {
+        let first = name.split(".").first()
+        assert(first in found.names, message: here + _name(target) + " has no `" + first + "`")
+      }
+    }
   }
   let names = if link.items == "*" { _names-from(link.path, location, find).map(name => (name, name)) } else { link.items }
   (target: target, names: names)
@@ -181,7 +203,11 @@
   let helpers = (
     _file: find,
     // A path put together while running, counted from the file it is in.
-    _pipe_path: (folder, value) => if type(value) == str and not value.starts-with("@") { find(_resolve(value, folder)) } else { value },
+    _pipe_path: (folder, value) => {
+      let resolve(value) = if type(value) == str and not value.starts-with("@") { find(_resolve(value, folder)) } else { value }
+      if type(value) == array { value.map(resolve) } else { resolve(value) }
+    },
+    _pipe_maybe: target => if _needs-run(target, find, skip) { evaluate(target, find, skip: skip) } else { include find(target) },
     _pipe_include: target => evaluate(target, find, skip: skip),
     // Imports see the file's definitions, not its printed content.
     _pipe_import: (target, names) => {
@@ -200,7 +226,11 @@
     eval(source + ending, mode: "markup", scope: helpers + scope)
   } else {
     let names-from(from) = _names-from(from, location, find)
-    _run-pieces(parts.pieces, 0, helpers + scope, ending, names-from)
+    // Typst's trace of an error lists the functions it was called through, so
+    // one named after the file says which file the line is in.
+    let name = "in-" + _name(location).replace(regex("[^\p{L}\p{N}_-]"), "-")
+    let run() = _run-pieces(parts.pieces, 0, helpers + scope, ending, names-from)
+    eval("#let " + name + "(run) = run()\n#" + name + "(run)", mode: "markup", scope: (run: run))
   }
 }
 
