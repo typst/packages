@@ -193,6 +193,13 @@ stay consistent. No WASM and no second citation processor.
 
 ## Known limits
 
+- In a note style, an author-in-text citation (`@a[p:]`) that is a work's first
+  gets the short note, not the full one.
+- Declare your own `show cite:` rules *before* `#show: smooth-pandoc`. Declared
+  after it, they can apply twice in styles that print "p.".
+- Don't put `#nocite` directly against a citation; Typst would group the two.
+- `; see @fig` after a page number is read as another work. Write the cross-
+  reference without the semicolon.
 - Where Typst's CSL engine differs from Pandoc's, Typst's output wins. Seen in
   testing: Chicago notes prints `“Flies”.` where Pandoc prints `“Flies.”`, and
   in author-in-text position IEEE lists every author.

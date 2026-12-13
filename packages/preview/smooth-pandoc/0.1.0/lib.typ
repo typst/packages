@@ -26,7 +26,7 @@
   // leaves explicit calls and figure or heading references alone.
   show ref: it => {
     if bare != "in-text" or it.element != none { it }
-    else if it.supplement == auto { cite(it.target, supplement: [p:]) }
+    else if it.supplement in (auto, none) { cite(it.target, supplement: [p:]) }
     else if it.supplement == [] { cite(it.target) }
     else { it }
   }
@@ -115,9 +115,8 @@
 #let nocite(..args) = {
   let keys = keys-of(args.pos())
   assert("*" not in keys, message: "smooth-pandoc: for @* use `#set bibliography(full: true)`")
-  barrier
+  // No spacing around these: it would start a paragraph of its own.
   for key in keys {
     cite(std.label(key), form: none)
   }
-  barrier
 }

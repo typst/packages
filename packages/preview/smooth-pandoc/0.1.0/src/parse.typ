@@ -30,7 +30,9 @@
   // `@key` or `@key[...]`, which Typst has already turned into a reference.
   if kind == "ref" or kind == "cite" {
     let key = str(if kind == "ref" { node.target } else { node.key })
-    let out = "@" + ref-open + key + ref-close
+    // The element itself is kept, for a reference inside a prefix or suffix.
+    let out = "@" + ref-open + str.from-unicode(atom-base + atoms.len()) + key + ref-close
+    atoms.push(node)
     let supplement = node.at("supplement", default: auto)
     if supplement not in (auto, none) {
       let (text, next) = flatten(supplement, atoms)
@@ -39,8 +41,14 @@
     }
     return (out, atoms)
   }
-  // Typst links bare URLs; inside `@{...}` the URL is part of the key.
-  if kind == "link" and type(node.dest) == str { return (node.dest, atoms) }
+  // Typst links bare URLs; inside `@{...}` the URL is part of the key. A link
+  // with its own text stays a link.
+  if kind == "link" and type(node.dest) == str {
+    let body = node.body
+    if body.has("text") and body.text in (node.dest, node.dest.trim("mailto:", at: start)) {
+      return (node.dest, atoms)
+    }
+  }
   let placeholder = str.from-unicode(atom-base + atoms.len())
   atoms.push(node)
   (placeholder, atoms)
@@ -52,7 +60,28 @@
   if not text.clusters().any(is-atom) { return text }
   let parts = ()
   let run = ""
-  for c in text.codepoints() {
+  let chars = text.codepoints()
+  let i = 0
+  while i < chars.len() {
+    let c = chars.at(i)
+    if c == "@" and chars.at(i + 1, default: "") == ref-open {
+      // A whole reference, brackets included, becomes its element again.
+      parts.push(run)
+      parts.push(atoms.at(chars.at(i + 2).to-unicode() - atom-base))
+      run = ""
+      while chars.at(i) != ref-close { i += 1 }
+      i += 1
+      if chars.at(i, default: "") == "[" {
+        let depth = 0
+        while i < chars.len() {
+          if chars.at(i) == "[" { depth += 1 }
+          if chars.at(i) == "]" { depth -= 1 }
+          i += 1
+          if depth == 0 { break }
+        }
+      }
+      continue
+    }
     if is-atom(c) {
       parts.push(run)
       parts.push(atoms.at(c.to-unicode() - atom-base))
@@ -60,6 +89,7 @@
     } else {
       run += c
     }
+    i += 1
   }
   parts.push(run)
   parts.map(p => [#p]).join()
@@ -107,12 +137,15 @@
     let end = closing(text, "{", "}")
     if end == none { panic("smooth-pandoc: unclosed @{ in citation") }
     // Markup may have wrapped part of a braced key in a reference.
-    let key = text.slice(1, end - 1).replace("@" + ref-open, "@").replace(ref-open, "").replace(ref-close, "")
+    let key = text.slice(1, end - 1)
+      .replace(regex(ref-open + "."), "")
+      .replace(ref-close, "")
     return (key: key, rest: text.slice(end))
   }
   if text.starts-with(ref-open) {
     let end = text.position(ref-close)
-    let key = text.slice(ref-open.len(), end)
+    // Skip the character that stands for the element.
+    let key = text.slice(ref-open.len(), end).codepoints().slice(1).join("")
     let rest = text.slice(end + ref-close.len())
     // Typst stops a reference at characters such as `/` that Pandoc allows.
     let tail = rest.match(regex("^(?:[:.#$%&\\-+?<>~/][\\p{L}\\p{N}_])+[\\p{L}\\p{N}_]*"))
@@ -129,6 +162,15 @@
 }
 
 #let cite-start = regex("[-−=]?@(?:\\{|\u{F8F0}|[\\p{L}\\p{N}_])")
+
+// The first `@key` in `text` that is not part of a word, such as an address.
+#let find-cite(text) = {
+  for found in text.matches(cite-start) {
+    let before = text.slice(0, found.start)
+    if before.match(regex("[\\p{L}\\p{N}_.]$")) == none { return found }
+  }
+  none
+}
 
 /// Read what follows a key: locator (with optional label) and suffix.
 #let read-tail(text, atoms, extra) = {
@@ -194,7 +236,7 @@
 
 #let read-item(segment, atoms, extra) = {
   let (segment, options) = take-options(segment, atoms)
-  let found = segment.match(cite-start)
+  let found = find-cite(segment)
   if found == none { return none }
   let at = found.start + found.text.position("@")
   let marker = found.text.slice(0, found.text.position("@"))
@@ -215,7 +257,7 @@
 #let read-items(text, atoms, extra) = {
   let segments = ()
   for piece in split-top(text, ";") {
-    if piece.match(cite-start) == none and segments.len() > 0 {
+    if find-cite(piece) == none and segments.len() > 0 {
       // A semicolon inside a suffix.
       segments.last() = segments.last() + ";" + piece
     } else {
@@ -301,7 +343,7 @@
   let pieces = split-top(text, ";")
   // Further works start at the first later piece that names a key.
   let split = 1
-  while split < pieces.len() and pieces.at(split).match(cite-start) == none { split += 1 }
+  while split < pieces.len() and find-cite(pieces.at(split)) == none { split += 1 }
   let head = pieces.slice(0, split).join(";")
   let others = if split < pieces.len() { read-items(pieces.slice(split).join(";"), atoms, extra) } else { () }
 

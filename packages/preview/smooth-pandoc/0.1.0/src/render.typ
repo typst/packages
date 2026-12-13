@@ -31,7 +31,8 @@
   if supplement != none { supplement = [#metadata(done)#supplement] }
   let args = (supplement: supplement)
   if style != none { args.insert("style", style) }
-  cite(label(key), ..args)
+  // Explicit, so that a document's `set cite(form: ..)` cannot change it.
+  cite(label(key), form: "normal", ..args)
 }
 
 /// The supplement text for one item.
@@ -205,9 +206,17 @@
   if info == none {
     // Built-in style: Typst's own prose form is the best available.
     assert(name == none, message: "smooth-pandoc: rewriting the author name needs the CSL file")
-    if form == "in-text" and items.len() == 1 and first.prefix == none and first.suffix == none {
-      let typed = if first.raw != none [#metadata(done)#first.raw]
-      return [#barrier#cite(label(first.key), form: "prose", supplement: typed)#barrier]
+    if form == "in-text" {
+      // The first work in prose, then any others as their own citations.
+      let typed = supplement-of(first, none)
+      if typed != none { typed = [#metadata(done)#typed] }
+      let parts = (barrier,)
+      if first.prefix != none { parts.push([#first.prefix ]) }
+      parts.push(cite(label(first.key), form: "prose", supplement: typed))
+      parts.push(barrier)
+      if first.suffix != none { parts.push([#first.suffix]) }
+      if items.len() > 1 { parts.push([ #group(items.slice(1), source, info, footnoted)]) }
+      return parts.join()
     }
   }
 
@@ -262,7 +271,16 @@
     if it.form != "normal" { return it }
     return context {
       let source = if style == auto { active-style() } else { style }
-      let paged = page-style(source, info-for(source))
+      let info = info-for(source)
+      if info != none and info.note and in-footnote.get() {
+        // A note style would open a footnote inside the writer's footnote.
+        let work = (
+          key: str(it.key), prefix: none, locator: none, label: "page", raw: none,
+          plural: false, suffix: none, suppress-author: false, locator-only: false, options: (:),
+        )
+        return group((work,), source, info, true)
+      }
+      let paged = page-style(source, info)
       if paged == none { it } else { cite(it.key, style: paged) }
     }
   }
