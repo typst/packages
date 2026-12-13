@@ -253,6 +253,32 @@
   )
 }
 
+// What can end a citation: a reference, its brackets, a page number or a key.
+#let cite-end = regex("(?:\u{F8F1}|\\]|\\p{N}|(?:^|\\s)[-−=]?@[^\\s@]+)$")
+
+/// Split works written side by side with no `;`: `@a[p. 3] @b`, `@a, p. 3 @b`.
+/// A key that follows words stays where it is, as in `see @fig`. `after-key`
+/// says the text already belongs to a work named before it.
+#let split-adjacent(text, after-key: false) = {
+  let pieces = ()
+  let start = 0
+  for found in text.matches(cite-start) {
+    if found.start <= start { continue }
+    let before = text.slice(start, found.start)
+    let done = before.trim(at: end)
+    let depth = done.matches("[").len() - done.matches("]").len()
+    if (
+      done.len() < before.len() and depth == 0 and done.match(cite-end) != none
+        and (after-key or start > 0 or find-cite(done) != none)
+    ) {
+      pieces.push(done)
+      start = found.start
+    }
+  }
+  pieces.push(text.slice(start))
+  pieces
+}
+
 /// Items of a bracketed citation: `see @a, p. 3; also @b`.
 #let read-items(text, atoms, extra) = {
   let segments = ()
@@ -264,7 +290,7 @@
       segments.push(piece)
     }
   }
-  segments.map(s => {
+  segments.map(split-adjacent).join().map(s => {
     let item = read-item(s, atoms, extra)
     if item == none { panic("smooth-pandoc: no @key found in \"" + s + "\"") }
     item
@@ -282,13 +308,21 @@
   let (rest, options) = take-options(rest, atoms)
   rest = rest.trim()
   let tail = rest
-  if rest.starts-with("[") {
+  if rest.starts-with(cite-start) {
+    // `@a @b`
+    tail = ""
+    others = read-items(rest, atoms, extra)
+  } else if rest.starts-with("[") {
     let end = closing(rest, "[", "]")
     if end == none { panic("smooth-pandoc: unclosed [ after @" + key.key) }
     let pieces = split-top(rest.slice(1, end - 1), ";")
-    tail = pieces.first()
-    if pieces.len() > 1 { others = read-items(pieces.slice(1).join(";"), atoms, extra) }
-    tail += rest.slice(end)
+    let inside = split-adjacent(pieces.first(), after-key: true)
+    tail = inside.first()
+    let more = inside.slice(1) + pieces.slice(1)
+    // `@a [p. 3] @b`: another work after the brackets.
+    let after = rest.slice(end)
+    if after.trim().starts-with(cite-start) { more.push(after.trim()) } else { tail += after }
+    if more.len() > 0 { others = read-items(more.join(";"), atoms, extra) }
   }
   let first = (
     key: key.key,
@@ -341,6 +375,8 @@
   }
 
   let pieces = split-top(text, ";")
+  let inside = split-adjacent(pieces.first(), after-key: true)
+  pieces = inside + pieces.slice(1)
   // Further works start at the first later piece that names a key.
   let split = 1
   while split < pieces.len() and find-cite(pieces.at(split)) == none { split += 1 }

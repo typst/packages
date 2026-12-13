@@ -124,9 +124,10 @@ formatted by the style, so `@a[p. 3]` prints `(Doe 1999, 3)` in APSA and
 `@a[emphasis added]`, are left to Typst. Figure and section references are not
 touched.
 
-**Grouping.** `@a @b` and plain page locators merge as they always do. A
-citation that needs `-@`, a prefix, or a non-page label the style spells
-out stands alone, so put the works in one set of brackets with `;`.
+**Grouping.** Write citations next to each other: `@a[p. 3] @b[p. 4]` merges as
+it always does. A citation that needs `-@`, a prefix, or a non-page label the
+style spells out stands alone, so put the works in one set of brackets with `;`.
+Inside `#pc[...]`, works written side by side need no `;`.
 
 ### Literal Pandoc strings
 
@@ -200,6 +201,8 @@ stay consistent. No WASM and no second citation processor.
 - Don't put `#nocite` directly against a citation; Typst would group the two.
 - `; see @fig` after a page number is read as another work. Write the cross-
   reference without the semicolon.
+- A reference straight after a page number, as in `p. 3 @fig`, is also read as
+  another work. Put words before it: `p. 3, see @fig`.
 - Where Typst's CSL engine differs from Pandoc's, Typst's output wins. Seen in
   testing: Chicago notes prints `“Flies”.` where Pandoc prints `“Flies.”`, and
   in author-in-text position IEEE lists every author.

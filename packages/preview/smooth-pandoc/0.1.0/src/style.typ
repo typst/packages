@@ -206,6 +206,16 @@
   if root != none { style-info(root) }
 }
 
+/// For variants that print no author. Two authors' works from one year would
+/// look identical there, and Typst would tell them apart with a false "2024a"
+/// and "2024b". One author's own works still get their letters.
+#let without-year-suffix(citation) = {
+  let _ = if "disambiguate-add-year-suffix" in citation.attrs {
+    citation.attrs.remove("disambiguate-add-year-suffix")
+  }
+  citation
+}
+
 /// Build the bytes of a CSL style derived from `style`.
 /// Only the citation layout changes; the bibliography and the sort keys keep
 /// the original macros, so ordering and disambiguation stay as they were.
@@ -230,6 +240,7 @@
   }
 
   let citation = child(root, "citation")
+  if suppress-author { citation = without-year-suffix(citation) }
   let layout = child(citation, "layout")
   layout = rewrite(layout, opts, macros).first()
   if strip-affixes {
@@ -247,7 +258,7 @@
       children += new-macros
       children.push(element(
         "citation",
-        attrs: node.attrs,
+        attrs: citation.attrs,
         children: node.children.filter(c => type(c) == dictionary).map(c => if c.tag == "layout" { layout } else { c }),
       ))
     } else {
