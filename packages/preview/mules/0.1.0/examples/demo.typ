@@ -1,12 +1,12 @@
 // A tour of the theme: every kind of slide and every element, with the script of the
 // talk written after each slide.
 //
-//   typst compile --root . examples/demo.typ                     the slides
-//   typst compile --root . --input script=true examples/demo.typ examples/demo-script.pdf
+//   typst compile demo.typ                                         the slides
+//   typst compile --input script=true demo.typ demo-script.pdf     the script
 //
-// (or `make examples` from the top of the repository)
+// In the theme's repository, `make examples` compiles both against the checkout.
 
-#import "../lib.typ": *
+#import "@preview/mules:0.1.0": *
 
 #show: deck.with(
   total: true,

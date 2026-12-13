@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="logo/logo.svg" alt="mules" width="440">
+  <img src="logo/logo.svg" alt="The mules logo: the name under a rule in four colours, on a parchment card with a quarter-disc and three arcs in its corner" width="440">
 </h1>
 
 A [Typst](https://typst.app) theme for slides in the manner of a well-made journal:
@@ -7,7 +7,7 @@ a quiet page, the type of a paper, and a palette of four colours, one for each p
 of the talk in turn. The script of the talk is written in the deck and compiled from
 the same file.
 
-![Six slides of the demo deck](docs/gallery.png)
+![Six slides of the demo deck: the title slide, a slide of bullets with a statement, a slide of one statement, the slide that opens a part, a slide of key numbers, and a slide of two figures](docs/gallery.png)
 
 - **A colour for each part.** The part's name, the progress line, the bullets and
   the tick beside the slide's number take the part's colour. Nothing on a slide of
