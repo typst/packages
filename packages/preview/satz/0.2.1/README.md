@@ -49,6 +49,7 @@ Reports keep top-level headings on the current page by default to avoid wasted
 space. To start each chapter on a new page, set:
 
 ```typst
+#import "@preview/satz:0.2.1": report
 #show: report.with(config: (headings: (h1-pagebreak: true)))
 ```
 
@@ -180,11 +181,10 @@ See the [changelog](https://github.com/kylekahraman/satz/blob/v0.2.1/CHANGELOG.m
 
 ### Canonical English names and compatibility aliases
 
-English names are the documented interface throughout 0.2.1. Existing German
-argument names still normalize to the same templates, so documents written for
-0.1.1 keep working. Nested sender and recipient fields are translated too:
+English names are the documented interface throughout 0.2.1. Invoices, complaints and guest contracts retain German compatibility aliases. Letters use English field names even for German output:
 
 ```typst
+#import "@preview/satz:0.2.1": letter
 #show: letter.with(
   sender: (name: "Example Sender", street: "Example Street 1", postal-code-city: "London"),
   recipient: (name: "Example Recipient", street: "Sample Road 2", postal-code-city: "York", country: "UK"),
@@ -219,6 +219,7 @@ with an error naming the setting. For example, this changes the subject accent
 while keeping the selected palette's other colors:
 
 ```typst
+#import "@preview/satz:0.2.1": letter
 #show: letter.with(
   theme: "soft-jade",
   config: (colors: (brand-primary: rgb("#336699"),)),
@@ -330,8 +331,9 @@ not restyle the document. When you do want a shared look, pass the same values
 explicitly:
 
 ```typst
+#import "@preview/satz:0.2.1": cover-page, report
 #let shared-theme = "soft-jade"
-#let shared-config = (typography: (font: "EB Garamond"),)
+#let shared-config = (typography: (font: "Libertinus Serif"),)
 
 #cover-page(
   layout: "research",
@@ -377,8 +379,9 @@ their direct appearance options for compatibility. A direct option is applied
 before `config`, so the nested override wins.
 
 ```typst
+#import "@preview/satz:0.2.1": report
 #show: report.with(config: (
-  typography: (font: "EB Garamond"),
+  typography: (font: "Libertinus Serif"),
   colors: (brand-primary: blue),
   lof: (depth: none, compact: true), // enable a compact List of Figures
 ))
@@ -472,6 +475,7 @@ templates, and improve contents/list spacing. Documents that rely on the former
 dark blue-gray palette can now set `theme: "slate"`.
 
 ```typst
+#import "@preview/satz:0.2.1": report
 #show: report.with(config: (
   colors: (
     bg-paper: rgb("#FFFFFF"), bg-subtle: rgb("#F5F5F5"),
@@ -506,6 +510,7 @@ overrides `typography.leading`; leave it as `none` to keep using the direct
 Typst line-box gap. Paragraph spacing remains independent:
 
 ```typst
+#import "@preview/satz:0.2.1": report
 #show: report.with(config: (typography: (
   size: 12pt,
   line-spacing: 1.5,
@@ -516,6 +521,7 @@ Typst line-box gap. Paragraph spacing remains independent:
 For indented prose with a smaller paragraph gap:
 
 ```typst
+#import "@preview/satz:0.2.1": report
 #show: report.with(config: (typography: (
   line-spacing: 1.25,
   paragraph-spacing: 0.65em,
@@ -599,7 +605,7 @@ For long captions use `satz-figure` — long text under the figure, short title 
 
 ```typst
 #import "@preview/satz:0.2.1": satz-figure
-#satz-figure(image("plot.png"), caption: [Very long ...], short-caption: [Short title])
+#satz-figure(rect(width: 6cm, height: 3cm, fill: silver), caption: [Very long ...], short-caption: [Short title])
 ```
 
 ### Books and workbooks

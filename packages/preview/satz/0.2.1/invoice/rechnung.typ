@@ -1,11 +1,11 @@
 // Reuses letter address components (absender/empfaenger/geschaeftszeile)
-#import "../letter/components.typ": absender_block, empfaenger_block, geschaeftszeile_block
+#import "../letter/components.typ": absender-block, empfaenger-block, geschaeftszeile-block
 #import "../input.typ": normalize-record, normalize-invoice-items, select-alias, validate-postal-record
 #import "../defaults.typ": defaults as shared-defaults, merge
 #import "../appearance.typ": resolve-postal-appearance
 
 // Import invoice-specific components
-#import "components.typ": posten_table, bank_qr_block, kleinunternehmer_notice, build_epc_string
+#import "components.typ": posten-table, bank-qr-block, kleinunternehmer-notice, build-epc-string
 
 /// A German invoice with an optional EPC QR code for bank transfers.
 ///
@@ -173,17 +173,17 @@
   set list(spacing: zeilenabstand)
 
   // --- Sender block (top-right) ---
-  absender_block(absender, zeilenabstand, (tel: "Tel.", email: "E-Mail"))
+  absender-block(absender, zeilenabstand, (tel: "Tel.", email: "E-Mail"))
   v(3 * zeilenabstand)
 
   // --- Recipient (window envelope field, shared with letter) ---
-  // The letter's empfaenger_block takes (absender, empfaenger, postvermerk, strings).
+  // The letter's empfaenger-block takes (absender, empfaenger, postvermerk, strings).
   // Invoice: no postal remark, no i18n — pass empty postvermerk and dummy strings.
-  empfaenger_block(absender, empfaenger, "", (:))
+  empfaenger-block(absender, empfaenger, "", (:))
   v(4 * zeilenabstand)
 
   // --- Business reference line (shared with letter) ---
-  geschaeftszeile_block(
+  geschaeftszeile-block(
     (
       ("Rechnungsnummer", rechnungsnummer),
       ("Leistungsdatum", leistungsdatum),
@@ -207,11 +207,11 @@
   v(2 * zeilenabstand)
 
   // --- Line item table ---
-  posten_table(posten)
+  posten-table(posten)
 
   // --- Kleinunternehmer notice ---
   if kleinunternehmer {
-    kleinunternehmer_notice(zeilenabstand)
+    kleinunternehmer-notice(zeilenabstand)
   }
 
   // --- Bank details + QR code ---
@@ -227,8 +227,8 @@
   } else {
     absender.name
   }
-  let epc-string = build_epc_string(kontoinhaber, absender.at("bic", default: ""), absender.iban, qr-amount, qr-verwendungszweck)
-  bank_qr_block(absender, qr, epc-string, zeilenabstand)
+  let epc-string = build-epc-string(kontoinhaber, absender.at("bic", default: ""), absender.iban, qr-amount, qr-verwendungszweck)
+  bank-qr-block(absender, qr, epc-string, zeilenabstand)
 
   [Mit freundlichen Grüßen]
   v(-1*zeilenabstand)

@@ -3,7 +3,7 @@
 // Uses a wider right margin (35mm) for judicial binding margins.
 // Includes Rubrum, Streitwert, Anträge section, and attachment list.
 
-#import "components.typ": rubrum_block, streitwert_block, anlagen_liste, court_absender_block, court_empfaenger_block
+#import "components.typ": rubrum-block, streitwert-block, anlagen-liste, court-absender-block, court-empfaenger-block
 #import "../input.typ": select-alias
 
 /// A German civil complaint (*Klageschrift*) for the Amtsgericht.
@@ -131,11 +131,11 @@
   set list(spacing: zeilenabstand)
 
   // --- Sender block (top-right, smaller than letter version) ---
-  court_absender_block(klagername, klagerin_str + " " + klagerin_plz, zeilenabstand)
+  court-absender-block(klagername, klagerin_str + " " + klagerin_plz, zeilenabstand)
   v(1.5em)
 
   // --- Recipient (window envelope field) ---
-  court_empfaenger_block(
+  court-empfaenger-block(
     klagername,
     klagerin_str + ", " + klagerin_plz,
     gericht,
@@ -148,7 +148,7 @@
   v(1em)
 
   // --- Rubrum (party identification) ---
-  rubrum_block(
+  rubrum-block(
     klagername,
     [#klagerin_str, #klagerin_plz],
     beklagter,
@@ -158,7 +158,7 @@
   v(0.5em)
 
   // --- Streitwert ---
-  streitwert_block(streitwert)
+  streitwert-block(streitwert)
   v(1.5em)
 
   // --- Anträge ---
@@ -179,7 +179,7 @@
   #plaintiff-designation]
 
   // --- Anlagenverzeichnis ---
-  anlagen_liste(anlagen, zeilenabstand)
+  anlagen-liste(anlagen, zeilenabstand)
 
   // --- Anlagen PDF (optional) ---
   if anlagen_pdf_path != none {

@@ -6,7 +6,7 @@
 /// - absender (dictionary): your name, address, phone, email, logo
 /// - zeilenabstand (length): how tight the lines sit
 /// - strings (dictionary): translated "Tel." / "E-Mail"
-#let absender_block(absender, zeilenabstand, strings) = {
+#let absender-block(absender, zeilenabstand, strings) = {
   let logo = absender.at("logo", default: none)
   let telefon = absender.at("telefon", default: "")
   let email = absender.at("email", default: "")
@@ -65,7 +65,7 @@
 ///   `website` strings
 /// - hoehe (length): reserved block height; defaults to `19mm`
 /// -> content: right-aligned sender details
-#let digitaler_absender_block(absender, hoehe: 19mm) = {
+#let digitaler-absender-block(absender, hoehe: 19mm) = {
   let name = absender.at("name", default: "")
   let email = absender.at("email", default: "")
   let website = absender.at("website", default: "")
@@ -89,7 +89,7 @@
 /// - empfaenger (dictionary): who it goes to
 /// - postvermerk (str): postal note (optional)
 /// - strings (dictionary): translations
-#let empfaenger_block(absender, empfaenger, postvermerk, strings) = {
+#let empfaenger-block(absender, empfaenger, postvermerk, strings) = {
   // DIN 5008: address field for window envelope
   // Window position: 45mm from top, 20mm from left, 85mm × 45mm
   // The page top margin (25mm) + preceding content positions this correctly.
@@ -138,16 +138,16 @@
 ///
 /// The block uses the full available width and prints each populated address
 /// field on its own line. It does not add the sender return line, postal mark,
-/// or fixed-size envelope window used by `empfaenger_block`.
+/// or fixed-size envelope window used by `empfaenger-block`.
 ///
 /// - empfaenger (dictionary): recipient fields `name`, `zusatz`, `strasse`,
 ///   `plz_ort`, and `land`; absent or empty fields are omitted
 /// -> content: recipient address block
-#let digitaler_empfaenger_block(empfaenger) = {
+#let digitaler-empfaenger-block(empfaenger) = {
   let name = empfaenger.at("name", default: "")
   let zusatz = empfaenger.at("zusatz", default: none)
   let strasse = empfaenger.at("strasse", default: "")
-  let plz_ort = empfaenger.at("plz_ort", default: "")
+  let postal-city = empfaenger.at("plz_ort", default: "")
   let land = empfaenger.at("land", default: "")
 
   block(width: 100%)[
@@ -155,7 +155,7 @@
       #if name != "" [#name #linebreak()]
       #if zusatz != none and zusatz != "" [#zusatz #linebreak()]
       #if strasse != "" [#strasse #linebreak()]
-      #if plz_ort != "" [#plz_ort #linebreak()]
+      #if postal-city != "" [#postal-city #linebreak()]
       #if land != "" [#land]
     ]
   ]
@@ -170,19 +170,19 @@
 /// - datum (str, none): date for the final column; `none` omits that column
 /// - zeilenabstand (length): line spacing
 /// - strings (dictionary): translated "Datum"
-#let geschaeftszeile_block(geschaeftszeile, datum, zeilenabstand, strings, show-date-label: true) = {
+#let geschaeftszeile-block(geschaeftszeile, datum, zeilenabstand, strings, show-date-label: true) = {
   block(width: 100%)[
-    #let alle_posten = if datum == none {
+    #let alle-posten = if datum == none {
       geschaeftszeile
     } else {
       geschaeftszeile + ((strings.datum, datum),)
     }
-    #let spalten_anzahl = alle_posten.len()
+    #let spalten-anzahl = alle-posten.len()
 
-    #let bloecke = alle_posten.enumerate().map(((i, pair)) => {
-      let text_ausrichtung = if i == spalten_anzahl - 1 { right } else { left }
-      block(align(text_ausrichtung)[
-        #if datum == none or i != spalten_anzahl - 1 or show-date-label [#text(size: 7.5pt)[#pair.at(0)] \
+    #let bloecke = alle-posten.enumerate().map(((i, pair)) => {
+      let text-ausrichtung = if i == spalten-anzahl - 1 { right } else { left }
+      block(align(text-ausrichtung)[
+        #if datum == none or i != spalten-anzahl - 1 or show-date-label [#text(size: 7.5pt)[#pair.at(0)] \
         ]
         #text(size: 9pt)[#pair.at(1)]
       ])
@@ -196,13 +196,13 @@
 ///
 /// The optional translated date label can be hidden while retaining the date
 /// value. This block intentionally does not render the business reference-line
-/// fields handled by `geschaeftszeile_block`.
+/// fields handled by `geschaeftszeile-block`.
 ///
 /// - datum (str): formatted date text
 /// - strings (dictionary): translated `datum` label
 /// - show-label (bool): whether to show the date label; defaults to `true`
 /// -> content: right-aligned label and date
-#let digitales_datum_block(datum, strings, show-label: true) = align(right)[
+#let digitales-datum-block(datum, strings, show-label: true) = align(right)[
   #if show-label [#text(size: 7.5pt)[#strings.datum] \
   ]
   #text(size: 9pt)[#datum]
@@ -215,7 +215,7 @@
 /// - name (str): your name
 /// - zusatz (str): extra line (e.g. your title)
 /// - zeilenabstand (length): line spacing
-#let signatur_block(name, zusatz, zeilenabstand, davor) = {
+#let signatur-block(name, zusatz, zeilenabstand, davor) = {
   v(davor)
   line(length: 40%, stroke: 0.5pt + black)
   v(1 * zeilenabstand)

@@ -9,9 +9,9 @@
 ///
 /// - posten (array): items as (("What you did", qty, price), ...)
 /// -> content
-#let posten_table(posten) = {
+#let posten-table(posten) = {
   if posten.len() > 0 {
-    let gesamt_summe = posten.map(p => p.at(1) * p.at(2)).sum()
+    let gesamt-summe = posten.map(p => p.at(1) * p.at(2)).sum()
 
     table(
       columns: (1fr, auto, auto, auto),
@@ -31,7 +31,7 @@
       )).flatten(),
 
       table.hline(stroke: 0.5pt),
-      [], [], [*Gesamtbetrag:*], [*#gesamt_summe €*],
+      [], [], [*Gesamtbetrag:*], [*#gesamt-summe €*],
       table.hline(stroke: 0.5pt)
     )
   }
@@ -46,7 +46,7 @@
 /// - qr (bool): show the code?
 /// - epc-string (str): the data for the QR
 /// - zeilenabstand (length): line spacing
-#let bank_qr_block(absender, qr, epc-string, zeilenabstand) = {
+#let bank-qr-block(absender, qr, epc-string, zeilenabstand) = {
   let kontoinhaber = if absender.at("kontoinhaber", default: none) != none {
     absender.kontoinhaber
   } else {
@@ -100,7 +100,7 @@
 ///
 /// - zeilenabstand (length): vertical gap before the notice
 /// -> content: spacing followed by the fixed italic notice
-#let kleinunternehmer_notice(zeilenabstand) = {
+#let kleinunternehmer-notice(zeilenabstand) = {
   v(1 * zeilenabstand)
   text(size: 9pt, style: "italic")[
     Als Kleinunternehmer im Sinne von § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.
@@ -117,6 +117,6 @@
 /// - qr-amount (float): how much to pay
 /// - qr-verwendungszweck (str): payment note
 /// -> str
-#let build_epc_string(kontoinhaber, bic, iban, qr-amount, qr-verwendungszweck) = {
+#let build-epc-string(kontoinhaber, bic, iban, qr-amount, qr-verwendungszweck) = {
   "BCD\n002\n1\nSCT\n" + bic + "\n" + kontoinhaber + "\n" + iban + "\nEUR" + str(qr-amount) + "\n\n" + qr-verwendungszweck + "\n"
 }

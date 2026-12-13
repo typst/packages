@@ -1,8 +1,8 @@
-#import "components.typ": absender_block, digitaler_absender_block, empfaenger_block, digitaler_empfaenger_block, geschaeftszeile_block, digitales_datum_block, signatur_block
+#import "components.typ": absender-block, digitaler-absender-block, empfaenger-block, digitaler-empfaenger-block, geschaeftszeile-block, digitales-datum-block, signatur-block
 #import "../input.typ": normalize-record, select-alias, validate-postal-record
 #import "../defaults.typ": defaults as shared-defaults, merge
 #import "../appearance.typ": resolve-postal-appearance
-#import "layout.typ": falz_und_locher_marken, seiten_footer
+#import "layout.typ": falz-und-locher-marken, seiten-footer
 
 /// A DIN 5008-style letter with optional postal and digital components.
 ///
@@ -308,8 +308,8 @@
     paper: c.page.paper,
     margin: c.page.margin,
     fill: c.colors.bg-paper,
-    background: if falzmarken { falz_und_locher_marken() } else { none },
-    footer: if seitenzahlen { seiten_footer(strings) } else { none },
+    background: if falzmarken { falz-und-locher-marken() } else { none },
+    footer: if seitenzahlen { seiten-footer(strings) } else { none },
   )
   show link: it => text(fill: if type(it.dest) == str { c.links.url-color } else { c.links.color }, underline(it))
 
@@ -335,9 +335,9 @@
   // Dokumentenstruktur aufbauen
   if absender_anzeigen {
     if digitaler_absender {
-      digitaler_absender_block(absender, hoehe: digitaler_absender_hoehe)
+      digitaler-absender-block(absender, hoehe: digitaler_absender_hoehe)
     } else {
-      absender_block(absender, zeilenabstand, strings)
+      absender-block(absender, zeilenabstand, strings)
     }
   }
   if absender_anzeigen {
@@ -353,9 +353,9 @@
   }
   if empfaenger_anzeigen {
     if adressfenster {
-      empfaenger_block(absender, empfaenger, postvermerk, strings)
+      empfaenger-block(absender, empfaenger, postvermerk, strings)
     } else {
-      digitaler_empfaenger_block(empfaenger)
+      digitaler-empfaenger-block(empfaenger)
     }
   }
   if empfaenger_anzeigen {
@@ -369,9 +369,9 @@
   }
   if has-reference-block {
     if datum_anzeigen and datum_rechts and geschaeftszeile.len() == 0 {
-      digitales_datum_block(datum, strings, show-label: datum_label_anzeigen)
+      digitales-datum-block(datum, strings, show-label: datum_label_anzeigen)
     } else {
-      geschaeftszeile_block(
+      geschaeftszeile-block(
         geschaeftszeile,
         if datum_anzeigen { datum } else { none },
         zeilenabstand,
@@ -400,7 +400,7 @@
 
   // Abschluss-Segmente
   if signatur {
-    signatur_block(absender.name, signatur_zusatz, zeilenabstand, abstaende.signatur)
+    signatur-block(absender.name, signatur_zusatz, zeilenabstand, abstaende.signatur)
   }
 
   let enclosure-names = if anlagenverzeichnis.len() > 0 { anlagenverzeichnis } else { anlagen }
@@ -413,9 +413,9 @@
     ])
 
     // PDF-Anhänge rendern
-    for pdf_pfad in anlagen {
+    for pdf-pfad in anlagen {
       set page(margin: 0mm, background: none, header: none, footer: none)
-      image(pdf_pfad, width: 100%, height: 100%)
+      image(pdf-pfad, width: 100%, height: 100%)
     }
   }
 }

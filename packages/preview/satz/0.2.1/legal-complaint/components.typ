@@ -5,25 +5,25 @@
 /// Plaintiff, "— Klägerin —", "gegen", defendant, "— Beklagter —".
 ///
 /// - klagername (str): who sues
-/// - klagerin_adresse (content): their address
+/// - klagerin-adresse (content): their address
 /// - beklagter (str): who gets sued
-/// - beklagter_adresse (content): their address
-#let rubrum_block(
+/// - beklagter-adresse (content): their address
+#let rubrum-block(
   klagername,
-  klagerin_adresse,
+  klagerin-adresse,
   beklagter,
-  beklagter_adresse
+  beklagter-adresse
 ) = {
   text(size: 10pt)[
     #text(weight: "bold")[#klagername] \
-    #klagerin_adresse \
+    #klagerin-adresse \
     \
     — Klägerin — \
     \
     #text(weight: "bold")[gegen] \
     \
     #text(weight: "bold")[#beklagter] \
-    #beklagter_adresse \
+    #beklagter-adresse \
     \
     — Beklagter —
   ]
@@ -36,7 +36,7 @@
 ///
 /// - streitwert (str): preformatted amount, for example `"600,00 EUR"`
 /// -> content: ruled amount-in-dispute block
-#let streitwert_block(streitwert) = {
+#let streitwert-block(streitwert) = {
   line(length: 100%, stroke: 0.5pt)
   v(0.3em)
   text(size: 10pt)[*vorläufiger Streitwert:* #streitwert]
@@ -53,7 +53,7 @@
 /// - zeilenabstand (length): accepted for template compatibility; current
 ///   heading and list spacing use fixed values
 /// -> content: attachment heading and list, or empty content
-#let anlagen_liste(anlagen, zeilenabstand) = {
+#let anlagen-liste(anlagen, zeilenabstand) = {
   if anlagen.len() > 0 {
     v(3em)
     text(weight: "bold", size: 10pt)[Anlagen:]
@@ -73,7 +73,7 @@
 /// - zeilenabstand (length): accepted for template compatibility; current text
 ///   line spacing follows Typst's surrounding paragraph settings
 /// -> content: compact, right-aligned sender block
-#let court_absender_block(name, adresse, zeilenabstand) = {
+#let court-absender-block(name, adresse, zeilenabstand) = {
   align(right, text(size: 8.5pt)[
     #name \
     #adresse
@@ -84,19 +84,19 @@
 ///
 /// Tiny return line on top, court address below.
 ///
-/// - return_name (str): name in the tiny return line
-/// - return_adresse (content): address in the tiny return line
-/// - empfaenger_name (str): court name
-/// - empfaenger_adresse (content): court address
-#let court_empfaenger_block(return_name, return_adresse, empfaenger_name, empfaenger_adresse) = {
+/// - return-name (str): name in the tiny return line
+/// - return-adresse (content): address in the tiny return line
+/// - empfaenger-name (str): court name
+/// - empfaenger-adresse (content): court address
+#let court-empfaenger-block(return-name, return-adresse, empfaenger-name, empfaenger-adresse) = {
   block(width: 85mm)[
-    #text(size: 7.5pt, fill: black)[#return_name · #return_adresse]
+    #text(size: 7.5pt, fill: black)[#return-name · #return-adresse]
     #v(-2.5mm)
     #line(length: 100%, stroke: 0.25pt + black)
     #v(1.5mm)
     #text(size: 11pt)[
-      #empfaenger_name \
-      #empfaenger_adresse
+      #empfaenger-name \
+      #empfaenger-adresse
     ]
   ]
 }

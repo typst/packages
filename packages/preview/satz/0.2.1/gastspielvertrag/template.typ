@@ -2,7 +2,7 @@
 //
 // Supports three document types: Vertrag (contract), Angebot (offer), Rechnung (invoice).
 
-#import "components.typ": contract_header, paragraph_1, paragraph_2, paragraph_3, paragraph_4, paragraph_5, paragraph_6, paragraph_7, paragraph_8, signature_lines
+#import "components.typ": contract-header, paragraph-1, paragraph-2, paragraph-3, paragraph-4, paragraph-5, paragraph-6, paragraph-7, paragraph-8, signature-lines
 #import "../input.typ": select-alias
 
 /// A German guest-performance contract with fill-in fields.
@@ -257,33 +257,33 @@
   v(2em)
 
   // --- Contract header ---
-  contract_header(g, zeilenabstand)
+  contract-header(g, zeilenabstand)
   v(2em)
 
   // --- Contract body (full contract mode only) ---
   if dokument != "rechnung" {
-    paragraph_1(g)
+    paragraph-1(g)
     v(1.5em)
 
-    paragraph_2(g, zeilenabstand)
+    paragraph-2(g, zeilenabstand)
     v(1.5em)
 
-    paragraph_3()
+    paragraph-3()
     v(1.5em)
 
-    paragraph_4()
+    paragraph-4()
     v(1.5em)
 
-    paragraph_5(g)
+    paragraph-5(g)
     v(1.5em)
 
-    paragraph_6(g)
+    paragraph-6(g)
     v(1.5em)
 
-    paragraph_7()
+    paragraph-7()
     v(1.5em)
 
-    paragraph_8()
+    paragraph-8()
     v(2em)
 
     // Custom body content (e.g., additional clauses)
@@ -297,7 +297,7 @@
           Ort, Datum: #datetime.today().display("[day].[month].[year]")
         ]
       ]
-      signature_lines(g.kuenstler_vertreter)
+      signature-lines(g.kuenstler_vertreter)
     }
 
     // Angebot footer

@@ -6,7 +6,7 @@
 ///
 /// - arguments: none
 /// -> content: fold and punch marks for `set page(background: ...)`
-#let falz_und_locher_marken() = context {
+#let falz-und-locher-marken() = context {
   if counter(page).get().first() == 1 [
     #place(top + left, dx: 0mm, dy: 0mm)[
       #place(top + left, dx: 4mm, dy: 105mm)[#line(length: 5mm, stroke: 0.35pt + luma(120))]
@@ -24,7 +24,7 @@
 ///
 /// - strings (dictionary): translations with `page` and `of` text values
 /// -> content: centered `Page X of Y` footer for `set page(footer: ...)`
-#let seiten_footer(strings) = context {
+#let seiten-footer(strings) = context {
   let p = counter(page).get().first()
   let last = counter(page).final().first()
   if p > 1 {

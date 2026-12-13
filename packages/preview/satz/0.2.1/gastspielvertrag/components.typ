@@ -22,7 +22,7 @@
 ///
 /// - g (dictionary): your gig config
 /// - zeilenabstand (length): line spacing
-#let contract_header(g, zeilenabstand) = {
+#let contract-header(g, zeilenabstand) = {
   // Veranstalter (venue) — fill-in fields
   fillin("Name / Firma")
   fillin("Anschrift (Straße, PLZ Ort)")
@@ -72,7 +72,7 @@
 /// - g (dictionary): accepted for consistent section composition; currently
 ///   does not change this clause
 /// -> content: section heading, engagement terms, and required-information list
-#let paragraph_1(g) = {
+#let paragraph-1(g) = {
   text(weight: "bold", size: 11pt)[§ 1 Gegenstand des Vertrages]
   v(0.3em)
   text(size: 10pt)[
@@ -99,7 +99,7 @@
 /// - zeilenabstand (length): accepted for consistent section composition;
 ///   spacing in this clause is fixed
 /// -> content: fee terms and payment conditions
-#let paragraph_2(g, zeilenabstand) = {
+#let paragraph-2(g, zeilenabstand) = {
   text(weight: "bold", size: 11pt)[§ 2 Gage und Konditionen]
   v(0.3em)
 
@@ -138,7 +138,7 @@
 ///
 /// - arguments: none; the section text is fixed
 /// -> content: numbered organizer obligations
-#let paragraph_3() = {
+#let paragraph-3() = {
   text(weight: "bold", size: 11pt)[§ 3 Pflichten des Veranstalters]
   v(0.3em)
   enum(
@@ -159,7 +159,7 @@
 ///
 /// - arguments: none; the clause text and fee schedule are fixed
 /// -> content: numbered cancellation terms
-#let paragraph_4() = {
+#let paragraph-4() = {
   text(weight: "bold", size: 11pt)[§ 4 Rücktritt und Ausfall]
   v(0.3em)
   enum(
@@ -194,9 +194,9 @@
 /// - g (dictionary): musician count, technician/photographer flags, and buyout
 ///   amount per person
 /// -> content: team count, meal/buyout terms, and backstage rider
-#let paragraph_5(g) = {
+#let paragraph-5(g) = {
   let gesamt = g.musiker + (if g.techniker { 1 } else { 0 }) + (if g.fotograf { 1 } else { 0 })
-  let buyout_total = gesamt * g.buyout_pro_person
+  let buyout-total = gesamt * g.buyout_pro_person
 
   text(weight: "bold", size: 11pt)[§ 5 Hospitality]
   v(0.3em)
@@ -208,7 +208,7 @@
     *Verpflegung:* Unser gesamtes Team ernährt sich vegetarisch, eine Person davon vegan.
     Wir benötigen vor oder nach dem Konzert eine vollwertige Mahlzeit. Falls dies nicht
     möglich ist, bitten wir um ein Buy-Out von #g.buyout_pro_person € pro Person
-    (Gesamt: #buyout_total €), auszuzahlen bei Ankunft in bar. Getränke und Snacks
+    (Gesamt: #buyout-total €), auszuzahlen bei Ankunft in bar. Getränke und Snacks
     sind davon unabhängig.
   ]
   v(0.5em)
@@ -229,7 +229,7 @@
 /// - g (dictionary): transport, technician, lodging, and optional extra-cost
 ///   settings
 /// -> content: itemized costs and their total, or a no-costs message
-#let paragraph_6(g) = {
+#let paragraph-6(g) = {
   text(weight: "bold", size: 11pt)[§ 6 Zusatzkosten]
   v(0.3em)
   text(size: 10pt)[
@@ -238,10 +238,10 @@
   v(0.5em)
 
   let posten = ()
-  let transport_betrag = g.transport_km * g.transport_satz * 2
+  let transport-betrag = g.transport_km * g.transport_satz * 2
 
-  if transport_betrag > 0 {
-    posten.push(("Transportpauschale (" + str(g.transport_km) + " km × " + str(g.transport_satz) + " €/km × 2)", 1, transport_betrag))
+  if transport-betrag > 0 {
+    posten.push(("Transportpauschale (" + str(g.transport_km) + " km × " + str(g.transport_satz) + " €/km × 2)", 1, transport-betrag))
   }
   if g.techniker_honorar > 0 {
     posten.push(("Techniker-Honorar", 1, g.techniker_honorar))
@@ -287,7 +287,7 @@
 ///
 /// - arguments: none; the clause text is fixed
 /// -> content: three numbered event-conduct and access terms
-#let paragraph_7() = {
+#let paragraph-7() = {
   text(weight: "bold", size: 11pt)[§ 7 Merchandise, Awareness, Sonstiges]
   v(0.3em)
   enum(
@@ -306,7 +306,7 @@
 ///
 /// - arguments: none; the clause text is fixed
 /// -> content: final contract provisions
-#let paragraph_8() = {
+#let paragraph-8() = {
   text(weight: "bold", size: 11pt)[§ 8 Schlussbestimmungen]
   v(0.3em)
   text(size: 10pt)[
@@ -324,10 +324,10 @@
 /// unlabeled for a handwritten name; the artist line prints the representative
 /// name supplied to the component.
 ///
-/// - kuenstler_vertreter (str): printed name below the artist-side signature
+/// - kuenstler-vertreter (str): printed name below the artist-side signature
 ///   line
 /// -> content: two aligned signature areas
-#let signature_lines(kuenstler_vertreter) = {
+#let signature-lines(kuenstler-vertreter) = {
   v(3em)
   grid(
     columns: (1fr, 1fr),
@@ -340,7 +340,7 @@
     [
       #line(length: 100%, stroke: 0.5pt)
       #v(0.2em)
-      #text(size: 9pt)[#kuenstler_vertreter]
+      #text(size: 9pt)[#kuenstler-vertreter]
     ],
   )
 }
