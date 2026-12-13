@@ -1,0 +1,130 @@
+// Run a file with pipes in it, and the files it includes or imports.
+
+#import "rewrite.typ": rewrite
+#import "syntax.typ": strip-comments
+
+// The names `bold` and `italics` work in every file that is run.
+#let aliases = "#let bold = strong\n#let italics = emph\n"
+
+#let folder-of(location) = location.match(regex("^(.*)/[^/]*$")).captures.first()
+
+// `"a.typ": x, y as z` after `import` or `include`, or `none` when the path is
+// not written out as a local `.typ` file.
+#let _statement = regex("(?s)^\s*\"([^\"@][^\"]*\.typ)\"\s*(?::\s*(.*?)|as\s+(\S+))?\s*$")
+
+// A comment in or after the statement is not part of it.
+#let _parse(text) = strip-comments(text).match(_statement)
+
+// One spelling for each file, so that `exclude` and the self-include check
+// recognise it however it is reached.
+#let normalize(location) = {
+  let parts = ()
+  for part in location.split("/") {
+    if part == ".." and parts.len() > 0 and parts.last() != ".." {
+      let _ = parts.pop()
+    } else if part not in ("", ".") {
+      parts.push(part)
+    }
+  }
+  "/" + parts.join("/", default: "")
+}
+
+#let _resolve(path, folder) = normalize(if path.starts-with("/") { path } else { folder + "/" + path })
+
+#let _context(location, link) = (file: location.trim("/", at: start), link: link)
+
+// Whether a file, or anything it includes or imports, uses the pipe.
+// `find(location)` makes the path of a project file. `skip` lists files that
+// are left to Typst as they are.
+#let _piped(location, seen, find, skip) = {
+  if location in skip { return false }
+  assert(location not in seen, message: "plumbing: " + location.trim("/", at: start) + " includes itself")
+  let source = read(find(location))
+  let link(kind, text) = {
+    let found = _parse(text)
+    if found == none { return none }
+    let target = _resolve(found.captures.first(), folder-of(location))
+    if _piped(target, seen + (location,), find, skip) { "piped" }
+  }
+  rewrite(source, ctx: _context(location, link)) != source
+}
+
+// The names a file hands to `#import "it": *`.
+#let _names(location, find) = {
+  // A `#let` or `#import` inside a comment defines nothing.
+  let source = strip-comments(read(find(location)))
+  let names = source.matches(regex("(?m)^#let\s+([\p{L}_][\p{L}\p{N}_-]*)")).map(m => m.captures.first())
+  for m in source.matches(regex("(?m)^#import\s+\"([^\"@]+\.typ)\"\s*:\s*(.+?)\s*$")) {
+    let (path, list) = m.captures
+    names += if list == "*" {
+      _names(_resolve(path, folder-of(location)), find)
+    } else {
+      list.trim(regex("[()]")).split(",").map(item => item.trim().split(regex("\s+")).last()).filter(n => n != "")
+    }
+  }
+  names.dedup()
+}
+
+// The code that replaces an `include` or `import` of a file that uses the pipe,
+// or `none` to leave the statement to Typst.
+#let _link(location, find, skip, kind, text) = {
+  let found = _parse(text)
+  if found == none { return none }
+  let (path, list, alias) = found.captures
+  let target = _resolve(path, folder-of(location))
+  if not _piped(target, (location,), find, skip) { return none }
+  if kind == "include" { return "_pipe_include(" + repr(target) + ")" }
+
+  let here = "plumbing: " + location.trim("/", at: start) + ": "
+  assert(kind == "import", message: here + "move the import of \"" + path + "\" to the top of the file, outside `#{ }`")
+  assert(
+    list != none,
+    message: here + "name what you import from \"" + path + "\", as in `#import \"" + path + "\": a, b`",
+  )
+  let pairs = if list == "*" {
+    _names(target, find).map(name => (name, name))
+  } else {
+    list.trim(regex("[()]")).split(",").map(str.trim).filter(item => item != "").map(item => {
+      let words = item.split(regex("\s+as\s+"))
+      (words.first(), words.last())
+    })
+  }
+  let listing(items) = "(" + items.map(item => item + ",").join(" ", default: "") + ")"
+  "let " + listing(pairs.map(p => p.last())) + " = _pipe_import(" + repr(target) + ", " + listing(pairs.map(p => repr(p.first()))) + ")"
+}
+
+#let _find-exports(it) = {
+  if it.func() == metadata and type(it.value) == dictionary and "_pipe_exports" in it.value {
+    return it.value._pipe_exports
+  }
+  // A template from a show rule can put the content in any field.
+  for part in it.fields().values().flatten() {
+    if type(part) != content { continue }
+    let found = _find-exports(part)
+    if found != none { return found }
+  }
+}
+
+// Run the file at `location`, counted from the project root. `ending` is
+// added to its source, and `scope` hands it variables. `given` is the file's own
+// path, when the caller has it.
+#let evaluate(location, find, given: none, scope: (:), ending: "", skip: ()) = {
+  let link = _link.with(location, find, skip)
+  let text = read(if given == none { find(location) } else { given })
+  let source = rewrite(text, ctx: _context(location, link), folder: folder-of(location))
+  let helpers = (
+    _file: find,
+    _pipe_include: target => evaluate(target, find, skip: skip),
+    // Imports see the file's definitions, not its printed content.
+    _pipe_import: (target, names) => {
+      let listed = names.map(n => repr(n) + ": " + n + ", ").join("", default: "")
+      let exports = _find-exports(evaluate(target, find, skip: skip, ending: "\n#metadata((_pipe_exports: (:" + listed + ")))\n"))
+      assert(
+        exports != none,
+        message: "plumbing: " + target.trim("/", at: start) + ": cannot import from it, because a show rule in it hides its definitions",
+      )
+      names.map(n => exports.at(n))
+    },
+  )
+  eval(aliases + source + ending, mode: "markup", scope: helpers + scope)
+}

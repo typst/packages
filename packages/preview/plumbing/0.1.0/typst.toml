@@ -1,0 +1,10 @@
+[package]
+name = "plumbing"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["112345brian <@112345brian>"]
+license = "MIT"
+description = "Pipe values into functions, as in R."
+keywords = ["pipe", "operator", "composition"]
+categories = ["scripting"]
+compiler = "0.15.0"
