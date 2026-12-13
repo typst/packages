@@ -166,6 +166,10 @@ access to files or the network. Its source is in
 `sh plugin/build.sh` rebuilds it, which needs Rust. You do not need Rust to use
 plumbing.
 
+A [check on GitHub](https://github.com/112345brian/typst-plumbing/actions/workflows/plugin.yml)
+rebuilds the plugin from that source and fails unless it matches
+`src/plumbing.wasm` byte for byte.
+
 The parser is the one from Typst 0.15.1. Newer syntax elsewhere in a file is
 passed through untouched, but newer syntax right beside a `|>` may need a newer
 plumbing.
