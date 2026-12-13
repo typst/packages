@@ -42,6 +42,7 @@ dedicated page with the title vertically and horizontally centred — matching
 LaTeX's default behavior. Every style has its own coherent part renderer.
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #part[Foundations]
 #chapter[Numbers]
 #section[Integers]
@@ -49,7 +50,8 @@ LaTeX's default behavior. Every style has its own coherent part renderer.
 
 ### Part with image
 
-```typst
+```typst no-run
+#import "@preview/beautitled:0.5.1": *
 #part(
   image: image("cover.png", width: 70%),
   image-caption: [A conceptual overview],
@@ -60,6 +62,7 @@ LaTeX's default behavior. Every style has its own coherent part renderer.
 ### Disable full-page parts
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(part-fullpage: false)  // global
 #part(fullpage: false)[Appendices]       // per call
 ```
@@ -67,6 +70,7 @@ LaTeX's default behavior. Every style has its own coherent part renderer.
 ### Native headings as parts
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(enable-parts: true)
 #show: beautitled-init
 
@@ -84,6 +88,7 @@ word: "Annexe A", "Appendix A", in their headings, the table of contents and
 references. Chapter numbering starts again from A.
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #show: beautitled-init
 
 = Results
@@ -133,6 +138,7 @@ chapters on a new page by default. Passing explicit
 The optional `heading-font` setting is especially effective with these styles:
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(
   style: "anchor",
   heading-font: "Your Sans Font",
@@ -255,6 +261,7 @@ The original 19 style names and renderers are retained for output compatibility.
 ### Full Parameter Reference
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(
   // Style
   style: "titled",              // Style name
@@ -332,6 +339,7 @@ Use Typst numbering patterns to override the rendered numbers while keeping
 beautitled's counters, table of contents, and `beautitled-ref` in sync.
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(
   part-numbering: "A",
   chapter-numbering: "I",
@@ -364,6 +372,7 @@ package that only reads the first component should use beautitled's exported
 ## Table of Contents
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 // Basic TOC
 #beautitled-toc()
 
@@ -385,6 +394,7 @@ figures in the look of the table of contents (same title, one entry per figure
 with its number, caption and page); `beautitled-tables` does the same for tables.
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-figures()   // "List of Figures" ("Table des figures" in French)
 #beautitled-tables()    // "List of Tables" ("Liste des tableaux")
 #beautitled-figures(kind: raw, title: [Listings])   // any figure kind
@@ -403,6 +413,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ### Mix Heading and TOC Styles
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(style: "titled")
 #show: beautitled-init
 
@@ -416,6 +427,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ## Page Breaks
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #beautitled-setup(
   style: "textbook",
   chapter-pagebreak: true,  // Page break before each chapter
@@ -426,6 +438,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ## Language Presets
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #preset-french()   // "Partie", "Chapitre", "Section", "Annexe"
 #preset-english()  // "Part", "Chapter", "Section", "Appendix"
 #preset-german()   // "Teil", "Kapitel", "Abschnitt", "Anhang"
@@ -435,6 +448,7 @@ as a TOC title in the current style instead of becoming a numbered chapter.
 ## Color Themes
 
 ```typst
+#import "@preview/beautitled:0.5.1": *
 #theme-ocean()   // Blue
 #theme-forest()  // Green
 #theme-royal()   // Purple
