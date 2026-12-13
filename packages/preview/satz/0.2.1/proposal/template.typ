@@ -124,6 +124,12 @@
 /// summary. This is the same layout as `research-proposal`, provided under a
 /// project-oriented name.
 ///
+/// ```example
+/// #show: project-proposal.with(title: [Archive survey])
+/// = Objectives
+/// Describe the collection.
+/// ```
+///
 /// - title (content, str): title; defaults to empty
 /// - applicants (content, str): applicant line; defaults to empty
 /// - institution (content, str): institution line; defaults to empty

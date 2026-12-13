@@ -5,6 +5,11 @@
 /// the full official word count, including all counted material, externally.
 /// Must be called inside `nwo-proposal`.
 ///
+/// ```example
+/// #show: nwo-proposal.with(scheme: "veni", stage: "pre")
+/// #nwo-text("research-idea", "I designed the analysis and wrote the software.")
+/// ```
+///
 /// - field (str): a limit key from the active profile. Pre-proposals use
 ///   `academic-profile`, `key-output`, `research-culture`, `research-idea`, or
 ///   `special-circumstances`; Vici full proposals use `scientific-summary`,
@@ -82,6 +87,14 @@
 /// Page-wide floats or placed content escaping the scope need separate visual
 /// review. Fractional limits (e.g. Vici impact 2.5 pages) use the configured
 /// text height. Must be called inside `nwo-proposal`.
+///
+/// ```example
+/// #show: nwo-proposal.with()
+/// #nwo-page-budget("summary", max-pages: 1)[
+///   = Summary
+///   Describe the project here.
+/// ]
+/// ```
 ///
 /// - key (str): unique, non-empty section key used for the internal labels
 /// - max-pages (int, float): allowed extent; defaults to 14

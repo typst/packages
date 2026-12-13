@@ -6,6 +6,14 @@
 /// rendered in bold by `proposal-publications()`. Ordinary `@key` citations stay
 /// available, and the BibTeX file is never rewritten.
 ///
+/// The example uses a `references.bib` file containing the key `pilot`.
+///
+/// ```example
+/// #show: proposal-citations.with(read("references.bib"), highlight: ("pilot",))
+/// See @pilot.
+/// #proposal-publications()
+/// ```
+///
 /// - bib (str): BibTeX **text**, normally `read("references.bib")`, not a path
 /// - highlight (array of str): unique BibTeX keys to emphasize; defaults to empty
 /// - style (str, none): CSL **XML text**, usually `read("custom.csl")`; `none`
@@ -36,6 +44,14 @@
 /// entries abort compilation. A missing or duplicate `proposal-citations` setup
 /// also fails. NWO Vici full proposals reject any highlighted own publication.
 /// Use `citrus.nocite` to include uncited entries with the CSL backend.
+///
+/// The example uses a `references.bib` file containing the key `pilot`.
+///
+/// ```example
+/// #show: proposal-citations.with(read("references.bib"))
+/// See @pilot.
+/// #proposal-publications(size: 10pt, max-highlight: 2)
+/// ```
 ///
 /// - size (length): bibliography text size; defaults to 11pt
 /// - max-highlight (none, int): maximum highlighted entries printed; `none`

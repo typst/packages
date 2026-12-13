@@ -18,7 +18,10 @@
 ///   `defaults` dictionary. Hover `satz.defaults` for the shared keys, types,
 ///   meanings, and baseline values. `scientific-table` reads `tables.stroke`,
 ///   `tables.inset`, and `tables.font-size`; other accepted values do not affect
-///   this helper. The merge helper does not validate unknown values.
+///   this helper. Defaults are 0.5pt for stroke, `(x: 8pt, y: 4pt)` for inset
+///   and 10pt for font size. The merge helper does not validate unknown values.
+/// - ..args: table cells and native table options. Insert `table.hline()`
+///   between rows for a group separator.
 #let scientific-table(columns: 1, header: (), config: (:), ..args) = {
   assert((type(columns) == int and columns > 0) or (type(columns) == array and columns.len() > 0),
     message: "scientific-table columns must be a positive integer or a non-empty array of column widths")
@@ -49,7 +52,7 @@
 ///
 /// ```example
 /// #show: scientific-tables.with(breakable: true)
-/// #figure(table(...), caption: [Long table]) <tab:long>
+/// #figure(table(columns: 2, [Method], [Score], [A], [0.8]), caption: [Long table]) <tab:long>
 /// ```
 ///
 /// - body (content): the document section whose table figures should be styled
@@ -60,7 +63,8 @@
 ///   meanings, and baseline values. This rule reads `tables.caption-gap`,
 ///   `tables.caption-position`, and `captions.size`; `breakable` independently
 ///   controls whether matching table figures may span pages. Other accepted
-///   values do not affect this rule. The merge helper does not validate them.
+///   values do not affect this rule. The defaults are 6pt for the gap, `top`
+///   for the position and 10pt for caption size.
 #let scientific-tables(body, breakable: false, config: (:)) = {
   let c = merge(defaults, config)
   // Setting block(width: 100%) here would leak into cell blocks and make

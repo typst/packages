@@ -35,8 +35,8 @@
 ///   date: "2026-10-27",
 ///   invoice-number: "2026-001",
 ///   service-date: "2026-10-20",
-///   items: (("Example service", 1, 500)),
-///   qr-purpose: "Invoice 2026-001",
+///   items: (("Example service", 1, 500),),
+///   qr: false,
 /// )
 /// ```
 ///

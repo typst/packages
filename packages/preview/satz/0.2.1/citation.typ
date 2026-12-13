@@ -2,10 +2,11 @@
 ///
 /// `@key` produces the bracketed form. `citepre` uses only the author and year
 /// parts, optionally preceded by custom content. A `bibliography()` must exist in
-/// the document for the citation to resolve.
+/// the document for the citation to resolve. Add a `pilot` record to `references.bib` for this example.
 ///
 /// ```example
-/// #citepre(<smith2020>, pre: [see ])
+/// #citepre(<pilot>, pre: [see ])
+/// #bibliography("references.bib")
 /// ```
 ///
 /// - key (label, str): bibliography key, e.g. `<smith2020>` or `"smith2020"`

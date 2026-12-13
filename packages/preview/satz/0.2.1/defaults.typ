@@ -102,7 +102,7 @@
 /// - `running-gutter` (length; `1em`): gap between columns in a running header.
 /// - `running-leading` (length; `0.35em`): line gap in a multi-line running
 ///   header.
-/// - `running-header-size` (length; `9pt`): journal running-header text size.
+/// - `running-header-size` (length; `9pt`): reserved for compatibility. Entries use `decorative.header-size`.
 /// - `date-size` (length; `10pt`): journal date text size.
 /// - `keywords-size` (length; `9pt`): journal keyword text size.
 /// Journal lists use the shared `typography.list-spacing` setting.

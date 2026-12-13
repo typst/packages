@@ -10,6 +10,11 @@
 /// Published 2026 pre-proposals and Vici full proposals are represented.
 /// Unavailable combinations fail explicitly instead of inventing rules.
 ///
+/// ```example
+/// #let profile = nwo-profile(scheme: "vici", stage: "full")
+/// #profile.domain-name
+/// ```
+///
 /// - scheme (str): `"veni"` (default), `"vidi"`, or `"vici"`
 /// - domain (str): `"science"` (default), `"ssh"`, `"aes"`, or `"zonmw"`
 /// - stage (str): `"pre"` (default) or `"full"`

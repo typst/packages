@@ -19,7 +19,7 @@
 ///   and `11pt`.
 /// - `headings.h1-below` through `headings.h4-below`: `0.65em`, `0.65em`,
 ///   `0.65em`, and `0.4em`.
-/// - `journal.running-header-size`: `9pt`; running-header text size.
+/// - `journal.running-header-size`: `9pt`; reserved. Use `decorative.header-size` for running headers.
 /// - `journal.date-size`: `10pt`; date text size.
 /// - `journal.keywords-size`: `9pt`; keyword text size.
 /// - `colors.bg-paper`, `bg-subtle`, `brand-primary`, `brand-accent`,

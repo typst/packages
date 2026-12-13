@@ -34,6 +34,11 @@
 /// Requires the book class. The right inset is fixed at 20pt and the label is
 /// always "Worked example".
 ///
+/// ```example
+/// #show: book.with(title: [Arithmetic])
+/// #worked-example(inset: 20pt)[The mean of 2 and 4 is $(2 + 4) / 2 = 3$.]
+/// ```
+///
 /// - body (content): worked steps or a short worked calculation
 /// - above (length, none): space before the block; `none` uses
 ///   `config.book.worked-example.above` (26pt)
@@ -45,7 +50,7 @@
 ///
 /// Book config can also set `book.worked-example.label-gap` (0pt),
 /// `label-size` (9pt), and `body-size` (9pt). These control the gap under the
-/// fixed label and the label/body text sizes. All five values are lengths;
+/// fixed label and the label/body text sizes. All six values are lengths;
 /// explicit function arguments override the corresponding above/below/inset
 /// config values.
 #let worked-example(body, above: none, below: none, inset: none) = context {
@@ -90,6 +95,10 @@
 /// shapes. Despite its name, `width` controls the line thickness; there is no
 /// separate grid-width argument.
 ///
+/// ```example
+/// #answer-grid(height: 30mm, cell: 4mm)
+/// ```
+///
 /// - height (length): grid height; defaults to 25mm
 /// - cell (length): square cell edge length; must be positive; defaults to 5mm
 /// - color (color, none): line color; `none` uses the book's fixed grid color
@@ -127,6 +136,7 @@
 /// immediately after the call when a solution needs to link back to it.
 ///
 /// ```example
+/// #show: book.with(title: [Field guide])
 /// #exercise(kind: "Optional challenge")[
 ///   Derive the standard error from the bootstrap distribution.
 /// ] <ex:bootstrap-se>
