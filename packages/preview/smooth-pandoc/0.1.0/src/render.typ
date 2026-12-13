@@ -267,6 +267,13 @@
   if it.form not in ("normal", "prose") or is-done(supplement) { return it }
   if type(style) == bytes and str(style).ends-with(derived-mark) { return it }
 
+  // `@key[]` would print "(Doe 1999, )"; it means the citation with no supplement.
+  if supplement == [] {
+    let args = (form: it.form)
+    if style != auto { args.insert("style", style) }
+    return cite(it.key, ..args)
+  }
+
   if supplement in (none, auto) {
     if it.form != "normal" { return it }
     return context {
