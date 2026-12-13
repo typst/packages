@@ -3,6 +3,7 @@ name = "plumbing"
 version = "0.1.0"
 entrypoint = "lib.typ"
 authors = ["112345brian <@112345brian>"]
+repository = "https://github.com/112345brian/typst-plumbing"
 license = "MIT"
 description = "Pipe values into functions, as in R."
 keywords = ["pipe", "operator", "composition"]

@@ -1,6 +1,6 @@
 // Run a file with pipes in it, and the files it includes or imports.
 
-#import "rewrite.typ": rewrite
+#import "rewrite.typ": bindings, rewrite
 #import "syntax.typ": strip-comments
 
 // The names `bold` and `italics` work in every file that is run.
@@ -8,9 +8,9 @@
 
 #let folder-of(location) = location.match(regex("^(.*)/[^/]*$")).captures.first()
 
-// `"a.typ": x, y as z` after `import` or `include`, or `none` when the path is
+// `"a.typ" as m: x, y as z` after `import` or `include`, or `none` when the path is
 // not written out as a local `.typ` file.
-#let _statement = regex("(?s)^\s*\"([^\"@][^\"]*\.typ)\"\s*(?::\s*(.*?)|as\s+(\S+))?\s*$")
+#let _statement = regex("(?s)^\s*\"([^\"@][^\"]*\.typ)\"\s*(?:as\s+([^\s:]+)\s*)?(?::\s*(.*?))?\s*$")
 
 // A comment in or after the statement is not part of it.
 #let _parse(text) = strip-comments(text).match(_statement)
@@ -33,10 +33,17 @@
 
 #let _context(location, link) = (file: location.trim("/", at: start), link: link)
 
-// Whether a file, or anything it includes or imports, uses the pipe.
-// `find(location)` makes the path of a project file. `skip` lists files that
-// are left to Typst as they are.
-#let _piped(location, seen, find, skip, source: none) = {
+// What does not count when looking for a name: math, raw text, and strings in
+// code, where a `$` is only a character.
+#let _not-code = regex("\\\\.|([=(:,+]\s*)\"(?:\\\\.|[^\"\\\\\n])*\"|\$(?:\\\\.|[^$\\\\])*\$|```(?s:.*?)```|`[^`]*`")
+// Where `bold` or `italics` could mean the alias.
+#let _alias = regex("\\b(show|set)\\s+(bold|italics)\\b|(=>?|[#:(,{;])[ \t]*(bold|italics)\\b|\\b(bold|italics)[\\[(]")
+#let _uses-alias(source) = strip-comments(source).replace(_not-code, m => if m.captures.first() == none { " " } else { m.captures.first() }).match(_alias) != none
+
+// Whether a file has to be run with `eval`: it, or anything it includes or
+// imports, uses the pipe or an alias. `find(location)` makes the path of a
+// project file. `skip` lists files that are left to Typst as they are.
+#let _needs-run(location, seen, find, skip, source: none) = {
   if location in skip { return false }
   assert(location not in seen, message: "plumbing: " + location.trim("/", at: start) + " includes itself")
   if source == none { source = read(find(location)) }
@@ -44,22 +51,19 @@
     let found = _parse(text)
     if found == none { return none }
     let target = _resolve(found.captures.first(), folder-of(location))
-    if _piped(target, seen + (location,), find, skip) { "piped" }
+    if _needs-run(target, seen + (location,), find, skip) { "run" }
   }
-  rewrite(source, ctx: _context(location, link)) != source
+  rewrite(source, ctx: _context(location, link)) != source or _uses-alias(source)
 }
 
 // The names a file hands to `#import "it": *`.
 #let _names(location, find) = {
-  // A `#let` or `#import` inside a comment defines nothing.
-  let source = strip-comments(read(find(location)))
-  let names = source.matches(regex("(?m)^#let\s+([\p{L}_][\p{L}\p{N}_-]*)")).map(m => m.captures.first())
-  for m in source.matches(regex("(?m)^#import\s+\"([^\"@]+\.typ)\"\s*:\s*(.+?)\s*$")) {
-    let (path, list) = m.captures
-    names += if list == "*" {
-      _names(_resolve(path, folder-of(location)), find)
-    } else {
-      list.trim(regex("[()]")).split(",").map(item => item.trim().split(regex("\s+")).last()).filter(n => n != "")
+  let names = ()
+  for name in bindings(read(find(location))) {
+    if name.starts-with("*") {
+      names += _names(_resolve(name.slice(1), folder-of(location)), find)
+    } else if name != "_" {
+      names.push(name)
     }
   }
   names.dedup()
@@ -70,9 +74,9 @@
 #let _link(location, find, skip, kind, text) = {
   let found = _parse(text)
   if found == none { return none }
-  let (path, list, alias) = found.captures
+  let (path, alias, list) = found.captures
   let target = _resolve(path, folder-of(location))
-  if not _piped(target, (location,), find, skip) { return none }
+  if not _needs-run(target, (location,), find, skip) { return none }
   if kind == "include" { return "_pipe_include(" + repr(target) + ")" }
 
   let here = "plumbing: " + location.trim("/", at: start) + ": "
@@ -81,6 +85,9 @@
     list != none,
     message: here + "name what you import from \"" + path + "\", as in `#import \"" + path + "\": a, b`",
   )
+  if alias != none {
+    assert(false, message: here + "remove `as " + alias + "`: from a file with pipes only names can be imported")
+  }
   let pairs = if list == "*" {
     _names(target, find).map(name => (name, name))
   } else {
@@ -129,19 +136,16 @@
   eval(aliases + source + ending, mode: "markup", scope: helpers + scope)
 }
 
-// Whether a file says `bold` or `italics` where it could mean the alias.
-#let _alias = regex("(=>?|[#:(,{;])[ \t]*(bold|italics)\\b|\\b(bold|italics)[\\[(]")
-
 // Run one of the files handed to `pipeset`. Typst's own errors give no line in
 // a file that is run with `eval`, so one that needs nothing from that is left to
-// Typst: no pipe in it or in what it includes, and no alias or variable.
+// Typst: no pipe or alias in it or in what it includes, and no variable.
 #let run(location, find, given: none, scope: (:), skip: ()) = {
   let file = if given == none { find(location) } else { given }
   if location in skip { return include file }
   let source = read(file)
   let plain = (
-    scope == (:) and not source.contains("|>") and source.match(_alias) == none
-      and not _piped(location, (), find, skip, source: source)
+    scope == (:) and not source.contains("|>")
+      and not _needs-run(location, (), find, skip, source: source)
   )
   if plain { include file } else {
     evaluate(location, find, given: given, scope: scope, skip: skip)
@@ -168,7 +172,7 @@
   code = code.replace(marker, "")
   let files = ()
   if code != source {
-    if code.match(_alias) != none { code = aliases + code }
+    if _uses-alias(code) { code = aliases + code }
     files.push((location.trim("/", at: start), code))
   }
   for target in targets { files += listing(target, load, skip, seen: seen + (location,)) }

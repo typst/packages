@@ -89,7 +89,7 @@ several lines.
 - Pipes work in code too, such as `#{ ... }` blocks, where the `#` before a step is
   optional. The value is the whole expression before `|>`, so `a + b |> f()` is `f(a + b)`.
 - To hand variables from the main file, use `#pipeset("doc.typ", scope: (title: "Report"))`.
-- A chain can run over several lines. A blank line ends it.
+- A chain can run over several lines, with comments between steps. A blank line ends it.
 - `|>` not followed by `#` is printed as written, as are pipes in raw text, math and comments.
 - `bold` and `italics` are aliases for `strong` and `emph`.
 
@@ -99,16 +99,17 @@ several lines.
   about the same as plain Typst.
 - A plain name such as `"doc.typ"` is looked up in the project folder. If `main.typ`
   is in a subfolder of the project, write `#pipeset(path("doc.typ"))`.
-- `pipeset` finds relative paths in `#import`, `#include`, `image` and the data loaders
-  when they are written out as text, not held in a variable.
+- `pipeset` finds relative paths in `#import`, `#include`, `image`, the data loaders,
+  and `style:`, `theme:` and `syntaxes:` files, when they are written out in the call,
+  not held in a variable.
 - To hold a path in a variable, make it with `path`: `#let logo = path("logo.svg")`.
   A plain string in a variable is not found, nor are paths listed in an array, as in
   `bibliography(("a.bib", "b.bib"))`.
 - Errors from Typst in a file with pipes give no line; see "Finding errors". The
   pipe's own errors do.
 - From a file that uses pipes, name what you import (`: a, b` or `: *`).
-  `#import "it.typ"` or `as` on its own stops with an error, and so does an import
-  inside `#{ }`. `: *` finds names defined by `#let name` at the start of a line.
+  `#import "it.typ"` or `as` stops with an error, and so does an import inside `#{ }`.
+  `: *` gives the names the file defines outside any block.
 - Includes and imports whose path is held in a variable are not followed.
 - Your editor may mark `#f[...]` steps as mistakes in `doc.typ`; preview `main.typ`.
 

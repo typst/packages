@@ -64,9 +64,16 @@
     return j
   }
   if at(c, i + 1) == "*" {
+    // Block comments nest.
     let j = i + 2
-    for _ in (c.all)() { if not (j < c.len and not (at(c, j) == "*" and at(c, j + 1) == "/")) { break }; j += 1 }
-    return calc.min(j + 2, c.len)
+    let depth = 1
+    for _ in (c.all)() {
+      if not (j < c.len and depth > 0) { break }
+      if at(c, j) == "*" and at(c, j + 1) == "/" { depth -= 1; j += 2 }
+      else if at(c, j) == "/" and at(c, j + 1) == "*" { depth += 1; j += 2 }
+      else { j += 1 }
+    }
+    return calc.min(j, c.len)
   }
 }
 
