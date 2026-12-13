@@ -68,7 +68,7 @@
 
 // The names that `#import <from>: *` brings in: a file's, a package's, or
 // those of one of Typst's own modules.
-#let _names-from(from, location, find) = {
+#let _names-from(from, location, find, skip) = {
   // `#sub` after the source is a module inside it.
   let (source, ..inside) = from.split("#")
   if not source.ends-with(".typ") {
@@ -85,10 +85,23 @@
     return if module == none { () } else { dictionary(module).keys() }
   }
   let target = _resolve(from, folder-of(location))
-  let found = bindings(read(find(target)))
+  let found = bindings(read(find(target)), piped: target not in skip)
   let names = found.names
-  for inner in found.stars { names += _names-from(inner, target, find) }
+  for inner in found.stars { names += _names-from(inner, target, find, skip) }
   names.dedup()
+}
+
+// The loaders that a file, or one it takes all the names of, has under another
+// name, as in `#let img = image.with(..)`.
+#let _loaders-of(target, find, skip, depth: 0) = {
+  let found = bindings(read(find(target)), piped: target not in skip)
+  let loaders = (:)
+  for from in found.stars {
+    if from.ends-with(".typ") and depth < 8 {
+      loaders += _loaders-of(_resolve(from, folder-of(target)), find, skip, depth: depth + 1)
+    }
+  }
+  loaders + found.loaders
 }
 
 // What replaces an `include` or `import` of a file that has to be run, or
@@ -119,7 +132,7 @@
       }
     }
   }
-  let names = if link.items == "*" { _names-from(link.path, location, find).map(name => (name, name)) } else { link.items }
+  let names = if link.items == "*" { _names-from(link.path, location, find, skip).map(name => (name, name)) } else { link.items }
   (target: target, names: names)
 }
 
@@ -189,8 +202,20 @@
   let text = read(if given == none { find(location) } else { given }).trim("\u{feff}", at: start, repeat: false)
   // `std` holds Typst's own names, so taking all of it changes nothing.
   let taken = scan(text, file: _name(location)).stars.filter(from => from != "std")
-  let bound = scope.keys() + taken.map(from => _names-from(from, location, find)).flatten()
+  let bound = scope.keys() + taken.map(from => _names-from(from, location, find, skip)).flatten()
   let found = scan(text, file: _name(location), bound: bound)
+  let loaders = (:)
+  for link in found.links {
+    if link.kind != "import" or link.items == none { continue }
+    let there = _loaders-of(_resolve(link.path, folder-of(location)), find, skip)
+    if link.items == "*" {
+      loaders += there
+    } else {
+      for (name, here) in link.items {
+        if name in there { loaders.insert(here, there.at(name)) }
+      }
+    }
+  }
   let source = rewrite(
     text,
     folder: folder-of(location),
@@ -198,6 +223,7 @@
     links: found.links.map(link => _link(location, find, skip, link)),
     aliases: true,
     bound: bound,
+    loaders: loaders,
     keep-lines: true,
   )
   let helpers = (
@@ -225,7 +251,7 @@
   if parts.whole or source.split("\n").len() > line-count {
     eval(source + ending, mode: "markup", scope: helpers + scope)
   } else {
-    let names-from(from) = _names-from(from, location, find)
+    let names-from(from) = _names-from(from, location, find, skip)
     // Typst's trace of an error lists the functions it was called through, so
     // one named after the file says which file the line is in.
     let name = "in-" + _name(location).replace(regex("[^\p{L}\p{N}_-]"), "-")

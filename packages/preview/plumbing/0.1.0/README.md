@@ -104,7 +104,8 @@ page layout, and files with no pipes count toward the line that includes them.
 
 ## Rules
 
-- The value is the first argument. `.` puts it elsewhere: `#card[8pt, .]`,
+- The value is the first argument. `.` puts it elsewhere, even deep inside one
+  (`f(g(.))` is `f(g(x))`, not `f(x, g(x))`): `#card[8pt, .]`,
   `fill: .`, or inside an expression, as in `. + 1` and `.len()`.
 - Arguments go in `[...]` or `(...)`, written as code: `#f[3pt, fill: red]`.
   To pass content, give it its own brackets: `#f[[some text]]`. Brackets right after
@@ -134,8 +135,8 @@ page layout, and files with no pipes count toward the line that includes them.
   loaders, and `style:`, `theme:` and `syntaxes:` files. A path held in a variable
   or a parameter's default is found too, counted from the file that loads it.
 - `style:`, `theme:` and `syntaxes:` paths must be written out in the call.
-- A loader under another name is found in the file that renames it, as in
-  `#let img = image.with(width: 2cm)`, but not in a file that imports `img`.
+- A loader under another name, as in `#let img = image.with(width: 2cm)`, is found
+  where it is defined and where it is imported by name or with `: *`.
 - An include inside a function, `if` or loop is opened only if it runs.
 - Errors from Typst in a file with pipes give the file and line, but no column;
   see "Finding errors". A file over 6000 lines gets no line, and

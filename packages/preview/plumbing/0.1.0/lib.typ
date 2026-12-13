@@ -54,7 +54,8 @@
     let given = if type(file) == path { file }
     if debug {
       let load(target) = read(if target == location and given != none { given } else { find(target) })
-      shown += listing(location, load, skip)
+      let note = if scope == (:) { "" } else { "// Defined by scope: " + scope.keys().join(", ") + "\n" }
+      shown += listing(location, load, skip).map(((name, code)) => (name, note + code))
     } else {
       run(location, find, given: given, scope: scope, skip: skip)
     }
