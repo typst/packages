@@ -84,7 +84,7 @@ with the pipes turned into ordinary calls.
 
 ## Finding what is slow
 
-[`tools/slow.py`](https://github.com/112345brian/typst-plumbing/blob/main/tools/slow.py)
+[`tools/slow.py`](https://github.com/112345brian/typst-plumbing/blob/c55444eae393a6e03606ed00fae2ff7c3d48af22/tools/slow.py)
 lists the files and lines that take longest to run, to show what is worth
 rewriting. It is not part of the package; download that one file and run it on
 your main file (it needs Python 3):
@@ -162,7 +162,7 @@ Reading the source is done by Typst's own parser
 ([`typst-syntax`](https://crates.io/crates/typst-syntax)), packaged as a small
 WebAssembly plugin, `src/plumbing.wasm`. Typst runs plugins in a sandbox with no
 access to files or the network. Its source is in
-[`plugin/`](https://github.com/112345brian/typst-plumbing/tree/main/plugin);
+[`plugin/`](https://github.com/112345brian/typst-plumbing/tree/c55444eae393a6e03606ed00fae2ff7c3d48af22/plugin);
 `sh plugin/build.sh` rebuilds it, which needs Rust. You do not need Rust to use
 plumbing.
 
