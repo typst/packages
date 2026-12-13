@@ -8,3 +8,7 @@ description = "Pipe values into functions, as in R."
 keywords = ["pipe", "operator", "composition"]
 categories = ["scripting"]
 compiler = "0.15.0"
+
+# A leading underscore marks a name as private to the package.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_[a-z0-9_-]+"] }
