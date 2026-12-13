@@ -1,19 +1,8 @@
 // Run a file with pipes in it, and the files it includes or imports.
 
-#import "rewrite.typ": bindings, rewrite
-#import "syntax.typ": strip-comments
-
-// The names `bold` and `italics` work in every file that is run.
-#let aliases = "#let bold = strong\n#let italics = emph\n"
+#import "rewrite.typ": bindings, rewrite, scan, split
 
 #let folder-of(location) = location.match(regex("^(.*)/[^/]*$")).captures.first()
-
-// `"a.typ" as m: x, y as z` after `import` or `include`, or `none` when the path is
-// not written out as a local `.typ` file.
-#let _statement = regex("(?s)^\s*\"([^\"@][^\"]*\.typ)\"\s*(?:as\s+([^\s:]+)\s*)?(?::\s*(.*?))?\s*$")
-
-// A comment in or after the statement is not part of it.
-#let _parse(text) = strip-comments(text).match(_statement)
 
 // One spelling for each file, so that `exclude` and the self-include check
 // recognise it however it is reached.
@@ -31,96 +20,168 @@
 
 #let _resolve(path, folder) = normalize(if path.starts-with("/") { path } else { folder + "/" + path })
 
-#let _context(location, link) = (file: location.trim("/", at: start), link: link)
-
-// What does not count when looking for a name: math, raw text, and strings in
-// code, where a `$` is only a character.
-#let _not-code = regex("\\\\.|([=(:,+]\s*)\"(?:\\\\.|[^\"\\\\\n])*\"|\$(?:\\\\.|[^$\\\\])*\$|```(?s:.*?)```|`[^`]*`")
-// Where `bold` or `italics` could mean the alias.
-#let _alias = regex("\\b(show|set)\\s+(bold|italics)\\b|(=>?|[#:(,{;])[ \t]*(bold|italics)\\b|\\b(bold|italics)[\\[(]")
-#let _uses-alias(source) = strip-comments(source).replace(_not-code, m => if m.captures.first() == none { " " } else { m.captures.first() }).match(_alias) != none
+#let _name(location) = location.trim("/", at: start)
 
 // Whether a file has to be run with `eval`: it, or anything it includes or
 // imports, uses the pipe or an alias. `find(location)` makes the path of a
-// project file. `skip` lists files that are left to Typst as they are.
-#let _needs-run(location, seen, find, skip, source: none) = {
+// project file. `skip` lists files that are left to Typst as they are. Each file
+// is looked at once: following every chain of imports doubles the time with
+// each layer of shared files.
+#let _needs-run(location, find, skip, source: none) = {
   if location in skip { return false }
-  assert(location not in seen, message: "plumbing: " + location.trim("/", at: start) + " includes itself")
-  if source == none { source = read(find(location)) }
-  let link(kind, text) = {
-    let found = _parse(text)
-    if found == none { return none }
-    let target = _resolve(found.captures.first(), folder-of(location))
-    if _needs-run(target, seen + (location,), find, skip) { "run" }
-  }
-  rewrite(source, ctx: _context(location, link)) != source or _uses-alias(source)
-}
-
-// The names a file hands to `#import "it": *`.
-#let _names(location, find) = {
-  let names = ()
-  for name in bindings(read(find(location))) {
-    if name.starts-with("*") {
-      names += _names(_resolve(name.slice(1), folder-of(location)), find)
-    } else if name != "_" {
-      names.push(name)
+  let graph = (:)
+  let changes = false
+  let next = (location,)
+  while next.len() > 0 {
+    let todo = next
+    next = ()
+    for at in todo {
+      if at in graph { continue }
+      let text = if at == location and source != none { source } else { read(find(at)) }
+      let found = scan(text, file: _name(at))
+      changes = changes or found.changes
+      let targets = found.links.map(link => _resolve(link.path, folder-of(at))).filter(target => target not in skip)
+      graph.insert(at, targets)
+      next += targets
     }
   }
+  // Take away files that include nothing left; what stays is in a circle.
+  let left = graph
+  while left.len() > 0 {
+    let free = left.pairs().filter(((_, targets)) => targets.all(target => target not in left)).map(((at, _)) => at)
+    if free.len() == 0 {
+      let at = if location in left { location } else { left.keys().first() }
+      let visited = ()
+      for _ in range(left.len() + 1) {
+        if at in visited { break }
+        visited.push(at)
+        at = left.at(at).find(target => target in left)
+      }
+      assert(false, message: "plumbing: " + _name(at) + " includes itself")
+    }
+    for at in free { let _ = left.remove(at) }
+  }
+  changes
+}
+
+// The names that `#import <from>: *` brings in: a file's, a package's, or
+// those of one of Typst's own modules.
+#let _names-from(from, location, find) = {
+  if from.starts-with("@") {
+    return dictionary(eval("{ import " + repr(from) + " as module; module }")).keys()
+  }
+  if not from.ends-with(".typ") {
+    return if from in dictionary(std) { dictionary(dictionary(std).at(from)).keys() } else { () }
+  }
+  let target = _resolve(from, folder-of(location))
+  let found = bindings(read(find(target)))
+  let names = found.names
+  for inner in found.stars { names += _names-from(inner, target, find) }
   names.dedup()
 }
 
-// The code that replaces an `include` or `import` of a file that uses the pipe,
-// or `none` to leave the statement to Typst.
-#let _link(location, find, skip, kind, text) = {
-  let found = _parse(text)
-  if found == none { return none }
-  let (path, alias, list) = found.captures
-  let target = _resolve(path, folder-of(location))
-  if not _needs-run(target, (location,), find, skip) { return none }
-  if kind == "include" { return "_pipe_include(" + repr(target) + ")" }
+// What replaces an `include` or `import` of a file that has to be run, or
+// `none` to leave the statement to Typst.
+#let _link(location, find, skip, link) = {
+  let target = _resolve(link.path, folder-of(location))
+  if not _needs-run(target, find, skip) { return none }
+  if link.kind == "include" { return (target: target, names: none) }
 
-  let here = "plumbing: " + location.trim("/", at: start) + ": "
-  assert(kind == "import", message: here + "move the import of \"" + path + "\" to the top of the file, outside `#{ }`")
+  let here = "plumbing: " + _name(location) + ": "
+  let path = link.path
+  assert(not link.nested, message: here + "move the import of \"" + path + "\" to the top of the file, outside `#{ }`")
   assert(
-    list != none,
+    link.items != none,
     message: here + "name what you import from \"" + path + "\", as in `#import \"" + path + "\": a, b`",
   )
-  if alias != none {
-    assert(false, message: here + "remove `as " + alias + "`: from a file with pipes only names can be imported")
+  if link.alias != none {
+    assert(false, message: here + "remove `as " + link.alias + "`: from a file with pipes only names can be imported")
   }
-  let pairs = if list == "*" {
-    _names(target, find).map(name => (name, name))
-  } else {
-    list.trim(regex("[()]")).split(",").map(str.trim).filter(item => item != "").map(item => {
-      let words = item.split(regex("\s+as\s+"))
-      (words.first(), words.last())
-    })
-  }
-  let listing(items) = "(" + items.map(item => item + ",").join(" ", default: "") + ")"
-  "let " + listing(pairs.map(p => p.last())) + " = _pipe_import(" + repr(target) + ", " + listing(pairs.map(p => repr(p.first()))) + ")"
+  let names = if link.items == "*" { _names-from(link.path, location, find).map(name => (name, name)) } else { link.items }
+  (target: target, names: names)
 }
 
 #let _find-exports(it) = {
-  if it.func() == metadata and type(it.value) == dictionary and "_pipe_exports" in it.value {
-    return it.value._pipe_exports
+  // Level by level: content nests deeper than a function may call itself.
+  let next = (it,)
+  while next.len() > 0 {
+    let level = next
+    next = ()
+    for it in level {
+      if it.func() == metadata and type(it.value) == dictionary and "_pipe_exports" in it.value {
+        return it.value._pipe_exports
+      }
+      // A template from a show rule can put the content in any field.
+      next += it.fields().values().flatten().filter(part => type(part) == content)
+    }
   }
-  // A template from a show rule can put the content in any field.
-  for part in it.fields().values().flatten() {
-    if type(part) != content { continue }
-    let found = _find-exports(part)
-    if found != none { return found }
+}
+
+// Typst reports an error in `eval` where `eval` was called, so each piece of a
+// file is run by the call on the line of `lines.typ` that has its number. A
+// piece that defines something hands the values back for the pieces after it. A
+// piece that sets a rule runs them from inside itself, so that the rule reaches
+// them; only that nests, as Typst's stack has room for only so much of it.
+#let _run-pieces(pieces, from, scope, ending, names-from) = {
+  import "lines.typ": at-line
+  let scope = scope
+  let out = ()
+  for i in range(from, pieces.len()) {
+    let piece = pieces.at(i)
+    let names = piece.names
+    for star in piece.stars { names += names-from(star) }
+    names = names.dedup()
+    if not piece.rules and names.len() == 0 {
+      out.push(at-line(piece.line, piece.code, scope))
+      continue
+    }
+    // Ignoring spaces after it, the code has to end a line.
+    let code = piece.code + "\n" * int(piece.code.match(regex("\n[ \t]*$")) == none)
+    let values = "(" + names.map(name => name + ",").join("", default: "") + ")"
+    if piece.rules {
+      let rest(values) = {
+        let inner = scope
+        for (name, value) in names.zip(values) { inner.insert(name, value) }
+        _run-pieces(pieces, i + 1, inner, ending, names-from)
+      }
+      out.push(at-line(piece.line, code + "#_pipe_next(" + values + ")", scope + (_pipe_next: rest)))
+      return out.join()
+    }
+    let done = at-line(piece.line, code + "#std.metadata((_pipe_names: " + values + "))", scope)
+    let parts = if done.has("children") { done.children } else { (done,) }
+    let at = parts.position(part => part.func() == metadata and type(part.value) == dictionary and "_pipe_names" in part.value)
+    for (name, value) in names.zip(parts.at(at).value._pipe_names) { scope.insert(name, value) }
+    // What it printed, without the values.
+    let _ = parts.remove(at)
+    out.push(parts.join())
   }
+  if ending != "" { out.push(eval(ending, mode: "markup", scope: scope)) }
+  out.join()
 }
 
 // Run the file at `location`, counted from the project root. `ending` is
 // added to its source, and `scope` hands it variables. `given` is the file's own
 // path, when the caller has it.
 #let evaluate(location, find, given: none, scope: (:), ending: "", skip: ()) = {
-  let link = _link.with(location, find, skip)
-  let text = read(if given == none { find(location) } else { given })
-  let source = rewrite(text, ctx: _context(location, link), folder: folder-of(location))
+  // A byte order mark would otherwise hide a heading on the first line.
+  let text = read(if given == none { find(location) } else { given }).trim("\u{feff}", at: start, repeat: false)
+  // `std` holds Typst's own names, so taking all of it changes nothing.
+  let taken = scan(text, file: _name(location)).stars.filter(from => from != "std")
+  let bound = scope.keys() + taken.map(from => _names-from(from, location, find)).flatten()
+  let found = scan(text, file: _name(location), bound: bound)
+  let source = rewrite(
+    text,
+    folder: folder-of(location),
+    file: _name(location),
+    links: found.links.map(link => _link(location, find, skip, link)),
+    aliases: true,
+    bound: bound,
+    keep-lines: true,
+  )
   let helpers = (
     _file: find,
+    // A path put together while running, counted from the file it is in.
+    _pipe_path: (folder, value) => if type(value) == str and not value.starts-with("@") { find(_resolve(value, folder)) } else { value },
     _pipe_include: target => evaluate(target, find, skip: skip),
     // Imports see the file's definitions, not its printed content.
     _pipe_import: (target, names) => {
@@ -133,7 +194,14 @@
       names.map(n => exports.at(n))
     },
   )
-  eval(aliases + source + ending, mode: "markup", scope: helpers + scope)
+  import "lines.typ": line-count
+  let parts = split(source)
+  if parts.whole or source.split("\n").len() > line-count {
+    eval(source + ending, mode: "markup", scope: helpers + scope)
+  } else {
+    let names-from(from) = _names-from(from, location, find)
+    _run-pieces(parts.pieces, 0, helpers + scope, ending, names-from)
+  }
 }
 
 // Run one of the files handed to `pipeset`. Typst's own errors give no line in
@@ -145,7 +213,7 @@
   let source = read(file)
   let plain = (
     scope == (:) and not source.contains("|>")
-      and not _needs-run(location, (), find, skip, source: source)
+      and not _needs-run(location, find, skip, source: source)
   )
   if plain { include file } else {
     evaluate(location, find, given: given, scope: scope, skip: skip)
@@ -158,23 +226,10 @@
 #let listing(location, load, skip, seen: ()) = {
   if location in skip or location in seen { return () }
   let source = load(location)
-  // Leave each statement as it is, followed by the file it names.
-  let link(kind, text) = {
-    let found = _parse(text)
-    if found == none { return none }
-    let keyword = if kind == "include" { "include" } else { "import" }
-    let gap = if text.starts-with(" ") { "" } else { " " }
-    keyword + gap + text + "\u{E002}" + _resolve(found.captures.first(), folder-of(location)) + "\u{E002}"
+  let code = rewrite(source, file: _name(location), aliases: true)
+  let files = if code == source { () } else { ((_name(location), code),) }
+  for link in scan(source, file: _name(location)).links {
+    files += listing(_resolve(link.path, folder-of(location)), load, skip, seen: seen + (location,))
   }
-  let code = rewrite(source, ctx: _context(location, link))
-  let marker = regex("\u{E002}([^\u{E002}]*)\u{E002}")
-  let targets = code.matches(marker).map(m => m.captures.first())
-  code = code.replace(marker, "")
-  let files = ()
-  if code != source {
-    if _uses-alias(code) { code = aliases + code }
-    files.push((location.trim("/", at: start), code))
-  }
-  for target in targets { files += listing(target, load, skip, seen: seen + (location,)) }
   files.dedup()
 }
