@@ -296,12 +296,22 @@
     // A key that types a character: its unshifted code point.
     let c = if n == "Space" { " " } else { n }
     assert(c.clusters().len() == 1, message: "platen: no kitty code for " + n)
-    code = str.to-unicode(c)
     final = "u"
+    if c.codepoints().len() == 1 { code = str.to-unicode(c) } else {
+      // A character of several code points (e and a combining acute) is
+      // no key's code. Its text is reported with the key number 0, which
+      // kitty-kbd ("Text as code points") uses when no known key goes
+      // with the text; kitty sends nothing for such an event without text
+      // (key_encoding.c), and a release has none.
+      if a.event == "release" { return ((), "kitty: text with no key of its own has no release") }
+      assert(text != none, message: "platen: kitty has no key code for " + repr(n) + " with modifiers other than Shift")
+      code = 0
+    }
   }
   let key-field = (str(code),)
-  if flags.bit-and(4) != 0 and final == "u" and "shift" in a.mods and n.clusters().len() == 1 and lower(n) != upper(n) {
-    // Alternate keys: the shifted key, only with Shift.
+  if flags.bit-and(4) != 0 and final == "u" and "shift" in a.mods and n.clusters().len() == 1 and lower(n) != upper(n) and upper(n).codepoints().len() == 1 {
+    // Alternate keys: the shifted key, only with Shift, and only when it
+    // is one code point (Shift+ß is "SS", which is text, not a key).
     key-field += (":", str(str.to-unicode(upper(n))))
   }
   let mod-field = if bits > 0 or ev != 1 { (str(bits + 1),) + if ev != 1 { (":", str(ev)) } else { () } } else { () }

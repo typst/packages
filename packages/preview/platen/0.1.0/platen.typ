@@ -208,7 +208,8 @@
 //     marked on the second screen in the `changed` mark style (none for no
 //     marking). `only-changed` elides rows that did not change. Across a
 //     resize (DECCOLM) nothing is marked or elided. `cursor-arrow`
-//     draws an arrow from the old cursor position to the new one. `token` is
+//     draws an arrow from the old cursor position to the new one (none
+//     across a resize). `token` is
 //     the hook that draws one token (pass one to match a document); `seq` replaces
 //     the whole label. `dir` is ltr (side by side) or ttb (stacked). `fit`
 //     is a length, or a ratio of the space available such as 100%: the
@@ -1345,11 +1346,17 @@
 // "1;4:3;38:2::10:20:30" parses to ((1,), (4, 3), (38, 2, none, 10, 20, 30)):
 // one array per parameter, holding its colon-separated subparameters. An
 // omitted value is none.
+//
+// xterm: each digit makes the value ten times larger plus the digit,
+// capped at 65535 (charproc.c, CASE_ESC_DIGIT; MAX_I_PARAM), so leading
+// zeros count for nothing and 000001 is 1.
 
 #let _parse-params(text) = {
   if text == "" { return () }
   text.split(";").map(p => p.split(":").map(v => {
-    if v == "" { none } else if v.len() > 5 { 65535 } else { calc.min(int(v), 65535) }
+    if v == "" { return none }
+    let v = v.trim("0", at: start)
+    if v == "" { 0 } else if v.len() > 5 { 65535 } else { calc.min(int(v), 65535) }
   }))
 }
 
@@ -2976,9 +2983,10 @@
         }
       }
       if show-erased {
-        // A small dot in every erased cell: one tile per cell.
+        // A small dot in every erased cell: one tile per cell. With the
+        // text, so that a background (SGR 41 then ED) does not hide it.
         for (a, b, _) in _runs(row, c1, c2, c => if c.ch == none { true } else { none }) {
-          under.push(put(X(a).at(0), y0, rect(width: X(b).at(1) - X(a).at(0), height: ch, fill: erased-dot)))
+          texts.push(put(X(a).at(0), y0, rect(width: X(b).at(1) - X(a).at(0), height: ch, fill: erased-dot)))
         }
       }
       if show-links {
@@ -3154,8 +3162,12 @@
       let (fg, bg) = ink(at-cursor.pen)
       over.push(put(cx0, cy0, rect(width: w, height: ch, fill: fg, stroke: if at-cursor.pen.inverse { 0.5pt + bg } else { none })))
       if at-cursor.ch != none and at-cursor.ch != " " and not at-cursor.pen.conceal {
-        if _in-font(at-cursor.ch, dejavu) { over.push(put(cx0, cy0 + pad, glyphs(at-cursor.ch, at-cursor.pen, fill: bg))) }
-        else { over.push(draw-cell(cx0, cy0, at-cursor.ch, at-cursor.pen, cspan, fill: bg)) }
+        // On a double-size line the character is stretched as its row is.
+        let attr = s.line-attrs.at(cur.row - 1)
+        let gx = if attr == "single" { cx0 } else { X(ccol).at(0) }
+        let g = if _in-font(at-cursor.ch, dejavu) { put(gx, cy0 + pad, glyphs(at-cursor.ch, at-cursor.pen, fill: bg)) }
+          else { draw-cell(gx, cy0, at-cursor.ch, at-cursor.pen, cspan, fill: bg) }
+        over.push(if attr == "single" { g } else { stretch((g,), cy0, attr) })
       }
     } else if cur.style == "underline" {
       let t = calc.max(ch * 0.14, 1.1pt)
@@ -3406,7 +3418,8 @@
   let a-args = common + before-args
   let b-args = common + after-args
   b-args.marks = _changed-marks(before, after, changed) + b-args.at("marks", default: ())
-  if cursor-arrow and (before.cursor.row, before.cursor.col) != (after.cursor.row, after.cursor.col) {
+  // Across a resize the old position may not be on the new screen.
+  if cursor-arrow and _same-size(before, after) and (before.cursor.row, before.cursor.col) != (after.cursor.row, after.cursor.col) {
     b-args.arrows = b-args.at("arrows", default: ()) + (arrow(
       (before.cursor.row, before.cursor.col), (after.cursor.row, after.cursor.col),
     ),)
