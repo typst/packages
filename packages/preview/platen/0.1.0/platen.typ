@@ -1903,10 +1903,18 @@
     let r = _rect(s, ps, 0)
     if r == none { return _ignored(s, "DECCRA: empty rectangle") }
     // xterm: in origin mode the destination counts from the margins and
-    // is clipped to them, as the source is (ScrnCopyRectangle).
+    // is clipped to them, as the source is (ScrnCopyRectangle). A
+    // destination beyond the last row or column (or the bottom or right
+    // margin) is pulled back to it rather than copying nothing.
     let m = if s.modes.decom { s.margins } else { (top: 1, bottom: s.rows, left: 1, right: s.cols) }
     let top = _pn(ps, 5) + m.top - 1
-    let left = _pn(ps, 6) + m.left - 1
+    // xterm: in origin mode an omitted destination row counts the top
+    // margin twice: with margins 2-4 the copy lands on row 3, not 2
+    // (recorded with XTerm(407), deccra-origin-default-row). Only the
+    // omitted row was recorded; an explicit 1 is taken as written.
+    if s.modes.decom and ps.at(5, default: (none,)).first() == none { top += m.top - 1 }
+    let top = calc.min(top, m.bottom)
+    let left = calc.min(_pn(ps, 6) + m.left - 1, m.right)
     let src = s.screen
     for dr in range(r.bottom - r.top + 1) {
       let row = top + dr
