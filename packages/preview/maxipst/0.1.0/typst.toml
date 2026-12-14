@@ -1,0 +1,17 @@
+[package]
+name = "maxipst"
+version = "0.1.0"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["MaxforCherubim"]
+license = "MIT"
+description = "A clean template for Chinese-language reports: A4, automatic TOC, three-line tables, Chinese figure/table captions, circled footnotes, and syntax-highlighted code. Based on haxipst."
+repository = "https://github.com/MaxforCherubim/maxipst"
+keywords = ["template", "report", "chinese", "cjk", "zh"]
+categories = ["report"]
+exclude = ["*.pdf"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
