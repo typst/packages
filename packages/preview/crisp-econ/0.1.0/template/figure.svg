@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+  <defs>
+    <style>
+      .axis-label { font-family: "TeX Gyre Pagella", "Libertinus Serif", Georgia, serif; font-size: 13px; fill: #1F2937; }
+      .tick-label { font-family: "TeX Gyre Pagella", "Libertinus Serif", Georgia, serif; font-size: 11.5px; fill: #374151; }
+      .legend-text { font-family: "TeX Gyre Pagella", "Libertinus Serif", Georgia, serif; font-size: 11px; fill: #374151; }
+      .annot { font-family: "TeX Gyre Pagella", "Libertinus Serif", Georgia, serif; font-size: 10.5px; font-style: italic; fill: #6B7280; }
+    </style>
+  </defs>
+
+  <!-- Plot area: x in [82, 608] (width 526), y in [26, 256] (height 230) -->
+  <!-- y range: [-0.04, 0.12] => span 0.16 => 1437.5 px per unit -->
+  <!-- y(v) = 256 - (v - (-0.04)) * 1437.5 = 256 - (v + 0.04) * 1437.5 -->
+  <!-- y(0.12)=26, y(0.08)=83.5, y(0.04)=141, y(0.00)=198.5, y(-0.04)=256 -->
+  <!-- x for t in {-4,-3,-2,-1,0,1,2,3,4}: x(t) = 115 + (t + 4) * 57.5 -->
+  <!-- t=-4:115, t=-3:172.5, t=-2:230, t=-1:287.5, t=0:345, t=1:402.5, t=2:460, t=3:517.5, t=4:575 -->
+  <!-- Treatment onset t=-0.5: x = 316.25 -->
+
+  <rect x="0" y="0" width="640" height="320" fill="#FFFFFF"/>
+
+  <!-- Subtle horizontal gridlines -->
+  <g stroke="#E5E7EB" stroke-width="0.8">
+    <line x1="82" y1="26" x2="608" y2="26"/>
+    <line x1="82" y1="83.5" x2="608" y2="83.5"/>
+    <line x1="82" y1="141" x2="608" y2="141"/>
+    <line x1="82" y1="256" x2="608" y2="256"/>
+  </g>
+
+  <!-- Zero reference line -->
+  <line x1="82" y1="198.5" x2="608" y2="198.5" stroke="#6B7280" stroke-width="1.1"/>
+
+  <!-- Vertical dashed treatment onset line at t = -0.5 -->
+  <line x1="316.25" y1="26" x2="316.25" y2="256" stroke="#9CA3AF" stroke-width="1.1" stroke-dasharray="4.5,4"/>
+  <text x="323" y="42" class="annot">Policy adoption</text>
+
+  <!-- Shaded 95% confidence band (subtle) -->
+  <polygon
+    points="115,172.6 172.5,165.4 230,178.4 287.5,198.5 345,128.1 402.5,100.8 460,79.2 517.5,63.4 575,54.8
+            575,112.3 517.5,118.0 460,130.9 402.5,149.6 345,174.1 287.5,198.5 230,224.4 172.5,214.3 115,221.5"
+    fill="#1F4E79" fill-opacity="0.10"/>
+
+  <!-- Connecting line across estimates -->
+  <polyline
+    points="115,197.1 172.5,189.9 230,201.4 287.5,198.5 345,151.1 402.5,125.2 460,105.1 517.5,90.7 575,83.5"
+    fill="none" stroke="#1F4E79" stroke-width="1.6"/>
+
+  <!-- 95% CI Error bars with end caps -->
+  <g stroke="#1F4E79" stroke-width="1.3">
+    <!-- t = -4: est = +0.001, ci = [-0.016, +0.018] => y = 197.1, [221.5, 172.6] -->
+    <line x1="115" y1="172.6" x2="115" y2="221.5"/>
+    <line x1="110.5" y1="172.6" x2="119.5" y2="172.6"/>
+    <line x1="110.5" y1="221.5" x2="119.5" y2="221.5"/>
+
+    <!-- t = -3: est = +0.006, ci = [-0.011, +0.023] => y = 189.9, [214.3, 165.4] -->
+    <line x1="172.5" y1="165.4" x2="172.5" y2="214.3"/>
+    <line x1="168" y1="165.4" x2="177" y2="165.4"/>
+    <line x1="168" y1="214.3" x2="177" y2="214.3"/>
+
+    <!-- t = -2: est = -0.002, ci = [-0.018, +0.014] => y = 201.4, [224.4, 178.4] -->
+    <line x1="230" y1="178.4" x2="230" y2="224.4"/>
+    <line x1="225.5" y1="178.4" x2="234.5" y2="178.4"/>
+    <line x1="225.5" y1="224.4" x2="234.5" y2="224.4"/>
+
+    <!-- t = 0: est = +0.033, ci = [+0.017, +0.049] => y = 151.1, [174.1, 128.1] -->
+    <line x1="345" y1="128.1" x2="345" y2="174.1"/>
+    <line x1="340.5" y1="128.1" x2="349.5" y2="128.1"/>
+    <line x1="340.5" y1="174.1" x2="349.5" y2="174.1"/>
+
+    <!-- t = 1: est = +0.051, ci = [+0.034, +0.068] => y = 125.2, [149.6, 100.8] -->
+    <line x1="402.5" y1="100.8" x2="402.5" y2="149.6"/>
+    <line x1="398" y1="100.8" x2="407" y2="100.8"/>
+    <line x1="398" y1="149.6" x2="407" y2="149.6"/>
+
+    <!-- t = 2: est = +0.065, ci = [+0.047, +0.083] => y = 105.1, [130.9, 79.2] -->
+    <line x1="460" y1="79.2" x2="460" y2="130.9"/>
+    <line x1="455.5" y1="79.2" x2="464.5" y2="79.2"/>
+    <line x1="455.5" y1="130.9" x2="464.5" y2="130.9"/>
+
+    <!-- t = 3: est = +0.075, ci = [+0.056, +0.094] => y = 90.7, [118.0, 63.4] -->
+    <line x1="517.5" y1="63.4" x2="517.5" y2="118.0"/>
+    <line x1="513" y1="63.4" x2="522" y2="63.4"/>
+    <line x1="513" y1="118.0" x2="522" y2="118.0"/>
+
+    <!-- t = 4: est = +0.080, ci = [+0.060, +0.100] => y = 83.5, [112.3, 54.8] -->
+    <line x1="575" y1="54.8" x2="575" y2="112.3"/>
+    <line x1="570.5" y1="54.8" x2="579.5" y2="54.8"/>
+    <line x1="570.5" y1="112.3" x2="579.5" y2="112.3"/>
+  </g>
+
+  <!-- Point estimate markers -->
+  <g fill="#1F4E79" stroke="#FFFFFF" stroke-width="1.0">
+    <circle cx="115" cy="197.1" r="4"/>
+    <circle cx="172.5" cy="189.9" r="4"/>
+    <circle cx="230" cy="201.4" r="4"/>
+    <circle cx="345" cy="151.1" r="4"/>
+    <circle cx="402.5" cy="125.2" r="4"/>
+    <circle cx="460" cy="105.1" r="4"/>
+    <circle cx="517.5" cy="90.7" r="4"/>
+    <circle cx="575" cy="83.5" r="4"/>
+  </g>
+  <!-- Omitted reference period marker (t = -1) -->
+  <circle cx="287.5" cy="198.5" r="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.8"/>
+
+  <!-- Axes -->
+  <g stroke="#1F2937" stroke-width="1.2">
+    <line x1="82" y1="26" x2="82" y2="256"/>
+    <line x1="82" y1="256" x2="608" y2="256"/>
+  </g>
+
+  <!-- Y-axis ticks & labels -->
+  <g stroke="#1F2937" stroke-width="1.0">
+    <line x1="77" y1="26" x2="82" y2="26"/>
+    <line x1="77" y1="83.5" x2="82" y2="83.5"/>
+    <line x1="77" y1="141" x2="82" y2="141"/>
+    <line x1="77" y1="198.5" x2="82" y2="198.5"/>
+    <line x1="77" y1="256" x2="82" y2="256"/>
+  </g>
+  <g text-anchor="end" class="tick-label">
+    <text x="72" y="30">0.12</text>
+    <text x="72" y="87.5">0.08</text>
+    <text x="72" y="145">0.04</text>
+    <text x="72" y="202.5">0.00</text>
+    <text x="72" y="260">&#x2212;0.04</text>
+  </g>
+
+  <!-- X-axis ticks & labels -->
+  <g stroke="#1F2937" stroke-width="1.0">
+    <line x1="115" y1="256" x2="115" y2="261"/>
+    <line x1="172.5" y1="256" x2="172.5" y2="261"/>
+    <line x1="230" y1="256" x2="230" y2="261"/>
+    <line x1="287.5" y1="256" x2="287.5" y2="261"/>
+    <line x1="345" y1="256" x2="345" y2="261"/>
+    <line x1="402.5" y1="256" x2="402.5" y2="261"/>
+    <line x1="460" y1="256" x2="460" y2="261"/>
+    <line x1="517.5" y1="256" x2="517.5" y2="261"/>
+    <line x1="575" y1="256" x2="575" y2="261"/>
+  </g>
+  <g text-anchor="middle" class="tick-label">
+    <text x="115" y="276">&#x2212;4</text>
+    <text x="172.5" y="276">&#x2212;3</text>
+    <text x="230" y="276">&#x2212;2</text>
+    <text x="287.5" y="276">&#x2212;1</text>
+    <text x="345" y="276">0</text>
+    <text x="402.5" y="276">+1</text>
+    <text x="460" y="276">+2</text>
+    <text x="517.5" y="276">+3</text>
+    <text x="575" y="276">+4</text>
+  </g>
+
+  <!-- Axis titles -->
+  <text x="345" y="302" text-anchor="middle" class="axis-label">Event Time (Years Relative to Policy Adoption)</text>
+  <text x="22" y="141" text-anchor="middle" transform="rotate(-90 22 141)" class="axis-label">Estimated Log Employment Effect</text>
+
+  <!-- Clean top-left legend -->
+  <g transform="translate(96, 36)">
+    <rect x="0" y="0" width="198" height="46" fill="#FFFFFF" fill-opacity="0.92" stroke="#D1D5DB" stroke-width="0.8" rx="2"/>
+    <line x1="10" y1="15" x2="30" y2="15" stroke="#1F4E79" stroke-width="1.6"/>
+    <circle cx="20" cy="15" r="3.5" fill="#1F4E79"/>
+    <text x="38" y="19" class="legend-text">Point estimate (95% CI)</text>
+    <circle cx="20" cy="33" r="3.5" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.6"/>
+    <text x="38" y="37" class="legend-text">Omitted base period (t = &#x2212;1)</text>
+  </g>
+</svg>
