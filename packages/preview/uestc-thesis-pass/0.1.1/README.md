@@ -223,7 +223,7 @@ typst compile --input font-set=preview thesis.typ
 
 用 `#show: thesis.doc` 应用全文样式，再依次组织封面、前置部分和正文：
 
-```typst
+```typst no-run
 #show: thesis.doc
 #(thesis.cover)()
 #(thesis.declaration)()
@@ -279,7 +279,7 @@ typst compile --input font-set=preview thesis.typ
 
 ### 图表与交叉引用
 
-```typst
+```typst no-run
 #(thesis.figure)(
   image("figures/workflow.svg", width: 90%),
   caption: [论文生成流程], caption-en: [Thesis workflow], label: <fig:workflow>,
@@ -334,7 +334,7 @@ $ E = m c^2 $ <eq:energy>
 
 用 `thesis.listing` 为代码添加题注、行号和边框：
 
-````typst
+````typst no-run
 #(thesis.listing)(caption: [代码示例], label: <code:example>)[
   ```c
   int main(void) { return 0; }
