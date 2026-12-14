@@ -10,3 +10,10 @@ keywords = ["terminal", "ansi", "escape sequences", "vt100", "xterm", "ecma-48",
 categories = ["visualization", "components"]
 compiler = "0.15.1"
 exclude = ["docs/"]
+
+# typst-package-check: names that start with an underscore are internal
+# (see platen.typ) and keep that prefix; 0.15.1 is the oldest compiler
+# Platen is tested with.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }
+"manifest/package/compiler/patch" = { allow = true }

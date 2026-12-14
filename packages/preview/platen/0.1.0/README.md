@@ -120,7 +120,7 @@ Every figure is computed, so a document can check what it shows:
 ## Reference
 
 The full API, with every option, is documented at the top of
-[`platen.typ`](https://gitlab.com/zygoon/typst-platen/-/blob/main/platen.typ).
+[`platen.typ`](platen.typ).
 In short:
 
 - Emulator: `terminal`, `feed`, `steps`, `literal`, `tokens`,
