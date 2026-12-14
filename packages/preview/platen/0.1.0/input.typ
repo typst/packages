@@ -107,13 +107,24 @@
   if n < 32 { _c0.at(n) } else if n == 32 { "SP" } else if n == 127 { "DEL" } else { c }
 }
 
+// The names that a token array reads as controls (platen.typ's _c0-codes
+// and _c1-finals). Text that spells one is sent as platen.literal(text),
+// which is (raw: text), so that feeding it prints the letters.
+#let _control-names = _c0 + ("SP", "DEL", "IND", "NEL", "HTS", "RI", "SS2", "SS3",
+  "DCS", "SOS", "CSI", "ST", "OSC", "PM", "APC")
+
 // Text as tokens: runs of graphic characters, controls by name. Spaces
-// stay in a run, unless the run is nothing but spaces.
+// stay in a run, unless the run is nothing but ASCII spaces. The text is
+// taken a code point at a time, as the terminal sends it: CR LF is two
+// controls, and a cluster of several code points stays in its run.
 #let _text-tokens(text) = {
   let out = ()
   let run = ""
-  let flush(run) = if run == "" { () } else if run.trim() == "" { ("SP",) * run.len() } else { (run,) }
-  for c in text.clusters() {
+  let flush(run) = if run == "" { () }
+    else if run.codepoints().all(c => c == " ") { ("SP",) * run.len() }
+    else if run in _control-names { ((raw: run),) }
+    else { (run,) }
+  for c in text.codepoints() {
     let t = _char-token(c)
     if t == c or c == " " { run += c } else {
       out += flush(run)

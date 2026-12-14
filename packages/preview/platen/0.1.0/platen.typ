@@ -55,6 +55,8 @@
 //
 // tokens(..inputs) -> array of tokens
 //     Turns raw input back into Platen's token notation, for display.
+//     Text that spells a control name comes back as literal(text), so that
+//     feeding the tokens prints it.
 //       #platen.tokens("\u{1b}[1;31mhi")   // ("CSI", "1", ";", "31", "m", "hi")
 //
 // screen-text(state, trim: true) -> array of strings
@@ -140,7 +142,9 @@
 //       color: false         use SGR colours (default is black and white)
 //       faint: "hatch"       how SGR 2 prints: "hatch" (stripes across the
 //                            text) and "outline" use only black; "gray"
-//       conceal: "hide"      how SGR 8 prints: "hide" or "mark" (dotted box)
+//       conceal: "hide"      how SGR 8 prints: "hide" or "mark" (dotted box);
+//                            either way without its underline, strike or
+//                            overline
 //       blink: "steady"      how SGR 5 and 6 print: "steady" (as if they did
 //                            not blink), "mark" (a dashed box, with short
 //                            dashes for rapid blink) or "off" (the phase in
@@ -202,7 +206,8 @@
 //     Two screens with the sequence that leads from one to the other between
 //     them. `after` defaults to feed(before, input). Cells that changed are
 //     marked on the second screen in the `changed` mark style (none for no
-//     marking). `only-changed` elides rows that did not change. `cursor-arrow`
+//     marking). `only-changed` elides rows that did not change. Across a
+//     resize (DECCOLM) nothing is marked or elided. `cursor-arrow`
 //     draws an arrow from the old cursor position to the new one. `token` is
 //     the hook that draws one token (pass one to match a document); `seq` replaces
 //     the whole label. `dir` is ltr (side by side) or ttb (stacked). `fit`
@@ -220,7 +225,8 @@
 // show-seq(tokens, token: auto) -> content
 //     Draws a token array the way compare and strip do. The default token
 //     renderer boxes control names, sets parameters in italics and literals
-//     in the monospace font.
+//     in the monospace font. A `token` hook is given each token: a string,
+//     or literal(text), which is (raw: text).
 //
 // --- Input ----------------------------------------------------------------
 //
@@ -261,7 +267,8 @@
 // encode(state, action) -> token array or none
 //     What the terminal sends, in Platen's token notation; none when it
 //     sends nothing (a release in xterm's key encoding, motion without
-//     1002 or 1003, any mouse event with tracking off, …).
+//     1002 or 1003, any mouse event with tracking off, …). Text that
+//     spells a control name, such as a pasted "BEL", is literal(text).
 //       #assert.eq(platen.encode(t, platen.mouse("press", 5, 3)), ("CSI", "<", "0", ";", "3", ";", "5", "M"))
 // reports(state, action) -> array of token arrays
 //     The same, one array per report (a click is two); empty for nothing.
@@ -592,6 +599,10 @@
 /// Marks text as literal inside a token array.
 #let literal(text) = (raw: text)
 
+// Text as a token: literal(text) when it spells a control name, which a
+// token array would otherwise read as that control.
+#let _lit(t) = if t in _c0-codes or t in _c1-finals { literal(t) } else { t }
+
 // Any accepted input as one string of characters.
 #let _to-string(input) = {
   if type(input) == str { return input }
@@ -643,7 +654,7 @@
     let ch = cs.at(i)
     let c = _code(ch)
     if c >= 0x20 and c != 0x7f { lit += ch; i += 1; continue }
-    if lit != "" { out.push(lit); lit = "" }
+    if lit != "" { out.push(_lit(lit)); lit = "" }
     if c == 0x7f { out.push("DEL"); i += 1; continue }
     if c != 0x1b { out.push(_c0-names.at(c)); i += 1; continue }
     let name = if i + 1 < n { _c1-by-final.at(cs.at(i + 1), default: none) } else { none }
@@ -680,11 +691,11 @@
       while i < n and not is-control(cs.at(i)) { data += cs.at(i); i += 1 }
       for (k, part) in data.split(";").enumerate() {
         if k > 0 { out.push(";") }
-        if part != "" { out.push(part) }
+        if part != "" { out.push(_lit(part)) }
       }
     }
   }
-  if lit != "" { out.push(lit) }
+  if lit != "" { out.push(_lit(lit)) }
   out
 }
 
@@ -1777,10 +1788,14 @@
     // xterm: any control function in between makes REP do nothing.
     if s.last-char == none { return s }
     // More than a screenful only goes round again: keep what is left over
-    // after whole lines.
+    // after whole lines. That holds only when a line takes s.cols of the
+    // character: one cell wide, with no left and right margins narrower
+    // than the screen. Otherwise every repetition is printed, as xterm
+    // does.
     let n = _pn(ps, 0)
     let full = s.rows * s.cols
-    if n > full { n = full + calc.rem(n - full, s.cols) }
+    let whole-lines = _width(s.last-char) == 1 and (not s.modes.declrmm or (s.margins.left == 1 and s.margins.right == s.cols))
+    if whole-lines and n > full { n = full + calc.rem(n - full, s.cols) }
     _print-run(s, (s.last-char,) * n)
   },
   "!p": (s, ps) => _soft-reset(s), // DECSTR
@@ -1887,14 +1902,16 @@
   "$v": (s, ps) => { // DECCRA: copy; the page numbers are ignored
     let r = _rect(s, ps, 0)
     if r == none { return _ignored(s, "DECCRA: empty rectangle") }
-    let m = if s.modes.decom { s.margins } else { (top: 1, left: 1) }
+    // xterm: in origin mode the destination counts from the margins and
+    // is clipped to them, as the source is (ScrnCopyRectangle).
+    let m = if s.modes.decom { s.margins } else { (top: 1, bottom: s.rows, left: 1, right: s.cols) }
     let top = _pn(ps, 5) + m.top - 1
     let left = _pn(ps, 6) + m.left - 1
     let src = s.screen
     for dr in range(r.bottom - r.top + 1) {
       let row = top + dr
-      if row > s.rows { break }
-      let n = calc.min(r.right - r.left + 1, s.cols - left + 1)
+      if row > m.bottom { break }
+      let n = calc.min(r.right - r.left + 1, m.right - left + 1)
       if n <= 0 { break }
       let line = s.screen.at(row - 1)
       s.screen.at(row - 1) = line.slice(0, left - 1) + src.at(r.top + dr - 1).slice(r.left - 1, r.left - 1 + n) + line.slice(left - 1 + n)
@@ -2362,9 +2379,12 @@
 #let _is-param(t) = t.len() > 2 and t.starts-with("{") and t.ends-with("}")
 
 // The default token renderer: control names in a box, parameters in
-// italics, literal characters in the monospace font.
+// italics, literal characters in the monospace font, also those given as
+// literal(text).
 #let _default-token(t) = {
-  if _is-control(t) {
+  if type(t) == dictionary {
+    std.text(font: _mono, size: 0.92em, t.raw)
+  } else if _is-control(t) {
     box(
       stroke: 0.5pt + black,
       inset: (x: 1.6pt, y: 0pt),
@@ -2388,7 +2408,7 @@
 // Tokens to display for any input. A token array is shown as written; raw
 // strings are tokenised.
 #let _display-tokens(input) = {
-  if type(input) == array and input.all(t => type(t) == str and "\u{1b}" not in t) { input }
+  if type(input) == array and input.all(t => "\u{1b}" not in (if type(t) == dictionary { t.raw } else if type(t) == str { t } else { "\u{1b}" })) { input }
   else { tokens(input) }
 }
 
@@ -2547,9 +2567,11 @@
   (0x2c75, 0x2c77), (0x2c79, 0x2c7a), (0x2c7c, 0x2c7f), (0x2e18, 0x2e18),
   (0x2e1f, 0x2e1f), (0x2e22, 0x2e25), (0x2e2e, 0x2e2e),
 )
+// A character the font has but that takes two cells (U+25FE, U+2614, …) is
+// placed alone too, across its two cells, so that wide: "box" applies.
 #let _in-font(ch, dejavu) = {
   if ch.len() == 1 { return true }
-  if not dejavu or ch.codepoints().len() != 1 { return false }
+  if not dejavu or ch.codepoints().len() != 1 or _width(ch) != 1 { return false }
   let c = str.to-unicode(ch)
   _dejavu-ranges.any(r => c >= r.at(0) and c <= r.at(1))
 }
@@ -2583,6 +2605,13 @@
 
 // ---------------------------------------------------------------------------
 // The screen
+
+// Whether a cell's underline, strike-through and overline are drawn: not
+// for an erased cell, nor for a concealed one. xterm draws those lines in
+// the text colour, which concealment and the off phase of blinking make
+// the background colour (util.c, updatedXtermGC). The cell's pen is in
+// full.
+#let _decorated(c) = c.ch != none and not c.pen.conceal
 
 /// Draws the screen of a terminal state.
 #let render(
@@ -2977,7 +3006,7 @@
       // Underlines, in the underline colour when there is one.
       for (a, b, key) in _runs(row, c1, c2, c => {
         let p = c.pen
-        if p.underline == 0 or c.ch == none { none }
+        if p.underline == 0 or not _decorated(c) { none }
         else { (p.underline, if color and p.ul != none { _colour(p.ul, black) } else { ink(p).at(0) }) }
       }) {
         let (kind, paint) = key
@@ -3003,11 +3032,11 @@
         else if kind == 4 { over.push(seg((xa0, y), (xb1, y), (thickness: t * 1.3, paint: paint, dash: (array: (0pt, cw / 3), phase: -cw / 6), cap: "round"))) }
         else { over.push(seg((xa0, y), (xb1, y), (thickness: t, paint: paint, dash: (array: (cw * 0.6, cw * 0.4), phase: -cw * 0.2)))) }
       }
-      for (a, b, paint) in _runs(row, c1, c2, c => if c.pen.strike and c.ch != none { ink(c.pen).at(0) } else { none }) {
+      for (a, b, paint) in _runs(row, c1, c2, c => if c.pen.strike and _decorated(c) { ink(c.pen).at(0) } else { none }) {
         let y = y0 + base - fs * 0.26
         over.push(seg((X(a).at(0), y), (X(b).at(1), y), calc.max(fs * 0.06, 0.4pt) + paint))
       }
-      for (a, b, paint) in _runs(row, c1, c2, c => if c.pen.overline and c.ch != none { ink(c.pen).at(0) } else { none }) {
+      for (a, b, paint) in _runs(row, c1, c2, c => if c.pen.overline and _decorated(c) { ink(c.pen).at(0) } else { none }) {
         let y = y0 + base - fs * 0.79
         over.push(seg((X(a).at(0), y), (X(b).at(1), y), calc.max(fs * 0.06, 0.4pt) + paint))
       }
@@ -3278,14 +3307,21 @@
   frames
 }
 
-// Marks for the cells that differ between two states.
+// Whether two states have screens of the same size. DECCOLM changes the
+// width; across such a change there is nothing to compare cell by cell.
+#let _same-size(a, b) = a.rows == b.rows and a.cols == b.cols
+
+// Marks for the cells that differ between two states; none across a
+// resize.
 #let _changed-marks(a, b, style) = {
-  if style == none { return () }
+  if style == none or not _same-size(a, b) { return () }
   diff(a, b).map(d => mark(d.row, d.cols, style: style))
 }
 
-// Rows to hide so that only the changed rows and the cursor rows remain.
+// Rows to hide so that only the changed rows and the cursor rows remain;
+// none across a resize.
 #let _unchanged-rows(a, b) = {
+  if not _same-size(a, b) { return () }
   let keep = diff(a, b).map(d => d.row) + (a.cursor.row, b.cursor.row)
   range(1, a.rows + 1).filter(r => r not in keep)
 }
