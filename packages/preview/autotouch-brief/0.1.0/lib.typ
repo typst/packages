@@ -1,10 +1,10 @@
 // Autotouch Brief — B2B account research dossier and outbound sales brief.
 // https://www.autotouch.ai
 
-#let _ink = rgb("#0f172a")
-#let _muted = rgb("#475569")
-#let _border = rgb("#cbd5e1")
-#let _surface = rgb("#f8fafc")
+#let ink-color = rgb("#0f172a")
+#let muted-color = rgb("#475569")
+#let border-color = rgb("#cbd5e1")
+#let surface-color = rgb("#f8fafc")
 
 /// Render a key metric tile for executive account summaries.
 #let metric-card(label, value, detail: none, accent: rgb("#2563eb")) = {
@@ -12,15 +12,15 @@
     width: 100%,
     inset: 10pt,
     radius: 5pt,
-    fill: _surface,
-    stroke: (left: 2.5pt + accent, rest: 0.5pt + _border),
+    fill: surface-color,
+    stroke: (left: 2.5pt + accent, rest: 0.5pt + border-color),
   )[
-    #text(size: 7.5pt, weight: "semibold", fill: _muted, tracking: 0.05em)[#upper(label)]
+    #text(size: 7.5pt, weight: "semibold", fill: muted-color, tracking: 0.05em)[#upper(label)]
     #v(2pt)
-    #text(size: 13pt, weight: "bold", fill: _ink)[#value]
+    #text(size: 13pt, weight: "bold", fill: ink-color)[#value]
     #if detail != none [
       #v(1pt)
-      #text(size: 8pt, fill: _muted)[#detail]
+      #text(size: 8pt, fill: muted-color)[#detail]
     ]
   ]
 }
@@ -41,13 +41,13 @@
     breakable: false,
     inset: 11pt,
     radius: 5pt,
-    fill: _surface,
-    stroke: (left: 3pt + accent, rest: 0.5pt + _border),
+    fill: surface-color,
+    stroke: (left: 3pt + accent, rest: 0.5pt + border-color),
   )[
     #grid(
       columns: (1fr, auto),
       align: horizon,
-      text(size: 9.5pt, weight: "bold", fill: _ink)[#title],
+      text(size: 9.5pt, weight: "bold", fill: ink-color)[#title],
       box(
         inset: (x: 6pt, y: 2pt),
         radius: 3pt,
@@ -55,7 +55,7 @@
       )[#text(size: 7.5pt, weight: "semibold", fill: accent)[#upper(tag)]],
     )
     #v(4pt)
-    #text(size: 9pt, fill: _ink)[#body]
+    #text(size: 9pt, fill: ink-color)[#body]
   ]
 }
 
@@ -64,15 +64,15 @@
   table(
     columns: (1.3fr, 1.4fr, 0.9fr, 1.8fr),
     inset: 7pt,
-    stroke: (x: none, y: 0.5pt + _border),
-    fill: (_, y) => if y == 0 { accent.lighten(90%) } else if calc.odd(y) { white } else { _surface },
+    stroke: (x: none, y: 0.5pt + border-color),
+    fill: (_, y) => if y == 0 { accent.lighten(90%) } else if calc.odd(y) { white } else { surface-color },
     table.header(
-      text(size: 8pt, weight: "bold", fill: _ink)[Name],
-      text(size: 8pt, weight: "bold", fill: _ink)[Role],
-      text(size: 8pt, weight: "bold", fill: _ink)[Priority],
-      text(size: 8pt, weight: "bold", fill: _ink)[Outreach Angle],
+      text(size: 8pt, weight: "bold", fill: ink-color)[Name],
+      text(size: 8pt, weight: "bold", fill: ink-color)[Role],
+      text(size: 8pt, weight: "bold", fill: ink-color)[Priority],
+      text(size: 8pt, weight: "bold", fill: ink-color)[Outreach Angle],
     ),
-    ..rows.flatten().map(cell => text(size: 8.5pt, fill: _ink)[#cell]),
+    ..rows.flatten().map(cell => text(size: 8.5pt, fill: ink-color)[#cell]),
   )
 }
 
@@ -83,20 +83,20 @@
     breakable: false,
     inset: 9pt,
     radius: 4pt,
-    stroke: 0.5pt + _border,
+    stroke: 0.5pt + border-color,
   )[
     #grid(
       columns: (auto, auto, 1fr),
       column-gutter: 8pt,
       align: horizon,
-      box(inset: (x: 6pt, y: 2pt), radius: 3pt, fill: _ink)[
+      box(inset: (x: 6pt, y: 2pt), radius: 3pt, fill: ink-color)[
         #text(size: 7.5pt, weight: "bold", fill: white)[Day #day]
       ],
-      text(size: 8pt, weight: "semibold", fill: _muted)[#upper(channel)],
-      text(size: 9pt, weight: "bold", fill: _ink)[#objective],
+      text(size: 8pt, weight: "semibold", fill: muted-color)[#upper(channel)],
+      text(size: 9pt, weight: "bold", fill: ink-color)[#objective],
     )
     #v(4pt)
-    #text(size: 8.8pt, fill: _muted)[#message]
+    #text(size: 8.8pt, fill: muted-color)[#message]
   ]
 }
 
@@ -117,19 +117,19 @@
     margin: (x: 0.75in, top: 0.8in, bottom: 0.75in),
     header: context {
       if counter(page).get().first() > 1 {
-        set text(size: 8pt, fill: _muted)
+        set text(size: 8pt, fill: muted-color)
         grid(
           columns: (1fr, auto),
           [#account — Account Research Brief],
           [#if date != none { date }],
         )
-        line(length: 100%, stroke: 0.5pt + _border)
+        line(length: 100%, stroke: 0.5pt + border-color)
       }
     },
     footer: context {
-      line(length: 100%, stroke: 0.5pt + _border)
+      line(length: 100%, stroke: 0.5pt + border-color)
       v(3pt)
-      set text(size: 8pt, fill: _muted)
+      set text(size: 8pt, fill: muted-color)
       grid(
         columns: (1fr, auto),
         [Prepared by #prepared-by],
@@ -138,7 +138,7 @@
     },
   )
 
-  set text(size: 9.5pt, fill: _ink, lang: "en")
+  set text(size: 9.5pt, fill: ink-color, lang: "en")
   set par(leading: 0.65em, justify: false)
 
   show heading.where(level: 1): it => {
@@ -151,7 +151,7 @@
 
   show heading.where(level: 2): it => {
     v(6pt)
-    text(size: 10pt, weight: "bold", fill: _ink)[#it.body]
+    text(size: 10pt, weight: "bold", fill: ink-color)[#it.body]
     v(2pt)
   }
 
@@ -160,7 +160,7 @@
     width: 100%,
     inset: 14pt,
     radius: 6pt,
-    fill: _ink,
+    fill: ink-color,
   )[
     #grid(
       columns: (1fr, auto),
@@ -201,10 +201,10 @@
       width: 100%,
       inset: 10pt,
       radius: 5pt,
-      fill: _surface,
-      stroke: 0.5pt + _border,
+      fill: surface-color,
+      stroke: 0.5pt + border-color,
     )[
-      #text(size: 9pt, fill: _ink)[#summary]
+      #text(size: 9pt, fill: ink-color)[#summary]
     ]
   }
 
