@@ -1,0 +1,18 @@
+[package]
+name = "classmates"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["lkoehl <@lkoehl>"]
+license = "MIT"
+description = "Draw friendly comic-style portraits of people."
+repository = "https://github.com/lkoehl/classmates"
+keywords = ["people", "portrait", "avatar", "character", "comic", "cetz", "education", "worksheet"]
+categories = ["visualization", "components"]
+disciplines = ["education"]
+compiler = "0.15.0"
+exclude = [
+	".DS_Store",
+	"*.pdf",
+	"/examples",
+	"/docs",
+]
