@@ -1,0 +1,19 @@
+[package]
+name = "flamegold"
+version = "0.1.0"
+entrypoint = "lib.typ"
+compiler = "0.15.0"
+authors = ["Zhen Huang <https://github.com/zhenhuang-tw>"]
+description = "Law papers modeled on Taiwan law journals (unofficial)"
+categories = ["paper"]
+disciplines = ["law"]
+keywords = ["law", "law-review", "legal-citation", "csl", "chinese", "traditional-chinese", "zh-TW", "taiwan", "NTULJ", "TULR"]
+repository = "https://github.com/zhenhuang-tw/flamegold"
+license = "MIT AND MIT-0"
+# 已提交到 typst/packages、但使用者匯入時不必下載的檔案（README 會連結它）
+exclude = ["/CHANGELOG.md"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
