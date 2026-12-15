@@ -1,6 +1,6 @@
 # classmates
 
-Friendly comic-style busts of people for worksheets, slides and handouts:
+Friendly comic-style portraits of people for worksheets, slides and handouts:
 children, adults and seniors, ten facial expressions, twelve hairstyles, six
 skin tones, six tops and fourteen extras, in four styles. Everything is drawn
 with [CeTZ](https://typst.app/universe/package/cetz), so there are no image
@@ -9,22 +9,22 @@ rights to clear.
 The [manual (PDF)](https://github.com/lkoehl/classmates/releases/download/v0.1.0/classmates-manual.pdf)
 shows every option with pictures.
 
-![Twelve busts, one for each hairstyle](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/hairstyles.png)
+![Twelve portraits, one for each hairstyle](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/hairstyles.png)
 
 ```typ
 #import "@preview/classmates:0.1.0": *
 
-#bust(hair: "long", extras: "glasses")
-#bust(age: "adult", hair: "bob", top: "blazer", expression: "thinking")
-#bust(hair: "curls", skin: 4, style: "storybook")
+#classmate(hair: "long", extras: "glasses")
+#classmate(age: "adult", hair: "bob", top: "blazer", expression: "thinking")
+#classmate(hair: "curls", skin: 4, style: "storybook")
 ```
 
 ## Functions
 
 | Function | Returns |
 | --- | --- |
-| `bust(height: 2cm, ..)` | the bust as a picture of its own |
-| `cetz-bust(position, scale: 1, ..)` | the same bust as CeTZ elements, for a drawing of your own |
+| `classmate(height: 2cm, ..)` | the portrait as a picture of its own |
+| `cetz-classmate(position, scale: 1, ..)` | the same portrait as CeTZ elements, for a drawing of your own |
 
 Both take the same description of a person:
 
@@ -45,7 +45,7 @@ The values are also exported as constants: `hairstyles`, `extra-names`,
 `tops`, `expressions`, `ages`, `styles`, `hair-colors`, `eye-colors`,
 `skin-tones`.
 
-![Ten busts showing the ten facial expressions](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/expressions.png)
+![Ten portraits showing the ten facial expressions](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/expressions.png)
 
 ![Six people with different ages, extras, clothes and skin tones](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/extras.png)
 
@@ -66,37 +66,37 @@ Define the people of a series once and spread them with `..`; the expression
 is added per picture:
 
 ```typ
-#import "@preview/classmates:0.1.0": bust
+#import "@preview/classmates:0.1.0": classmate
 
 #let cast = (
   emil: (hair: "short", top: "hoodie"),
   aylin: (hair: "long", hair-color: "black", skin: 2, extras: "headband"),
 )
 
-#bust(..cast.aylin, expression: "surprised")
+#classmate(..cast.aylin, expression: "surprised")
 ```
 
 ## In your own drawings
 
 ```typ
 #import "@preview/cetz:0.5.3": canvas, draw
-#import "@preview/classmates:0.1.0": cetz-bust
+#import "@preview/classmates:0.1.0": cetz-classmate
 
 #canvas(length: 0.5cm, {
   draw.rect((-3, -2.2), (9, 2), fill: luma(245), stroke: 0.4pt + luma(180), radius: 0.3)
-  cetz-bust((0, 0.3), hair: "long", extras: "glasses")
-  cetz-bust((6, 0.3), hair: "spiky", hair-color: "blond", style: "storybook")
+  cetz-classmate((0, 0.3), hair: "long", extras: "glasses")
+  cetz-classmate((6, 0.3), hair: "spiky", hair-color: "blond", style: "storybook")
 })
 ```
 
-![Two busts inside a CeTZ drawing](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/scene.png)
+![Two portraits inside a CeTZ drawing](https://raw.githubusercontent.com/lkoehl/classmates/v0.1.0/docs/assets/scene.png)
 
 ## Error messages
 
 Every argument is checked, and a typo gets a suggestion:
 
 ```
-classmates.bust: `hair: "lnog"` is not a valid value – did you mean `"long"`? allowed: …
+classmates.classmate: `hair: "lnog"` is not a valid value – did you mean `"long"`? allowed: …
 ```
 
 ## Licence

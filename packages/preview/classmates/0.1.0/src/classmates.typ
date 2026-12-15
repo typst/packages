@@ -1,12 +1,12 @@
-// classmates – comic-style busts of people, drawn with CeTZ.
+// classmates – comic-style portraits of people, drawn with CeTZ.
 //
-// Every style is made from the same drawing: bust-parts() returns a list of
+// Every style is made from the same drawing: drawing-parts() returns a list of
 // filled shapes and lines, stylize() recolours it. A person therefore looks the
 // same in every style (hair, glasses, clothes).
 #import "@preview/cetz:0.5.3": canvas, draw
 #import "internal/check.typ": fail, check-named, check-value, check-type, check-positional
 #import "internal/geometry.typ": render-parts, navy
-#import "internal/parts.typ": bust-parts
+#import "internal/parts.typ": drawing-parts
 
 #let package-name = "classmates"
 
@@ -113,7 +113,7 @@
   else { eye-colors.brown }
 }
 
-// Names of the person parameters, shared by bust and cetz-bust.
+// Names of the person parameters, shared by classmate and cetz-classmate.
 #let person-names = ("hair", "hair-color", "skin", "eyes", "shirt", "top", "extras", "expression", "age", "style")
 
 // The frame in drawing units: width -1.05 … 1.05, height -1.75 … 1.0.
@@ -131,7 +131,7 @@
   check-value(package-name, fn, "age", age, ages)
   check-value(package-name, fn, "style", style, styles.keys())
   check-type(package-name, fn, "shirt", shirt, color, example: "rgb(\"#3f6f9a\")")
-  let parts = bust-parts(
+  let parts = drawing-parts(
     hair: hair, h: resolve-hair-color(fn, hair-color), hf: resolve-skin(fn, skin), shirt: shirt,
     extras: resolve-extras(fn, extras), top: top, expression: expression, age: age,
     iris: resolve-eyes(fn, eyes, hair-color),
@@ -141,9 +141,9 @@
 
 // ───────── Public functions ─────────
 
-/// The bust of a person as a picture of its own.
+/// The portrait of a person as a picture of its own.
 ///
-/// - height (length): height of the frame; busts of equal height share one
+/// - height (length): height of the frame; portraits of equal height share one
 ///   scale, whatever the hair or age
 /// - hair (str): a value of `hairstyles`
 /// - hair-color (str, color): a name from `hair-colors` or a colour
@@ -156,10 +156,10 @@
 /// - age (str): `"child"`, `"adult"` or `"senior"`
 /// - style (str): `"comic"`, `"storybook"`, `"watercolor"` or `"greyscale"`
 /// -> content
-#let bust(height: 2cm, ..args) = {
-  let fn = "bust"
+#let classmate(height: 2cm, ..args) = {
+  let fn = "classmate"
   check-positional(package-name, fn, args, hint: "write the values as named arguments, for example `hair: \"long\"`")
-  if "scale" in args.named() { fail(package-name, fn, "`scale` belongs to `cetz-bust` – here choose the size with `height`") }
+  if "scale" in args.named() { fail(package-name, fn, "`scale` belongs to `cetz-classmate` – here choose the size with `height`") }
   check-named(package-name, fn, args, allowed: ("height",) + person-names)
   check-type(package-name, fn, "height", height, length, example: "2cm")
   if height <= 0pt { fail(package-name, fn, "`height: " + repr(height) + "` – the height must be greater than zero") }
@@ -170,17 +170,17 @@
   }))
 }
 
-/// The same bust as CeTZ elements, for a drawing of your own.
+/// The same portrait as CeTZ elements, for a drawing of your own.
 ///
 /// - position (array): optional first argument, the centre of the face in
 ///   drawing units; default `(0, 0)`
-/// - scale (int, float): scale; at `1` the bust is about 2.75 units high
-/// - hair, hair-color, skin, eyes, shirt, top, extras, expression, age, style: as in `bust`
+/// - scale (int, float): scale; at `1` the portrait is about 2.75 units high
+/// - hair, hair-color, skin, eyes, shirt, top, extras, expression, age, style: as in `classmate`
 /// -> CeTZ elements
-#let cetz-bust(scale: 1, ..args) = {
-  let fn = "cetz-bust"
-  check-positional(package-name, fn, args, max: 1, hint: "only the position comes first, for example `cetz-bust((2, 0), hair: \"long\")`")
-  if "height" in args.named() { fail(package-name, fn, "`height` belongs to `bust` – here choose the size with `scale`") }
+#let cetz-classmate(scale: 1, ..args) = {
+  let fn = "cetz-classmate"
+  check-positional(package-name, fn, args, max: 1, hint: "only the position comes first, for example `cetz-classmate((2, 0), hair: \"long\")`")
+  if "height" in args.named() { fail(package-name, fn, "`height` belongs to `classmate` – here choose the size with `scale`") }
   check-named(package-name, fn, args, allowed: ("scale",) + person-names)
   let position = args.pos().at(0, default: (0, 0))
   check-type(package-name, fn, "position", position, array, example: "(2, 0)")

@@ -1,4 +1,4 @@
-// A comic-style bust: head and shoulders of a person.
+// A comic-style portrait: head and shoulders of a person.
 //
 // Frame: x from -1.05 to 1.05, y from -1.75 to 1.0. The head is drawn in its
 // own units (face about -0.84 … 0.84 × -1.02 … 1.02) and placed by head().
@@ -6,9 +6,9 @@
 
 #let mirror(p) = p.map(((x, y)) => (-x, y))
 
-/// Returns the list of parts of one bust.
+/// Returns the list of parts of one portrait.
 /// All values are already checked and resolved (colours, not names).
-#let bust-parts(
+#let drawing-parts(
   hair: "short", h: rgb("#6b4529"), hf: rgb("#f5cfae"), shirt: rgb("#3f6f9a"),
   extras: (), top: "t-shirt", expression: "happy", age: "child", iris: rgb("#4a2d1a"),
 ) = {
