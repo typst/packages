@@ -3,7 +3,7 @@
 // Every style is made from the same drawing: bust-parts() returns a list of
 // filled shapes and lines, stylize() recolours it. A person therefore looks the
 // same in every style (hair, glasses, clothes).
-#import "@preview/cetz:0.4.2": canvas, draw
+#import "@preview/cetz:0.5.3": canvas, draw
 #import "internal/check.typ": fail, check-named, check-value, check-type, check-positional
 #import "internal/geometry.typ": render-parts, navy
 #import "internal/parts.typ": bust-parts

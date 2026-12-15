@@ -1,6 +1,6 @@
 // Geometry and drawing primitives.
 // A picture is a list of parts (pts, f, s, w, closed); render-parts() draws them.
-#import "@preview/cetz:0.4.2": draw
+#import "@preview/cetz:0.5.3": draw
 
 #let navy = rgb("#23405c")
 

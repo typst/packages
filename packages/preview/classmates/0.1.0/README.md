@@ -66,6 +66,8 @@ Define the people of a series once and spread them with `..`; the expression
 is added per picture:
 
 ```typ
+#import "@preview/classmates:0.1.0": bust
+
 #let cast = (
   emil: (hair: "short", top: "hoodie"),
   aylin: (hair: "long", hair-color: "black", skin: 2, extras: "headband"),
@@ -77,7 +79,7 @@ is added per picture:
 ## In your own drawings
 
 ```typ
-#import "@preview/cetz:0.4.2": canvas, draw
+#import "@preview/cetz:0.5.3": canvas, draw
 #import "@preview/classmates:0.1.0": cetz-bust
 
 #canvas(length: 0.5cm, {
