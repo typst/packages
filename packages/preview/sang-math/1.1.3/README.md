@@ -1,5 +1,9 @@
 # sang-math
 
+Authoring toolkit for **Vietnamese high-school STEM education** (Mathematics, Physics, and Chemistry, 2025 MOET exam format): four-part exams (multiple-choice, true/false, short-answer, and essay) with adaptive figure wrapping, study books, variation and sign tables, CeTZ 2D/3D geometry helpers, printable OMR answer sheets with QR answer keys, Touying classroom slides, and optional LaTeX-style Vietnamese math typography.
+
+*The documentation below is written in Vietnamese for its primary audience of Vietnamese teachers and students.*
+
 Bộ macro Typst dành cho Toán THPT Việt Nam: đề thi bốn dạng câu hỏi, sách/chuyên đề, bảng biến thiên, bảng xét dấu và hình học CeTZ.
 
 - Hướng dẫn trực tuyến: https://hdsd-conictypst.pages.dev
@@ -255,7 +259,7 @@ Các hàm `draw-*` được gọi bên trong `cetz.canvas`:
 
 ## Ứng dụng cho Đa môn (Vật lí, Hóa học, KHTN)
 Gói `sang-math` cung cấp khung đề thi chuẩn Bộ GD&ĐT 2025, hoàn toàn có thể dùng cho mọi môn học:
-- **Vật lí**: Đổi `subject: "VẬT LÍ 12"`, sử dụng các ký hiệu `$ohm$`, `$doC$` hoặc `$mu"F"$.
+- **Vật lí**: Đổi `subject: "VẬT LÍ 12"`, sử dụng các ký hiệu `$ohm$`, `$doC$` hoặc `$mu"F"$`.
 - **Hóa học**: Kết hợp với gói công thức hóa học `@preview/typsium:0.3.2`:
 ```typ
 #import "@preview/sang-math:1.1.3": *
@@ -278,9 +282,9 @@ Gói `sang-math` cung cấp khung đề thi chuẩn Bộ GD&ĐT 2025, hoàn toà
 ## Phát triển và kiểm thử
 
 ```bash
-typst compile --root . examples/exam-template-demo.typ
-typst compile --root . examples/book-template-demo.typ
-typst compile --root . tests/test-public-api.typ
+typst compile examples/canonical-exam.typ
+typst compile examples/text-fig.typ
+typst compile examples/exam-spacing.typ
 ```
 
 Các thay đổi phá vỡ tên hoặc chữ ký macro phải dành cho phiên bản major mới. Tính năng mới nên được export từ `lib.typ`, có ví dụ tối thiểu và có bài kiểm thử compile.
