@@ -47,7 +47,7 @@ You may also specify multiple files via an array. This gives the browser several
 
 Typst's bundle export (`typst compile --features html,bundle --format bundle talk.typ out`) can output a folder with the page and extra files named via `asset`. The video can thus be added as a sibling to the html document without you copying it manually. Because `asset` goes outside of the `document` you have to write that yourself:
 
-```typ no-run
+```typ
 #import "@preview/zoetrope:0.1.0": video
 
 #document("index.html", title: "Talk")[
@@ -118,7 +118,7 @@ If the video is embedded you probably want the captions inside the page too. Pas
 
 A package that turns pages into pictures via html.frame cannot make a `<video>` in them. zoetrope marks each poster with the label `<html-overlay>`, and the metadata in the box says which element belongs over it. A viewer can bind to this with two functions and get access to the elements (e.g. touying-html puts it over the slide).
 
-```typ no-run
+```typ
 #import "@preview/zoetrope:0.1.0": bind-overlays, get-assets
 
 // Every poster gets a link whose address says what element belongs over it.
