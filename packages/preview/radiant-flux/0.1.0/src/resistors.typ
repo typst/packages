@@ -27,7 +27,7 @@
   9.1,
 )
 
-#let elsetup = state("elsetup", (digits: 2, Ebase: e24-bases))
+#let el-setup = state("el-setup", (digits: 2, e-base: e24-bases))
 
 #let si-prefixes = (
   (1e-15, "f"),
@@ -106,7 +106,7 @@
     return [0#unit]
   }
 
-  // let test=round(value, digits: elsetup.digits)
+  // let test=round(value, digits: el-setup.digits)
   let mag = calc.abs(value)
   let chosen = si-prefixes.at(0)
   for prefix in si-prefixes {
@@ -117,19 +117,19 @@
 
   // let temp = value / chosen.at(0)
   context {
-    let digits = elsetup.get().digits
+    let digits = el-setup.get().digits
     let scaled = calc.round(value / chosen.at(0), digits: digits)
     [#format-number(scaled)#chosen.at(1)#unit]
   }
 }
 
-
-#let Ebase = (
+#let e-base = (
   E24: e24-bases,
 )
+
 #let el-round(digits: auto) = {
   if digits != auto {
-    elsetup.update(s => s + (digits: digits))
+    el-setup.update(s => s + (digits: digits))
   }
 }
 
@@ -152,11 +152,11 @@
   )
 }
 
-#let E(base, R) = {
-  assert(Ebase.values().contains(base), message: "base: must be a supported E-seris base")
-  assert(R > 0, message: "resistance must be positive")
-  let exp = calc.floor(calc.log(R))
-  let mant = R / calc.pow(10, exp)
+#let round-to-e(base, r) = {
+  assert(e-base.values().contains(base), message: "base: must be a supported E-series base")
+  assert(r > 0, message: "resistance must be positive")
+  let exp = calc.floor(calc.log(r))
+  let mant = r / calc.pow(10, exp)
   let candidates = base + (10.0,)
   let closest-mant = candidates.reduce((a, b) => {
     if calc.abs(a - mant) <= calc.abs(b - mant) { a } else { b }

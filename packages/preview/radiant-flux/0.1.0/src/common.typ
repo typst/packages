@@ -1,5 +1,4 @@
-
-#show link: set text(fill: blue)
+1#show link: set text(fill: blue)
 #show link: underline
 
 // How to use:
@@ -41,7 +40,7 @@
 
 // The input is an array with dicts.
 // Example ((image: "image.jpg", caption: "Text"), (image: "image2.jpg", caption: "Text2"))
-#let columnfigure(data, caption: []) = {
+#let column-figure(data, caption: []) = {
   figure(
     grid(
       columns: data.len(),

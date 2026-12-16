@@ -1,23 +1,9 @@
-// length Mils to mm converter.
-#let miltomm(mil) = mil * 0.0254
-
-
-// aria mil^2 to mm^2 converter.
-#let mil2tomm2(mil2) =  mil2 * 0.00064516
-
-#let mm2tomli2(mm2)=mm2*1550.0031
-
-// Milimeter to Centimeter converter.
-#let mmtocm(mm) = mm / 10
-
-// Micrometer to Centimeter converter.
-#let umtocm(um) = um * 0.0001
-
-// Oz to um, mm and cm trace thickness
-#let Oztoum(Oz) = Oz * 34.8
-
-#let Oztomm(Oz) = (Oztoum(Oz))/1000
-
-
-#let Oztocm(Oz) = (Oztoum(Oz))/10000
-
+// area mil^2 to mm^2 converter.
+#let mil2-to-mm2(mil2) = mil2 * 0.00064516
+#let mil-to-mm(mil) = mil * 0.0254
+#let mm2-to-mil2(mm2) = mm2 * 1550.0031
+#let mm-to-cm(mm) = mm / 10
+#let um-to-cm(um) = um * 0.0001
+#let oz-to-um(oz) = oz * 34.8
+#let oz-to-mm(oz) = (oz-to-um(oz)) / 1000
+#let oz-to-cm(oz) = (oz-to-um(oz)) / 10000

@@ -1,6 +1,6 @@
 #import "src/common.typ": *
 #import "src/pcbdesign.typ": *
-#import "src/resistors.typ": E, Ebase, format
+#import "src/resistors.typ": e-base, format, round-to-e
 #import "src/unitconverter.typ": *
 #import "src/youtubelecture.typ": *
 

@@ -119,8 +119,8 @@
 
   let trace-aria-mils = calc.pow(current / (k * calc.pow(Trice, b)), 1 / c)
   let trace-width-mils = trace-aria-mils / (Toz * 1.378)
-  let trace-width-mm = miltomm(trace-width-mils)
-  let PowerTraceResistance = round(PCBtraceresistance(length-cm, mmtocm(trace-width-mm), Oztocm(Toz)), digits: 6)
+  let trace-width-mm = mil-to-mm(trace-width-mils)
+  let PowerTraceResistance = round(PCBtraceresistance(length-cm, mm-to-cm(trace-width-mm), oz-to-cm(Toz)), digits: 6)
 
   let text-body = [
     = Trace with calculation.
@@ -178,10 +178,10 @@
     $
 
     == PCB trace resistance
-    With a $#Toz"Oz"$ board with the length $#length-cm"cm"$ and a with of #round(mmtocm(trace-width-mm))cm we get the trace resistance as follow:
+    With a $#Toz"Oz"$ board with the length $#length-cm"cm"$ and a with of #round(mm-to-cm(trace-width-mm))cm we get the trace resistance as follow:
     #let lengthcm = round(length-cm)
-    #let widthcm = round(mmtocm(trace-width-mm))
-    #let Tcm = round(Oztocm(Toz), digits: 6)
+    #let widthcm = round(mm-to-cm(trace-width-mm))
+    #let Tcm = round(oz-to-cm(Toz), digits: 6)
     $
       R=1.724 dot 10^(-6) dot frac(L, W dot H)
     $
