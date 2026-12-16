@@ -12,14 +12,14 @@ This section provides the minimal amount of information to get started with the 
 
 To use the `bookly` template, you need to include the following line at the beginning of your typ file:
 
-```typ
+```typ ignore
 #import "@preview/bookly:5.3.2": *
 ```
 
 After importing `bookly`, you have to initialize the template by a show rule with the `#bookly()` command.
 
 **Example**
-```typ
+```typ ignore
 #show: bookly.with(
   title: "My document",
   author: "Author Name",
@@ -58,7 +58,7 @@ After importing `bookly`, you have to initialize the template by a show rule wit
 ## Helper functions
 
 * Subfigures - based on the `subpar` package
-    ```typ
+    ```typ ignore
     #subfigure(
         figure(image("image1.png"), caption: []),
         figure(image("image2.png"), caption: []), <b>,
@@ -70,14 +70,14 @@ After importing `bookly`, you have to initialize the template by a show rule wit
 
 * Equations
     * Boxed equations
-        ```typ
+        ```typ ignore
         $
             #boxeq[$p(A|B) prop p(B|A) space p(A)$]
         $
         ```
 
     * Unnumbered equations
-        ```typ
+        ```typ ignore
         $
             integral_0^1 f(x) dif x = F(1) - F(0)
         $ <nonum-eq>
@@ -107,7 +107,7 @@ After importing `bookly`, you have to initialize the template by a show rule wit
 
 * `hydra:0.6.3` : for bibliography management.
 
-* `equate:0.3.3` : for advanced equation numbering.
+* `equate:0.3.4` : for advanced equation numbering.
 
 * `showybox:2.0.4` : for custom boxes.
 
