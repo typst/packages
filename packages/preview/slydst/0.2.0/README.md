@@ -2,12 +2,12 @@
 
 Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slide`, and `#pause` whenever you want.
 
-<kbd><img src="svg/example-01.svg" width="260"></kbd> <kbd><img src="svg/example-02.svg" width="260"></kbd> <kbd><img src="svg/example-05.svg" width="260"></kbd>
-<kbd><img src="svg/example-11.svg" width="260"></kbd> <kbd><img src="svg/example-12.svg" width="260"></kbd> <kbd><img src="svg/example-15.svg" width="260"></kbd>
+<kbd><img src="svg/example-01.svg" width="260" alt="Title slide"></kbd> <kbd><img src="svg/example-02.svg" width="260" alt="Outline slide"></kbd> <kbd><img src="svg/example-05.svg" width="260" alt="Slide with a code block"></kbd>
+<kbd><img src="svg/example-11.svg" width="260" alt="Section slide"></kbd> <kbd><img src="svg/example-12.svg" width="260" alt="Slide with a definition, a theorem and a remark"></kbd> <kbd><img src="svg/example-15.svg" width="260" alt="Standout slide"></kbd>
 
 ## Getting started
 
-```typst
+```typst no-run
 #import "@preview/slydst:0.2.0": *
 
 #show: slides.with(
@@ -49,9 +49,9 @@ You can also start from the template, with `typst init @preview/slydst` or by [s
 
 ## Subslides
 
-<kbd><img src="svg/example-08.svg" width="260"></kbd> <kbd><img src="svg/example-09.svg" width="260"></kbd> <kbd><img src="svg/example-10.svg" width="260"></kbd>
+<kbd><img src="svg/example-08.svg" width="260" alt="First subslide"></kbd> <kbd><img src="svg/example-09.svg" width="260" alt="Second subslide"></kbd> <kbd><img src="svg/example-10.svg" width="260" alt="Third subslide"></kbd>
 
-```typst
+```typst no-run
 - Write slides using standard Typst headings.
   - `= Section` makes a section and `== Title` makes a slide.
 #pause
@@ -80,9 +80,9 @@ To share or print, `handout: true` deactivates subslides and keeps only the comp
 
 ## Blocks
 
-<kbd><img src="svg/example-12.svg" width="260"></kbd>
+<kbd><img src="svg/example-12.svg" width="260" alt="Slide with a definition, a theorem and a remark"></kbd>
 
-```typst
+```typst no-run
 #theorem(title: "Bayes")[
   $ P(A | B) = (P(B | A) P(A)) / P(B). $
 ] <bayes>
