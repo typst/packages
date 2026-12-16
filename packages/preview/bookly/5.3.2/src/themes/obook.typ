@@ -318,6 +318,6 @@ let page-header = context {
   )
 }
 
-#let obook-boxeq(body) = context _boxeq(stroke: 1pt + states.colors.get().primary, fill: states.colors.get().boxeq.lighten(30%), radius: 5pt, body)
+#let obook-boxeq(body) = context box-eq(stroke: 1pt + states.colors.get().primary, fill: states.colors.get().boxeq.lighten(30%), radius: 5pt, body)
 
 #let obook = (theme: obook-theme, part: obook-part, minitoc: obook-minitoc, custom-box: obook-custom-box, boxeq: obook-boxeq)

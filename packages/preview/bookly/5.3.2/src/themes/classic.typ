@@ -224,6 +224,6 @@ w
   miniline
 }
 
-#let classic-boxeq(body) = context _boxeq(stroke: 0.75pt, body)
+#let classic-boxeq(body) = context box-eq(stroke: 0.75pt, body)
 
 #let classic = (theme: classic-theme, part: classic-part, minitoc: classic-minitoc, custom-box: classic-custom-box, boxeq: classic-boxeq)

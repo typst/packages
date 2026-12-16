@@ -256,6 +256,6 @@
   miniline
 }
 
-#let fancy-boxeq(body) = context _boxeq(stroke: 1pt + states.colors.get().boxeq.darken(35%), fill: states.colors.get().boxeq, radius: 5pt, body)
+#let fancy-boxeq(body) = context box-eq(stroke: 1pt + states.colors.get().boxeq.darken(35%), fill: states.colors.get().boxeq, radius: 5pt, body)
 
 #let fancy = (theme: fancy-theme, part: fancy-part, minitoc: fancy-minitoc, custom-box: fancy-custom-box, boxeq: fancy-boxeq)

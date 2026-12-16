@@ -201,6 +201,6 @@
   miniline
 }
 
-#let orly-boxeq(body) = context _boxeq(stroke: 1pt, radius: 5pt, body)
+#let orly-boxeq(body) = context box-eq(stroke: 1pt, radius: 5pt, body)
 
 #let orly = (theme: orly-theme, part: orly-part, minitoc: orly-minitoc, custom-box: orly-custom-box, boxeq: orly-boxeq)

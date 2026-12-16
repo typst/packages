@@ -342,7 +342,7 @@
   miniline
 }
 
-#let modern-boxeq(body) = context _boxeq(stroke: 1pt + states.colors.get().primary, fill: states.colors.get().primary.lighten(90%), radius: 5pt, body)
+#let modern-boxeq(body) = context box-eq(stroke: 1pt + states.colors.get().primary, fill: states.colors.get().primary.lighten(90%), radius: 5pt, body)
 
 #let modern = (theme: modern-theme, part: modern-part, minitoc: modern-minitoc, custom-box: modern-custom-box, boxeq: modern-boxeq)
 

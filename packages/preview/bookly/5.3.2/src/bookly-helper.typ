@@ -64,7 +64,7 @@
 }
 
 // Equations
-#let _boxeq(stroke: none, fill: none, radius: 0pt, inset: 0.6em, baseline: 5%, body) = context {
+#let box-eq(stroke: none, fill: none, radius: 0pt, inset: 0.6em, baseline: 5%, body) = context {
   set align(center)
   box(
     stroke: stroke,
