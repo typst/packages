@@ -1,5 +1,10 @@
 # pliego-tfg
 
+A Spanish-language template for bachelor's (TFG) and master's (TFM) theses in
+Spain. It isn't tied to one university: you can change the cover details,
+margins, fonts and fixed text to match your own rules. The rest of this README
+is in Spanish.
+
 Plantilla para el trabajo fin de grado (TFG) o fin de máster (TFM) en
 español. No está hecha para una universidad concreta: trae la estructura que
 piden casi todas las normativas (portada, resumen y abstract, índices,
