@@ -13,3 +13,14 @@ categories = ["book", "report"]
 path = "template"
 entrypoint = "main.typ"
 thumbnail = "thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [
+    "Procedure",
+    "Assign",
+    "While",
+    "If",
+    "ElseIf",
+    "Else",
+    "Return",
+] }

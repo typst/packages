@@ -4,13 +4,7 @@ A clean [Typst](https://typst.app) template for university computer science note
 
 ## Installation
 
-Import the template from the local package:
-
-```typ
-#import "@local/lambda-notes:0.1.3": *
-```
-
-or, once published, from the Typst Universe:
+Import the package from Typst Universe:
 
 ```typ
 #import "@preview/lambda-notes:0.1.3": *
@@ -19,6 +13,8 @@ or, once published, from the Typst Universe:
 ## Quick start
 
 ```typ
+#import "@preview/lambda-notes:0.1.3": *
+
 #show: lambda-notes.with(
   title: "Algorithms and Data Structures",
   author: "Your Name",
@@ -45,6 +41,8 @@ Some notes here.
 `lambda-notes` is the main show rule for the document. All content passed to `#show: lambda-notes.with(...)` is rendered with the template's styling applied.
 
 ```typ
+#import "@preview/lambda-notes:0.1.3": *
+
 #show: lambda-notes.with(
   title: "Notes Title",
   author: "Your Name",
@@ -101,6 +99,8 @@ Applying `lambda-notes` configures the whole document:
 A simple, undecorated callout for asides or remarks. Fixed black/gray styling (not affected by the `color` theme).
 
 ```typ
+#import "@preview/lambda-notes:0.1.3": *
+
 #note[
   Remember to check edge cases when `n = 0`.
 ]
@@ -119,6 +119,8 @@ A colored, titled callout box for tips, warnings, definitions, etc.
 | `body` | `content` | — | Callout content (positional). |
 
 ```typ
+#import "@preview/lambda-notes:0.1.3": *
+
 #callout(title: "Definition", color: orange)[
   A *graph* is a pair $(V, E)$ of vertices and edges.
 ]
@@ -136,6 +138,8 @@ Renders as a non-breakable, full-width block with a light tint of `color` as bac
 Algorithms are written using [algorithmic](https://typst.app/universe/package/algorithmic)'s own pseudocode builders (`Procedure`, `Call`, `For`, `While`, `If`, `ElseIf`, `Else`, `Assign`, `Return`, `Comment`, …), not raw markdown lists:
 
 ```typ
+#import "@preview/lambda-notes:0.1.3": *
+
 #algorithm-figure(
   "Binary search",
   {
@@ -171,5 +175,7 @@ Algorithms are written using [algorithmic](https://typst.app/universe/package/al
 The `color` argument drives the whole visual identity of the notes: heading text, chapter rules, the title page rule and title, link color, and table header fills all derive from it via `.lighten()` / `.darken()`. Leaving `color: none` falls back to plain black/white styling.
 
 ```typ
+#import "@preview/lambda-notes:0.1.3": *
+
 #show: lambda-notes.with(title: "Networking", color: rgb("#1E88E5"))
 ```
