@@ -14,7 +14,8 @@ web editor; everything else is plain Typst.
 
 ## Usage
 
-```typ
+<!-- no-run: the package check compiles README examples, and sales.csv is the reader's own file -->
+```typ no-run
 #import "@preview/bamboo:0.2.0" as bb
 
 #let sales = bb.read-csv(path("sales.csv"))
