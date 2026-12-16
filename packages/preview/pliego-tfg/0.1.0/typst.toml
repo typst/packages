@@ -16,3 +16,6 @@ exclude = ["docs/*"]
 path = "template"
 entrypoint = "main.typ"
 thumbnail = "thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }

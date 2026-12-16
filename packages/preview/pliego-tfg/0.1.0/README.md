@@ -59,7 +59,7 @@ capítulos de ejemplo y empezar a escribir encima.
 
 ## Uso
 
-```typ
+```typ no-run
 #import "@preview/pliego-tfg:0.1.0": tfg, anexos
 
 #show: tfg.with(
@@ -143,7 +143,7 @@ Cada universidad llama a las cosas a su manera: «Índice» o «Tabla de
 contenido», «Tutor» o «Director». Con `etiquetas` cambias solo los textos que
 necesites y el resto se queda como está:
 
-```typ
+```typ no-run
 #show: tfg.with(
   // ...
   etiquetas: (
