@@ -47,6 +47,7 @@ Or search for **pro-academic-cv** on [Typst Universe](https://typst.app/universe
 The top-level `show` rule that configures the entire document. All parameters have sensible defaults and can be overridden individually.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": resume
 #show: resume.with(
   margin: (left: 1.4cm, right: 1.2cm, top: 0.8cm, bottom: 1cm),
   font-settings: (
@@ -104,6 +105,7 @@ The top-level `show` rule that configures the entire document. All parameters ha
 Renders an SVG link icon inline with text. Useful for compact link indicators in entry headers.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": link-icon
 #link("https://example.com")[#link-icon()]
 #link("https://example.com")[#link-icon(color: blue, height: 1em, baseline: 15%)]
 ```
@@ -137,6 +139,7 @@ Low-level building blocks used directly or composed into templates.
 A single row with left-aligned and right-aligned content.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": row2col
 #row2col([Left content], [Right content])
 ```
 
@@ -145,6 +148,7 @@ A single row with left-aligned and right-aligned content.
 A labeled entry with a bold label, inline value, and right-aligned content. Use for memberships, certifications, and simple dated items.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": single-line-entry
 #single-line-entry("Programming Languages:", [Python, Rust, Go], [])
 #single-line-entry([Certification A], [], [Month Year])
 ```
@@ -162,6 +166,7 @@ A labeled entry with a bold label, inline value, and right-aligned content. Use 
 Renders items as a bullet or numbered list.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": multi-line-list
 #multi-line-list(
   [Item 1],
   [Item 2],
@@ -180,6 +185,7 @@ Renders items as a bullet or numbered list.
 Renders content items separated by line breaks (no bullets).
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": multi-line-text
 #multi-line-text(
   [Line 1],
   [Line 2],
@@ -191,6 +197,7 @@ Renders content items separated by line breaks (no bullets).
 A two-row, two-column header block. Top-left is bold, others are italic/smaller.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": r2c2-entry-header
 #r2c2-entry-header(
   top-left: [Company Name],
   top-right: [2020 - 2024],
@@ -212,6 +219,7 @@ A two-row, two-column header block. Top-left is bold, others are italic/smaller.
 Combines an `r2c2-entry-header` with a bullet (or numbered) list of detail items underneath.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": r2c2-entry
 #r2c2-entry(
   entry-header-args: (
     top-left: [Google Research],
@@ -239,6 +247,7 @@ Combines an `r2c2-entry-header` with a bullet (or numbered) list of detail items
 A multi-line text block for a single person's contact information.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": personal-info
 #personal-info(
   [Prof. Jane Smith],   // name
   [Associate Professor], // title
@@ -260,14 +269,15 @@ Higher-level components that compose primitives into repeatable section patterns
 Renders a vertical stack of `r2c2-entry` items. Use for experience, education, projects, awards, leadership, and volunteer sections.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": r2c2-entry-list
 #r2c2-entry-list(
   (
     entry-header-args: (:),
-    list-items: (:),
+    list-items: (),
   ),
   (
     entry-header-args: (:),
-    list-items: (:),
+    list-items: (),
   ),
 )
 ```
@@ -282,6 +292,7 @@ Renders a vertical stack of `r2c2-entry` items. Use for experience, education, p
 Auto-numbered publication list grouped by category prefix (e.g., C for Conference, J for Journal).
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": publication-entry-list
 #publication-entry-list(
   (
     (category: "C", value: [Author et al. (2024). *Title*. In _Proc. ..._.]),
@@ -305,6 +316,7 @@ Auto-numbered publication list grouped by category prefix (e.g., C for Conferenc
 Renders a list of `personal-info` blocks. Use for reference sections.
 
 ```typst
+#import "@preview/pro-academic-cv:0.1.1": personal-info-list
 #personal-info-list(
   (
     (name: [Prof. Jane Smith], title: [Associate Professor], org: [MIT], email: [jane\@mit.edu], phone: [+1-555-0100], note: [Thesis Advisor]),

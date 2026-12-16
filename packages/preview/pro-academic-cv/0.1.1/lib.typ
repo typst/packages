@@ -93,18 +93,18 @@
   show heading.where(level: 2): it => [
     #block(breakable: false, above: heading-settings.above-spacing, below: heading-settings.below-spacing)[
       #show: it => fakesc[#text(tracking: 0.05em, it)]
-      #let content_to_string(x) = {
+      #let content-to-string(x) = {
         if x == none { "" }
         else if type(x) == str { x }
         else if x.has("text") { x.text }
-        else if x.has("body") { content_to_string(x.body) }
-        else if x.has("children") { x.children.map(x => content_to_string(x)).join("") }
+        else if x.has("body") { content-to-string(x.body) }
+        else if x.has("children") { x.children.map(x => content-to-string(x)).join("") }
         else { "" }
       }
-      #let heading_text = content_to_string(it.body)
-      #let parsed = cv-section-parse-heading(heading_text)
-      #let section_note = parsed.note
-      #row2col(text(size: heading-settings.section-title-size, weight: heading-settings.section-title-weight)[#parsed.title], if section_note != none { text(size: heading-settings.section-note-size, weight: heading-settings.section-note-weight)[#section_note] } else { [] })
+      #let heading-text = content-to-string(it.body)
+      #let parsed = cv-section-parse-heading(heading-text)
+      #let section-note = parsed.note
+      #row2col(text(size: heading-settings.section-title-size, weight: heading-settings.section-title-weight)[#parsed.title], if section-note != none { text(size: heading-settings.section-note-size, weight: heading-settings.section-note-weight)[#section-note] } else { [] })
       #v(heading-settings.section-line-above-spacing)
       #line(length: heading-settings.line-length, stroke: heading-settings.line-stroke)
     ]
@@ -252,23 +252,23 @@
   label-width: auto,
 ) = {
   // Count entries per category
-  let cat_counts = (:)
+  let cat-counts = (:)
   for entry in entries {
     let cat = entry.category
-    let current = if cat in cat_counts { cat_counts.at(cat) } else { 0 }
-    cat_counts.insert(cat, current + 1)
+    let current = if cat in cat-counts { cat-counts.at(cat) } else { 0 }
+    cat-counts.insert(cat, current + 1)
   }
 
   // Build grid children with auto-generated labels
   let children = ()
-  let cat_seen = (:)
+  let cat-seen = (:)
   for entry in entries {
     let cat = entry.category
-    let seen = if cat in cat_seen { cat_seen.at(cat) } else { 0 }
-    cat_seen.insert(cat, seen + 1)
+    let seen = if cat in cat-seen { cat-seen.at(cat) } else { 0 }
+    cat-seen.insert(cat, seen + 1)
 
     let num = if number-style == "descending" {
-      cat_counts.at(cat) - seen
+      cat-counts.at(cat) - seen
     } else {
       seen + 1
     }
