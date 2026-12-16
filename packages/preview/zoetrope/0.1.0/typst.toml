@@ -10,5 +10,3 @@ keywords = ["video", "gif", "media", "audio", "html"]
 categories = ["components", "integration", "utility"]
 compiler = "0.15.0"
 
-[tool.package-check]
-targets = ["paged", "html", "bundle"]

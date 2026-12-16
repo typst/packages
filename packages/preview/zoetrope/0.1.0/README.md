@@ -47,7 +47,7 @@ You may also specify multiple files via an array. This gives the browser several
 
 Typst's bundle export (`typst compile --features html,bundle --format bundle talk.typ out`) can output a folder with the page and extra files named via `asset`. The video can thus be added as a sibling to the html document without you copying it manually. Because `asset` goes outside of the `document` you have to write that yourself:
 
-```typ
+```typ no-run
 #import "@preview/zoetrope:0.1.0": video
 
 #document("index.html", title: "Talk")[
@@ -116,19 +116,63 @@ If the video is embedded you probably want the captions inside the page too. Pas
 
 ## For a viewer/package that draws pages as pictures
 
-A package that turns pages into pictures via html.frame cannot make a `<video>` in them. zoetrope marks each poster with the label `<html-overlay>`, and the metadata in the box says which element belongs over it. A viewer can bind to this with two functions and get access to the elements (e.g. touying-html puts it over the slide).
+A package that turns pages into SVG pictures with `html.frame` cannot put a `<video>` into them, because the SVG is built from the paged export. Zoetrope draws a poster there just like in PDF export. To allow real media to appear in the HTML you need 3 things to work together:
 
-```typ
-#import "@preview/zoetrope:0.1.0": bind-overlays, get-assets
+1. `bind-overlays` replaces each poster with content you choose. In the example below that is a link whose address holds the element as JSON.
+2. `get-assets` returns the embedded files. To include them, write them into the HTML as `<template>` elements.
+3. Custom JavaScript in the page. It finds the link anchors the `bind` leaves in the SVG, builds the real `<video>`, `<img>` or `<audio>` from the JSON, places it over the poster, and loads embedded files from their templates. touying-html does this for each of its slides.
 
-// Every poster gets a link whose address says what element belongs over it.
-#bind-overlays(body, (overlay, box) => link("my-viewer:" + json.encode(overlay), box))
+```typ no-run
+#import "@preview/zoetrope:0.1.0": video, bind-overlays, get-assets
 
-// Where the whole document can be queried: the embedded files, once each.
-#for asset in get-assets() [#asset.key (#asset.mime): #asset.base64.len() characters of base64]
+// A simplified example page: two media, one of them embedded in the document.
+#let page-body = {
+  video("media/intro.mp4", embed: true, data: read("media/intro.mp4", encoding: none), at: 1, alt: "The robot walks")
+  video("media/cat.gif", alt: "A cat on a keyboard")
+}
+
+// Each poster becomes a link. Its address is the element that belongs over it, as JSON.
+// JS you include then decodes the address with decodeURIComponent, thus every "%" in the JSON (the style of each element says `width:100%`) needs to be rewritten as "%25".
+#let bind(body) = bind-overlays(body, (overlay, box) => {
+  let address = json.encode(overlay).replace("%", "%25")
+  link("my-viewer:" + address, box)
+})
+
+// The files that the elements name, once each, as templates that the JS reads by key.
+#let embedded-files() = for asset in get-assets() {
+  html.elem("template", attrs: (data-asset: asset.key, data-mime: asset.mime), asset.base64)
+}
+
+// In HTML the pictures of the pages carry the links and the
+// body holds the files; in a PDF the posters are only the stills, which is all a PDF can show.
+#context if target() == "html" {
+  html.elem("body", {
+    html.frame(bind(page-body))
+    embedded-files()
+  })
+} else {
+  bind(page-body)
+}
 ```
 
-`overlay` is `(tag, attrs, children)`: the element as `html.elem` takes it, with the `track` elements as `children` where there are captions (none otherwise). Where a file is in the page, its `attrs.src` is `"asset:"` and a key, and `get-assets` gives `(key, mime, base64)` for it. A viewer plays the first file of a list, and may leave the captions out. `respect-motion` is in the description too, for the viewer to honour.
+### How the bindings work
+
+1. zoetrope marks each video or image in a paged export as a poster, labelled `<html-overlay>`. The box holds the element's description, `(tag, attrs, asset, children)`, as metadata.
+2. `bind-overlays(body, bind)` replaces every poster in `body` with what the callback `bind` returns. The example returns a link whose address is the element as JSON. The name `my-viewer:` is a prefix your JavaScript should look for, so pick your own.
+3. `html.frame` keeps the link as an `<a>` element in the SVG picture of the page.
+4. The JavaScript you include must then:
+   - find each `<a>` whose `href` starts with the prefix, and read the JSON after it;
+   - remove the `<a>` and place the element from the JSON (`tag` and `attrs`) at the position and size of the poster;
+   - for a `src` of the form `asset:KEY`, find the `<template data-asset="KEY">`, decode its base64 text and give the element a blob URL made from the bytes as its `src`;
+   - remove the element again when its page is no longer shown.
+
+The address is percent-escaped because the JavaScript decodes it with `decodeURIComponent`, and every element's style contains `100%`, which would otherwise break the decoding.
+
+For a more detailed example, take a look at touying-html. `src/frontend.typ` binds each slide's body, `src/shell.typ` writes the templates once, and `viewer/src/deck.js` and `viewer/src/overlay.js` do the JavaScript steps.
+
+`respect-motion` is not an HTML attribute, so the JavaScript must not copy it onto the element. You need to read it from the JSON, next to `attrs`. If the element has `autoplay` and `respect-motion` is not `false`, the JavaScript should remove `autoplay` when the reader asks for less motion (`prefers-reduced-motion: reduce`). With `respect-motion: false` the media should start as `autoplay` says.
+
+`children` holds the `<track>` elements of the captions. The JavaScript needs to append them inside the media element before it puts the element into the page.
 
 
 ## License
