@@ -1,18 +1,12 @@
 # Typst package radiant-flux
 
-[GitHub byteofsoren/typst-radiant-flux.](https://github.com/byteofsoren/typst-radiant-flux)
-**Updated README.md** for the `radiant-flux` Typst package (based on the actual source files in the repo).
-
-Function names and signatures now match the code. Documentation follows the requested section + argument table + description format (with spelling/clarity fixes). The example at the bottom is also updated to use the real function names.
-
-```markdown
-# Typst package radiant-flux
-
 [GitHub byteofsoren/typst-radiant-flux](https://github.com/byteofsoren/typst-radiant-flux)
 
 This package contains helper functions for everyday electronics engineering work in Typst: unit formatting, E-series resistor selection, PCB design calculations (IPC clearance, trace resistance/width, via current), unit conversion, and document helpers.
 
 # Usage
+
+At the head of your document write:
 
 ```typ
 #import "@preview/radiant-flux:0.1.0": *
@@ -273,7 +267,3 @@ Resistance ≈ #format(result.trace-resistance, "r")
 ---
 
 The package is still expanding. Pull requests and suggestions are welcome.
-
-```
-
-You can copy this directly into your `README.md`. Let me know if you want any function’s description expanded or the example further refined.
