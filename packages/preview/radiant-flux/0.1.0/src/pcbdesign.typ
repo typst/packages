@@ -62,8 +62,8 @@
 // L: Length in cm
 // W: Trace with cm
 // T: Trace height cm
-#let PCBtraceresistance(Length_cm, Width_cm, Height_cm) = {
-  return (1.724 * calc.pow(10, -6) * Length_cm) / (Width_cm * Height_cm)
+#let pcb-trace-resistance(length-cm, width-cm, height-cm) = {
+  return (1.724 * calc.pow(10, -6) * length-cm) / (width-cm * height-cm)
 }
 
 
@@ -74,10 +74,10 @@
 // t is the plating thickness of the via (typically 20um for clas 2 or 25um for clas 3 via)
 // So if the pcb uses a 0.5mm via and the standard 20um class 2 via we get the aria:
 // A ≈ pi * 0.5 * 0.025 = 0.0125 mm2
-#let viaaria(D, t) = calc.pi * D * t
+#let viaaria(d, t) = calc.pi * d * t
 
 // To calculate what current a via can take use the IPC-2221 standard to
-#let Currentvia(k, dT, A-mil2) = k * calc.pow(dT, 0.44) * calc.pow(A-mil2, 0.725)
+#let Currentvia(k, dt, a-mil2) = k * calc.pow(dt, 0.44) * calc.pow(a-mil2, 0.725)
 
 
 // Given the parameters it trace-with function calculates the trace width.
@@ -95,9 +95,9 @@
 //    trace-resistance: ohm
 //    trace-temp: degree C,
 //  }
-#let PCBtrace-width(
+#let pcb-trace-width(
   current,
-  dT,
+  dt,
   thickness-oz,
   length-cm,
   ambient-temp: 25,
@@ -113,14 +113,17 @@
   let kdisp = k
   let bdisp = b
   let cdisp = c
-  let Trice = dT
-  let Toz = thickness-oz
-  let absolute-temperature = ambient-temp + Trice
+  let trice = dt
+  let toz = thickness-oz
+  let absolute-temperature = ambient-temp + trice
 
-  let trace-aria-mils = calc.pow(current / (k * calc.pow(Trice, b)), 1 / c)
-  let trace-width-mils = trace-aria-mils / (Toz * 1.378)
+  let trace-aria-mils = calc.pow(current / (k * calc.pow(trice, b)), 1 / c)
+  let trace-width-mils = trace-aria-mils / (toz * 1.378)
   let trace-width-mm = mil-to-mm(trace-width-mils)
-  let PowerTraceResistance = round(PCBtraceresistance(length-cm, mm-to-cm(trace-width-mm), oz-to-cm(Toz)), digits: 6)
+  let power-trace-resistance = round(
+    pcb-trace-resistance(length-cm, mm-to-cm(trace-width-mm), oz-to-cm(toz)),
+    digits: 6,
+  )
 
   let text-body = [
     = Trace with calculation.
@@ -156,20 +159,23 @@
     By using the following previously mentioned parameters and the boards defining parameters, the following is our setup:
     / IPC-2221 parameters: $k=#kdisp$, $b=#bdisp$ and $c=#cdisp$
     / Current draw: $I_("max") = #current A$
-    / Thermal increase: $Delta Tau_("Rise") = #Trice degree C$ giving a total temperature as follow:
+    / Thermal increase: $Delta Tau_("Rise") = #trice degree C$ giving a total temperature as follow:
     $
-      t_("Ambient") + Delta Tau_("Rice") = #ambient-temp + #Trice = #absolute-temperature degree C
+      t_("Ambient") + Delta Tau_("Rice") = #ambient-temp + #trice = #absolute-temperature degree C
     $<eq.total-thermal>
 
     Then with the IPC-2221 parameters, current and thermal rice the aria from @eq.trace-aria-mils becomes:
     $
-      A_("mil") = (frac(I, k dot Delta Tau_("Rice")^b))^frac(1, c) = (frac(#round(current)"A", kdisp"" dot Trice""^bdisp))^frac(1, cdisp"") \
+      A_("mil") = (frac(I, k dot Delta Tau_("Rice")^b))^frac(1, c) = (frac(
+          #round(current)"A",
+          kdisp"" dot trice""^bdisp
+        ))^frac(1, cdisp"") \
       A_("mil") = #round(trace-aria-mils)
     $<eq.Thermalrise>
 
-    We also the thickness of the PCB trace to $t_("Oz")=#Toz"Oz"$ then with that trace with from @eq.trace-width-mils in mils becomes:
+    We also the thickness of the PCB trace to $t_("Oz")=#toz"Oz"$ then with that trace with from @eq.trace-width-mils in mils becomes:
     $
-      W_("mil") = frac(A_("mil"), t_("Oz") dot 1.378) = frac(#round(trace-aria-mils)"mil"^2, Toz"Oz" dot 1.378) \
+      W_("mil") = frac(A_("mil"), t_("Oz") dot 1.378) = frac(#round(trace-aria-mils)"mil"^2, toz"Oz" dot 1.378) \
       W_("mil") = #round(trace-width-mils) " mil"
     $
     Metric conversion of the trace width:
@@ -178,31 +184,29 @@
     $
 
     == PCB trace resistance
-    With a $#Toz"Oz"$ board with the length $#length-cm"cm"$ and a with of #round(mm-to-cm(trace-width-mm))cm we get the trace resistance as follow:
-    #let lengthcm = round(length-cm)
-    #let widthcm = round(mm-to-cm(trace-width-mm))
-    #let Tcm = round(oz-to-cm(Toz), digits: 6)
+    With a $#toz"Oz"$ board with the length $#length-cm"cm"$ and a with of #round(mm-to-cm(trace-width-mm))cm we get the trace resistance as follow:
+    #let length-cm-ro = round(length-cm)
+    #let width-cm = round(mm-to-cm(trace-width-mm))
+    #let toz-cm = round(oz-to-cm(toz), digits: 6)
     $
-      R=1.724 dot 10^(-6) dot frac(L, W dot H)
-    $
-    $
+      R=1.724 dot 10^(-6) dot frac("L", "W" dot "H") \
       R=1.724 dot 10^(-6)
-      dot frac(lengthcm" cm", widthcm" cm" dot Tcm" cm")
-      = format(PowerTraceResistance, "r")
+      dot frac(#length-cm-ro" cm", #width-cm" cm" dot #toz-cm" cm") \
+      = #format(power-trace-resistance, "r")
     $
 
     == Conclusion for trace width
     In conclusion with the given parameters:
     / Current: #format(current, "I")
     / Length of the PCB: #round(length-cm)cm
-    / Copper thickness: #round(Toz)Oz
+    / Copper thickness: #round(toz)Oz
     That gives:
     / With of the copper trace: #round(trace-width-mm)mm
-    / Trace resistance: #format(PowerTraceResistance, "r")
+    / Trace resistance: #format(power-trace-resistance, "r")
   ]
   return (
     trace-with: trace-width-mm,
-    trace-resistance: PowerTraceResistance,
+    trace-resistance: power-trace-resistance,
     trace-temp: absolute-temperature,
     text-body: text-body,
   )
