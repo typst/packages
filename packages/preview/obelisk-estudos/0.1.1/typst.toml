@@ -1,0 +1,15 @@
+[package]
+name = "obelisk-estudos"
+version = "0.1.1"
+entrypoint = "lib.typ"
+authors = ["silveirinhajuan <@silveirinhajuan>", "atzlt"]
+license = "MIT"
+description = "Portuguese study notes for public exams and other subjects."
+categories = ["book", "layout"]
+disciplines = ["education", "law", "history", "literature", "politics", "sociology"]
+keywords = ["study notes", "caderno de estudos", "anotações", "revisão", "humanities", "Direito", "public exams", "concurso público", "reflection"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

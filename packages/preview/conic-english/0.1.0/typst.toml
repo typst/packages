@@ -1,0 +1,13 @@
+[package]
+name = "conic-english"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Thutran1891"]
+license = "MIT"
+description = "Vietnamese high-school English tests: question types, exam layout, answer keys and 16:9 slides from one source."
+repository = "https://github.com/Thutran1891/conic-english"
+keywords = ["english", "exam", "test", "quiz", "multiple choice", "vietnam", "teacher"]
+categories = ["office", "presentation"]
+disciplines = ["education"]
+compiler = "0.13.0"
+exclude = ["assets", "examples"]

@@ -1,0 +1,14 @@
+[package]
+name = "procrustes"
+version = "0.1.0"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["Alexander Koller <https://www.coli.uni-saarland.de/~koller/>"]
+license = "Apache-2.0"
+description = "Make full pages and columns end flush at the bottom."
+repository = "https://github.com/alexanderkoller/procrustes"
+keywords = ["flushbottom", "vertical justification", "LaTeX", "layout", "columns"]
+categories = ["layout"]
+# (The documentation that the README links to: shown on Typst Universe,
+# not needed to compile.)
+exclude = ["/docs/"]

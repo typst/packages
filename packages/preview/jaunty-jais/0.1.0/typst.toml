@@ -1,0 +1,24 @@
+[package]
+name = "jaunty-jais"
+version = "0.1.0"
+entrypoint = "jais.typ"
+authors = ["Ryan Schuetzler <@rschuetzler>"]
+license = "MIT AND MIT-0"
+description = "Manuscript submissions to the Journal of the Association for Information Systems."
+repository = "https://github.com/rschuetzler/typst-is-templates"
+keywords = [
+  "JAIS",
+  "Journal of the Association for Information Systems",
+  "AIS",
+  "academic",
+  "management information systems",
+  "IS research",
+]
+categories = ["paper"]
+disciplines = ["computer-science", "business"]
+compiler = "0.13.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

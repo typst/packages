@@ -29,7 +29,7 @@ jobs:
           git reset --hard ${{ github.base_ref }}
           git merge --squash $pr_head
           git commit -m "squashed"
-      - uses: typst/package-check@dbdea7189458fd6c3b10291e79d934dfb04726c0 # v0.7.0
+      - uses: typst/package-check@b53dd8e18c741a5c8cb56573fd2468e4192efed8 # v0.8.0
         with:
           installation-id: ${{ secrets.GH_INSTALLATION_ID }}
           app-id: ${{ secrets.GH_APP_ID }}

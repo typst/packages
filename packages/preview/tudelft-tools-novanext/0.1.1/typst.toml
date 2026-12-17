@@ -1,0 +1,12 @@
+[package]
+name = "tudelft-tools-novanext"
+version = "0.1.1"
+entrypoint = "src/lib.typ"
+authors = ["@roel"]
+license = "MIT-0"
+description = "A utility package for tudelft-thesis-novanext and tudelft-presentation-novanext."
+compiler = "0.15.0"
+repository = "https://gitlab.com/novanext/tudelft-thesis-typst/"
+keywords = ["TU Delft", "Delft University of Technology"]
+categories = ["utility", "layout", "components"]
+exclude = ["docs/*"]

@@ -1,0 +1,16 @@
+[package]
+name = "rangelog"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["GunsNPrices <app@gunsnprices.com>"]
+license = "MIT"
+description = "Shooting range log and ammo purchase log with cost per round."
+repository = "https://github.com/gunsnprices/typst-rangelog"
+keywords = ["shooting", "range log", "ammo", "ammunition", "reloading", "cost per round", "firearms", "caliber"]
+categories = ["report", "components"]
+compiler = "0.13.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

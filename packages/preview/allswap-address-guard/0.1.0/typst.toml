@@ -1,0 +1,17 @@
+[package]
+name = "allswap-address-guard"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = [
+  "AllSwap Security Labs <https://allswap.io/tools/address-validator>",
+  "Nuo Zhang <@zhangglnuo-art>",
+]
+license = "MIT"
+description = "Verify crypto wallet checksums, memos, and spoofs."
+homepage = "https://allswap.io/tools/address-validator"
+repository = "https://github.com/zhangglnuo-art/allswap-address-guard"
+keywords = ["crypto", "blockchain", "address", "checksum", "security", "validation"]
+categories = ["utility", "components", "office"]
+disciplines = ["computer-science", "finance"]
+compiler = "0.13.0"
+exclude = ["examples/*", "tests/*", ".github/*"]

@@ -1,0 +1,17 @@
+[package]
+name = "clearly-hm"
+version = "0.2.0"
+entrypoint = "clearly-hm.typ"
+authors = ["Tobias Wölfel <@towoe>"]
+license = "MIT"
+description = "Unofficial Touying theme for HM Hochschule München University of Applied Sciences."
+repository = "https://github.com/towoe/clearly-hm"
+keywords = ["touying", "theme", "hm", "slides", "presentation", "München", "Munich", "Hochschule"]
+categories = ["presentation"]
+compiler = "0.15.0"
+exclude = ["examples/", "justfile"]
+
+[template]
+path = "template"
+entrypoint = "slides.typ"
+thumbnail = "thumbnail.png"

@@ -1,0 +1,12 @@
+[package]
+name = "mappa-mundi"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Jan Hopp <@hoppjan>", "Sören <@Importantus>"]
+license = "MIT"
+description = "Embed offline maps into your docs and add GeoJSON overlays."
+repository = "https://github.com/hoppjan/typst-mappa-mundi"
+compiler = "0.15.0"
+categories = ["visualization"]
+keywords = ["map", "geography", "geojson", "pmtiles", "openstreetmap"]
+disciplines = ["geography"]

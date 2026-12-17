@@ -1,0 +1,16 @@
+[package]
+name = "modernpro-coverletter"
+version = "1.1.0"
+entrypoint = "modernpro-coverletter.typ"
+authors = [ "Academic Template Collective",]
+license = "MIT"
+description = "A clean, modern cover letter and statement template for academic and professional applications."
+keywords = [ "coverletter", "cv", "academic", "job",]
+categories = [ "cv", "utility",]
+compiler = "0.15.0"
+exclude = [ "/screenshots/", "/CHANGELOG.md",]
+
+[template]
+path = "template"
+entrypoint = "coverletter.typ"
+thumbnail = "thumbnail.png"

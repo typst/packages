@@ -1,0 +1,12 @@
+[package]
+name = "jsdraw"
+version = "0.3.0"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["Marco Vicari <@caccapuzz-klipper>"]
+license = "MIT"
+description = "Draw figures in JavaScript, rendered with CeTZ or SVG"
+repository = "https://github.com/caccapuzz-klipper/Jsdraw_typst"
+keywords = ["javascript", "quickjs", "drawing", "cetz", "svg", "figures", "plot", "diagram"]
+categories = ["visualization"]
+exclude = ["wasm/*", "tests/*", "bench/*", "examples/*", "tools/*", "AI_GUIDE.md", "install-local.ps1"]
