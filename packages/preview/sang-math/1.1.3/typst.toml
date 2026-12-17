@@ -1,0 +1,17 @@
+[package]
+name = "sang-math"
+version = "1.1.3"
+entrypoint = "lib.typ"
+authors = ["Sang Nguyen <sangnhc87@gmail.com>"]
+compiler = "0.15.0"
+license = "MIT"
+description = "Typeset Vietnamese high-school STEM exams, study books, variation tables, CeTZ geometry, and OMR sheets."
+keywords = ["math", "exam", "vietnam", "thpt", "bbt", "physics", "chemistry"]
+categories = ["components", "layout", "visualization"]
+disciplines = ["mathematics", "physics", "chemistry", "education"]
+homepage = "https://hdsd-conictypst.pages.dev"
+repository = "https://github.com/sangnhc87/conictypst"
+exclude = ["examples", "omr/README.md", "AUTHORING.md", "CHANGELOG.md"]
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [".*_.*", ".*[A-Z].*"] }
