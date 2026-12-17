@@ -14,4 +14,4 @@ categories = ["visualization"]
 
 
 [tool.package-check.lints]
-"src/kebab-case" = { allow.matches = ["set_", "_*", "Ax?y?", "Bx?y?"] }
+"src/kebab-case" = { allow.matches = ["set_", "_.*", "Ax?y?", "Bx?y?"] }
