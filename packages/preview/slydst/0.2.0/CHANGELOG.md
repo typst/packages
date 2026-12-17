@@ -5,8 +5,8 @@
 ### New
 
 - Subslides with `#pause`, `#reveal` and `#insert`, and the `handout`, `hidden` and `counters` options.
-- `#standout[...]` slides, and `proposition` and `remark` blocks.
-- Blocks can be referenced with `@label`.
+- `#standout[...]` slides, and `proposition`, `conjecture`, `remark`, `example`, `exercise`, `assumption` and `hypothesis` blocks.
+- Blocks can be referenced with `@label`, and new kinds are made with `frame.with(kind: "Observation")`.
 - `numbering` and `subnumbering` take numbering patterns, such as `"1/1"` or `"(i)"`.
 - `outline: true` shows the current section in the footer.
 - Headings show their numbering, if any.

@@ -30,7 +30,22 @@
   pagebreak(weak: true)
 }
 
-#let frame(content, counter: none, title: none, fill-header: none, fill-body: none, radius: 0.2em) = {
+// Numbered frames are figures, such that they can be referenced, and this
+// numbering identifies them.
+#let frame-numbering(..numbers) = numbering("1", ..numbers)
+
+#let frame(content, kind: none, counter: none, title: none, fill-header: none, fill-body: none, radius: 0.2em) = {
+  if kind != none {
+    let id = lower(kind)
+    return figure(kind: id, supplement: kind, numbering: frame-numbering, frame(
+      content,
+      counter: [#kind #context std.counter(figure.where(kind: id)).display()],
+      title: title,
+      fill-header: fill-header,
+      fill-body: fill-body,
+      radius: radius,
+    ))
+  }
   if fill-header == none and fill-body == none {
     fill-header = default-color.lighten(75%)
     fill-body = default-color.lighten(85%)
@@ -71,39 +86,26 @@
   )
 }
 
-// The boxes are figures, such that they can be referenced.
-#let kinds = (
-  definition: "Definition",
-  theorem: "Theorem",
-  lemma: "Lemma",
-  corollary: "Corollary",
-  proposition: "Proposition",
-  remark: "Remark",
-  algorithm: "Algorithm",
-)
-#let boxed(kind) = (content, title: none, ..options) => figure(
-  kind: kind,
-  supplement: kinds.at(kind),
-  frame(
-    content,
-    counter: [#kinds.at(kind) #context counter(figure.where(kind: kind)).display()],
-    title: title,
-    ..options,
-  ),
-)
-#let definition = boxed("definition")
-#let theorem = boxed("theorem")
-#let lemma = boxed("lemma")
-#let corollary = boxed("corollary")
-#let proposition = boxed("proposition")
-#let remark = boxed("remark")
-#let algorithm = boxed("algorithm")
+#let definition = frame.with(kind: "Definition")
+#let theorem = frame.with(kind: "Theorem")
+#let lemma = frame.with(kind: "Lemma")
+#let corollary = frame.with(kind: "Corollary")
+#let proposition = frame.with(kind: "Proposition")
+#let conjecture = frame.with(kind: "Conjecture")
+#let remark = frame.with(kind: "Remark")
+#let example = frame.with(kind: "Example")
+#let exercise = frame.with(kind: "Exercise")
+#let algorithm = frame.with(kind: "Algorithm")
+#let assumption = frame.with(kind: "Assumption")
+#let hypothesis = frame.with(kind: "Hypothesis")
 
-// Figures are centered, but not the content of boxes.
+// Figures are centered, but not the content of numbered frames.
 #let show-boxes(body) = {
-  show kinds.keys().map(kind => figure.where(kind: kind)).reduce((a, b) => a.or(b)): it => {
+  show figure: it => if it.numbering == frame-numbering {
     set align(start)
     it.body
+  } else {
+    it
   }
   body
 }

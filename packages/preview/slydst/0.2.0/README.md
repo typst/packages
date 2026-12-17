@@ -1,6 +1,6 @@
 # Slydst
 
-Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slide`, and `#pause` whenever you want.
+Create slides in Typst: make a `#title`, then a `= Section` or a `== Slide`, and `#pause` whenever you want.
 
 <kbd><img src="svg/example-01.svg" width="260" alt="Title slide"></kbd> <kbd><img src="svg/example-02.svg" width="260" alt="Outline slide"></kbd> <kbd><img src="svg/example-05.svg" width="260" alt="Slide with a code block"></kbd>
 <kbd><img src="svg/example-11.svg" width="260" alt="Section slide"></kbd> <kbd><img src="svg/example-12.svg" width="260" alt="Slide with a definition, a theorem and a remark"></kbd> <kbd><img src="svg/example-15.svg" width="260" alt="Standout slide"></kbd>
@@ -12,7 +12,7 @@ Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slid
 
 #show: slides.with(
   title: "Slydst: Slides in Typst",
-  subtitle: "A simple package",
+  subtitle: "A Simple Package",
   authors: "Gaspard Lambrechts",
   date: none,
 )
@@ -39,7 +39,8 @@ Create simple slides in Typst: make a `#title`, then a `= Section` or a `== Slid
 #standout[Questions?]
 ```
 
-- `#title()` makes the title slide from the `title`, `subtitle`, `date` and `authors` arguments of `slides`. Alternatively, `#title[...]` makes a title slide from the provided content.
+- `#title()` makes the title slide from the `title`, `subtitle`, `date` and `authors` arguments of `slides`.
+- Alternatively, `#title[...]` makes a title slide from the provided content.
 - `= Section` makes a section slide.
 - `== Slide` makes a slide with this title, which continues on the next page when it is too long.
 - `#standout[Questions?]` makes a standout slide, whose color can be changed with the `fill` argument.
@@ -63,8 +64,8 @@ You can also start from the template, with `typst init @preview/slydst` or by [s
 ```
 
 - `#pause` hides what follows until the next subslide.
-- `#reveal(when)[...]` shows its content on given subslides only, such as `2`, `(1, 3)`, `"2-"`, `"-3"` or `"1, 3-4"`.
-- `#insert(when)[...]` does the same, but takes no space when its content is absent.
+- `#reveal(when)[...]` shows on given subslides only, such as `2`, `(1, 3)`, `"2-"`, `"-3"` or `"1, 3-4"`.
+- `#insert(when)[...]` behaves similarly, but takes no space when its content is absent.
 
 To share or print, `handout: true` deactivates subslides and keeps only the completed slides.
 
@@ -72,9 +73,9 @@ To share or print, `handout: true` deactivates subslides and keeps only the comp
 <summary>Details</summary>
 
 - **Gray mode.** To gray what is not shown yet instead of hiding it, use `hidden: text.with(fill: silver)`, or any function that keeps the layout. Only text can be grayed, as Typst cannot make images and fills transparent.
-- **Long slides.** When a slide with subslides continues on several pages, each subslide only shows the pages that it changes, and goes back to an earlier page if `reveal` or `insert` changes it. Slydst breaks these pages itself, between elements, list items and words, and breaks them identically with `handout: true`. Unlike Typst, it never hyphenates a word across two pages, and moves code blocks and breakable blocks to the next page instead of splitting them. Tables and grids are split between their rows, as in Typst.
-- **Counters.** Custom counters (`counter("name")`) that are stepped in slides with subslides must be listed in `counters`.
-- **Limitations.** `pause`, `reveal` and `insert` work in most elements (blocks, lists, tables, figures, equations, etc.), but not in `context`, show rules, titles or functions of other packages. Put such content in `reveal` or `insert` as a whole instead.
+- **Long slides.** A slide with subslides can continue on several pages. A subslide step only shows the pages it is changing, but it can return to an earlier page because of a `reveal` or a `insert`. Slydst breaks these pages itself between elements, list items, words, and table or grid rows. Using `handout: true` breaks at the same places. Unlike Typst, it never splits a word, a code block or a breakable block, but moves it to the next page.
+- **Counters.** Custom counters that are stepped in slides with subslides must be listed in `counters`.
+- **Limitations.** `pause`, `reveal` and `insert` work inside blocks, lists, tables, figures, equations and most other elements, but not inside `context`, show rules, or titles. Wrap such content as a whole in `reveal` or `insert` instead.
 
 </details>
 
@@ -90,7 +91,9 @@ To share or print, `handout: true` deactivates subslides and keeps only the comp
 @bayes turns the prior into the posterior.
 ```
 
-`definition`, `theorem`, `lemma`, `corollary`, `proposition`, `remark` and `algorithm` make numbered blocks that can be referenced, and `frame` makes an unnumbered one. All take a `title`, `fill-header`, `fill-body` and `radius`.
+`definition`, `theorem`, `lemma`, `corollary`, `proposition`, `conjecture`, `remark`, `example`, `exercise`, `algorithm`, `assumption` and `hypothesis` make numbered blocks that can be referenced, and `frame` makes an unnumbered one. All take a `title`, `fill-header`, `fill-body` and `radius`.
+
+Other kinds of numbered blocks are made with `kind`, such as `#let observation = frame.with(kind: "Observation")`.
 
 ## Options
 
