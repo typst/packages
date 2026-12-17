@@ -122,6 +122,8 @@ Syllables are not written among the notes — they would drown them. They run
 parallel to the music instead, spent one per sung note:
 
 ```typst
+#import "@preview/fretwork:0.4.1": *
+
 #tab(lyrics: "Some- thing I can ne- ver say _", ```
 q 0/6 2/6 e 3/6 3/6 q 5/6 h 3/6
 ```)
@@ -151,6 +153,8 @@ counting through the guitar's would start the first word before anyone sings.
 Such a verse gives the moment of each syllable instead:
 
 ```typst
+#import "@preview/fretwork:0.4.1": *
+
 #tab(lyrics: ((lyric-at(0, (1, 2), "half-"), lyric-at(1, 0, "way")),), ```
 q 0/6 0/6 0/6 0/6 | w r
 ```)
@@ -190,6 +194,8 @@ column-aligned annotation rows are the main way, because each fact attaches to
 exactly the column it sits over:
 
 ```typst
+#import "@preview/fretwork:0.4.1": *
+
 #ascii-tab(```
 S:  Main Riff
 R:  q   q   q   q    q   q   h
@@ -246,6 +252,8 @@ Every measurement derives from one unit, so `theme(staff-space: 3.2mm)` rescales
 a sheet without its proportions drifting.
 
 ```typst
+#import "@preview/fretwork:0.4.1": *
+
 #tab(theme: theme(staff-space: 3.2mm, repeat-style: "ornate"), ```
 |: q 0/6 3/6 5/6 3/6 :|
 ```)
@@ -288,6 +296,8 @@ fc-cache -f ~/.local/share/fonts
 or name a chain you already have:
 
 ```typst
+#import "@preview/fretwork:0.4.1": *
+
 #tab(theme: theme(font: ("Noto Sans", "DejaVu Sans")), ```
 q 0/6 e 2/5 2/4 h 3/6 |
 ```)

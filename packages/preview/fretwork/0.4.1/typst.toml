@@ -23,3 +23,9 @@ exclude = [
   "NEXT.md",
   ".gitignore",
 ]
+
+# The package's own naming conventions, which the kebab-case lint does not know:
+# a leading underscore marks a binding private to its file, and capitals mark a
+# constant. Everything else is kebab-case.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_[a-z0-9-]+", "_?[A-Z][A-Z0-9-]*"] }
