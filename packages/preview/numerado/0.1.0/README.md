@@ -56,7 +56,7 @@ elements than nums has: if `false` then standard typst behaviour is applied i.e.
 the last pattenr is repeated; if `true` the thole pattern string is cycled.
 
 ```typst
-#import "@local/numerado:0.1.0": formatter
+#import "@preview/numerado:0.1.0": formatter
 #import "@preview/equate:0.3.4": *
 
 #show: equate
