@@ -1,0 +1,17 @@
+[package]
+name = "princess-report"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Beatriz Morais Laranjinha <@beatrizlaranjinha>"]
+license = "MIT"
+description = "A minimal academic report template with soft pink accents."
+repository = "https://github.com/beatrizlaranjinha/typst-but-pink-"
+keywords = ["academic", "report", "pink", "minimal"]
+categories = ["report"]
+compiler = "0.14.2"
+exclude = ["main.pdf", "image.png"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
