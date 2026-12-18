@@ -146,6 +146,8 @@ The cover letter additionally supports `credentials` (a string, appended to the 
 Both `resume` and `coverletter` accept an optional `footer` argument. Omit it to keep the default footer (date, author and document type, and page number), or supply Typst content to replace the entire footer:
 
 ```typst
+#import "@preview/modern-cv:0.11.0": *
+
 #show: resume.with(
   author: (
     firstname: "John",
@@ -170,7 +172,7 @@ To build and test the project locally, you will need to install the `typst` CLI.
 
 With typst installed you can make changes to `src/lib.typ` and then `just install` or `just install-preview` to install the package locally. Change the import statements in the template files to point to the local package (if needed):
 
-```typst
+```typst ignore
 #import "@local/modern-cv:0.11.0": *
 ```
 
