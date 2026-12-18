@@ -2,7 +2,7 @@
 #import "helpers.typ"
 #import "icons.typ"
 
-#let __footer(author, language, lang_data, date, use-smallcaps: true) = {
+#let __footer(author, language, lang-data, date, use-smallcaps: true) = {
   set text(fill: gray, size: 8pt)
   helpers.justify-align-3[
     #helpers.apply-smallcaps(date, use-smallcaps)
@@ -10,7 +10,7 @@
     #helpers.apply-smallcaps(
       {
         let name = helpers.format-author-name(author, language)
-        name + " · " + helpers.linguify("resume", from: lang_data)
+        name + " · " + helpers.linguify("resume", from: lang-data)
       },
       use-smallcaps,
     )
@@ -123,7 +123,7 @@
   description: none,
   keywords: (),
   body,
-  lang_data: toml("lang.toml"),
+  lang-data: toml("lang.toml"),
 ) = {
   if type(accent-color) == str {
     accent-color = rgb(accent-color)
@@ -133,7 +133,7 @@
 
   let desc = if description == none {
     (
-      helpers.linguify("resume", lang: language, from: lang_data)
+      helpers.linguify("resume", lang: language, from: lang-data)
         + " "
         + author.firstname
         + " "
@@ -146,7 +146,7 @@
   show: body => context {
     set document(
       author: author.firstname + " " + author.lastname,
-      title: helpers.linguify("resume", lang: language, from: lang_data),
+      title: helpers.linguify("resume", lang: language, from: lang-data),
       description: desc,
       keywords: keywords,
     )
@@ -176,7 +176,7 @@
     } else [#__footer(
       author,
       language,
-      lang_data,
+      lang-data,
       date,
       use-smallcaps: use-smallcaps,
     )],

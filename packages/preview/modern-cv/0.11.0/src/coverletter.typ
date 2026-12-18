@@ -6,7 +6,7 @@
   author,
   language,
   date,
-  lang_data,
+  lang-data,
   use-smallcaps: true,
 ) = {
   set text(fill: gray, size: 8pt)
@@ -16,7 +16,7 @@
     #helpers.apply-smallcaps(
       {
         let name = helpers.format-author-name(author, language)
-        name + " · " + helpers.linguify("cover-letter", from: lang_data)
+        name + " · " + helpers.linguify("cover-letter", from: lang-data)
       },
       use-smallcaps,
     )
@@ -146,7 +146,7 @@
   show-address-icon: false,
   description: none,
   keywords: (),
-  lang_data: toml("lang.toml"),
+  lang-data: toml("lang.toml"),
   body,
 ) = {
   if type(accent-color) == str {
@@ -158,7 +158,7 @@
 
   if signature == none {
     signature = __default-signature(
-      lang_data,
+      lang-data,
       language,
       author,
       credentials-separator,
@@ -168,12 +168,12 @@
   }
 
   if closing == none {
-    closing = __default-closing(lang_data)
+    closing = __default-closing(lang-data)
   }
 
   let desc = if description == none {
     (
-      helpers.linguify("cover-letter", lang: language, from: lang_data)
+      helpers.linguify("cover-letter", lang: language, from: lang-data)
         + " "
         + author.firstname
         + " "
@@ -186,7 +186,7 @@
   show: body => context {
     set document(
       author: author.firstname + " " + author.lastname,
-      title: helpers.linguify("cover-letter", lang: language, from: lang_data),
+      title: helpers.linguify("cover-letter", lang: language, from: lang-data),
       description: desc,
       keywords: keywords,
     )
@@ -217,7 +217,7 @@
       author,
       language,
       date,
-      lang_data,
+      lang-data,
       use-smallcaps: use-smallcaps,
     )],
     footer-descent: 35%,
@@ -370,7 +370,7 @@
   letter-position-pretext: "",
   dear: "",
   padding: (top: 1em, bottom: 1em),
-  lang_data: toml("lang.toml"),
+  lang-data: toml("lang.toml"),
 ) = {
   set par(..__default-par)
 
@@ -378,7 +378,7 @@
   underline(evade: false, stroke: 0.5pt, offset: 0.3em)[
     #text(weight: "bold", size: 12pt)[
       #if letter-position-pretext == "" [
-        #helpers.linguify("letter-position-pretext", from: lang_data)
+        #helpers.linguify("letter-position-pretext", from: lang-data)
       ] else [
         #letter-position-pretext
       ]
@@ -387,7 +387,7 @@
   pad(..padding)[
     #text(weight: "light", fill: colors.gray)[
       #if dear == "" [
-        #helpers.linguify("dear", from: lang_data)
+        #helpers.linguify("dear", from: lang-data)
       ] else [
         #dear
       ]

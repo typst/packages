@@ -46,7 +46,7 @@
   paper-size: "us-letter",
   contact-items-separator: box[#h(2pt)#text("|")#h(2pt)],
   // See above for how to use a custom language file
-  // lang_data: lang,
+  // lang-data: lang,
 )
 
 #include "sections/projects.typ"
