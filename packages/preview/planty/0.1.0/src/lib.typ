@@ -1,0 +1,1 @@
+#import "plantuml.typ": plantuml

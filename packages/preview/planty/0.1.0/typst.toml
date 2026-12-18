@@ -1,0 +1,12 @@
+[package]
+name = "planty"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Barnabé PERRAULT"]
+license = "Apache-2.0"
+description = "Render PlantUML diagrams, identical to the PlantUML CLI."
+keywords = ["plantuml", "uml", "diagram"]
+categories = ["visualization", "integration"]
+compiler = "0.15.1"
+repository = "https://github.com/TrOllOchamO/Planty"
+exclude = ["docs/"]
