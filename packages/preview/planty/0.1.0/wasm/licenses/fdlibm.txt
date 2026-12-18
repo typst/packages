@@ -1,0 +1,13 @@
+fdlibm (Freely Distributable LIBM), as used by the TeaVM classlib patch
+(patches/teavm/teavm-0.13.1-wasi.patch, TMath: k_sin.c / k_cos.c
+coefficients and e_rem_pio2.c argument reduction). Notice preserved as
+required by its terms:
+
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunSoft, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
