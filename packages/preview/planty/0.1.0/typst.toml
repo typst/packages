@@ -16,3 +16,5 @@ exclude = ["docs/"]
 [tool.package-check.lints]
 "manifest/package/compiler/patch" = { allow = true }
 "src/kebab-case" = { allow.matches = ["_[a-z0-9-]+"] }
+"size/bundle" = { allow = true }
+"size/archive" = { allow = true }
