@@ -1,0 +1,18 @@
+[package]
+name = "brisk-plunge-log"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["DIVELUX <https://diveluxwellness.com>"]
+license = "MIT"
+description = "Printable cold plunge and ice bath logbook, with an ice-per-tub reference table worked out from your tub size."
+homepage = "https://diveluxwellness.com/tools/"
+repository = "https://github.com/divelux/brisk-plunge-log"
+keywords = ["cold plunge", "ice bath", "log", "tracker", "printable", "worksheet"]
+categories = ["office"]
+compiler = "0.12.0"
+exclude = ["thumbnail.png", "tests"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
