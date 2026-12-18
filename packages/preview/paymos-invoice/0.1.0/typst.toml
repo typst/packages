@@ -1,0 +1,23 @@
+[package]
+name = "paymos-invoice"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Paymos Labs <https://paymos.io>"]
+license = "MIT"
+description = "B2B invoices and payment summaries for Paymos settlements."
+homepage = "https://paymos.io/docs/overview"
+repository = "https://github.com/Paymos-labs/typst-paymos"
+keywords = ["invoice", "billing", "crypto", "stablecoin", "payments", "paymos"]
+categories = ["office", "components"]
+compiler = "0.12.0"
+exclude = [
+  "/.github/*",
+  "/tests/*",
+  "/.gitignore",
+  "/SECURITY.md",
+]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
