@@ -6,4 +6,4 @@ license = "MIT-0"
 authors = ["Vadim Zyamalov", "originally by Edhebi"]
 repository = "https://github.com/vadim-zyamalov/typst-package-numerado"
 entrypoint = "main.typ"
-exclude = [".git*", "gallery", "READMA.md"]
+exclude = [".git*", "gallery"]
