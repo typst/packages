@@ -1,0 +1,11 @@
+[package]
+name = "crypto-addr-check"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["VeerSwap <https://veerswap.com/>"]
+license = "MIT"
+description = "Validate cryptocurrency address formats and memo/tag requirements in Typst documents."
+homepage = "https://veerswap.com/guides/wrong-network"
+repository = "https://github.com/naonao7k7k-cloud/typst-crypto-addr-check"
+keywords = ["crypto", "blockchain", "address", "validation", "memo"]
+categories = ["utility"]
