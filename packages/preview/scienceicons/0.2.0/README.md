@@ -10,7 +10,7 @@ SVG icons for open-science articles
 This article is Open Access #open-access-icon(color: orange, height: 1.1em, baseline: 20%)
 ```
 
-![](https://github.com/continuous-foundation/scienceicons/blob/main/typst/docs/example.png?raw=true)
+![The sentence "This article is Open Access" followed by an orange open access icon](https://github.com/continuous-foundation/scienceicons/blob/main/typst/docs/example.png?raw=true)
 
 ## Arguments
 
@@ -62,7 +62,7 @@ You can browse and see all icons here:
 
 https://github.com/continuous-foundation/scienceicons/tree/main/typst/docs/scienceicons.pdf
 
-![](https://github.com/continuous-foundation/scienceicons/blob/main/typst/docs/icons.png?raw=true)
+![A table of every icon in the package with its function name](https://github.com/continuous-foundation/scienceicons/blob/main/typst/docs/icons.png?raw=true)
 
 ## Contributing
 
