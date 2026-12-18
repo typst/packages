@@ -9,7 +9,7 @@ description = "Academic poster with numbered section bars, callouts and a color 
 keywords = ["poster", "academic", "conference", "scientific", "research", "A0"]
 categories = ["poster"]
 compiler = "0.15.0"
-exclude = ["thumbnail.png", "docs"]
+exclude = ["docs"]
 
 [template]
 path = "template"

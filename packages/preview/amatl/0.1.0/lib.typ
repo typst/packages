@@ -18,17 +18,17 @@
   a1: (594mm, 841mm),
 )
 
-#let _palette = state("amatl-palette", palettes.navy)
-#let _section = counter("amatl-section")
+#let palette-state = state("amatl-palette", palettes.navy)
+#let section-counter = counter("amatl-section")
 
 #let section(title, body, numbered: true) = context {
-  let p = _palette.get()
+  let p = palette-state.get()
   block(width: 100%, breakable: true, below: 1.2em, {
-    if numbered { _section.step() }
+    if numbered { section-counter.step() }
     block(
       width: 100%, fill: p.primary, radius: (top: 0.45em), inset: (x: 0.8em, y: 0.58em), below: 0.9em,
       text(fill: p.on-primary, weight: "bold", size: 1.47em, {
-        if numbered [#context _section.display(). #h(0.3em)]
+        if numbered [#context section-counter.display(). #h(0.3em)]
         title
       }),
     )
@@ -37,7 +37,7 @@
 }
 
 #let callout(body) = context {
-  let p = _palette.get()
+  let p = palette-state.get()
   block(
     width: 100%, fill: p.light, stroke: (left: 0.22em + p.secondary),
     inset: (x: 0.71em, y: 0.53em), radius: (right: 0.27em), body,
@@ -45,7 +45,7 @@
 }
 
 #let badge(body, fill: auto) = context {
-  let p = _palette.get()
+  let p = palette-state.get()
   box(
     fill: if fill == auto { p.accent } else { fill },
     radius: 0.22em, inset: (x: 0.31em, y: 0.13em), baseline: -0.1em,
@@ -105,8 +105,8 @@
   show figure: set block(above: 0.7em, below: 0.9em)
   show figure.where(kind: table): set figure.caption(position: top)
 
-  _palette.update(p)
-  _section.update(0)
+  palette-state.update(p)
+  section-counter.update(0)
 
   let names = if type(authors) == array { authors.join([, ]) } else { authors }
   let info = {
