@@ -10,3 +10,9 @@ categories = ["visualization", "integration"]
 compiler = "0.15.1"
 repository = "https://github.com/TrOllOchamO/Planty"
 exclude = ["docs/"]
+
+# The minimum compiler is the one the package is tested with. Private
+# helpers start with an underscore, Typst's convention.
+[tool.package-check.lints]
+"manifest/package/compiler/patch" = { allow = true }
+"src/kebab-case" = { allow.matches = ["_[a-z0-9-]+"] }

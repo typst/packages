@@ -95,7 +95,7 @@ continues.
 <table><tr>
 <td>
 
-````typ
+````typ no-run
 #image(plantuml(```
 @startuml
 start
@@ -119,11 +119,11 @@ option, the compilation stops. Typst then shows the plugin's message and the
 call that failed.
 
 <!-- stops the compilation on purpose: not compiled by `cargo xtask check` -->
-```typ
+```typ no-run
 #image(plantuml("@startuml\nAlice -> Bob : hello\n@enduml", format: "jpg"))
 ```
 
-```
+```text
 error: plugin errored with: unknown output format 'jpg'
 ```
 
@@ -146,7 +146,7 @@ string, the `.text` of a raw block, bytes, or a `path` to a file.
 <table><tr>
 <td>
 
-```typ
+```typ no-run
 #image(plantuml("@startuml\nAlice -> Bob : hello\n@enduml"))
 
 #image(plantuml(path("architecture.puml")))
@@ -193,7 +193,7 @@ browser. PDF adds nothing when the document is exported as PDF, but on the
 web it can replace an uncertain SVG without going raster, if its font
 limitations are acceptable.
 
-````typ
+````typ no-run
 #let source = ```
 @startuml
 Alice -> Bob : hello
@@ -222,7 +222,7 @@ datetime. The default, `auto`, is the day of the compilation.
 <table><tr>
 <td>
 
-````typ
+````typ no-run
 #image(plantuml(
   ```
   @startgantt
@@ -256,7 +256,7 @@ names in the language of the locale, or the descriptive names in a regex
 diagram (`!option useDescriptiveNames true`). The example also sets `date`,
 so that its dates do not change.
 
-````typ
+````typ no-run
 #let review = ```
 @startuml
 note as N
@@ -297,7 +297,7 @@ Typst reads, the bytes of the file, or a string that the document builds.
 <table><tr>
 <td>
 
-````typ
+````typ no-run
 #image(plantuml(
   ```
   @startuml
@@ -347,7 +347,7 @@ How the font is used depends on the output format:
   needs the font;
 - LaTeX output uses the fonts of the LaTeX document.
 
-```typ
+```typ no-run
 #let fonts = (path("PatrickHand-Regular.ttf"),)
 #let listfonts = "@startuml\nlistfonts\n@enduml"
 
@@ -387,7 +387,7 @@ takes the next seed.
 <table><tr>
 <td>
 
-````typ
+````typ no-run
 #let dice = ```
 @startuml
 rectangle "%random(1, 7)"
@@ -422,7 +422,7 @@ the package draws them at 300 dpi by default. A resolution set here or in
 the source takes precedence, and `"-Sdpi=96"` restores the resolution of the
 command line.
 
-````typ
+````typ no-run
 #image(plantuml(
   ```
   @startuml
@@ -456,7 +456,7 @@ package, a diagram wider than about 35 cm already reaches the default limit.
 <table><tr>
 <td>
 
-````typ
+````typ no-run
 #let release = ```
 @startuml
 header version %getenv("VERSION")
@@ -475,7 +475,7 @@ header version %getenv("VERSION")
 </td>
 </tr></table>
 
-```typ
+```typ no-run
 #let service(i) = "[Service " + str(i) + "]"
 #let calls = range(1, 14).map(i => service(i) + " -> " + service(i + 1))
 #let chain = "@startuml\n" + calls.join("\n") + "\n@enduml"
@@ -509,7 +509,7 @@ every user knows, and the package embeds that library. It contains C4 for
 the structure, technology logos, and AWS, Azure and Kubernetes icons. Each
 one is included with `!include <...>`, with no file to provide.
 
-````typ
+````typ no-run
 #image(plantuml(```
 @startuml
 !include <C4/C4_Container>
@@ -544,7 +544,7 @@ every diagram that uses the theme.
 <table><tr>
 <td>
 
-````typ
+````typ no-run
 #let brand = rgb("#2b854d")
 #let tint = brand.lighten(85%)
 
@@ -585,7 +585,7 @@ gets an exercise of their own.
 <table><tr>
 <td>
 
-```typ
+```typ no-run
 #let exercise = path("exercise.puml")
 
 Shortest path from A to D?
@@ -640,7 +640,7 @@ translates the date in the title, and the `language` line of the gantt chart
 translates its calendar. A non-Latin script needs a font that contains its
 characters, here a CJK font passed in `fonts`.
 
-```typ
+```typ no-run
 #let review = (en: "Review", fr: "Relecture", ja: "レビュー")
 
 #let schedule(lang) = image(plantuml(
@@ -670,7 +670,7 @@ describe the document that contains it. `query` finds the headings, figures,
 labels and citations of the document. Here, a graph shows the sources each
 chapter cites, and the graph follows as citations are added or moved.
 
-```typ
+```typ no-run
 #context {
   let links = query(cite).map(c => {
     let chapters = query(heading.where(level: 1).before(c.location()))
@@ -728,11 +728,11 @@ A diagram made with `format: "pdf"` stops the compilation when the document
 is exported as PDF.
 
 <!-- stops the compilation on purpose: not compiled by `cargo xtask check` -->
-```typ
+```typ no-run
 #image(plantuml("@startuml\nAlice -> Bob : hello\n@enduml", format: "pdf"))
 ```
 
-```
+```text
 error: the version of the PDF is too high
   = hint: the current export target is PDF 1.7, while the PDF has version PDF 2.0
 ```
@@ -776,7 +776,7 @@ Sans, the letters keep their size but end up too tight or too loose, as the
 second of the images below shows, each labeled with the font set around the
 diagram.
 
-````typ
+````typ no-run
 #let source = ```
 @startuml
 rectangle "fillIfInvalid(list)\nMW(): WWMMWW"
@@ -829,7 +829,7 @@ PlantUML should receive in its place: a file that Typst reads, or a
 downloaded copy for an address. PlantUML then finds it as if it had read the
 disk or the network, and the source itself stays unchanged.
 
-````typ
+````typ no-run
 #let source = ```
 @startuml
 node "<img:https://example.com/logo.png>\nshop" as shop
@@ -866,14 +866,14 @@ large generated inputs, such as data exported by a program and shown as a
 JSON diagram.
 
 <!-- stops the compilation on purpose: not compiled by `cargo xtask check` -->
-```typ
+```typ no-run
 #let depth = 500
 #image(plantuml(
   "@startjson\n" + "{\"k\":" * depth + "\"v\"" + "}" * depth + "\n@endjson",
 ))
 ```
 
-```
+```text
 error: plugin panicked: call stack exhausted
 ```
 
