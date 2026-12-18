@@ -1,0 +1,18 @@
+[package]
+name = "autotouch-brief"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Autotouch AI <https://www.autotouch.ai>"]
+license = "MIT"
+description = "B2B account research dossier and outbound sales brief."
+homepage = "https://www.autotouch.ai"
+repository = "https://github.com/Autotouch-AI/autotouch-brief"
+keywords = ["sales", "brief", "dossier", "outbound", "report"]
+categories = ["report", "office"]
+disciplines = ["business"]
+compiler = "0.13.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
