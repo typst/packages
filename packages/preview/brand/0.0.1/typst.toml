@@ -1,0 +1,12 @@
+[package]
+name = "brand"
+version = "0.0.1"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["Fernando Bryan Reza Campos <https://github.com/Yrrrrrf>"]
+license = "MIT"
+description = "Create branded business documents with validated data."
+keywords = ["branding", "documents", "templates"]
+categories = ["utility"]
+exclude = ["docs/**", "examples/**", "tests/**", "scripts/**", "fonts/**", "build/**", "*.zip"]
+
