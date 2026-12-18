@@ -2,7 +2,7 @@
 #import "helpers.typ"
 #import "icons.typ"
 
-#let __footer(author, language, lang-data, date, use-smallcaps: true) = {
+#let default-footer(author, language, lang-data, date, use-smallcaps: true) = {
   set text(fill: gray, size: 8pt)
   helpers.justify-align-3[
     #helpers.apply-smallcaps(date, use-smallcaps)
@@ -173,7 +173,7 @@
       []
     } else if footer != none {
       footer
-    } else [#__footer(
+    } else [#default-footer(
       author,
       language,
       lang-data,

@@ -2,7 +2,7 @@
 #import "helpers.typ"
 #import "icons.typ"
 
-#let __footer(
+#let default-footer(
   author,
   language,
   date,
@@ -34,7 +34,7 @@
 /// - credentials-separator (string): Separator between the author's name and their credentials in the signature.
 /// - alignment (alignment): Alignment of the signature.
 /// - padding (dictionary): Padding of the signature.
-#let __default-signature(
+#let default-signature(
   lang-data,
   language,
   author,
@@ -58,7 +58,7 @@
 
 /// Default closing for the cover letter template.
 /// - lang-data (dictionary): Structure that contains all the language data. Used with `linguify`
-#let __default-closing(lang-data) = {
+#let default-closing(lang-data) = {
   align(bottom)[
     #text(weight: "light", style: "italic")[
       #helpers.linguify(
@@ -71,7 +71,7 @@
   ]
 }
 
-#let __default-par = (spacing: 0.75em, justify: true)
+#let default-par = (spacing: 0.75em, justify: true)
 
 /// Cover letter template that is inspired by the Awesome CV Latex template by posquit0. This template can loosely be considered a port of the original Latex template.
 /// This coverletter template is designed to be used with the resume template.
@@ -157,7 +157,7 @@
   let date = helpers.format-date(date, language)
 
   if signature == none {
-    signature = __default-signature(
+    signature = default-signature(
       lang-data,
       language,
       author,
@@ -168,7 +168,7 @@
   }
 
   if closing == none {
-    closing = __default-closing(lang-data)
+    closing = default-closing(lang-data)
   }
 
   let desc = if description == none {
@@ -213,7 +213,7 @@
       []
     } else if footer != none {
       footer
-    } else [#__footer(
+    } else [#default-footer(
       author,
       language,
       date,
@@ -224,7 +224,7 @@
   )
 
   // set paragraph spacing
-  set par(..__default-par)
+  set par(..default-par)
 
   set heading(numbering: none, outlined: false)
 
@@ -340,7 +340,7 @@
   use-smallcaps: true,
 ) = {
   let date = helpers.format-date(date, language)
-  set par(leading: 1em, ..__default-par)
+  set par(leading: 1em, ..default-par)
   pad(top: 1.5em, bottom: 1.5em)[
     #helpers.justify-align[
       #text(weight: "bold", size: 12pt)[#entity-info.target]
@@ -372,7 +372,7 @@
   padding: (top: 1em, bottom: 1em),
   lang-data: toml("lang.toml"),
 ) = {
-  set par(..__default-par)
+  set par(..default-par)
 
   // TODO: Make this adaptable to content
   underline(evade: false, stroke: 0.5pt, offset: 0.3em)[

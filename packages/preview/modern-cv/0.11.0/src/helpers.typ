@@ -49,32 +49,32 @@
 }
 
 // layout utility
-#let justify-align(left_body, right_body) = {
+#let justify-align(left-body, right-body) = {
   block[
-    #left_body
+    #left-body
     #box(width: 1fr)[
       #align(right)[
-        #right_body
+        #right-body
       ]
     ]
   ]
 }
 
-#let justify-align-3(left_body, mid_body, right_body) = {
+#let justify-align-3(left-body, mid-body, right-body) = {
   block[
     #box(width: 1fr)[
       #align(left)[
-        #left_body
+        #left-body
       ]
     ]
     #box(width: 1fr)[
       #align(center)[
-        #mid_body
+        #mid-body
       ]
     ]
     #box(width: 1fr)[
       #align(right)[
-        #right_body
+        #right-body
       ]
     ]
   ]
