@@ -89,12 +89,12 @@
   ],
   
   // 版权使用授权书参数
-  authorization-author-sig: "../assets/images/logo.png", // 作者签名图片路径
-  authorization-mentor-sig: "../assets/images/logo.png", // 指导教师签名图片路径
+  authorization-author-sig: "/assets/images/logo.png", // 作者签名图片路径
+  authorization-mentor-sig: "/assets/images/logo.png", // 指导教师签名图片路径
   authorization-signature-height: 2.5em,
 
   // 承诺书参数
-  commitment-signature-img: "../assets/images/logo.png", // 签名图片路径
+  commitment-signature-img: "/assets/images/logo.png", // 签名图片路径
   commitment-signature-height: 2.5em,
 )
 
@@ -167,7 +167,7 @@ Ciallo～(∠・ω< )⌒☆ 在这个充满萌元素的时代，二次元文化�
 本研究在多个方面实现了技术创新。首先，我们在*萌感知特征提取*方面取得了突破，提出了专门用于捕捉二次元角色萌属性的特征提取方法，相比传统方法提升了45%的识别精度@our_method2024。其次，我们设计了*Ciallo激活函数*，其公式为 #formula[$ f(x) = max(0, x) times "kawaii_factor" $][]，这个创新的激活函数能够保持萌特征的纯真性，避免过度平滑@ciallo_activation2024。第三，我们提出了*爱心损失函数*，这是一个融合了情感因子的损失函数，使模型能够更好地理解和学习角色的情感特征@love_loss2024。最后，我们构建了*多尺度萌特征金字塔*，这是一个专门用于捕捉不同尺度萌特征的特征金字塔网络，能够在多个分辨率上同时进行特征学习@moe_pyramid2024。
 
 #figure(
-  image("../assets/images/logo.png", width: 80%),
+  image("/assets/images/logo.png", width: 80%),
   caption: [MoeMoe-CNN网络结构示意图 ～充满爱与科技的结合～],
 ) <fig:moemoe-cnn>
 
@@ -363,7 +363,7 @@ $][]
 MoeMoe-CNN是专门为二次元角色识别设计的深度神经网络，其整体架构如@fig:moemoe-cnn 所示。网络主要包含以下几个创新模块。首先是*萌感知卷积层*（Moe-aware Convolution），这层专门设计用于捕捉二次元角色的特有特征。其次是*可爱度池化层*（Kawaii Pooling），这层在池化过程中保持对萌特征的关注。第三是*Ciallo激活函数*（Ciallo Activation），这是一个融合了Ciallo精神的非线性函数。第四是*多尺度萌特征金字塔*（Multi-scale Moe Feature Pyramid），这个结构能够在多个不同的尺度上同时进行萌特征提取。最后是*萌属性分类头*（Moe Attribute Classification Head），这个模块负责最后的分类和属性预测任务。
 
 #figure(
-  image("../assets/images/logo.png", width: 100%),
+  image("/assets/images/logo.png", width: 100%),
   caption: [MoeMoe-CNN完整网络架构图 ～科学与萌的完美结合～],
 ) <fig:architecture>
 
@@ -457,7 +457,7 @@ $ f_"Ciallo"(x) = cases(
 AniMoe-Ultra数据集是目前全球最大的二次元角色识别数据集@animoe_ultra2024 。在*超大规模*方面，我们收集了500,000张以上的高质量图片，覆盖2,000多个经典角色，标注了150多种详细的萌属性类别，数据总大小超过100GB。在*高质量标注*方面，每张图片都经过专业阿宅的精心标注，萌属性标注准确率达到98.5%，包含细粒度的萌度评分（0-10分），并提供丰富的上下文信息标注。在*多样性丰富*方面，数据集涵盖1990-2024年的经典作品，包含动画、游戏、轻小说等多种媒体形式，覆盖日本、中国、韩国等不同文化背景，并包含传统手绘到现代3D渲染的多种画风。
 
 #figure(
-  image("../assets/images/logo.png", width: 90%),
+  image("/assets/images/logo.png", width: 90%),
     caption: [AniMoe-Ultra数据集统计概览 ～数据的萌萌可视化～],
 ) <fig:dataset_overview>
 
@@ -610,7 +610,7 @@ AniMoe-Ultra数据集采用分级开放策略@dataset_access2024 。*学术研�
 我们进一步分析了MoeMoe-CNN对不同萌属性的识别效果@attribute_analysis2024：
 
 #figure(
-  image("../assets/images/logo.png", width: 90%),
+  image("/assets/images/logo.png", width: 90%),
   caption: [不同萌属性识别准确率热力图 ～每种萌都被完美理解～],
 ) <fig:attribute_performance>
 
