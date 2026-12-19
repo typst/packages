@@ -55,7 +55,7 @@
 }
 
 // 归一化高亮/键坐标：接受 (r, c) 数组或 "r,c" 字符串
-#let _keys(items) = {
+#let normalize-keys(items) = {
   let out = ()
   for it in items {
     if type(it) == str {
@@ -128,7 +128,7 @@
   // 右侧那列同理，可以单独给字号。
   let hsz = if header-fs == none { lsz } else { header-fs }
   let rsz = if right-fs == none { lsz } else { right-fs }
-  let hlkeys = _keys(highlight)
+  let hlkeys = normalize-keys(highlight)
 
   // ---- 格子 ----
   for r in range(rows) {
@@ -154,18 +154,18 @@
   }
 
   // ---- 列标签（表格上方两档）----
-  let yL1 = y + cg
-  let yL2 = y + cg + ctg
+  let y-l1 = y + cg
+  let y-l2 = y + cg + ctg
   for (c, lab) in col-labels.enumerate() {
     if c >= cols { break }
-    content((x + c * w + w / 2, yL1), text(size: lsz)[#lab])
+    content((x + c * w + w / 2, y-l1), text(size: lsz)[#lab])
   }
   for (c, lab) in col-header.enumerate() {
     if c >= cols { break }
-    content((x + c * w + w / 2, yL2), text(size: hsz, style: "italic")[#lab])
+    content((x + c * w + w / 2, y-l2), text(size: hsz, style: "italic")[#lab])
   }
   if col-title != none {
-    let ty = if col-header.len() > 0 { yL2 } else { yL1 }
+    let ty = if col-header.len() > 0 { y-l2 } else { y-l1 }
     content((x - rg, ty), text(size: lsz)[#col-title], anchor: "east")
   }
 
@@ -273,19 +273,19 @@
   let c = if color == none { t.line } else { color }
   let (w, h) = (pos.w, pos.h)
   let a = if arm == none { h * 0.75 } else { arm }
-  let yEdge = pos.y - row * (h + pos.gap)   // 该行的上边缘
+  let y-edge = pos.y - row * (h + pos.gap)   // 该行的上边缘
   for it in items {
     let col = it.at(0)
     let lab = it.at(1)
     let cx = pos.x + col * w + w / 2
     if side == "above" {
       // 从上方往下指
-      line((cx, yEdge + a + 0.10), (cx, yEdge + 0.04), stroke: t.lw-thin + c)
-      arrow((cx, yEdge + a * 0.35), (cx, yEdge + 0.05), color: c, t: t)
-      content((cx, yEdge + a + 0.14), text(size: fsz)[#lab], anchor: "south")
+      line((cx, y-edge + a + 0.10), (cx, y-edge + 0.04), stroke: t.lw-thin + c)
+      arrow((cx, y-edge + a * 0.35), (cx, y-edge + 0.05), color: c, t: t)
+      content((cx, y-edge + a + 0.14), text(size: fsz)[#lab], anchor: "south")
     } else {
       // 从下方往上指
-      let yb = yEdge - h
+      let yb = y-edge - h
       line((cx, yb - a - 0.10), (cx, yb - 0.04), stroke: t.lw-thin + c)
       arrow((cx, yb - a * 0.35), (cx, yb - 0.05), color: c, t: t)
       content((cx, yb - a - 0.14), text(size: fsz)[#lab], anchor: "north")
@@ -339,8 +339,8 @@
   let c = if color == none { t.text } else { color }
   let (w, h) = (pos.w, pos.h)
   let g = if gap == none { h * 0.5 } else { gap }
-  let yEdge = pos.y - row * (h + pos.gap)
-  let y = if side == "above" { yEdge + g } else { yEdge - h - g }
+  let y-edge = pos.y - row * (h + pos.gap)
+  let y = if side == "above" { y-edge + g } else { y-edge - h - g }
   let anc = if side == "above" { "south" } else { "north" }
   for it in items {
     let col = it.at(0)

@@ -37,7 +37,7 @@ Put the directory under `packages/local/` in your project and compile with
 typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
-```typst
+```typst no-run
 #import "@local/figment:0.20.0": *
 ```
 
@@ -97,6 +97,8 @@ is treated as part of that element stream, so returning a dictionary from it fai
 `cannot join array with dictionary`. The package therefore splits every module into:
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #canvas({
   let pos = binary-pos(11)        // 纯计算：可以返回值
   draw-tree(pos, binary-edges(11)) // 绘制：不返回值
@@ -152,6 +154,8 @@ actual bounding box, so trees with different leaf counts do not drift out of
 alignment the way hand-flipped coordinates do.
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #canvas({
   tree-pair(
     ("k": ("o", "b"), "o": ("a", "x")), "k",     // before
@@ -244,6 +248,8 @@ the 1..6 index ring around a grid or a character map without hand-computing
 `x - 0.5 * cw`:
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #canvas({
   draw-cell-map(
     ("o..", ".o.", "..o"),
@@ -311,6 +317,8 @@ panel-letters                            // ("a", "b", … ) 面板编号，超�
 the *state* changing. Declare the states, write the drawing once:
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #let pos = ("a": (0.0, 1.1), "b": (1.3, 1.1), "c": (0.0, 0.0), "d": (1.3, 0.0))
 
 #state-strip(
@@ -399,6 +407,8 @@ scale coordinates: a canvas designed in centimetres stays at that size, so the
 6–8 pt labels keep their proportions.
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #natural-figure(55mm, {
   cylinder((0.0, 0.0), 1.8, 0.8, [输入文件])
   process-box((2.2, 0.1), 1.4, 0.7, [排序])
@@ -439,6 +449,8 @@ draw a white plate with `frame: true` (add `frame-w:` for a precise width). The
 three swatch constructors are pure descriptors:
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #canvas({
   legend((0.2, 2.0), (
     (swatch: cell-swatch(fill: theme.fill, stroke: theme.lw-thin + theme.node),
@@ -547,6 +559,8 @@ figure caption or surrounding body text can touch it. Give the canvas breathing
 room with CeTZ's own padding instead of wrapping the whole figure in `pad`:
 
 ```typst
+#import "@preview/figment:0.20.0": *
+
 #canvas(padding: (top: 5pt, bottom: 6pt), {
   // 图的内容；外沿标注不再贴住边界
 })

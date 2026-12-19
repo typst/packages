@@ -13,7 +13,7 @@
 // 把字族塞进 text() 的参数表：text(font: none) 不合法，只有真给了才带。
 // 中文图里这一条是硬需求——包内所有 text() 都不设 font 时，
 // tag/badge 里的汉字会掉成豆腐块（正文的 set text 穿不进 CeTZ 的 content）。
-#let _topt(font, t) = {
+#let text-opts(font, t) = {
   let f = if font != none { font } else { t.font }
   if f == none { (:) } else { (font: f) }
 }
@@ -33,7 +33,7 @@
       size: if fs == none { t.fs } else { fs },
       fill: if label-fill == none { t.text } else { label-fill },
       weight: "medium",
-    ) + _topt(font, t)
+    ) + text-opts(font, t)
     content(pos, text(..opts)[#label])
   }
 }
@@ -78,7 +78,7 @@
     let opts = (
       size: if fs == none { t.fs } else { fs },
       fill: if label-fill == none { t.text } else { label-fill },
-    ) + _topt(font, t)
+    ) + text-opts(font, t)
     content((pos.at(0) + w / 2, pos.at(1) + h / 2), text(..opts)[#label])
   }
 }
@@ -209,7 +209,7 @@
     size: if fs == none { t.fs } else { fs },
     fill: if color == none { t.text } else { color },
     weight: weight,
-  ) + _topt(font, t)
+  ) + text-opts(font, t)
   let txt = text(..opts)[#body]
   let body2 = if fill == none and stroke == none {
     txt
@@ -240,7 +240,7 @@
     size: if fs == none { t.fs } else { fs },
     fill: if fill == none { t.text } else { fill },
     weight: weight,
-  ) + _topt(font, t)
+  ) + text-opts(font, t)
   content(pos, anchor: anchor, text(..opts)[#body])
 }
 
@@ -284,7 +284,7 @@
   content((pos.at(0) + dx, pos.at(1) + dy), anchor: anchor, text(..(
     size: if fs == none { t.fs-sm } else { fs },
     fill: if fill == none { t.gray } else { fill },
-  ) + _topt(none, t))[#body])
+  ) + text-opts(none, t))[#body])
 }
 
 /// 边标注：给 k 时按「沿左法线让开 k」定位（k>0 在 a→b 左侧），
@@ -339,7 +339,7 @@
   }
   line((x - w / 2, y), (x + w / 2, y), (x, y + h), close: true, fill: f, stroke: st)
   if label != none {
-    content((x, y + h * 0.28), text(..((size: t.fs-sm, fill: t.text) + _topt(none, t)))[#label])
+    content((x, y + h * 0.28), text(..((size: t.fs-sm, fill: t.text) + text-opts(none, t)))[#label])
   }
 }
 
@@ -516,7 +516,7 @@
             frame: false, frame-fill: white, frame-stroke: none,
             frame-pad: 0.12, frame-w: none) = {
   let fsz = if fs == none { t.fs-sm } else { fs }
-  let opts = (size: fsz, fill: t.text) + _topt(font, t)
+  let opts = (size: fsz, fill: t.text) + text-opts(font, t)
   let content-w = if frame-w == none { swatch-w + gap + 1.6 } else { frame-w }
   let n = items.len()
   if n > 0 and frame {

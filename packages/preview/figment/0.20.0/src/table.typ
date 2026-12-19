@@ -7,7 +7,7 @@
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": as-indices
-#import "prim.typ": cell, tag, arrow, marker, cross, _topt
+#import "prim.typ": cell, tag, arrow, marker, cross, text-opts
 
 // ---------- 纯算术 ----------
 
@@ -91,7 +91,7 @@
 
 /// 画格子里的标记：`mark` 可以是 "dot"/"circle"（实心点）、"square"、
 /// "diamond"、"cross"/"x"，也可以是任意内容（如 `[√]`）。
-#let _draw-cell-mark(center, mark, color, size, shape, t: theme) = {
+#let cell-mark(center, mark, color, size, shape, t: theme) = {
   let c = if color == none { t.line } else { color }
   let s = if size == none { 0.085 } else { size }
   let sh = if shape == none {
@@ -116,11 +116,11 @@
 
 /// 在网格四周画行列编号。`row-ys` / `col-xs` 是行中心与列中心的坐标；
 /// `left/right/top/bottom` 是网格的四条边。标签用词与 draw-matrix 一致。
-#let _draw-axis-labels(row-ys, col-xs, left, right, top, bottom,
+#let axis-labels(row-ys, col-xs, left, right, top, bottom,
                        row-labels: (), col-labels: (),
                        row-label-side: "left", col-label-side: "top",
                        fs: 7pt, color: black, gap: 0.14, font: none, t: theme) = {
-  let opts = (size: fs, fill: color) + _topt(font, t)
+  let opts = (size: fs, fill: color) + text-opts(font, t)
   for (r, y) in row-ys.enumerate() {
     if r >= row-labels.len() { break }
     let lab = row-labels.at(r)
@@ -196,12 +196,12 @@
       let center = cells.centers.at(k)
       let mc = if c.mark-color != none { c.mark-color } else { mark-color }
       let ms = if c.mark-size != none { c.mark-size } else { mark-size }
-      _draw-cell-mark(center, c.mark, mc, ms, c.mark-shape, t: t)
+      cell-mark(center, c.mark, mc, ms, c.mark-shape, t: t)
     }
   }
   let fsz = if label-fs == none { t.fs-sm } else { label-fs }
   let lc = if label-color == none { t.text } else { label-color }
-  _draw-axis-labels(
+  axis-labels(
     range(rows).map(r => y + (rows - 1 - r) * h + h / 2),
     range(cols).map(c => x + (c + 0.5) * w),
     x, x + cols * w, y + rows * h, y,
@@ -297,7 +297,7 @@
     }
     let fsz2 = if label-fs == none { t.fs-sm } else { label-fs }
     let lc = if label-color == none { t.text } else { label-color }
-    _draw-axis-labels(
+    axis-labels(
       range(nrows).map(r => origin.at(1) - r * h + h / 2),
       range(ncols).map(c => origin.at(0) + col-x(c)
         + (if widths == none { w } else { widths.at(c) }) / 2),
