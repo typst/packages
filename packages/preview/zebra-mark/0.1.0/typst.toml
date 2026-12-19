@@ -1,0 +1,32 @@
+[package]
+name = "zebra-mark"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zebra Lab, UESTC <https://github.com/zebra-uestc>"]
+license = "MIT"
+description = "Inline and anchored notes, track changes, four output modes, and margin marks."
+repository = "https://github.com/zebra-uestc/zebra-mark"
+keywords = [
+  "notes",
+  "todo",
+  "revision",
+  "track-changes",
+  "review",
+  "annotation",
+  "margin-notes",
+]
+categories = ["utility", "components"]
+compiler = "0.15.0"
+exclude = [
+  "/AGENTS.md",
+  "/assets",
+  "/examples",
+  "/tests",
+  "/.github",
+  "/.gitignore",
+  "*.pdf",
+  "*.png",
+]
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="zebra-mark logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#181f2e"/>
+      <stop offset="100%" stop-color="#111621"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3a4660"/>
+      <stop offset="100%" stop-color="#232c3d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="90" y1="30" x2="38" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="42%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="126.5" height="126.5" rx="27.25" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+  <path d="M 30 30 H 73 L 63.1 43 H 30 Z" fill="#f8fafc"/>
+  <path d="M 81.8 30 H 98 L 46.2 98 H 30 Z" fill="url(#accent)"/>
+  <path d="M 64.9 85 H 98 V 98 H 55 Z" fill="#f8fafc"/>
+</svg>
