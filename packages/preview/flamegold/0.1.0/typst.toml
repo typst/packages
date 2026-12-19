@@ -1,0 +1,26 @@
+[package]
+name = "flamegold"
+version = "0.1.0"
+entrypoint = "lib.typ"
+compiler = "0.15.0"
+authors = ["Zhen Huang <https://github.com/zhenhuang-tw>"]
+description = "Law papers modeled on Taiwan law journals (unofficial)"
+categories = ["paper"]
+disciplines = ["law"]
+keywords = ["law", "law-review", "legal-citation", "csl", "chinese", "traditional-chinese", "zh-TW", "taiwan", "NTULJ", "TULR"]
+repository = "https://github.com/zhenhuang-tw/flamegold"
+license = "MIT AND MIT-0"
+# 已提交到 typst/packages、但使用者匯入時不必下載的檔案（README 會連結它）
+exclude = ["/CHANGELOG.md"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
+
+# typst/package-check 的設定，不影響編譯。
+# lib/citrus 是內嵌的 citrus 0.2.1，其內部名稱以底線開頭（如 `_state`），
+# 為了日後與上游同步而不改名。`src/kebab-case` 只能依名稱（正規表示式，
+# 須完全比對）允許，不能依檔案，故允許所有以底線開頭的名稱。
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }
