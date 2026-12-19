@@ -49,5 +49,6 @@ typst compile --root . template/jlu-bachelor-thesis.typ
 - 版本不匹配：核对 Tag 名与 `typst.toml`，使用新的版本号，不改旧 Tag。
 - 归档编译失败：查看解压后的缺失路径，修正 `scripts/build_release.py` 并在本地重跑测试。
 - 归档内容检查失败：确认发布清单来自 `git ls-files --cached --others --exclude-standard`，没有被 `.gitignore` 忽略的签名、论文图片、缓存或 `works/` 内容。不要通过放宽断言来“修复”失败。
+- 上游 package-check 提示“would escape the project root”或相对导入：注册表包中的模板必须导入 `@preview/universal-jlu-thesis:<版本>`。`scripts/build_release.py --registry` 会自动改写模板入口；源码归档仍使用相对导入以便离线编译。测试会用临时 `--package-path` 实际编译注册表包。
 - Release 已存在：工作流会补充或覆盖同名附件；先检查已有附件是否属于同一次发布，避免覆盖其他版本。
 - Registry 推送失败：检查 Token、分支是否已存在；不要使用 `--force` 覆盖上游分支。

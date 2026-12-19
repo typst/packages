@@ -1,6 +1,6 @@
 # 吉林大学毕业设计论文模板
 
-[![CI](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml/badge.svg)](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml)
+[![GitHub Actions 持续集成状态](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml/badge.svg)](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 `universal-jlu-thesis` 是面向吉林大学本科毕业论文（设计）的 Typst 模板，采用 `core/` 模块与可直接修改的 `template/` 示例。它是民间开源项目，不是学校或学院的官方发布物。

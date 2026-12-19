@@ -1,4 +1,4 @@
-#import "../lib.typ": jlu-bachelor, formula
+#import "@preview/universal-jlu-thesis:1.1.0": jlu-bachelor, formula
 
 // 在仓库根目录编译: typst compile --root . template/jlu-bachelor-thesis.typ
 // 在仓库根目录预览: typst watch --root . template/jlu-bachelor-thesis.typ

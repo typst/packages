@@ -29,6 +29,7 @@
 - 修复标题编号写死到十五章、第十六章会越界的问题，并让二至四级标题尊重 `numbering: none`。
 - 修复字符统计脚本对扩展 B 区汉字的错误范围，Windows 与 POSIX 包装脚本现在可从任意工作目录调用。
 - 移除硕士、博士两个实际返回本科封面的误导性别名。
+- 注册表打包会把模板入口的相对 `lib.typ` 导入改写为 `@preview/universal-jlu-thesis:1.1.0` 包规格，通过 Typst package-check；GitHub 源码归档保留可离线编译的相对导入。README 徽章补充可访问的替代文字。
 
 ### Removed
 
