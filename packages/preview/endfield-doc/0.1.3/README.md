@@ -16,7 +16,7 @@ A Typst document template styled after [*Arknights: Endfield*](https://endfield.
 
 Initialize a new project from the template:
 
-```
+```sh
 typst init @preview/endfield-doc:0.1.3
 ```
 

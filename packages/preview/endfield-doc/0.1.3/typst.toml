@@ -19,3 +19,7 @@ exclude = [
 path       = "template"
 entrypoint = "main.typ"
 thumbnail  = "thumbnail.png"
+
+[tool.package-check.lints]
+# Keep underscore-prefixed helpers importable under their existing names.
+"src/kebab-case" = { allow.matches = ["_[a-z]+(-[a-z]+)*"] }
