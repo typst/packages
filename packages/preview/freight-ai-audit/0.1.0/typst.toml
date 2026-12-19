@@ -1,0 +1,13 @@
+[package]
+name = "freight-ai-audit"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Scott Elliott <@stjmelliott>"]
+license = "MIT"
+description = "Freight transportation AI readiness, governance, and dispatch ROI scorecard tables for logistics reports."
+homepage = "https://strongtoweronline.com/ai-consulting"
+repository = "https://github.com/stjmelliott/freight-ai-audit-typst"
+keywords = ["freight", "logistics", "trucking", "ai-governance", "scorecard", "report"]
+categories = ["components", "office"]
+disciplines = ["business"]
+compiler = "0.12.0"
