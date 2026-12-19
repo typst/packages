@@ -1,6 +1,6 @@
-# Brand 0.0.1 public API
+# Brandloom 0.0.1 public API
 
-Import `@preview/brand:0.0.1`. Brand has no Typst package dependencies. A kit is an immutable value that captures its validated configuration. Call its function fields with `(kit.method)(...)`.
+Import `@preview/brandloom:0.0.1`. Brandloom has no Typst package dependencies. A kit is an immutable value that captures its validated configuration. Call its function fields with `(kit.method)(...)`.
 
 | Export | Contract |
 | --- | --- |
@@ -8,6 +8,9 @@ Import `@preview/brand:0.0.1`. Brand has no Typst package dependencies. A kit is
 | `inspect-brand(kit)` | Pure identity/tokens/locale; no closure serialization |
 | `define-template(id:, version:, schema:, render:, validate: none)` | Required descriptor values are validated; root schema is object |
 | `render-document(template:, data:, brand:, meta: (:), options: (:), body)` | Normalized data → optional hook → render → document wrapper |
+| `provided(data, parts)` | Test whether a dictionary path exists, including keys whose value is `none`. |
+| `walk(data, parts, path: "data", required: true)` | Read a dictionary path. Pass `required: false` to return `none` when a key is missing. |
+| `resolve-catalog(locale, extra: (:))` | Resolve the English or Spanish catalog with a validated pair of extension catalogs. |
 | `brand-from-json(brand, locale: "en", assets: (:))` | Strict JSON token conversion into the same native kit |
 | `load-render(path: "/render.json")` | Read and validate the envelope. Pass `path("render.json")` from the consumer project to load its file. |
 | `render-job(job, template:, body)` | Require fixed descriptor ID/revision match, then run it |

@@ -1,6 +1,6 @@
 # Data schemas and `brand.render/1`
 
-Brand validates a chosen trusted template schema. It never infers a template from data, evaluates strings as Typst, or accepts an import path from JSON.
+Brandloom validates a chosen trusted template schema. It never infers a template from data, evaluates strings as Typst, or accepts an import path from JSON.
 
 ## Generic schema descriptors
 
@@ -40,7 +40,7 @@ All five top-level fields are required; unknown generic fields fail:
 }
 ```
 
-Document requires id/template_id/template_version/title/locale/created_at/generated_by/page_numbers/watermark explicitly. Locale is en/es, provenance kind user/system with nonempty id, and created_at is valid UTC `YYYY-MM-DDTHH:MM:SSZ`. Optional native metadata fields from the API may also be serialized. The brand id/version identify consumer configuration; Brand does not resolve them through a hidden registry. Template ID/version must match the host-imported descriptor exactly.
+Document requires id/template_id/template_version/title/locale/created_at/generated_by/page_numbers/watermark explicitly. Locale is en/es, provenance kind user/system with nonempty id, and created_at is valid UTC `YYYY-MM-DDTHH:MM:SSZ`. Optional native metadata fields from the API may also be serialized. The brand id/version identify consumer configuration; Brandloom does not resolve them through a hidden registry. Template ID/version must match the host-imported descriptor exactly.
 
 `assets` maps logical IDs to closed `{path, mime_type}` entries, with root-relative `/assets/…` paths and PNG/JPEG/WebP MIME types. URLs, traversal, backslashes, NULs, empty/dot segments and arbitrary absolute paths are rejected. Missing IDs fail before the recipe runs. Missing files fail in the compiler when actually rendered. Unused manifest entries are not eagerly loaded by Typst.
 
@@ -51,7 +51,7 @@ The host is responsible for staging and authorizing the image files. Native code
 Define the trusted template in your project. Pass a path from the calling file and resolve the validated asset paths there as well.
 
 ```typst
-#import "@preview/brand:0.0.1": load-render, render-job
+#import "@preview/brandloom:0.0.1": load-render, render-job
 #import "brochure.typ": brochure
 
 #let job = load-render(path: path("render.json"))

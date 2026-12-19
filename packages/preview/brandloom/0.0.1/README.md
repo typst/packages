@@ -1,13 +1,13 @@
-# Brand v0.0.1
+# Brandloom v0.0.1
 
-Apply the same identity, typography, and page layout across proposals, invoices, and reports. Brand provides reusable letterheads, covers, cards, and typed tables. You supply the document content and can define a schema to validate structured inputs before rendering.
+Apply the same identity, typography, and page layout across proposals, invoices, and reports. Brandloom provides reusable letterheads, covers, cards, and typed tables. You supply the document content and can define a schema to validate structured inputs before rendering.
 
-Requires Typst 0.15.0 or later. Brand has no Typst package dependencies.
+Requires Typst 0.15.0 or later. Brandloom has no Typst package dependencies. To try the examples from a source checkout, run `just deploy-local` and use `@local/brandloom:0.0.1` in the imports below.
 
 ## Start with a brand kit
 
 ```typst
-#import "@preview/brand:0.0.1": make-brand
+#import "@preview/brandloom:0.0.1": make-brand
 
 #let kit = make-brand(
   identity: (name: "Northstar Studio"),
@@ -24,12 +24,12 @@ Requires Typst 0.15.0 or later. Brand has no Typst package dependencies.
 
 Use `corporate`, `editorial`, or `minimal` to choose a preset. The presets use DejaVu by default. The example uses Libertinus Serif, which ships with the Typst CLI. Set `locale: "es"` for the Spanish catalog. Call a function stored in the kit with `(kit.method)(...)`.
 
-To use your own logo, pass `identity: (name: "Northstar Studio", logo_asset: "logo")` and `assets: (logo: (path: path("logo.png"), mime_type: "image/png"))` to `make-brand`. Construct `path("logo.png")` in your document so Brand can resolve it in your project.
+To use your own logo, pass `identity: (name: "Northstar Studio", logo_asset: "logo")` and `assets: (logo: (path: path("logo.png"), mime_type: "image/png"))` to `make-brand`. Construct `path("logo.png")` in your document so Brandloom can resolve it in your project.
 
 ## Validate a document's data
 
 ```typst
-#import "@preview/brand:0.0.1": define-template, make-brand, render-document
+#import "@preview/brandloom:0.0.1": define-template, make-brand, render-document
 
 #let receipt = define-template(
   id: "demo/receipt",
@@ -55,7 +55,7 @@ To use your own logo, pass `identity: (name: "Northstar Studio", logo_asset: "lo
 )
 ```
 
-Brand applies declared defaults, validates the resulting data, and calls the renderer. Money values use decimal strings and a currency code. Brand formats amounts you supply.
+Brandloom applies declared defaults, validates the resulting data, and calls the renderer. Money values use decimal strings and a currency code. Brandloom formats amounts you supply.
 
 ## Documentation
 
@@ -63,8 +63,8 @@ Brand applies declared defaults, validates the resulting data, and calls the ren
 - [Data schemas and JSON](docs/schema.md) covers the `brand.render/1` envelope, including project-local paths.
 - [PDF manual](docs/manual.pdf) covers document composition and includes component examples.
 
-## Development workspace
+## Development
 
-From the workspace root, run `just ci brand` for the native examples, metadata, and entry point checks. Run `just manual brand` to render the manual and `just build brand preview` followed by `just verify brand --to preview` to check the packaged import.
+From this repository, run `just ci` to compile the native examples and check the entry point. Run `just manual` to render the manual and `just build preview` to stage the release files. See the [contribution guide](https://github.com/Yrrrrrf/brand/blob/main/CONTRIBUTING.md).
 
-Brand is distributed under the MIT License.
+Brandloom is distributed under the MIT License.
