@@ -86,6 +86,8 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 - **Styling**: use `.with(...)` to reuse a theme; strokes and `shade: auto` follow `text.fill` (adapting automatically to dark themes), while unshaded regions and the frame are transparent by default (set `fill` or `*-fill` in `venn-style` to override).
 
 ```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
 #let hatch = tiling(size: (6pt, 6pt))[
   #place(line(start: (0%, 100%), end: (100%, 0%), stroke: 0.6pt + luma(70)))
 ]
@@ -112,7 +114,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 
 `step` reveals components progressively with `hide` to prevent layout shift: `< 0` hides everything, `0` shows empty circles, `1` reveals the major premise (complete for `proposition`), `2` reveals the minor premise, and `3+` (or `none`) reveals the full syllogism. Works directly with slide packages such as [Touying](https://typst.app/universe/package/touying):
 
-```typst
+```typst no-run
 #slide(repeat: 4, self => [
   #let (diagram, formula, ..) = syllogism(..forms.disamis, step: self.subslide - 1)
   #grid(columns: (1fr, 1fr), align: center + horizon, formula, diagram)
@@ -128,7 +130,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 To embed diagrams inside an existing `cetz.canvas` and overlay custom arrows or annotations, use `draw-proposition` and `draw-syllogism`. They scale automatically with the enclosing canvas's `length`, inherit the active CeTZ stroke paint for `shade: auto`, and forward all `venn2` / `venn3` region anchors when `name` is set:
 
 ```typst
-#import "@preview/cetz:0.5.2"
+#import "@preview/cetz:0.5.3"
 #import "@preview/syllogize:0.0.1": draw-syllogism, forms
 
 #cetz.canvas({

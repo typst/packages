@@ -7,7 +7,7 @@
 /* Localization */
 
 // Wording of the four categorical proposition kinds (`A`, `E`, `I`, and `O`).
-#let _i18n = (
+#let i18n = (
   ar: (
     A: (s, p) => [\u{2067}كل #(s) هو #(p)\u{2069}],
     E: (s, p) => [\u{2067}لا شيء من #(s) هو #(p)\u{2069}],
@@ -114,16 +114,16 @@
 
 /* Visibility */
 
-#let _maybe-hide(hidden, body) = if hidden { hide(body) } else { body }
+#let maybe-hide(hidden, body) = if hidden { hide(body) } else { body }
 
-#let _maybe-hide-draw(hidden, body) = if hidden { cetz.draw.hide(bounds: true, body) } else { body }
+#let maybe-hide-draw(hidden, body) = if hidden { cetz.draw.hide(bounds: true, body) } else { body }
 
 /* Locale lookup */
 
 // Resolves a BCP-47 language tag (and optional `text.region`) to a key in
-// `_i18n`, or `none` if unsupported. Handles Traditional Chinese tags such as
+// `i18n`, or `none` if unsupported. Handles Traditional Chinese tags such as
 // `"zh-TW"`, `"zh-Hant"`, and `lang: "zh", region: "TW"`.
-#let _resolve-locale(tag, region: none) = {
+#let resolve-locale(tag, region: none) = {
   if type(tag) != str { return none }
   let parts = lower(tag).split(regex("[-_]"))
   let base = parts.first()
@@ -133,14 +133,14 @@
     )
     return if is-trad { "zh-tw" } else { "zh" }
   }
-  if base in _i18n { base } else { none }
+  if base in i18n { base } else { none }
 }
 
 // Applies Typst's `text(lang: ..., region: ...)` for an explicit built-in
 // locale key so that RTL scripts (e.g. Arabic), CJK glyph localization, and
 // PDF/UA language tags work even when the surrounding document uses a
 // different language.
-#let _apply-locale-text(key, body) = {
+#let apply-locale-text(key, body) = {
   if key == "zh-tw" {
     text(lang: "zh", region: "tw", body)
   } else {
@@ -155,25 +155,25 @@
 //   and wrapped with the matching `text(lang: ...)` attributes.
 // - `dictionary`: merged over the English defaults for custom languages or
 //   wording.
-#let _with-locale(lang, fn) = {
+#let with-locale(lang, fn) = {
   if lang == auto {
     context {
-      let key = _resolve-locale(text.lang, region: text.region)
-      fn(_i18n.at(if key != none { key } else { "en" }))
+      let key = resolve-locale(text.lang, region: text.region)
+      fn(i18n.at(if key != none { key } else { "en" }))
     }
   } else if type(lang) == dictionary {
-    fn(_i18n.en + lang)
+    fn(i18n.en + lang)
   } else {
-    let key = _resolve-locale(lang)
+    let key = resolve-locale(lang)
     assert(
       key != none,
       message: "Unsupported lang "
         + repr(lang)
         + ": expected one of "
-        + _i18n.keys().map(repr).join(", ")
+        + i18n.keys().map(repr).join(", ")
         + ", a custom locale dictionary, or auto.",
     )
-    _apply-locale-text(key, fn(_i18n.at(key)))
+    apply-locale-text(key, fn(i18n.at(key)))
   }
 }
 
@@ -184,7 +184,7 @@
 // `stars` marks terms following Gensler's star test (distributed terms in
 // premises, undistributed terms in the conclusion); `is-conc` flips the rule
 // for the conclusion line.
-#let _fmt-prop(prop, locale, labels: (:), stars: false, is-conc: false) = {
+#let fmt-prop(prop, locale, labels: (:), stars: false, is-conc: false) = {
   let star-s = stars and ((prop.kind in ("A", "E")) != is-conc)
   let star-p = stars and ((prop.kind in ("E", "O")) != is-conc)
   let node(term, starred) = {
@@ -205,7 +205,7 @@
 
 // Resolves `shade` inside a CeTZ canvas context. `auto` follows the canvas's
 // active stroke paint (which `proposition` and `syllogism` bind to `text.fill`).
-#let _resolve-shade(shade, ctx) = {
+#let resolve-shade(shade, ctx) = {
   if shade != auto { return shade }
   let st = ctx.style.stroke
   let paint = if type(st) == dictionary {
@@ -226,7 +226,7 @@
 // key to override specific regions. `frame` controls the outer rectangle stroke
 // (`auto`/`true` inherits stroke, `none`/`false` hides it, or pass a custom
 // stroke). Fills for shaded regions always take precedence.
-#let _venn-args(venn-style, fills, frame: auto, frame-key: "not-abc-stroke") = {
+#let venn-args(venn-style, fills, frame: auto, frame-key: "not-abc-stroke") = {
   let frame-override = if frame == auto or frame == true {
     (:)
   } else if frame == false or frame == none {
@@ -238,7 +238,7 @@
 }
 
 // Sizes and styles the existential mark relative to the canvas unit.
-#let _build-mark(mark, length, mark-style, mark-bg) = {
+#let build-mark(mark, length, mark-style, mark-bg) = {
   let style = (size: 0.4 * length) + mark-style
   let body = text(..style, mark)
   if mark-bg == none {
@@ -249,7 +249,7 @@
 }
 
 // Sizes and styles a term label relative to the canvas unit.
-#let _build-label(term, length, label-style) = {
+#let build-label(term, length, label-style) = {
   let style = (size: 0.4 * length) + label-style
   text(..style, eval(term, mode: "math"))
 }
@@ -257,9 +257,9 @@
 // Wraps a CeTZ drawing block in a canvas whose default stroke (and `shade: auto`)
 // inherits the document's active `text.fill`, enabling automatic light/dark
 // theme adaptation.
-#let _render-canvas(length, hidden, body) = context {
+#let render-canvas(length, hidden, body) = context {
   let fg = text.fill
-  _maybe-hide(hidden, cetz.canvas(length: length, {
+  maybe-hide(hidden, cetz.canvas(length: length, {
     cetz.draw.set-style(stroke: fg)
     body
   }))

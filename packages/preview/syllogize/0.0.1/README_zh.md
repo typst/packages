@@ -86,6 +86,8 @@
 - **样式复用**：通过 `.with(...)` 封装统一主题；默认描边与 `shade: auto` 会自动跟随 `text.fill`（适配暗色主题），未涂黑区域与外框内部默认透明（在 `venn-style` 中设置 `fill` 或 `*-fill` 可覆盖）。
 
 ```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
 #let hatch = tiling(size: (6pt, 6pt))[
   #place(line(start: (0%, 100%), end: (100%, 0%), stroke: 0.6pt + luma(70)))
 ]
@@ -112,7 +114,7 @@
 
 `step` 使用 `hide` 渐进显示各部分以保持版面稳定：`< 0` 全部隐藏，`0` 仅显示空圆，`1` 显示大前提（对 `proposition` 即为完整命题），`2` 显示小前提，`3+`（或 `none`）显示完整三段论。可直接配合 [Touying](https://typst.app/universe/package/touying) 等幻灯片包使用：
 
-```typst
+```typst no-run
 #slide(repeat: 4, self => [
   #let (diagram, formula, ..) = syllogism(..forms.disamis, step: self.subslide - 1)
   #grid(columns: (1fr, 1fr), align: center + horizon, formula, diagram)
@@ -128,7 +130,7 @@
 若需在自定义 `cetz.canvas` 中嵌入文氏图并叠加箭头或批注，可直接调用 `draw-proposition` 与 `draw-syllogism`。它们会自动跟随外层画布的 `length` 缩放、`shade: auto` 继承当前 CeTZ 描边颜色，并在指定 `name` 后转发 `venn2` / `venn3` 的全部区域锚点：
 
 ```typst
-#import "@preview/cetz:0.5.2"
+#import "@preview/cetz:0.5.3"
 #import "@preview/syllogize:0.0.1": draw-syllogism, forms
 
 #cetz.canvas({

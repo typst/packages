@@ -1,12 +1,12 @@
-#import "logic.typ": _check-validity, _eval-premises, _parse-prop, _regions3, _validate-step, _validate-syllogism
+#import "logic.typ": check-validity, eval-premises, parse-prop, regions3, validate-step, validate-syllogism
 #import "render.typ": (
-  _build-label, _build-mark, _fmt-prop, _maybe-hide, _maybe-hide-draw, _render-canvas, _resolve-shade, _venn-args,
-  _with-locale, cetz, venn3,
+  build-label, build-mark, cetz, fmt-prop, maybe-hide, maybe-hide-draw, render-canvas, resolve-shade, venn-args,
+  venn3, with-locale,
 )
 
 // Draw position of a mark covering one or two regions: the region's anchor,
 // or the midpoint between two anchors (on the border between the regions).
-#let _mark-position(regions) = {
+#let mark-position(regions) = {
   if regions.len() == 1 {
     "venn." + regions.at(0)
   } else {
@@ -14,7 +14,7 @@
   }
 }
 
-#let _active-premises(p1, p2, step) = {
+#let active-premises(p1, p2, step) = {
   // Step 0: no premises; step 1: major premise; step 2 and later: both.
   if step == none or step >= 2 {
     (p1, p2)
@@ -25,7 +25,7 @@
   }
 }
 
-#let _draw-syllogism(
+#let render-syllogism(
   term-a,
   term-b,
   term-c,
@@ -45,20 +45,20 @@
   import cetz.draw: content, copy-anchors, get-ctx, group
   get-ctx(ctx => {
     let unit = ctx.length
-    let shade-paint = _resolve-shade(shade, ctx)
+    let shade-paint = resolve-shade(shade, ctx)
     let fills = shaded.map(k => (k + "-fill", shade-paint)).to-dict()
-    let venn-args = _venn-args(venn-style, fills, frame: frame, frame-key: "not-abc-stroke")
-    let mark-body = _build-mark(mark, unit, mark-style, mark-bg)
+    let args = venn-args(venn-style, fills, frame: frame, frame-key: "not-abc-stroke")
+    let mark-body = build-mark(mark, unit, mark-style, mark-bg)
 
     group(name: name, {
-      _maybe-hide-draw(hidden, {
-        venn3(name: "venn", ..venn-args)
-        content((rel: (-label-offset, 0), to: "venn.a"), anchor: "east", _build-label(term-a, unit, label-style))
-        content((rel: (label-offset, 0), to: "venn.b"), anchor: "west", _build-label(term-b, unit, label-style))
-        content((rel: (0, -label-offset), to: "venn.c"), anchor: "north", _build-label(term-c, unit, label-style))
+      maybe-hide-draw(hidden, {
+        venn3(name: "venn", ..args)
+        content((rel: (-label-offset, 0), to: "venn.a"), anchor: "east", build-label(term-a, unit, label-style))
+        content((rel: (label-offset, 0), to: "venn.b"), anchor: "west", build-label(term-b, unit, label-style))
+        content((rel: (0, -label-offset), to: "venn.c"), anchor: "north", build-label(term-c, unit, label-style))
 
         for m in marks {
-          content(_mark-position(m), mark-body)
+          content(mark-position(m), mark-body)
         }
       })
       copy-anchors("venn")
@@ -109,19 +109,19 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  _validate-step(step)
+  validate-step(step)
   let hidden(min-step) = step != none and step < min-step
 
-  let p1 = _parse-prop(major)
-  let p2 = _parse-prop(minor)
-  let conc = _parse-prop(conclusion)
-  let (term-a, term-b, term-c) = _validate-syllogism(p1, p2, conc)
+  let p1 = parse-prop(major)
+  let p2 = parse-prop(minor)
+  let conc = parse-prop(conclusion)
+  let (term-a, term-b, term-c) = validate-syllogism(p1, p2, conc)
   let slot-of(term) = if term == term-a { "a" } else if term == term-b { "b" } else { "c" }
 
-  let active = _active-premises(p1, p2, step)
-  let (shaded, marks) = _eval-premises(active, _regions3, slot-of)
+  let active = active-premises(p1, p2, step)
+  let (shaded, marks) = eval-premises(active, regions3, slot-of)
 
-  _draw-syllogism(
+  render-syllogism(
     term-a,
     term-b,
     term-c,
@@ -200,32 +200,32 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  _validate-step(step)
+  validate-step(step)
   let hidden(min-step) = step != none and step < min-step
 
-  let p1 = _parse-prop(major)
-  let p2 = _parse-prop(minor)
-  let conc = _parse-prop(conclusion)
-  let (term-a, term-b, term-c) = _validate-syllogism(p1, p2, conc)
+  let p1 = parse-prop(major)
+  let p2 = parse-prop(minor)
+  let conc = parse-prop(conclusion)
+  let (term-a, term-b, term-c) = validate-syllogism(p1, p2, conc)
   let slot-of(term) = if term == term-a { "a" } else if term == term-b { "b" } else { "c" }
 
-  let active = _active-premises(p1, p2, step)
-  let (shaded, marks) = _eval-premises(active, _regions3, slot-of)
+  let active = active-premises(p1, p2, step)
+  let (shaded, marks) = eval-premises(active, regions3, slot-of)
   // Once both premises are visible, the drawing already reflects them; before
   // that, the verdict is still computed from the full set of premises so that
   // `valid` does not depend on the animation step.
   let full = if active.len() == 2 {
     (shaded: shaded, marks: marks)
   } else {
-    _eval-premises((p1, p2), _regions3, slot-of)
+    eval-premises((p1, p2), regions3, slot-of)
   }
 
-  let valid = _check-validity(full, conc, slot-of, existential-import: existential-import)
+  let valid = check-validity(full, conc, slot-of, existential-import: existential-import)
 
-  let diagram = _render-canvas(
+  let diagram = render-canvas(
     length,
     hidden(0),
-    _draw-syllogism(
+    render-syllogism(
       term-a,
       term-b,
       term-c,
@@ -242,16 +242,16 @@
     ),
   )
 
-  let formula = _with-locale(lang, locale => {
+  let formula = with-locale(lang, locale => {
     grid(
       columns: 2,
       column-gutter: 0.35em,
       row-gutter: 0.45em,
       align: (end + horizon, start + horizon),
-      [], _maybe-hide(hidden(1), _fmt-prop(p1, locale, labels: labels, stars: stars)),
-      [], _maybe-hide(hidden(2), _fmt-prop(p2, locale, labels: labels, stars: stars)),
-      _maybe-hide(hidden(3), $therefore$),
-      _maybe-hide(hidden(3), _fmt-prop(conc, locale, labels: labels, stars: stars, is-conc: true)),
+      [], maybe-hide(hidden(1), fmt-prop(p1, locale, labels: labels, stars: stars)),
+      [], maybe-hide(hidden(2), fmt-prop(p2, locale, labels: labels, stars: stars)),
+      maybe-hide(hidden(3), $therefore$),
+      maybe-hide(hidden(3), fmt-prop(conc, locale, labels: labels, stars: stars, is-conc: true)),
     )
   })
 
