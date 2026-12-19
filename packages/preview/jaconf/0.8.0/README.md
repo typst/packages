@@ -1,6 +1,6 @@
 # jaconf
 
-A template for papers of academic conferences in Japan, written in Japanese or in English. For English manuscripts, see the [guide in English](https://github.com/kimushun1101/typst-jaconf/blob/main/README.en.md).
+A template for papers of academic conferences in Japan, written in Japanese or in English. For English manuscripts, see the [guide in English](https://github.com/kimushun1101/typst-jaconf/blob/v0.8.0/README.en.md).
 
 日本語の学会論文テンプレート。英文だけの原稿にも使えます。
 
@@ -15,13 +15,13 @@ Typst 0.15.0 以上と、デフォルトのフォント Noto Sans CJK JP、Noto 
 
 テンプレートからプロジェクトを作ります。
 
-```
+```sh
 typst init @preview/jaconf
 ```
 
 できた `jaconf` ディレクトリに移動して、`main.typ` をコンパイルすると `main.pdf` ができます。
 
-```
+```sh
 typst compile main.typ
 ```
 
@@ -46,14 +46,14 @@ typst compile main.typ
 
 zip を展開して、和文の見本 `example.typ` か英文の見本 `example-en.typ` をコンパイルし、書き換えて使ってください。
 
-```
+```sh
 typst compile example.typ
 ```
 
 体裁は、学会のディレクトリにある `lib.typ` と CSL ファイルで決めています。
 別の学会に合わせる場合には、近い学会の `lib.typ` で `jaconf` 関数に渡している[引数](#引数の一覧)を書き換えてください。
 
-ソースは [examples](https://github.com/kimushun1101/typst-jaconf/tree/main/examples) にあります。
+ソースは [examples](https://github.com/kimushun1101/typst-jaconf/tree/v0.8.0/examples) にあります。
 
 ## 原稿の書き方
 
@@ -80,7 +80,7 @@ typst compile example.typ
 
 `definition` (定義)、`lemma` (補題)、`theorem` (定理)、`corollary` (系)、`proof` (証明) を使えます。
 
-```typ
+```typ no-run
 #definition("用語 A")[
   用語 A の定義を書きます。
 ]<def:definition1>
@@ -107,7 +107,7 @@ typst compile example.typ
 
 付録は、参考文献の後ろで `appendix` 関数を呼び出して書きます。
 
-```typ
+```typ no-run
 #show: appendix
 ```
 
@@ -120,7 +120,7 @@ typst compile example.typ
 独自の CSL ファイルを使う場合には、文字列ではなく `bytes(read("my.csl"))` のように読み込んだ内容を渡してください。
 文字列で渡すとパッケージ内のファイルとして探されるため、`file not found` のエラーになります。
 
-```typ
+```typ no-run
 #show: jaconf.with(
   bibliography-style: bytes(read("my.csl")),
 )
@@ -135,7 +135,7 @@ typst compile example.typ
 
 文献管理ソフトの書き出しなどで英語の指定が入っている場合には、`drop-english-language` 関数で取り除けます。元のファイルは変わりません。英語以外の言語の指定は取り除きません。
 
-```typ
+```typ no-run
 #import "@preview/jaconf:0.8.0": drop-english-language
 
 #bibliography(drop-english-language(read("refs.yml")))
@@ -150,7 +150,7 @@ typst compile example.typ
 
 | 引数 | デフォルト値 | 説明 |
 |---|---|---|
-| `language` | `"ja"` | 原稿の言語。`"ja"` か `"en"`。`"en"` で変わる所は[英語の説明](https://github.com/kimushun1101/typst-jaconf/blob/main/README.en.md#what-language-en-changes)をご覧ください |
+| `language` | `"ja"` | 原稿の言語。`"ja"` か `"en"`。`"en"` で変わる所は[英語の説明](https://github.com/kimushun1101/typst-jaconf/blob/v0.8.0/README.en.md#what-language-en-changes)をご覧ください |
 | `title` | `[タイトル]` | 日本語タイトル |
 | `title-en` | `[Title in English]` | 英語タイトル |
 | `authors` | `[著者]` | 日本語著者名とその所属 |
