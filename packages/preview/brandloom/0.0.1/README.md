@@ -65,6 +65,6 @@ Brandloom applies declared defaults, validates the resulting data, and calls the
 
 ## Development
 
-From this repository, run `just ci` to compile the native examples and check the entry point. Run `just manual` to render the manual and `just build preview` to stage the release files. See the [contribution guide](https://github.com/Yrrrrrf/brand/blob/main/CONTRIBUTING.md).
+From this repository, run `just ci` to compile the native examples and check the entry point. Run `just manual` to render the manual and `just build preview` to stage the release files. See the [contribution guide](https://github.com/Yrrrrrf/brand/blob/c52bcffb9ddb1f6526cc642ed67ae0702be4fdf6/CONTRIBUTING.md).
 
 Brandloom is distributed under the MIT License.
