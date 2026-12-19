@@ -1,0 +1,15 @@
+[package]
+name = "kestrel-extarticle"
+version = "0.1.0"
+entrypoint = "extarticle.typ"
+authors = ["Aranya Gupta"]
+license = "MIT"
+description = "Technical reports and papers with the eight type sizes of LaTeX’s extarticle class."
+keywords = ["extarticle", "latex", "article", "academic"]
+categories = ["report", "paper"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
