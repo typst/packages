@@ -2,17 +2,17 @@
 
 本文适用于维护者。版本号的唯一来源是 `typst.toml` 的 `package.version`。
 
-## 发布前状态
+## 当前状态
 
-- 已发布的最新 Tag 是 `v1.0.2`，但该 Tag 对应的 `typst.toml` 仍为 `1.0.1`，发布归档也只包含 `template/` 等文件，不能独立编译。
-- 不要删除或复用已有 Tag，也不要声称旧 `v1.0.2` 归档已修复。下一次发布统一使用 `1.1.0`；它同时高于已发布的 Tag `v1.0.2` 和 Typst Universe 的 `0.1.7`。
-- 没有实际发布时，`CHANGELOG.md` 顶部的 `[Unreleased]` 保持未发布状态。
+- `v1.1.0` 的 GitHub Release 与完整归档已发布，Tag 指向通过 CI 的最终提交；`1.1.0` 的注册表提交在 [typst/packages PR #6735](https://github.com/typst/packages/pull/6735)，Typst Universe 是否已可获取以索引为准，人工审核不能由本地流程代替。
+- 历史 `v1.0.2` 的 Tag 对应 `typst.toml` 写 `1.0.1`，归档也只包含 `template/` 等文件，不能独立编译。不要删除或复用旧 Tag，也不要声称旧 `v1.0.2` 归档已修复。
+- 下一次发布必须选择高于 GitHub 最新 Tag 与 Typst Universe 最新版本、且尚未使用的新版本号。没有实际发布时，`CHANGELOG.md` 顶部的 `[Unreleased]` 保持未发布状态。
 
 ## 准备版本
 
 1. 确认目标变更已合并且 [README.md](README.md) 与 [格式核对现状](docs/checklist-规范符合性检查.md) 描述真实。
-2. 确认 `typst.toml` 的版本是尚未发布的 `1.1.0`。仓库已经完成这一步，但只有本文的发布步骤完成后才能把它当作已发布版本。
-3. 在远端发布确认后，把 `CHANGELOG.md` 的 `[Unreleased]` 整理为 `## [1.1.0] - YYYY-MM-DD`，并新增空的 `[Unreleased]`。
+2. 把 `typst.toml` 的版本提升到下一个尚未使用的版本。`1.1.0` 已完成发布；下次发布不要复用该版本号。
+3. 在新版本发布时把 `CHANGELOG.md` 的 `[Unreleased]` 整理为 `## [新版本] - YYYY-MM-DD`，并新增空的 `[Unreleased]`。只有实际发布确认后才写日期段。
 4. 在仓库根目录运行：
 
 ```bash

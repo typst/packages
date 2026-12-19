@@ -19,7 +19,7 @@
 4. 发布归档必须包含 `lib.typ`、`core/`、根 `assets/` 与 `template/`，并能在全新目录用 `--root` 编译；不要退回只打包 `template/` 的旧方式。打包清单只能来自 Git 跟踪或未被忽略的新文件，不能直接复制整个目录。
    GitHub 源码归档保留 `template/` 的相对导入；注册表包由 `scripts/build_release.py` 自动把模板入口改写为 `@preview/<name>:<version>`，并把引用的 logo 收进 `template/`，使 `typst init` 后的项目自包含。不要手改源模板为绝对包规格。
 5. 不提交真实论文、签名、个人信息、Token 或 `.env`；不要读取、改动或纳入 `works/`。测试只用固定日期和合成内容。
-6. `typst.toml` 的 `package.version` 是唯一版本源，当前待发布版本统一为 `1.1.0`。未经实际发布不要打 Tag，也不要把 `Unreleased` 写成已发布日期。
+6. `typst.toml` 的 `package.version` 是唯一版本源，当前版本为 `1.1.0`。新版本未经实际发布不要打 Tag，也不要把 `Unreleased` 写成已发布日期；GitHub Release 与 Typst Universe 的上线状态分别核实。
 7. 除明确更新的已跟踪分发预览外，不提交 `dist/`、临时 PDF、缓存或测试输出。
 
 ## 常用命令

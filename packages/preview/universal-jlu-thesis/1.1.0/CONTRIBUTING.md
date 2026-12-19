@@ -47,7 +47,7 @@ python scripts/build_release.py --out dist --registry
 
 ## 发布版本
 
-只有维护者按 [RELEASING.md](RELEASING.md) 操作；普通 PR 不修改发布版本号、不创建 Tag。`v1.0.2` 是历史上有元数据与归档缺陷的版本，本次统一发布的下一版本为 `1.1.0`。
+只有维护者按 [RELEASING.md](RELEASING.md) 操作；普通 PR 不修改发布版本号、不创建 Tag。`v1.0.2` 是历史上有元数据与归档缺陷的版本，当前统一版本为 `1.1.0`。
 
 ## 代码风格
 
