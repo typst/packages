@@ -1,16 +1,16 @@
 #import "@preview/mannot:0.4.0": core-mark
 #import "shared/pdf-copy.typ": copy-layer
 
-#let _align-point = $&$.body.func()
+#let align-point = $&$.body.func()
 
-#let _has-layout-break(it) = {
+#let has-layout-break(it) = {
   if type(it) == content {
-    if it.func() in (linebreak, _align-point) { return true }
-    return it.fields().values().any(_has-layout-break)
+    if it.func() in (linebreak, align-point) { return true }
+    return it.fields().values().any(has-layout-break)
   } else if type(it) == array {
-    return it.any(_has-layout-break)
+    return it.any(has-layout-break)
   } else if type(it) == dictionary {
-    return it.values().any(_has-layout-break)
+    return it.values().any(has-layout-break)
   }
   false
 }
@@ -27,7 +27,7 @@
 /// -> content
 #let corner(body) = {
   assert(
-    not _has-layout-break(body),
+    not has-layout-break(body),
     message: "corner expects a single math expression; "
       + "put line breaks and alignment points outside the quotes",
   )

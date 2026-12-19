@@ -11,6 +11,3 @@ keywords = ["logic", "notation", "modal-logic", "shorthands"]
 categories = ["utility"]
 disciplines = ["mathematics", "philosophy", "computer-science"]
 exclude = [".github/**", "examples/**", "tests/**", "scripts/**"]
-
-[tool.package-check.lints]
-"src/kebab-case" = { allow.matches = ["_[a-z][a-z0-9-]*", "Box", "Diamond", "Boxright", "Diamondright"] }

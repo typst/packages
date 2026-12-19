@@ -5,10 +5,10 @@
 
 #import "shared/pdf-copy.typ": copy-layer
 
-#let _origin = top + left
+#let default-origin = top + left
 
 // Unicode equivalents for known combinations. Key order: left, horizontal, right.
-#let _unicode = (
+#let unicode-map = (
   "110": "⊢",
   "120": "⊨",
   "210": "⊩",
@@ -86,7 +86,7 @@
   )
   let copy-text = if copy-text == auto {
     let key = str(left) + str(horizontal) + str(right)
-    _unicode.at(key, default: none)
+    unicode-map.at(key, default: none)
   } else { copy-text }
 
   math.class("relation", context {
@@ -157,7 +157,7 @@
       }
       bottom-extent - (extent(top) - extent(bottom)) / 2
     } else { baseline }
-    let bar(dx, dy, width, height) = place(_origin, dx: dx, dy: dy, rect(
+    let bar(dx, dy, width, height) = place(default-origin, dx: dx, dy: dy, rect(
       width: width,
       height: height,
       fill: ink,
@@ -176,10 +176,10 @@
           let copy-content = copy-layer(copy-text, em)
           let copy-size = measure(copy-content)
           if copy-size.width > 0pt {
-            place(_origin, dx: 0pt, dy: top-extent - copy-size.height / 2, scale(
+            place(default-origin, dx: 0pt, dy: top-extent - copy-size.height / 2, scale(
               x: total-width / copy-size.width * 100%,
               y: 100%,
-              origin: _origin,
+              origin: default-origin,
               copy-content,
             ))
           }
@@ -195,7 +195,7 @@
         }
         if has-upper {
           place(
-            _origin,
+            default-origin,
             dx: horizontal-start + (horizontal-width - upper-size.width) / 2,
             dy: top-extent - horizontal-half - label-gap - upper-size.height,
             upper,
@@ -203,7 +203,7 @@
         }
         if has-lower {
           place(
-            _origin,
+            default-origin,
             dx: horizontal-start + (horizontal-width - lower-size.width) / 2,
             dy: top-extent + horizontal-half + label-gap,
             lower,
