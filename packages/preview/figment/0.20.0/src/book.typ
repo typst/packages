@@ -8,7 +8,7 @@
 #import "@preview/cetz:0.5.3": canvas, draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": cell, arrow, tag, draw-ellipse, _topt
+#import "prim.typ": cell, arrow, tag, draw-ellipse, text-opts
 #import "util.typ": seg-dir
 
 /// 带题头的圆角面板：技术书插图的骨架。
@@ -110,7 +110,7 @@
     let idx = calc.clamp(int(steps * label-pos), 0, steps)
     let lp = pts.at(idx)
     content((lp.at(0), lp.at(1) + label-gap), text(..((
-      size: if fs == none { t.fs-sm } else { fs }, fill: t.text) + _topt(none, t)))[#label])
+      size: if fs == none { t.fs-sm } else { fs }, fill: t.text) + text-opts(none, t)))[#label])
   }
 }
 

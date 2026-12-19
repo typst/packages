@@ -83,8 +83,8 @@
         (xs: st.xs + r2.xs, next: r2.next)
       })
       // 父结点取首末孩子的中点
-      let childXs = kids.map(c => res.xs.at(c))
-      let mid = (childXs.first() + childXs.last()) / 2
+      let child-xs = kids.map(c => res.xs.at(c))
+      let mid = (child-xs.first() + child-xs.last()) / 2
       (xs: res.xs + ((k): mid), next: res.next)
     }
   }
@@ -227,7 +227,7 @@
     }
     (lo, hi)
   }
-  let spans = layouts.map(L => span(L.pos))
+  let spans = layouts.map(level => span(level.pos))
   // 依次拼接：第 i 棵的右边界 + gap 就是第 i+1 棵的左边界
   let cursors = ()
   let cur = x
@@ -236,8 +236,8 @@
     cur = cur + (sp.at(1) - sp.at(0)) + gap
   }
   let shift(pos, s) = pos.pairs().map(((k, p)) => (k, (p.at(0) + s, p.at(1) + y))).to-dict()
-  for (i, L) in layouts.enumerate() {
-    let pos = shift(L.pos, cursors.at(i))
+  for (i, level) in layouts.enumerate() {
+    let pos = shift(level.pos, cursors.at(i))
     let ch = items.at(i).at(0)
     for (u, vs) in ch {
       if u not in pos { continue }
