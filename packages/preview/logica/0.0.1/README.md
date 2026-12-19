@@ -141,6 +141,7 @@ $
 You can disable either group (`modal` for `[]`/`<>`, or `turnstiles` for `|-`/`|=` etc.) with `.with(...)`:
 
 ```typst
+#import "@preview/logica:0.0.1": logica-shorthands
 #show: logica-shorthands.with(modal: false)
 ```
 
