@@ -35,7 +35,7 @@
 }
 
 /// Rounds a floating-point number to two decimal places.
-#let _round-two(val) = calc.round(val, digits: 2)
+#let round-two(val) = calc.round(val, digits: 2)
 
 /// Renders a 5-pillar Freight AI Readiness Scorecard table (0-20 per pillar,
 /// 0-100 composite score) with weakest-pillar identification and phase guidance.
@@ -153,12 +153,12 @@
     fill: (_, row) => if row == 0 { accent.lighten(90%) } else { none },
     [*Freight AI Financial Metric (#segment)*], [*Projected Value*],
     [Annual Load Volume], [#annual-loads loads],
-    [Annual Dispatch Check-Call Hours Saved], [#_round-two(hours-saved) hrs],
-    [Annual Dispatch Labor Savings], [\$#_round-two(labor-savings)],
-    [Annual Detention Recovery Lift], [\$#_round-two(detention-lift)],
-    [Total Annual Gross Operational Benefit], [\$#_round-two(gross-benefit)],
-    [Net Annual Steady-State Value], [\$#_round-two(net-steady)],
-    [Implementation Payback Period], [#_round-two(payback) months],
-    [*3-Year Net Financial Value*], [*\$#_round-two(three-year-net)*],
+    [Annual Dispatch Check-Call Hours Saved], [#round-two(hours-saved) hrs],
+    [Annual Dispatch Labor Savings], [\$#round-two(labor-savings)],
+    [Annual Detention Recovery Lift], [\$#round-two(detention-lift)],
+    [Total Annual Gross Operational Benefit], [\$#round-two(gross-benefit)],
+    [Net Annual Steady-State Value], [\$#round-two(net-steady)],
+    [Implementation Payback Period], [#round-two(payback) months],
+    [*3-Year Net Financial Value*], [*\$#round-two(three-year-net)*],
   )
 }
