@@ -6,7 +6,7 @@
 // The last family in each list ships with Typst. The default searches in order.
 #let font-order = (
   serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
-  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Libertinus Serif"),
+  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Liberation Sans", "DejaVu Sans Mono"),
   mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
   equation: ("Latin Modern Math", "New Computer Modern Math"),
 )
@@ -31,7 +31,11 @@
   backrefs: true,
   body,
 ) = {
-  set document(title: title, author: if review { () } else { authors.map(a => a.name) })
+  set document(
+    title: title,
+    author: if review { () } else { authors.map(a => a.name) },
+    keywords: if review { () } else { keywords },
+  )
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)

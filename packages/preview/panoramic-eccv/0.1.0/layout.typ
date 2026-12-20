@@ -6,7 +6,7 @@
 #let font-order = (
   serif: ("Latin Modern Roman", "New Computer Modern"),
   display: ("Latin Modern Roman 12", "Latin Modern Roman", "New Computer Modern"),
-  sans: ("Latin Modern Sans 8", "Latin Modern Sans", "Arial", "Libertinus Serif"),
+  sans: ("Latin Modern Sans 8", "Latin Modern Sans", "Arial", "Liberation Sans", "DejaVu Sans Mono"),
   mono: ("Latin Modern Mono 9", "Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
   equation: ("Latin Modern Math", "New Computer Modern Math"),
 )

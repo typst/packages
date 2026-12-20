@@ -31,6 +31,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 - `paper` formats the document. Each author record contains a name, affiliation and email. Use `running-title` to shorten long headers where supported.
 - `bib-style` supplies the bibliography style. The starter calls `#bibliography("references.bib", style: bib-style)`.
+- `keywords` sets PDF metadata in named proofs only. Review drafts omit it.
 
 ## Venue settings
 
@@ -43,9 +44,11 @@ The style follows the 2025 ICCV kit. Check the target year before submitting. In
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
-- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
+
+The last sans-serif fallback is monospaced. For closer spacing, install a proportional family earlier in the list.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`. Fonts, line breaks, figures, footnotes, citation punctuation and publication metadata can differ from LaTeX.
 
