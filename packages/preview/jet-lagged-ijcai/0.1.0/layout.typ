@@ -1,10 +1,10 @@
-// IJCAI 2027. See NOTES.md for the official PDF metadata requirement.
+// IJCAI 2027. See README.md for the official PDF metadata requirement.
 #let bib-style = read("ijcai.csl", encoding: none)
 
 // The last family in each list ships with Typst. The default searches in order.
 #let font-order = (
   serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
-  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Libertinus Serif"),
+  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Liberation Sans", "DejaVu Sans Mono"),
   mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
   equation: ("Latin Modern Math", "New Computer Modern Math"),
 )
@@ -27,8 +27,12 @@
   sans: families("sans", system: "Arial"),
   body,
 ) = {
-  // The title and names only belong in the typeset content.
-  set document(title: none, author: ())
+  let blind = if anonymous == auto { review } else { anonymous }
+  // IJCAI keeps the title and names out of PDF metadata in both modes.
+  set document(
+    title: none, author: (),
+    keywords: if review or blind { () } else { keywords },
+  )
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
@@ -86,7 +90,6 @@
     it
   }
 
-  let blind = if anonymous == auto { review } else { anonymous }
   let byline = {
     set text(size: 11.955pt)
     set par(leading: 5.6pt)

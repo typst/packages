@@ -32,6 +32,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 - `paper` formats the document. Each author record contains a name, affiliation and email. Use `running-title` to shorten long headers where supported.
 - `bib-style` supplies the bibliography style. The starter calls `#bibliography("references.bib", style: bib-style)`.
 - `run-in(title, body)` starts a paragraph with an inline heading.
+- `keywords` sets PDF metadata in named proofs only. Review drafts omit it.
 
 ## Venue settings
 

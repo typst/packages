@@ -111,7 +111,11 @@
   body,
 ) = {
   set bibliography(style: bib-style)
-  set document(title: title, author: if review { () } else { authors.map(a => a.name) })
+  set document(
+    title: title,
+    author: if review { () } else { authors.map(a => a.name) },
+    keywords: if review { () } else { keywords },
+  )
   // A 7 × 9 in area, with the first baseline 9.963 pt from its top.
   set page(paper: "us-letter", columns: 2, margin: (x: 54pt, top: 57.188pt, bottom: 90pt))
   set columns(gutter: 0.375in)
