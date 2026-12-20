@@ -1,0 +1,13 @@
+[package]
+name = "ramus"
+version = "0.0.1"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["MaxChang3"]
+license = "MIT"
+description = "Typeset semantic tableaux (truth trees) with nested lists."
+repository = "https://github.com/maxchang3/ramus"
+keywords = ["logic", "semantic-tableaux", "analytic-tableaux", "truth-tree", "tree-proof", "proof-tree", "tableau", "modal-logic"]
+categories = ["visualization"]
+disciplines = ["mathematics", "philosophy", "computer-science"]
+exclude = [".github/**", "assets/**", "examples/**", "scripts/**", "tests/**"]
