@@ -5,7 +5,6 @@
 
 #show: paper.with(
   review: review,
-  paper-id: "0042",
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],
   authors: (

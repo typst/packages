@@ -37,16 +37,18 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 The main track starts in anonymous review mode. Change `track` for position papers, workshops or other tracks. Creative AI and Education show names by default. Use `preprint: true` for a named draft without the conference notice.
 
-The short example omits the mandatory checklist. Put the unmodified 2026 `checklist.tex` from the author kit beside `main.typ`. Set the checklist switch in that file or compile with `--input checklist=on`, then supply all 16 answers and justifications. The parser reads text and does not run TeX. Use the official sources for submission.
+The short example omits the mandatory checklist. Put the unmodified 2026 `checklist.tex` from the author kit beside `main.typ`. Compile with `--input checklist=on`. Unanswered items display red TODO markers. Fill in all 16 answers and justifications in `main.typ`. The parser reads text and does not run TeX. Use the official sources for submission.
 
 ## Fonts and fidelity
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
-- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses Latin Modern Mono → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
+
+The last sans-serif fallback is monospaced. For closer spacing, install a proportional family earlier in the list.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`. Fonts, line breaks, figures, footnotes, citation punctuation and publication metadata can differ from LaTeX.
 

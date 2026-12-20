@@ -32,8 +32,10 @@
   heading(numbering: none)[NeurIPS Paper Checklist]
   set par(spacing: 6pt)
   set list(spacing: 4pt, body-indent: 6pt)
+  // Normalize empty-label fields so a spaced \item [] is never a guideline bullet.
+  let field = regex("^\\\\item\\s*\\[\\s*\\]\\s*")
   for (i, section) in parts.enumerate() {
-    let lines = section.split("\n").map(line => line.trim())
+    let lines = section.split("\n").map(line => line.trim().replace(field, "\\item[] "))
     let question = lines.find(line => line.starts-with("\\item[] Question:"))
     assert(question != none, message: "Missing checklist question.")
     let (choice, reason) = answers.at(i, default: ("TODO", text(fill: red)[TODO]))
