@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>name</key><string>Black code with blue keywords</string>
+  <key>settings</key>
+  <array>
+    <dict><key>settings</key><dict><key>foreground</key><string>#000000</string></dict></dict>
+    <dict><key>scope</key><string>keyword, storage</string><key>settings</key><dict><key>foreground</key><string>#0000FF</string></dict></dict>
+    <dict><key>scope</key><string>keyword.operator, keyword.mathematics, keyword.graphics, keyword.desktop</string><key>settings</key><dict><key>foreground</key><string>#000000</string></dict></dict>
+    <dict><key>scope</key><string>string</string><key>settings</key><dict><key>foreground</key><string>#A020F0</string></dict></dict>
+    <dict><key>scope</key><string>comment</string><key>settings</key><dict><key>foreground</key><string>#228B22</string></dict></dict>
+  </array>
+</dict>
+</plist>

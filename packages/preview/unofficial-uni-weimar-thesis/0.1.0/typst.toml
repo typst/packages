@@ -1,0 +1,16 @@
+[package]
+name = "unofficial-uni-weimar-thesis"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Johann Hagerer <https://github.com/jhagerer>"]
+license = "MIT-0"
+description = "Unofficial master's thesis at Bauhaus-Universität Weimar."
+categories = ["thesis"]
+keywords = ["Bauhaus-Universität Weimar", "Bauhaus University Weimar", "BUW", "Masterarbeit", "Master thesis", "Civil engineering"]
+disciplines = ["engineering"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
