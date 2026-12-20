@@ -34,7 +34,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 ## Venue settings
 
-The default is an anonymous journal draft. Use `preprint: true` for a named preprint without a publication claim. The named proof accepts `publication-date` and `openreview`.
+The default is an anonymous journal draft. A named proof shows a publication header only when you supply `publication-date`. Set `openreview` to the public forum URL when assigned. Use `preprint: true` to suppress both fields even if a date is set.
 
 Use the public forum URL and the assigned publication month only when available. Check line breaks after changing fonts or bibliography data.
 
@@ -43,9 +43,11 @@ Use the public forum URL and the assigned publication month only when available.
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Latin Modern Roman → New Computer Modern.
-- Sans serif uses Latin Modern Sans → Arial → Libertinus Serif.
+- Sans serif uses Latin Modern Sans → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses Latin Modern Mono → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
+
+The last sans-serif fallback is monospaced. For closer spacing, install a proportional family earlier in the list.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`. Fonts, line breaks, figures, footnotes, citation punctuation and publication metadata can differ from LaTeX.
 

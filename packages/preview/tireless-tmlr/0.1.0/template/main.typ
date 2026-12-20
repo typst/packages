@@ -1,11 +1,11 @@
 #import "@preview/tireless-tmlr:0.1.0": paper, bib-style
 
-// Compile with --input mode=final to check the author block.
+// Compile with --input mode=final for a named preprint.
 #let review = sys.inputs.at("mode", default: "review") != "final"
 
 #show: paper.with(
   review: review,
-  paper-id: "0042",
+  // Add publication-date and openreview only after publication.
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],
   authors: (

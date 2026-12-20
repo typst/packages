@@ -3,7 +3,7 @@
 // The last family in each list ships with Typst. The default searches in order.
 #let font-order = (
   serif: ("Latin Modern Roman", "New Computer Modern"),
-  sans: ("Latin Modern Sans", "Arial", "Libertinus Serif"),
+  sans: ("Latin Modern Sans", "Arial", "Liberation Sans", "DejaVu Sans Mono"),
   mono: ("Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
   equation: ("Latin Modern Math", "New Computer Modern Math"),
 )
@@ -29,6 +29,9 @@
   body,
 ) = {
   let anonymous = review and not preprint
+  // A named proof alone does not establish publication.
+  let date = if type(publication-date) == str { publication-date.trim() } else { publication-date }
+  let published = not review and not preprint and date not in (none, "", [])
   set document(title: title, keywords: keywords, author: if anonymous { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
@@ -36,9 +39,8 @@
   // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
   show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
-  let status = if anonymous { [Under review as submission to TMLR] } else if not preprint {
-    [Published in Transactions on Machine Learning Research]
-    if publication-date != none { [ (#publication-date)] }
+  let status = if anonymous { [Under review as submission to TMLR] } else if published {
+    [Published in Transactions on Machine Learning Research (#date)]
   }
   set page(
     paper: "us-letter", margin: (x: 1in, top: 81.9pt, bottom: 62.1pt),
@@ -93,7 +95,7 @@
         [*#a.name*#h(1fr)#text(size: 9pt, style: "italic", a.email)\
           #text(size: 9pt, style: "italic", a.affiliation)]
       }
-      if not preprint and openreview != none {
+      if published and openreview != none {
         v(18pt)
         [*Reviewed on OpenReview:* #link(openreview)]
       }
