@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>IJCAI named references for Typst</title>
+    <id>https://github.com/Aphlios/ML-conference-template-Typst/ijcai</id>
+    <updated>2026-12-20T00:00:00+00:00</updated>
+  </info>
+  <macro name="year">
+    <date variable="issued"><date-part name="year"/></date>
+  </macro>
+  <macro name="label">
+    <group delimiter=", ">
+      <names variable="author">
+        <name form="short" and="text" et-al-min="3" et-al-use-first="1"/>
+        <et-al font-style="italic"/>
+        <substitute><names variable="editor"/><text variable="title" form="short"/></substitute>
+      </names>
+      <text macro="year"/>
+    </group>
+  </macro>
+  <citation disambiguate-add-year-suffix="true">
+    <layout prefix="[" suffix="]" delimiter="; "><text macro="label"/></layout>
+  </citation>
+  <bibliography hanging-indent="true">
+    <sort><key variable="author"/><key variable="issued"/><key variable="title"/></sort>
+    <layout suffix=".">
+      <text macro="label" prefix="[" suffix="] "/>
+      <group delimiter=". ">
+        <names variable="author">
+          <name and="text" delimiter-precedes-last="contextual" initialize="false"/>
+          <substitute><names variable="editor"/></substitute>
+        </names>
+        <choose>
+          <if type="book thesis report" match="any"><text variable="title" font-style="italic"/></if>
+          <else><text variable="title" text-case="sentence"/></else>
+        </choose>
+        <group delimiter=", ">
+          <choose>
+            <if type="paper-conference chapter" match="any">
+              <text variable="container-title" prefix="In " font-style="italic"/>
+              <text variable="page" prefix="pages "/>
+            </if>
+            <else>
+              <text variable="container-title" font-style="italic"/>
+              <group delimiter=":">
+                <group><text variable="volume"/><text variable="issue" prefix="(" suffix=")"/></group>
+                <text variable="page"/>
+              </group>
+            </else>
+          </choose>
+          <text variable="publisher"/>
+          <text variable="publisher-place"/>
+          <text variable="edition" suffix=" edition"/>
+          <text macro="year"/>
+        </group>
+        <choose>
+          <if type="webpage software" match="any"><text variable="URL"/></if>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>

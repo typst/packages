@@ -1,0 +1,16 @@
+[package]
+name = "jet-lagged-ijcai"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "IJCAI 2027 papers with an optional submission ID."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["IJCAI", "International Joint Conference on Artificial Intelligence", "artificial intelligence"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
