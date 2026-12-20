@@ -26,14 +26,11 @@
 
 
 /// Main function.
-/// Input:
-/// - parsed format string,
-/// - option for cycling the format:
-///   if the length of format is less than the number of nums and cycling is false
-///   then the last pattern is repeated;
-///   if true the format is cycled.
-/// - numbers.
-/// Output: the final numbering.
+/// - parsed (dictionary): a parsed format string.
+/// - cycle (bool): a flag indicating whether we should use pattern cycling
+///   if the length of `nums` is begger than the size of a pattern.
+/// - nums (arguments): numbers to format.
+/// -> content
 #let process-format(parsed, cycle: false, ..nums) = {
   let front = ()
   let nums = nums.pos()
@@ -61,8 +58,14 @@
   }
 }
 
-/// Exported functions
 /// The function for direct numbering.
+/// - fmt (str): a string, defining numbering pattern.
+/// - styles (dictionary): an optional dictionary with self-defined numbering styles.
+///   The format must comply with the output of `parse-style-spec`.
+/// - cycle (bool): a flag indicating whether we should use pattern cycling
+///   if the length of `nums` is begger than the size of a pattern.
+/// - nums (arguments): numbers to format.
+/// -> content
 #let format(fmt, styles: (:), cycle: false, ..nums) = process-format(
   parse-format-to-styles(fmt, builtin-styles + styles),
   cycle: cycle,
@@ -70,6 +73,12 @@
 )
 
 /// The function to use as numbering argument value.
+/// - fmt (str): a string, defining numbering pattern.
+/// - styles (dictionary): an optional dictionary with self-defined numbering styles.
+///   The format must comply with the output of `parse-style-spec`.
+/// - cycle (bool): a flag indicating whether we should use pattern cycling
+///   if the length of `nums` is begger than the size of a pattern.
+/// -> function
 #let formatter(fmt, styles: (:), cycle: false) = (..nums) => {
   format(fmt, styles: styles, cycle: cycle, ..nums)
 }

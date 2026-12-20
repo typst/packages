@@ -4,6 +4,8 @@
 #import "numerado-func.typ": *
 
 /// Parse a style object into a specification dictionary
+/// - s (dictionary): a raw style got from YAML.
+/// -> dictionary
 #let parse-style-spec(s) = {
   assert(of-type(s, dictionary), message: "Invalid style: " + repr(s) + ".")
   assert("system" in s, message: repr(s) + " is missing a `system` key.")
@@ -69,9 +71,12 @@
 }
 
 /// Parse a format string without ids being resolved.
-/// Input: string
-/// Output: dictionary containing the array of pieces and the final suffix.
+/// Output is a dictionary containing the array of pieces and the final suffix.
 /// Each piece is a dictionary of prefix and style id.
+/// - fmt (str): a string, defining numbering pattern.
+///   The format consists of style IDs enclosed in {} with arbitrary
+///   prefixes and suffixes.
+/// -> dictionary
 #let parse-format-to-ids(fmt) = {
   let pieces = ()
   let (acc, lex) = ("", fmt)
@@ -107,9 +112,13 @@
 }
 
 /// Parse a format string and resolve style ids into specifications.
-/// Input: string
-/// Output: dictionary containing the array of pieces and the final suffix.
-/// Each piece is a dictionary of prefix and style specification.
+/// Output is a dictionary containing the array of pieces and the final suffix.
+/// Each piece is a dictionary of prefix and style specificaton.
+/// - fmt (str): a string, defining numbering pattern.
+///   The format consists of style IDs enclosed in {} with arbitrary
+///   prefixes and suffixes.
+/// - styles (dictionary): a dictionary with style IDs as keys.
+/// -> dictionary
 #let parse-format-to-styles(fmt, styles) = {
   let (pieces, suffix) = parse-format-to-ids(fmt)
   pieces = pieces.map(((prefix, id)) => {
