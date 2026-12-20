@@ -464,11 +464,13 @@ fn build_archive(dir_path: &Path, manifest: &PackageManifest) -> anyhow::Result<
         overrides.add(&format!("!{exclusion}"))?;
     }
 
-    // Always ignore the thumbnail.
+    // Always ignore the thumbnail. Anchor the path at the package root so a
+    // bare filename does not also match the same name in subdirectories.
     if let Some(template) = &manifest.template
         && let Some(thumbnail) = &template.thumbnail
     {
-        overrides.add(&format!("!{thumbnail}"))?;
+        let thumbnail = parse_relative_path(thumbnail.as_str()).context("thumbnail path")?;
+        overrides.add(&format!("!{}", thumbnail.get_with_slash()))?;
     }
 
     for entry in ignore::WalkBuilder::new(dir_path)
@@ -678,4 +680,85 @@ fn is_windows_reserved(name: &str) -> bool {
         .unwrap_or(name)
         .trim_end_matches(' ');
     base.len() <= 7 && is_reserved_base(&base.to_ascii_uppercase())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "bundler-thumbnail-exclude-{}-{}",
+                std::process::id(),
+                TEMP_COUNTER.fetch_add(1, Ordering::Relaxed)
+            ));
+            fs::create_dir_all(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn archive_paths(buf: &[u8]) -> Vec<String> {
+        let decoder = flate2::read::GzDecoder::new(buf);
+        let mut archive = tar::Archive::new(decoder);
+        archive
+            .entries()
+            .unwrap()
+            .map(|entry| {
+                entry
+                    .unwrap()
+                    .path()
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn thumbnail_exclude_is_anchored_to_package_root() {
+        let dir = TempDir::new();
+        fs::create_dir_all(dir.0.join("template")).unwrap();
+        fs::write(dir.0.join("thumbnail.png"), b"root").unwrap();
+        fs::write(dir.0.join("template/thumbnail.png"), b"nested").unwrap();
+        fs::write(dir.0.join("lib.typ"), b"").unwrap();
+        fs::write(dir.0.join("template/main.typ"), b"").unwrap();
+
+        let manifest: PackageManifest = toml::from_str(
+            r#"
+            [package]
+            name = "demo"
+            version = "0.1.0"
+            entrypoint = "lib.typ"
+
+            [template]
+            path = "template"
+            entrypoint = "main.typ"
+            thumbnail = "thumbnail.png"
+            "#,
+        )
+        .unwrap();
+
+        let paths = archive_paths(&build_archive(&dir.0, &manifest).unwrap());
+
+        assert!(
+            !paths.iter().any(|path| path == "thumbnail.png"),
+            "root thumbnail should be excluded, got {paths:?}"
+        );
+        assert!(
+            paths.iter().any(|path| path == "template/thumbnail.png"),
+            "matching filename in a subdirectory should be kept, got {paths:?}"
+        );
+    }
 }
