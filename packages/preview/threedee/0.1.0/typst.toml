@@ -1,0 +1,12 @@
+[package]
+name = "threedee"
+version = "0.1.0"
+compiler = "0.14.0"
+entrypoint = "lib.typ"
+authors = ["Dr Rainer Reichle"]
+license = "MIT"
+description = "Draw and compute points, lines and planes in 3D space."
+keywords = ["3d", "geometry", "vector", "plane", "school", "cetz"]
+categories = ["visualization"]
+disciplines = ["mathematics", "education"]
+exclude = ["/docs/*"]
