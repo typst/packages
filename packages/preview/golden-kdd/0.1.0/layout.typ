@@ -1,4 +1,4 @@
-// KDD ’27 — sigconf layout. See NOTES.md for the official sources.
+// KDD ’27 — sigconf layout.
 #let bib-style = "association-for-computing-machinery"
 #let publication = [Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD ’27)]
 #let conference = [KDD ’27, August 1–5, 2027, San Jose, CA, USA]
@@ -75,12 +75,16 @@
 
 #let paper(
   title: [], authors: (), abstract: [], keywords: (), review: true,
-  paper-id: "0000", running-title: none,
+  paper-id: none, running-title: none,
   concepts: none, doi: none,
   rights: none, print-reference: true, balance: true, body,
 ) = {
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
+  // acmart keeps the ID out of the ACM reference block.
+  let submission = if review and paper-id != none and paper-id != "" {
+    [Submission Id: #paper-id]
+  }
   let short-title = if running-title == none { title } else { running-title }
   let plain-title = if type(title) == str { title } else if title.func() == text { title.text } else { "" }
   let title-end = if plain-title.ends-with(regex("[.?!]$")) {
@@ -100,7 +104,8 @@
   )
   set columns(gutter: 23.91pt)
 
-  let short-authors = if review { [Anon.] }
+  let short-authors = if submission != none { [Anon. #submission] }
+    else if review { [Anon.] }
     else if names.len() > 2 { [#names.first() et al.] }
     else { byline }
   set page(
@@ -178,7 +183,9 @@
     it
   }
 
-  place(top + center, float: true, scope: "parent", clearance: 10.4pt, {
+  // acmart leaves a smaller gap after a two-line anonymous byline.
+  let title-gap = if submission == none { 10.4pt } else { 7.78pt }
+  place(top + center, float: true, scope: "parent", clearance: title-gap, {
     set align(center)
     set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
     text(font: display, size: 17.215pt, top-edge: 8.3pt, weight: "bold", title)
@@ -186,7 +193,8 @@
     set text(size: 11.96pt)
     set par(leading: 3.19pt)
     if review {
-      [#byline]
+      byline
+      if submission != none { linebreak(); submission }
     } else if authors.len() > 0 {
       // Center a short last row, including the common four-author case.
       let width = if authors.len() == 4 { 2 } else { calc.min(3, authors.len()) }

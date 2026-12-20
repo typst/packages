@@ -34,7 +34,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 ## Venue settings
 
-The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content and `balance: false` to turn off short final-page balancing.
+The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content and `balance: false` to turn off short final-page balancing. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.
 
 Supply a DOI and rights notice only when assigned. Check track-specific page limits, the reference block and any spanning floats.
 

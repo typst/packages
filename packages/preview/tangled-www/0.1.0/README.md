@@ -34,7 +34,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 ## Venue settings
 
-The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Set `balance: false` to break the final columns manually.
+The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Set `balance: false` to break the final columns manually. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.
 
 Verify rights and venue information with the publisher. The example omits unassigned publication identifiers.
 

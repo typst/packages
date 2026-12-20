@@ -1,4 +1,4 @@
-// AAMAS 2027 — aamas layout. See NOTES.md for the official sources.
+// AAMAS 2027 — aamas layout. See README.md for the official sources.
 #let bib-style = "association-for-computing-machinery"
 #let publication = [Proc. of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027)]
 #let conference = [AAMAS 2027, 3–7 May 2027, Hanoi, Vietnam]

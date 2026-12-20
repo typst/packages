@@ -11,7 +11,7 @@ typst compile main.typ review.pdf
 typst compile --input mode=final main.typ named.pdf
 ```
 
-Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.typ` and `references.bib` with your text and references. In the web editor, set `review: false` in `paper.with` to inspect a named proof. Check acknowledgments, metadata, links and supplemental files for identifying information.
+Edit `title`, `authors`, `keywords`, `abstract` and `paper-id` in `main.typ`. Replace `paper.typ` and `references.bib` with your text and references. In the web editor, set `review: false` in `paper.with` to inspect a named proof. Check acknowledgments, metadata, links and supplemental files for identifying information.
 
 ## Use the layout in an existing document
 

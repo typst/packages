@@ -1,4 +1,4 @@
-// SIGGRAPH 2027 — acmtog layout. See NOTES.md for the official sources.
+// SIGGRAPH 2027 — acmtog layout. See README.md for the official sources.
 #let bib-style = read("siggraph.csl", encoding: none)
 #let publication = [ACM Trans. Graph.]
 
