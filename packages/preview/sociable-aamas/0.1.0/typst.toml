@@ -1,0 +1,16 @@
+[package]
+name = "sociable-aamas"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "AAMAS 2027 research papers with anonymous review."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["AAMAS", "International Conference on Autonomous Agents and Multiagent Systems", "multiagent systems"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

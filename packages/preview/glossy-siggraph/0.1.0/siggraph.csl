@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>SIGGRAPH author-year for Typst</title>
+    <id>https://github.com/Aphlios/ML-conference-template-Typst/tree/main/siggraph</id>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <category citation-format="author-date"/>
+  </info>
+  <macro name="creators">
+    <names variable="author">
+      <name and="text" delimiter-precedes-last="contextual"/>
+      <substitute><names variable="editor"/><text variable="title"/></substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <choose>
+      <if variable="issued"><date variable="issued"><date-part name="year"/></date></if>
+      <else><text term="no date" form="short"/></else>
+    </choose>
+  </macro>
+  <macro name="source">
+    <choose>
+      <if type="article-journal article-magazine article-newspaper" match="any">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text variable="container-title" font-style="italic"/>
+            <text variable="volume"/>
+          </group>
+          <text variable="issue"/>
+          <text macro="year" prefix="(" suffix=")"/>
+          <text variable="page"/>
+        </group>
+      </if>
+      <else>
+        <group delimiter=", ">
+          <text variable="container-title" prefix="In " font-style="italic"/>
+          <text variable="publisher"/>
+          <text variable="publisher-place"/>
+          <text variable="page"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true">
+    <sort><key macro="creators"/><key macro="year"/></sort>
+    <layout prefix="[" suffix="]" delimiter="; ">
+      <group delimiter=", ">
+        <group delimiter=" ">
+          <names variable="author">
+            <name form="short" and="text"/>
+            <substitute><names variable="editor"/><text variable="title" form="short"/></substitute>
+          </names>
+          <text macro="year"/>
+        </group>
+        <group delimiter=" "><label variable="locator" form="short"/><text variable="locator"/></group>
+      </group>
+    </layout>
+  </citation>
+  <bibliography hanging-indent="true" entry-spacing="0">
+    <sort><key macro="creators"/><key macro="year"/><key variable="title"/></sort>
+    <layout>
+      <group delimiter=". " suffix=".">
+        <text macro="creators"/>
+        <text macro="year"/>
+        <choose>
+          <if type="book report thesis" match="any">
+            <group delimiter=" ">
+              <text variable="title" font-style="italic"/>
+              <group prefix="(" suffix=")" delimiter=" ">
+                <number variable="edition" form="ordinal"/>
+                <label variable="edition" form="short"/>
+              </group>
+            </group>
+          </if>
+          <else><text variable="title"/></else>
+        </choose>
+        <text macro="source"/>
+      </group>
+      <choose>
+        <if variable="DOI"><text variable="DOI" prefix=" https://doi.org/"/></if>
+        <else><text variable="URL" prefix=" "/></else>
+      </choose>
+    </layout>
+  </bibliography>
+</style>
