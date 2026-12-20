@@ -1,6 +1,6 @@
 // crypto-addr-check — Multi-chain cryptocurrency address format & memo validation for Typst
 
-#let _rules = (
+#let address-rules = (
   eth: (pattern: "^0x[0-9a-fA-F]{40}$", memo: false, label: "EVM (ETH)"),
   btc: (pattern: "^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$", memo: false, label: "Bitcoin (BTC)"),
   sol: (pattern: "^[1-9A-HJ-NP-Za-km-z]{32,44}$", memo: false, label: "Solana (SOL)"),
@@ -12,10 +12,10 @@
 
 #let validate-address(network, address) = {
   let key = lower(str(network))
-  if key not in _rules {
+  if key not in address-rules {
     return (valid: false, memo-required: false, reason: "Unsupported network: " + str(network))
   }
-  let rule = _rules.at(key)
+  let rule = address-rules.at(key)
   let clean = str(address).trim()
   let ok = clean.match(regex(rule.pattern)) != none
   (
