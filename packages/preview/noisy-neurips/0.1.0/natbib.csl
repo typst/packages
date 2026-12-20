@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>NeurIPS numeric for Typst drafts</title>
+    <id>https://github.com/Aphlios/ML-conference-template-Typst/tree/main/neurips</id>
+    <updated>2026-12-20T00:00:00Z</updated>
+  </info>
+  <macro name="year">
+    <date variable="issued"><date-part name="year"/></date>
+  </macro>
+  <macro name="author">
+    <names variable="author">
+      <name and="text" initialize="false"/>
+      <substitute><names variable="editor"/><text variable="publisher"/></substitute>
+    </names>
+  </macro>
+  <citation collapse="citation-number">
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <group delimiter=", ">
+        <text variable="citation-number"/>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography entry-spacing="1" second-field-align="flush">
+    <layout suffix=".">
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <group delimiter=". ">
+        <text macro="author"/>
+        <choose>
+          <if type="book report thesis" match="any">
+            <text variable="title" font-style="italic"/>
+          </if>
+          <else>
+            <text variable="title" text-case="sentence"/>
+          </else>
+        </choose>
+        <group delimiter=", ">
+          <group delimiter=", ">
+            <choose>
+              <if type="paper-conference chapter" match="any">
+                <text variable="container-title" font-style="italic" prefix="In "/>
+              </if>
+              <else>
+                <text variable="container-title" font-style="italic"/>
+              </else>
+            </choose>
+            <group delimiter=":">
+              <group>
+                <text variable="volume"/>
+                <text variable="issue" prefix="(" suffix=")"/>
+              </group>
+              <text variable="page"/>
+            </group>
+          </group>
+          <group delimiter=": ">
+            <text variable="publisher-place"/>
+            <text variable="publisher"/>
+          </group>
+          <text variable="edition" suffix=" edition"/>
+          <text macro="year"/>
+        </group>
+        <text variable="DOI" prefix="doi: "/>
+        <choose>
+          <if type="webpage post post-weblog" match="any">
+            <text variable="URL"/>
+          </if>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>
