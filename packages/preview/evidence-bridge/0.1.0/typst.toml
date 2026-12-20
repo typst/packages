@@ -1,0 +1,14 @@
+[package]
+name = "evidence-bridge"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Resumes ATS <https://resumesats.com/>"]
+license = "MIT"
+description = "Single-column resume focused on transferable skills."
+keywords = ["career change", "resume", "transferable skills"]
+categories = ["cv"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
