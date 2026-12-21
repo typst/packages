@@ -4,7 +4,7 @@ Tideleaf keeps a scene break with the paragraph it introduces. Halfway down a pa
 
 ## Try it
 
-Requires Typst 0.15.1 or later. [See the effect in a two-page story](https://github.com/ariel-hi/tideleaf/releases/download/v0.1.0/the-bell-at-low-water.pdf).
+Requires Typst 0.15.0 or later. [See the effect in a two-page story](https://github.com/ariel-hi/tideleaf/releases/download/v0.1.0/the-bell-at-low-water.pdf).
 
 ```typ
 #import "@preview/tideleaf:0.1.0": scene

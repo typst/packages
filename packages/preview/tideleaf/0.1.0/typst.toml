@@ -9,5 +9,5 @@ repository = "https://github.com/ariel-hi/tideleaf"
 keywords = ["scene break", "dinkus", "fiction", "ornament", "divider", "novel"]
 categories = ["layout", "components", "book"]
 disciplines = ["literature"]
-compiler = "0.15.1"
+compiler = "0.15.0"
 exclude = ["preview.png"]
