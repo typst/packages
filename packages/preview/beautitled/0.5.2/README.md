@@ -417,7 +417,8 @@ is an unnumbered chapter, in the document and in the table of contents. Without
 parts it is a chapter like the others, numbered. To leave the number out there,
 write the title yourself:
 
-```typst
+```typst no-run
+#import "@preview/beautitled:0.5.2": *
 #chapter("Bibliography", numbered: false)
 #bibliography("refs.bib", title: none)
 ```
@@ -453,6 +454,7 @@ write the title yourself:
 Use it to leave out the running header, the page number, or both:
 
 ```typst
+#import "@preview/beautitled:0.5.2": *
 #set page(
   header: context if not beautitled-opening-page() [
     #beautitled-header() #h(1fr) #counter(page).display()
