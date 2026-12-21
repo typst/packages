@@ -1,6 +1,6 @@
 # tatras-ieee
 Typst Template for IEEE papers (two-column style) for use in Slovak language.
-This is updated version of the 1st party [Typst template](https://github.com/typst/templates/tree/main/charged-ieee) for IEEE papers.
+This is updated version of the 1st party [Typst template](https://github.com/typst/templates/tree/f9eaec673858c77faa31ba1c659fceb42e400849/charged-ieee) for IEEE papers.
 
 ## Usage
 You can download this template as `.typ` file or chose it as template in [Typst Universe](https://typst.app/universe).
