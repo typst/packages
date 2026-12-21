@@ -1,0 +1,12 @@
+[package]
+name = "stair-division"
+version = "0.2.0"
+entrypoint = "lib.typ"
+authors = ["Jesús Manuel González Meneses"]
+license = "MIT"
+description = "Polynomial division tableaux: Ruffini's rule (the three-row box and the factorization staircase) and long division in the box layout. Computes the arithmetic and draws it."
+repository = "https://github.com/13Stokes31/stair-division"
+keywords = ["ruffini", "synthetic-division", "long-division", "polynomial", "algebra", "education"]
+categories = ["visualization"]
+compiler = "0.14.0"
+exclude = ["tests", "gallery", "TESTING.md", ".gitignore"]
