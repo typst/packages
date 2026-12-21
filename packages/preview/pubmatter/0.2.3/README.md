@@ -2,8 +2,8 @@
 
 _Beautiful scientific documents with structured metadata for publishers_
 
-[![Documentation](https://img.shields.io/badge/typst-docs-orange.svg)](https://github.com/continuous-foundation/pubmatter/blob/855bba5676c3f898862f7bff4d1f63904e463d24/docs.pdf)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/continuous-foundation/pubmatter/blob/855bba5676c3f898862f7bff4d1f63904e463d24/LICENSE)
+[![Documentation: pubmatter docs (PDF)](https://img.shields.io/badge/typst-docs-orange.svg)](https://github.com/continuous-foundation/pubmatter/blob/855bba5676c3f898862f7bff4d1f63904e463d24/docs.pdf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/continuous-foundation/pubmatter/blob/855bba5676c3f898862f7bff4d1f63904e463d24/LICENSE)
 
 Pubmatter is a typst library for parsing, normalizing and showing scientific publication frontmatter.
 
@@ -42,7 +42,9 @@ date: 2024/01/26
 
 You can load that file with `yaml`, and pass it to the `load` function:
 
-```typst
+```typst no-run
+#import "@preview/pubmatter:0.2.3"
+
 #let fm = pubmatter.load(yaml("pubmatter.yml"))
 ```
 
@@ -51,6 +53,8 @@ This will give you a normalized data-structure that can be used with the `show` 
 You can also use a `dictionary` directly:
 
 ```typst
+#import "@preview/pubmatter:0.2.3"
+
 #let fm = pubmatter.load((
   author: (
     (
@@ -74,6 +78,9 @@ The theme including color and font choice can be set using the `THEME` state.
 For example, this document has the following theme set:
 
 ```typst
+#import "@preview/pubmatter:0.2.3"
+
+#let fm = pubmatter.load((title: "My article", author: "Rowan Cockett"))
 #let theme = (color: red.darken(20%), font: "Noto Sans")
 #state("THEME").update(theme)
 #set page(header: pubmatter.show-page-header(fm), footer: pubmatter.show-page-footer(fm))
@@ -134,6 +141,8 @@ abstracts: # alias: abstract
 Note that you will usually write the affiliations directly in line, in the following example, we can see that the output is a normalized affiliation object that is linked by the `id` of the affiliation (just the name if it is a string!).
 
 ```typst
+#import "@preview/pubmatter:0.2.3"
+
 #let fm = pubmatter.load((
   authors: (
     (
