@@ -1,7 +1,7 @@
 # beautiframe
 
 [![beautiframe on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._0.4.8-239dad?labelColor=eee)](https://typst.app/universe/package/beautiframe)
-[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautiframe/blob/bb422d3387ecd8ffc0ecdbaef8097aa7a24e2c01/docs/manual.pdf)
+[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-beautiframe/blob/24a7906268bade70382498e002033aa6056ef7ee/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
 Beautiful theorem-like environments with 9 distinctive styles and a French math preset.
@@ -122,6 +122,7 @@ The following environments are available after `#preset-french-math()` or `#pres
 ### Numbering Control
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 // Automatic numbering (default for most)
 #theorem[Theorem 1]
 #theorem[Theorem 2]
@@ -140,6 +141,7 @@ Section-linked numbering (LaTeX `\numberwithin` style) is opt-in and also applie
 to `new-env` custom environments such as `formule`:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #set heading(numbering: "1.1.")
 #beautiframe-setup(
   link-to-section: true,      // true = 1 heading level; an int N = N levels ("2.1.3")
@@ -160,6 +162,7 @@ to `new-env` custom environments such as `formule`:
 `link-to-section` also supports targeting specific heading levels, continuous global counting across sections, and custom formatting:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 // Link only to subsections (level 2), counting continuously across sections (1.1, 2.1, 3.1, 4.1...):
 #beautiframe-setup(
   link-to-section: (level: 2, global: true),
@@ -189,6 +192,7 @@ to `new-env` custom environments such as `formule`:
 By default each environment type counts on its own (`counter-mode: "independent"`): Theorem 1, Definition 1, Lemma 1, Theorem 2. `counter-mode` changes which counter numbers each environment:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 // One counter for every numbered environment: Theorem 1, Definition 2, Lemma 3
 #beautiframe-setup(counter-mode: "shared")   // or counter-shared: true
 
@@ -215,6 +219,7 @@ A target is `"independent"` (the environment's own counter), `"shared"`, the nam
 `new-env` custom environments follow `counter-mode` too, answering to their `key:` and their label in a dictionary (case-insensitive). `counter:` fixes the counter of one custom environment, whatever `counter-mode` says:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #let conjecture = new-env("Conjecture", counter: "theorem")  // counts with theorems
 #let axiom = new-env("Axiom", counter: "independent")        // always its own counter
 ```
@@ -227,6 +232,7 @@ Add a Typst label to any environment, then reference it with `#env-ref(<label>)`
 The reference text includes the environment label, number, and target page, and the whole text links to the labelled block.
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #theorem(label: <thm-pythagore>, title: "Pythagore")[
   Dans un triangle rectangle: $a^2 + b^2 = c^2$.
 ]
@@ -246,6 +252,7 @@ Use `page-style: "comma"` when the reference already sits inside parentheses:
 Use `env-refs` for several environments. Consecutive references with the same label are compacted:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #pratique(label: <prac-3>)[...]
 #pratique(label: <prac-4>)[...]
 #pratique(label: <prac-5>)[...]
@@ -267,6 +274,7 @@ Voir #env-refs(<def-limite>, <prop-limite>, page: false).
 ## Style Selection
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-setup(style: "modern")
 // Available: classic, modern, elegant, colorful, boxed, minimal, academic, bw, cours
 ```
@@ -307,6 +315,7 @@ Every environment takes `instructor:`, and `instructor-only-envs` lists the ones
 reserved for the instructor build by default:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-setup(
   instructor-mode: false,
   instructor-only-envs: ("worked-exercise", "methode"),
@@ -338,6 +347,7 @@ behind.
 gate environments it defines outside the package on the same list:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #let activite(instructor: auto, body) = context {
   if not env-visible("activite", instructor: instructor) { return }
   /* ... */
@@ -349,9 +359,11 @@ gate environments it defines outside the package on the same list:
 Attach a QR code (or any content) in a right sidebar to any environment:
 
 ```typ
+#import "@preview/beautiframe:0.4.8": *
+#import "@preview/tiaoma:0.4.0"
 // Configure once in your preamble (using tiaoma or any renderer):
 #beautiframe-setup(
-  qr-renderer: url => image(tiaoma.qrcode(url), format: "svg", width: 1.85cm),
+  qr-renderer: url => tiaoma.qrcode(url, width: 1.85cm),
   qr-width: 1.85cm,
 )
 
@@ -368,6 +380,7 @@ The `qr-renderer` receives the URL string and returns content placed in a right 
 Append blank space for students to write in, inside any environment:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 // Blank area
 #pratique(space: "empty", space-height: 3cm)[Solve for x.]
 
@@ -388,6 +401,7 @@ class is meant to produce there. It prints as reserved space in the student
 build and as the content itself in the instructor build, from one source file:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #trou[La suite 1/n tend vers 0 sans jamais l'atteindre.]
 
 #trou(hint: [contre-exemple])[La fonction de Dirichlet.]
@@ -411,6 +425,7 @@ renders trous in its own visual language.
 Which half of the header carries the emphasis:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-setup(header-layout: "label-first")   // Remark 2 (What is analysis?)  [default]
 #beautiframe-setup(header-layout: "title-first")   // What is analysis? (Remark 2)
 #beautiframe-setup(header-layout: "title-abbrev")  // What is analysis? (Rem 2)
@@ -425,6 +440,7 @@ Only environments that have a title are affected, and every style follows.
 Assign any variant to any environment type:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-setup(
   theorem-variant: "prominent",   // Strongest emphasis
   definition-variant: "standard", // Normal styling
@@ -436,6 +452,7 @@ Assign any variant to any environment type:
 Set **all 7 variants at once** with `default-variant`; individual params override it:
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 // All environments use boxed, except theorems which stay prominent
 #beautiframe-setup(default-variant: "boxed", theorem-variant: "prominent")
 ```
@@ -449,6 +466,7 @@ Boxed style has 4 additional variants: `titled`, `centered`, `corner`, `corner2`
 ## QED Symbols
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #qed-square()     // □ (default)
 #qed-filled()     // ■
 #qed-tombstone()  // ∎
@@ -464,6 +482,7 @@ Boxed style has 4 additional variants: `titled`, `centered`, `corner`, `corner2`
 ## Language Presets
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #preset-french()   // Théorème, Définition, Preuve...
 #preset-german()   // Satz, Definition, Beweis...
 #preset-spanish()  // Teorema, Definición, Demostración...
@@ -473,6 +492,7 @@ Boxed style has 4 additional variants: `titled`, `centered`, `corner`, `corner2`
 ## Color Themes
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #theme-ocean()     // Blue tones
 #theme-forest()    // Green tones
 #theme-sunset()    // Red/orange tones
@@ -482,6 +502,7 @@ Boxed style has 4 additional variants: `titled`, `centered`, `corner`, `corner2`
 ## Print-Friendly Modes
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-setup(color-mode: "color")      // Full color (default)
 #beautiframe-setup(color-mode: "grayscale")  // Grayscale
 #beautiframe-setup(color-mode: "bw")         // Pure black and white
@@ -489,9 +510,10 @@ Boxed style has 4 additional variants: `titled`, `centered`, `corner`, `corner2`
 
 ## Configuration Reference
 
-See the [full manual](https://github.com/nathan-ed/typst-package-beautiframe/blob/bb422d3387ecd8ffc0ecdbaef8097aa7a24e2c01/docs/manual.pdf) for complete API documentation.
+See the [full manual](https://github.com/nathan-ed/typst-package-beautiframe/blob/24a7906268bade70382498e002033aa6056ef7ee/docs/manual.pdf) for complete API documentation.
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-setup(
   style: "classic",              // classic, modern, elegant, colorful, boxed, minimal, academic, bw, cours
 
@@ -553,6 +575,7 @@ See the [full manual](https://github.com/nathan-ed/typst-package-beautiframe/blo
 ## Utility Functions
 
 ```typst
+#import "@preview/beautiframe:0.4.8": *
 #beautiframe-reset()                // Reset all built-in, shared and counter-mode counters to 0
 #beautiframe-reset(counter("x"), "results") // ...plus extra counters or group names
 #beautiframe-reset-french-math()    // Reset built-in + French env counters
