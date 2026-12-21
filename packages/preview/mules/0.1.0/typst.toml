@@ -1,0 +1,17 @@
+[package]
+name = "mules"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Meesum Qazalbash"]
+license = "MIT-0"
+description = "Quiet, journal-style slides with a speaker's script."
+repository = "https://github.com/Qazalbash/mules"
+keywords = ["presentation", "slides", "theme", "talk", "speaker notes"]
+categories = ["presentation"]
+compiler = "0.15.0"
+exclude = ["examples", "docs", "logo"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

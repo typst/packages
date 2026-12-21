@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<style
+  xmlns="http://purl.org/net/xbiblio/csl"
+  class="note"
+  version="1.0"
+  et-al-min="3"
+  et-al-use-first="1"
+  et-al-subsequent-min="3"
+  et-al-subsequent-use-first="1"
+  demote-non-dropping-particle="never"
+  default-locale="zh-TW"
+>
+  <info>
+    <title>臺灣欒樹引註：最小可行範例</title>
+    <title-short>臺灣欒樹</title-short>
+    <id>
+      https://raw.githubusercontent.com/zhenhuang-tw/flamegold/refs/heads/main/template/flamegold-minimal.csl
+    </id>
+    <link
+      rel="self"
+      href="https://raw.githubusercontent.com/zhenhuang-tw/flamegold/refs/heads/main/template/flamegold-minimal.csl"
+    />
+    <link
+      rel="documentation"
+      href="https://github.com/zhenhuang-tw/flamegold"
+    />
+    <link
+      rel="documentation"
+      href="https://www.law.ntu.edu.tw/center/index.php/格式範本"
+    />
+    <author>
+      <name>Zhen Huang</name>
+    </author>
+    <category citation-format="note" />
+    <category field="law" />
+    <summary>
+      《臺大法學論叢》2026年6月9日決議採用、2026年5月18日修訂之「TSSCI 一級期刊統一格式：法學期刊引註格式凡例」最小可行範例。注意事項：1.實作範圍：規則 2.7、2.8、2.14 與 3.3、3.6，除此之外的中、英文文獻，一律呼叫書籍格式，中、英文以外的文獻則不支援。2.因係展示  flamegold 用之最小範例，引註不輸出結尾句號，由 flamegold 的 ncitef 加上。3.製作過程中使用 Claude 與 Gemini 協助。
+    </summary>
+    <updated>2026-12-12T15:40:00+08:00</updated>
+    <rights license="https://spdx.org/licenses/MIT-0.html">This work is licensed under the MIT No Attribution License (MIT-0).</rights>
+  </info>
+  <!-- ═══ 語言別 locale 覆寫（依凡例章次排列）═══ -->
+  <locale xml:lang="zh">
+    <terms>
+      <!-- 凡例 2.1.5：頁碼範圍以半形連字號表示，如「頁55-57」 -->
+      <term name="page-range-delimiter">-</term>
+      <term name="editor" form="short">
+        <single>編</single>
+        <multiple>編</multiple>
+      </term>
+    </terms>
+    <date form="text">
+      <date-part name="year" suffix="年" />
+      <date-part name="month" form="numeric" suffix="月" />
+      <date-part name="day" suffix="日" />
+    </date>
+  </locale>
+  <locale xml:lang="en">
+    <terms>
+      <!-- 凡例 3.5、3.6、3.8 範例：「737-38」「1040-43」「30-31」 -->
+      <term name="page-range-delimiter">-</term>
+    </terms>
+  </locale>
+  <!-- ════════════════════════════════════════════════════════════
+       0 跨語系共用元件
+       ════════════════════════════════════════════════════════════ -->
+  <!-- 出版年：以 date-part 直接輸出，不受各 locale 的 numeric 日期格式影響。
+       中文需加「年」字，另用 year-zh -->
+  <macro name="common-year">
+    <date variable="issued">
+      <date-part name="year" />
+    </date>
+  </macro>
+  <!-- ════════════════════════════════════════════════════════════
+       2 中文文獻
+       ════════════════════════════════════════════════════════════ -->
+  <!-- 凡例 2 中文文獻（依項目類型分派）
+       只實作 2.7、2.8 與 2.14；其餘類型（裁判、法條、網路文獻等）一律依 2.8 書籍格式 -->
+  <macro name="2_zh">
+    <choose>
+      <if position="subsequent" variable="author" match="all">
+        <text macro="2_14_subsequent-zh" />
+      </if>
+      <else-if type="article-journal">
+        <text macro="2_7_1_journal-zh" />
+      </else-if>
+      <else-if type="chapter">
+        <text macro="2_7_2_chapter-zh" />
+      </else-if>
+      <else>
+        <text macro="2_8_book-zh" />
+      </else>
+    </choose>
+  </macro>
+  <!-- 凡例 2.7.1 收錄於期刊之論文
+       作者，篇名，期刊名，卷期，頁碼，出版年 -->
+  <macro name="2_7_1_journal-zh">
+    <group delimiter="，">
+      <text macro="author-zh" />
+      <text variable="title" />
+      <text variable="container-title" />
+      <text macro="journal-number-zh" />
+      <text macro="cited-pages-zh" />
+      <text macro="year-zh" />
+    </group>
+  </macro>
+  <!-- 凡例 2.7.2 收錄於專書之論文（2.7.2.1 編者同作者；2.7.2.2 編者非作者）
+       作者，篇名，收於：（編者編，）書名，頁碼，出版年。
+       若編者同作者，因 CSL 無法辨識，請直接不要填寫編者就好 -->
+  <macro name="2_7_2_chapter-zh">
+    <group delimiter="，">
+      <text macro="author-zh" />
+      <text variable="title" />
+      <group delimiter="：">
+        <text value="收於" />
+        <group delimiter="，">
+          <names variable="editor">
+            <name delimiter="、" />
+            <label form="short" />
+          </names>
+          <text variable="container-title" />
+        </group>
+      </group>
+      <text macro="cited-pages-zh" />
+      <text macro="year-zh" />
+    </group>
+  </macro>
+  <!-- 凡例 2.8 書籍或無具體篇名之文章 -->
+  <macro name="2_8_book-zh">
+    <choose>
+      <if variable="editor">
+        <!-- 2.8.2.1 有編者無篇名：編者，書名，版次，頁碼（作者執筆），出版年
+             編者後不加「編」字；「（作者執筆）」緊接頁碼，無頁碼時改接版次，再無則接書名 -->
+        <group delimiter="，">
+          <names variable="editor">
+            <name delimiter="、" />
+          </names>
+          <group>
+            <text variable="title" />
+            <choose>
+              <if variable="locator page edition" match="none">
+                <text macro="names-zh" prefix="（" suffix="執筆）" />
+              </if>
+            </choose>
+          </group>
+          <choose>
+            <if variable="edition">
+              <group>
+                <text macro="edition-zh" />
+                <choose>
+                  <if variable="locator page" match="none">
+                    <text macro="names-zh" prefix="（" suffix="執筆）" />
+                  </if>
+                </choose>
+              </group>
+            </if>
+          </choose>
+          <group>
+            <text macro="cited-pages-zh" />
+            <choose>
+              <if variable="locator page" match="any">
+                <text macro="names-zh" prefix="（" suffix="執筆）" />
+              </if>
+            </choose>
+          </group>
+          <text macro="year-zh" />
+        </group>
+      </if>
+      <else>
+        <!-- 2.8.1、2.8.2.2、2.8.2.3：作者（修訂者修訂），書名，版次，頁碼，出版年 -->
+        <group delimiter="，">
+          <text macro="author-zh" />
+          <text variable="title" />
+          <text macro="edition-zh" />
+          <text macro="cited-pages-zh" />
+          <text macro="year-zh" />
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <!-- 凡例 2.14 前註
+       作者，（篇名，）註N（，頁N）。
+       「同一作者有多篇文獻」以 disambiguate 判斷：兩篇前註輸出相同時才加篇名（優先短標題）。
+       凡例原文是「註X中包含兩篇以上文章」；若兩篇作者不同，本來就不會混淆，故兩者實質一致 -->
+  <macro name="2_14_subsequent-zh">
+    <group delimiter="，">
+      <text macro="names-zh" />
+      <choose>
+        <if disambiguate="true">
+          <text variable="title" form="short" />
+        </if>
+      </choose>
+      <group>
+        <text value="註" />
+        <text variable="first-reference-note-number" />
+      </group>
+      <group>
+        <choose>
+          <if is-numeric="locator">
+            <group>
+              <text value="頁" />
+              <text variable="locator" />
+            </group>
+          </if>
+          <else-if variable="locator" match="none" />
+          <else>
+            <text variable="locator" />
+          </else>
+        </choose>
+      </group>
+    </group>
+  </macro>
+  <!-- 凡例 2.8.2.3 多人列為作者時
+       作者姓名逐一列出，以「、」相連，不縮寫為「等」 -->
+  <macro name="names-zh">
+    <names variable="author">
+      <name
+        delimiter="、"
+        et-al-min="99"
+        et-al-use-first="99"
+        et-al-subsequent-min="99"
+        et-al-subsequent-use-first="99"
+      />
+    </names>
+  </macro>
+  <!-- 凡例 2.8.2.2 一位作者，並有續著/修訂/校訂者時
+       「作者（修訂者修訂）」。續著／修訂／校訂的動詞各書不同，CSL 無從得知，
+       請將動詞連同姓名填入「貢獻者」單欄位，例如直接填「姚志明校訂」。
+       要加入動詞時，也請去填「貢獻者」欄位，例如「邱聯恭講述」、「許士宦筆記」。
+       2.11 翻譯書不在本樣式範圍內，譯者不輸出 -->
+  <macro name="author-zh">
+    <group>
+      <text macro="names-zh" />
+      <names variable="contributor" prefix="（" suffix="）">
+        <name delimiter="、" />
+      </names>
+    </group>
+  </macro>
+  <!-- 凡例 2.1.5 說明通則（頁碼）
+       註腳有 locator 時輸出 locator，否則輸出文獻起迄頁（page）。
+       locator 為純數字（含範圍）時冠「頁」；非數字者（如「第24段」）
+       視為已自帶單位，僅輸出其內容，不分別加「頁」。
+       【「36註191」待確認，目前測試，填這樣透過 Typst flamegold + citrus 可正確輸出「頁36註191」】
+       group 內只有「頁」這個字面值時不會輸出，因此無頁碼時整段消失 -->
+  <macro name="cited-pages-zh">
+    <choose>
+      <if variable="locator" is-numeric="locator">
+        <group>
+          <text value="頁" />
+          <text variable="locator" />
+        </group>
+      </if>
+      <else-if variable="locator">
+        <text variable="locator" />
+      </else-if>
+      <else-if variable="page">
+        <group>
+          <text value="頁" />
+          <text variable="page" />
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+  <!-- 凡例 2.1.5 說明通則（卷、期）
+       「37卷2期」；僅有卷或期者只輸出該項；期為非數字（如「特刊」、「試刊號」）時照錄 -->
+  <macro name="journal-number-zh">
+    <group>
+      <group>
+        <number variable="volume" />
+        <text value="卷" />
+      </group>
+      <choose>
+        <if is-numeric="issue">
+          <group>
+            <number variable="issue" />
+            <text value="期" />
+          </group>
+        </if>
+        <else>
+          <text variable="issue" />
+        </else>
+      </choose>
+    </group>
+  </macro>
+  <!-- 凡例 2.8.1 由個人獨立著作之書籍（版次）
+       初版無須註明，由使用者不填即可。數字輸出「N版」，其餘照錄（如「增訂2版」） -->
+  <macro name="edition-zh">
+    <choose>
+      <if is-numeric="edition">
+        <group>
+          <number variable="edition" />
+          <text value="版" />
+        </group>
+      </if>
+      <else>
+        <text variable="edition" />
+      </else>
+    </choose>
+  </macro>
+  <!-- 凡例 2.1.3、2.1.4 說明通則（紀年）
+       文獻統一以西元紀年：「2004年」 -->
+  <macro name="year-zh">
+    <date variable="issued" form="text" date-parts="year" />
+  </macro>
+  <!-- ════════════════════════════════════════════════════════════
+       3 英文文獻
+       ════════════════════════════════════════════════════════════ -->
+  <!-- 凡例 3 英文文獻
+       只實作 3.3 與 3.6；其餘類型（判決、期刊論文、網路文獻等）一律依 3.3 書籍格式 -->
+  <macro name="3_en">
+    <choose>
+      <if position="subsequent" variable="author" match="all">
+        <text macro="3_6_subsequent-en" />
+      </if>
+      <else>
+        <text macro="3_3_book-en" />
+      </else>
+    </choose>
+  </macro>
+  <!-- 凡例 3.3 書籍
+       AUTHOR, TITLE pin (Editor ed., 2nd ed. Year)
+       3.8 翻譯書不在本樣式範圍內，譯者與原著出版年不輸出 -->
+  <macro name="3_3_book-en">
+    <group delimiter=", ">
+      <text macro="author-en" font-variant="small-caps" />
+      <group delimiter=" ">
+        <text variable="title" font-variant="small-caps" />
+        <text variable="locator" />
+        <group delimiter=", " prefix="(" suffix=")">
+          <names variable="editor">
+            <name and="symbol" delimiter=", " delimiter-precedes-last="never" />
+            <label form="short" prefix=" " />
+          </names>
+          <group delimiter=" ">
+            <group delimiter=" ">
+              <number variable="edition" form="ordinal" />
+              <text value="ed." />
+            </group>
+            <text macro="common-year" />
+          </group>
+        </group>
+      </group>
+    </group>
+  </macro>
+  <!-- 凡例 3.6 前註
+       Author, supra note N, at pin；作者姓字體與首次引用時相同（書籍為小型大寫） -->
+  <macro name="3_6_subsequent-en">
+    <group delimiter=", ">
+      <choose>
+        <if type="book">
+          <text macro="author-short-en" font-variant="small-caps" />
+        </if>
+        <else>
+          <text macro="author-short-en" />
+        </else>
+      </choose>
+      <group delimiter=" ">
+        <text value="supra" font-style="italic" />
+        <text value="note" />
+        <text variable="first-reference-note-number" />
+      </group>
+      <group delimiter=" ">
+        <text value="at" />
+        <text variable="locator" />
+      </group>
+    </group>
+  </macro>
+  <!-- 凡例 3.3.1 一位作者；3.3.2 二位作者；3.3.3 三位以上作者
+       作者全名；二人以「&amp;」相連；三人以上依 citation 層級設定縮寫為「et al.」 -->
+  <macro name="author-en">
+    <names variable="author">
+      <name and="symbol" delimiter=", " delimiter-precedes-last="never" />
+    </names>
+  </macro>
+  <!-- 凡例 3.6 前註
+       僅列作者姓 -->
+  <macro name="author-short-en">
+    <names variable="author">
+      <name
+        form="short"
+        and="symbol"
+        delimiter=", "
+        delimiter-precedes-last="never"
+      />
+    </names>
+  </macro>
+  <!-- ════════════════════════════════════════════════════════════
+       引註與參考文獻
+       layout 依項目 language 欄位選擇（CSL-M）；最後一個無 locale 者為預設（中文）。
+       中、英文以外的文獻不支援：未標示 en 者一律套用中文格式
+       ════════════════════════════════════════════════════════════ -->
+  <citation
+    disambiguate-add-givenname="true"
+    givenname-disambiguation-rule="all-names"
+  >
+    <layout delimiter="; " locale="en">
+      <text macro="3_en" />
+    </layout>
+    <layout delimiter="；">
+      <text macro="2_zh" />
+    </layout>
+  </citation>
+  <!-- 凡例 1.2：投稿時不需檢附參考文獻。但如 NTULJ 等期刊，或碩班課堂報告仍要求附上，故此處仍提供格式 -->
+  <bibliography hanging-indent="true" et-al-min="6" et-al-use-first="2">
+    <sort>
+      <!-- 權宜作法：number-of-pages 鮮少使用，借用來填作者姓氏筆畫（如「04」、「12」，注意要補0），使中文文獻依筆畫排序。
+           Zotero 的排序依其介面語言的定序；介面非中文時，未填此欄的中文項目不保證依筆畫排列。
+           未填此欄的項目，則一律排在有填者之後。
+           中英混排時，也可透過把英文文獻填「01」排在最前面。 -->
+      <key variable="number-of-pages" />
+      <key variable="author" />
+      <key variable="issued" />
+    </sort>
+    <layout suffix="." locale="en">
+      <text macro="3_en" />
+    </layout>
+    <layout suffix="。">
+      <text macro="2_zh" />
+    </layout>
+  </bibliography>
+</style>

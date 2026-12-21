@@ -1,0 +1,12 @@
+[package]
+name = "daily-scoop"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["BIOMIXA <https://biomixa.com>"]
+license = "MIT"
+description = "Draw US-style Supplement Facts panels with calculated percent Daily Values."
+repository = "https://github.com/biomixa/daily-scoop"
+keywords = ["supplement facts", "dietary supplement", "daily value", "nutrition", "label"]
+categories = ["components"]
+compiler = "0.12.0"
+exclude = ["example.typ", "example.png"]

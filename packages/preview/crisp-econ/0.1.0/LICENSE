@@ -1,0 +1,72 @@
+Dual License Notice
+===================
+
+This package is licensed under `MIT AND MIT-0`:
+
+1. Package code (`lib.typ`, `src/*`, including `src/econ.csl`) is licensed under
+   the MIT License below.
+2. Template starter files (`template/*`) are licensed under the MIT No
+   Attribution (MIT-0) License below, so that users may modify, use, and
+   distribute manuscripts created from the template without restriction or
+   attribution requirements.
+
+Upstream Attribution
+--------------------
+
+The visual layout and typographic design of `crisp-econ` are ported from
+`hchulkim/econ-paper-template` (MIT License, Copyright (c) 2025 Hyoungchul Kim,
+with contributions by Wooyong Park), which itself builds upon the JASA Quarto
+template (`quarto-journals/jasa`, MIT License, Copyright (c) 2022
+quarto-journals).
+
+`src/econ.csl` is an original MIT-licensed CSL 1.0.2 stylesheet written from
+scratch to follow standard economics author-year formatting conventions; it does
+not copy code from `econ.bst` (LPPL) or CC-BY-SA CSL repositories.
+
+================================================================================
+MIT License (applies to `lib.typ`, `src/*`, and package documentation)
+================================================================================
+
+Copyright (c) 2026 Xiyan Zhou
+Portions of layout design adapted from:
+Copyright (c) 2025 Hyoungchul Kim
+Copyright (c) 2022 quarto-journals
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+MIT No Attribution License (MIT-0) (applies to `template/*`)
+================================================================================
+
+Copyright (c) 2026 Xiyan Zhou
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
