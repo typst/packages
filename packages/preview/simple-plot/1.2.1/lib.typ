@@ -3211,7 +3211,7 @@
   let slope = 0.5
 
   let lbl   = if a-label == auto { [#a] } else { a-label }
-  let L-lbl = if l-label == auto { $L$ } else { l-label }
+  let limit-lbl = if l-label == auto { $L$ } else { l-label }
   let items = ()
 
   let limit-y = if type(show-limit) in (int, float) {
@@ -3258,7 +3258,7 @@
 
   if limit-y != none {
     items.push((hline: limit-y, stroke: stroke(paint: luma(60), thickness: 0.5pt, dash: "dashed")))
-    items.push((annotation: L-lbl, pos: (a - 1.35, limit-y), anchor: "east", size: 8pt))
+    items.push((annotation: limit-lbl, pos: (a - 1.35, limit-y), anchor: "east", size: 8pt))
   }
 
   if left == "+oo" {

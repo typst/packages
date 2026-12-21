@@ -125,6 +125,7 @@ Axis labels default to $x$ and $y$ — no need to set them explicitly.
 Control the placement of function labels using `label-pos` and `label-side`:
 
 ```typst
+#import "@preview/simple-plot:1.2.1": *
 #plot(
   xmin: -5, xmax: 5,
   ymin: -3, ymax: 5,
@@ -241,6 +242,7 @@ Control the placement of function labels using `label-pos` and `label-side`:
 `origin-label` writes something else than "0" at the origin, such as the letter O of the frame $(O; I, J)$. `xtick-label-offset` and `ytick-label-offset` set the gap between the ticks and their values, in cm or as a length; the origin label follows, so it stays level with the other values.
 
 ```typst
+#import "@preview/simple-plot:1.2.1": *
 #plot(
   xmin: -3, xmax: 3, ymin: -3, ymax: 3,
   origin-label: $O$,
@@ -413,6 +415,7 @@ annuli and every cross-section becomes a washer — the picture that goes with
 $V = \pi \int_a^b \left( f(x)^2 - g(x)^2 \right) \, dx$:
 
 ```typst
+#import "@preview/simple-plot:1.2.1": *
 #volume-of-revolution(
   x => 1.6 + 0.25 * x,            // outer radius
   inner-fn: x => 0.5 + 0.18 * x,  // inner radius (the hole)
@@ -475,6 +478,7 @@ drawn.
 ## Custom Styling
 
 ```typst
+#import "@preview/simple-plot:1.2.1": *
 #plot(
   style: (
     background: (

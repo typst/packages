@@ -11,3 +11,7 @@ categories = ["visualization"]
 disciplines = ["mathematics", "physics", "engineering"]
 compiler = "0.15.0"
 exclude = ["docs/*", "gallery", "tests", "*.pdf"]
+
+[tool.package-check.lints]
+# Names starting with `_` are internal helpers, not part of the public API.
+"src/kebab-case" = { allow.matches = ["_.*"] }
