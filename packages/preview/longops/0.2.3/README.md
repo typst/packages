@@ -168,7 +168,7 @@ $#add-en-ligne(1.2,7,248,45.385)$ et $#sous-en-ligne(248,1.2,7,45.385,digits: 3)
   <img alt="exemples de calculs détaillés manuellement" src="Exemples/detail.svg" style="max-width: 100%; padding: 10px 10px; box-shadow: 1pt 1pt 10pt 0pt #AAAAAA; border-radius: 4pt; box-sizing: border-box; background: white">
 </div>
 
-```typ
+```typ no-run
 #import "@preview/longops:0.2.3": addition-durees
 
 #test(
@@ -193,7 +193,7 @@ $#add-en-ligne(1.2,7,248,45.385)$ et $#sous-en-ligne(248,1.2,7,45.385,digits: 3)
   <img alt="exemples d'additions de durées" src="Exemples/addition-durees.svg" style="max-width: 100%; padding: 10px 10px; box-shadow: 1pt 1pt 10pt 0pt #AAAAAA; border-radius: 4pt; box-sizing: border-box; background: white">
 </div>
 
-```typ
+```typ no-run
 #import "@preview/longops:0.2.3": soustraction-durees
 
 #test(
