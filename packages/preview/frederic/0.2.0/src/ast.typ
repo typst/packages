@@ -1,3 +1,5 @@
+#import "./translate.typ"
+
 /// Premise line in a Fitch proof.
 ///
 /// == Arguments:
@@ -10,7 +12,7 @@
 /// premise(1, $A$)
 /// premise(2, $A -> B$, rule: "Hypothesis")
 /// ```
-#let premise(id, formula, rule: "Premise") = {
+#let premise(id, formula, rule: translate.variant("premise")) = {
   (
     kind: "premise",
     id: id,
@@ -33,7 +35,7 @@
 ///   step(3, $B$, rule: "from 1"),
 /// )
 /// ```
-#let assume(id, formula, rule: "Assumption") = {
+#let assume(id, formula, rule: translate.variant("assumption")) = {
   (
     kind: "assume",
     id: id,
