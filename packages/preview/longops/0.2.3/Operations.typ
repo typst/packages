@@ -789,15 +789,15 @@
       for j in range(1, nombres.len()) {
         sum-sub += char-to-val(list-chiffres.at(j).at(k))
       }
-      let digit-M = char-to-val(list-chiffres.at(0).at(k))
-      if digit-M < sum-sub {
-        let needed = calc.ceil((sum-sub - digit-M) / base)
+      let digit-m = char-to-val(list-chiffres.at(0).at(k))
+      if digit-m < sum-sub {
+        let needed = calc.ceil((sum-sub - digit-m) / base)
         top-borrows.at(k) = needed
         bottom-carries.at(k) = needed
-        res-digits.at(k) = val-to-char(digit-M + needed * base - sum-sub)
+        res-digits.at(k) = val-to-char(digit-m + needed * base - sum-sub)
         carry-in = needed
       } else {
-        res-digits.at(k) = val-to-char(digit-M - sum-sub)
+        res-digits.at(k) = val-to-char(digit-m - sum-sub)
         carry-in = 0
       }
     }
