@@ -422,7 +422,8 @@
 //           (k: degree of the quotient term, c: its coefficient,
 //            prod: c·xᵏ·d aligned with D, lead: index of its leading term,
 //            rem: the partial remainder after subtracting it, aligned with D)
-#let _long-divide(D, d) = {
+#let _long-divide(dividend, d) = {
+  let D = dividend
   let n = D.len() - 1
   let m = d.len() - 1
   let r = D

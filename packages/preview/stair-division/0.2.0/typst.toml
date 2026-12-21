@@ -10,3 +10,7 @@ keywords = ["ruffini", "synthetic-division", "long-division", "polynomial", "alg
 categories = ["visualization"]
 compiler = "0.14.0"
 exclude = ["tests", "gallery", "TESTING.md", ".gitignore"]
+
+[tool.package-check.lints]
+# Leading underscore marks private helpers, so `import *` does not export them.
+"src/kebab-case" = { allow.matches = ["_.*"] }

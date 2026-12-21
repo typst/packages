@@ -60,6 +60,8 @@ two ways:
   with a denominator at most `10000` and an absolute numerator at most `2^53 - 1`:
 
   ```typ
+  #import "@preview/stair-division:0.2.0": ruffini, ruffini-factor, poly-div
+
   #ruffini((2, -1, -1), 1/2)      // root 1/2   → shows ½
   #ruffini((1, 0, -3), 1/3)       // received float is recovered as ⅓
   #ruffini((0.25, 0.5, -1), 0.5)  // decimals too → ¼, ½
@@ -69,6 +71,8 @@ two ways:
   going through floating-point. This works for `root` and `coefficients`:
 
   ```typ
+  #import "@preview/stair-division:0.2.0": ruffini, ruffini-factor, poly-div
+
   #ruffini(("1/2", "1/4", "-1/4"), "1/2")   // fractional coefficients + root
   ```
 
@@ -127,6 +131,8 @@ figure. Drawn natively (no CeTZ). Best with integer coefficients.
 </p>
 
 ```typ
+#import "@preview/stair-division:0.2.0": ruffini, ruffini-factor, poly-div
+
 #ruffini((1, -2, 0, 1), 2, trail: true)
 ```
 
@@ -163,6 +169,8 @@ the same degree. Use it when the divisor is not a binomial `(x − a)`: degree 2
 more, or a leading coefficient other than 1.
 
 ```typ
+#import "@preview/stair-division:0.2.0": ruffini, ruffini-factor, poly-div
+
 #poly-div((2, -3, 0, 5), (1, 0, -1), lang: "es", show-check: true)
 // → Cociente / Resto, and Comprobación: 2x³ − 3x² + 5 = (x² − 1)(2x − 3) + (2x + 2)
 ```
