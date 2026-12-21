@@ -3,8 +3,8 @@
 ///
 /// == Arguments:
 /// - `num`: The line number to display.
-/// - `_style`: Styling configuration.
-#let _fitch-num-cell(num, _style) = {
+/// - `style`: Styling configuration.
+#let fitch-num-cell(num, style) = {
   align(right)[#num]
 }
 
@@ -16,7 +16,7 @@
 /// - `is-first`: Whether this is the first premise/assumption.
 /// - `is-last`: Whether this is the last premise/assumption.
 /// - `style`: Styling configuration.
-#let _fitch-line-cell(item, depth, is-first, is-last, style) = {
+#let fitch-line-cell(item, depth, is-first, is-last, style) = {
   let out = item.formula
 
   if is-last {
@@ -51,7 +51,7 @@
 /// == Arguments:
 /// - `item`: The proof line item.
 /// - `style`: Styling configuration.
-#let _fitch-rule-cell(item, style) = {
+#let fitch-rule-cell(item, style) = {
   let rule = if item.rule != none {
     item.rule
   }
@@ -101,9 +101,9 @@
     for (idx, item) in items.enumerate() {
       let is-first = idx == 0
       let is-last = idx == items.len() - 1
-      out.push(_fitch-num-cell(item.id, style))
-      out.push(_fitch-line-cell(item, depth, is-first, is-last, style))
-      out.push(_fitch-rule-cell(item, style))
+      out.push(fitch-num-cell(item.id, style))
+      out.push(fitch-line-cell(item, depth, is-first, is-last, style))
+      out.push(fitch-rule-cell(item, style))
     }
     out
   }
@@ -124,9 +124,9 @@
         out += handle-premises(item.assumptions, depth + 1)
         out += process(item.steps, depth + 1)
       } else {
-        out.push(_fitch-num-cell(item.id, style))
-        out.push(_fitch-line-cell(item, depth, false, false, style))
-        out.push(_fitch-rule-cell(item, style))
+        out.push(fitch-num-cell(item.id, style))
+        out.push(fitch-line-cell(item, depth, false, false, style))
+        out.push(fitch-rule-cell(item, style))
       }
     }
     out

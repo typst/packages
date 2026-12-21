@@ -20,6 +20,8 @@ Here's a simple example proving $\neg A$ from $A \rightarrow \neg A$ using the L
 $$ A \rightarrow \neg A \quad \vdash \quad \neg A $$
 
 ```typst
+#import "@preview/frederic:0.2.0": *
+
 #proof(
   premise(1, $A -> not A$),
   subproof(
@@ -36,11 +38,11 @@ $$ A \rightarrow \neg A \quad \vdash \quad \neg A $$
 
 The output will look like this:
 
-[![Example 1](docs/assets/example1.svg)](docs/assets/example1.typ)
+[![Example 1](docs/assets/example1.svg)](https://github.com/Lipen/typst-fitch/blob/v0.2.0/docs/assets/example1.typ)
 
 Another example demonstrating nested subproofs:
 
-[![Example 2](docs/assets/example2.svg)](docs/assets/example2.typ)
+[![Example 2](docs/assets/example2.svg)](https://github.com/Lipen/typst-fitch/blob/v0.2.0/docs/assets/example2.typ)
 
 ## Usage Guide
 
@@ -53,6 +55,8 @@ A proof consists of:
 3. **Subproofs** (optional): Nested scopes for temporary assumptions
 
 ```typst
+#import "@preview/frederic:0.2.0": *
+
 #proof(
   premise(1, $P$),
   premise(2, $P -> Q$),
@@ -68,8 +72,10 @@ Creates a premise (given fact).
 Must appear before other lines in a proof.
 
 ```typst
-premise(1, $A and B$)
-premise(2, $A -> C$, rule: "Hypothesis")
+#import "@preview/frederic:0.2.0": *
+
+#premise(1, $A and B$)
+#premise(2, $A -> C$, rule: "Hypothesis")
 ```
 
 #### `step(num, content, rule: none)`
@@ -77,8 +83,10 @@ premise(2, $A -> C$, rule: "Hypothesis")
 Creates a derivation step (derived conclusion).
 
 ```typst
-step(3, $C$, rule: "MP 1, 2")
-step(5, $not A$, rule: [DNE 4])  // Rules can be any Typst content
+#import "@preview/frederic:0.2.0": *
+
+#step(3, $C$, rule: "MP 1, 2")
+#step(5, $not A$, rule: [DNE 4])  // Rules can be any Typst content
 ```
 
 #### `assume(num, content)`
@@ -86,7 +94,9 @@ step(5, $not A$, rule: [DNE 4])  // Rules can be any Typst content
 Creates an assumption. Must be the first line in a `subproof()`.
 
 ```typst
-subproof(
+#import "@preview/frederic:0.2.0": *
+
+#subproof(
   assume(2, $A$),
   step(3, $B$, rule: "from 1"),
 )
@@ -98,14 +108,16 @@ Creates an indented scope containing assumptions and steps.
 Can be nested.
 
 ```typst
+#import "@preview/frederic:0.2.0": *
+
 // Simple subproof
-subproof(
+#subproof(
   assume(2, $A$),
   step(3, $B$, rule: "1"),
 )
 
 // Nested subproof
-subproof(
+#subproof(
   assume(2, $A$),
   subproof(
     assume(3, $B$),
@@ -120,6 +132,8 @@ subproof(
 Renders the complete proof as a grid with line numbers, scope bars, and justifications.
 
 ```typst
+#import "@preview/frederic:0.2.0": *
+
 #proof(
   premise(1, $A$),
   step(2, $B$, rule: "1"),
@@ -129,6 +143,8 @@ Renders the complete proof as a grid with line numbers, scope bars, and justific
 You can customize styling via optional named parameters.
 
 ```typst
+#import "@preview/frederic:0.2.0": *
+
 #proof(
   // Custom styling
   stroke: 1pt + red,          // Scope bars and underlines
@@ -149,6 +165,8 @@ Builds a proof structure without rendering.
 Useful for composing proofs programmatically.
 
 ```typst
+#import "@preview/frederic:0.2.0": *
+
 #let my-proof = build-proof(
   premise(1, $A$),
   step(2, $B$, rule: "from 1"),
@@ -160,7 +178,12 @@ Useful for composing proofs programmatically.
 Renders a proof structure created with `build-proof()`.
 
 ```typst
-#let my-proof = build-proof(...)
+#import "@preview/frederic:0.2.0": *
+
+#let my-proof = build-proof(
+  premise(1, $A$),
+  step(2, $B$, rule: "from 1"),
+)
 #render-proof(my-proof, style: (stroke: 1pt + blue))
 ```
 
