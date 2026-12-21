@@ -35,7 +35,7 @@
     stroke-color = if modern { "3A3F4F" } else { "21222C" }
   }
 
-  let table_stroke(color) = (
+  let table-stroke(color) = (
     (x, y) => (
       left: none,
       right: none,
@@ -48,7 +48,7 @@
     )
   )
 
-  let table_fill(color) = (
+  let table-fill(color) = (
     (x, y) => {
       if calc.odd(y) {
         rgb(color)
@@ -61,8 +61,8 @@
   set table(
     align: left + horizon,
     columns: (2fr, 3fr),
-    fill: table_fill(rgb(fill-color)),
-    stroke: table_stroke(rgb(stroke-color)),
+    fill: table-fill(rgb(fill-color)),
+    stroke: table-stroke(rgb(stroke-color)),
   )
 
   set page(fill: modern-bg) if modern

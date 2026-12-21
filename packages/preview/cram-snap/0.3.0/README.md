@@ -51,7 +51,7 @@ show rule like this at the top of your file:
 #show: cram-snap.with(
   title: [Cheatsheet],
   subtitle: [Cheatsheet for an amazing program],
-  icon: image("icon.png"),
+  icon: image("template/git-icon.svg"),
   column-number: 3,
 )
 
