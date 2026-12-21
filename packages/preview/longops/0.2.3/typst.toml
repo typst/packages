@@ -35,3 +35,7 @@ keywords = [
 ]
 exclude = [ "/Exemples/*", "*.pdf", "*.svg" ]
 compiler = "0.15.0"
+
+[tool.package-check.lints]
+# Names starting with `_` are internal helpers, not part of the public API.
+"src/kebab-case" = { allow.matches = ["_.*", "[A-Z].*"] }
