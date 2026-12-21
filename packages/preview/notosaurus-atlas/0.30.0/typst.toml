@@ -14,3 +14,9 @@ compiler = "0.14.0"
 homepage = "https://cchabanois.github.io/notosaurus-atlas/"
 # The documentation's examples and their images: shown by the README, never imported
 exclude = ["examples/"]
+
+# Typst Universe's package check: the two data files over 1 MB are read by every map (the
+# atlas: its countries, cities, lakes) or by every route and flow (the sea ways), never
+# documentation: kept, their size allowed
+[tool.package-check.lints]
+"size/large" = { allow.files = ["atlas.cbor", "ways.cbor"] }
