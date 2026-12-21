@@ -10,7 +10,7 @@ Since 0.2.1, functions for the other multiplications have been added :
 - Japanese style multiplications (as `lines-multiplication`) and
 - `area-multiplication` to explain, 
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE.txt)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![User Manual](https://img.shields.io/badge/manuel-fr.pdf-teal)][french manual]
 [![User Manual](https://img.shields.io/badge/manual-en.pdf-purple)][english manual]
 
