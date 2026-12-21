@@ -163,8 +163,8 @@
   // Vérification des durées.
   for (index, duree) in durees.enumerate() {
     
-    let nb_args = duree.len()
-    if type(duree) != array or nb_args < 2 or nb_args > 4 {
+    let nb-args = duree.len()
+    if type(duree) != array or nb-args < 2 or nb-args > 4 {
       panic(
         "La durée "
         + str(index + 1)
@@ -194,7 +194,7 @@
     //   )
     // }
 
-    // if nb_args > 2 and duree.at(-3) >= 24 {
+    // if nb-args > 2 and duree.at(-3) >= 24 {
     //   panic(
     //     "Le nombre d'heures d’une durée doit être inférieur à 24."
     //   )
