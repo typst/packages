@@ -1,0 +1,13 @@
+[package]
+name = "tideleaf"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Edamame Makers <@ariel-hi>"]
+license = "MIT"
+description = "Mark scene changes at page and column breaks."
+repository = "https://github.com/ariel-hi/tideleaf"
+keywords = ["scene break", "dinkus", "fiction", "ornament", "divider", "novel"]
+categories = ["layout", "components", "book"]
+disciplines = ["literature"]
+compiler = "0.15.1"
+exclude = ["preview.png"]
