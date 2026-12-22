@@ -70,6 +70,8 @@
     (state, (rows: rows, children: subtrees))
   }
 
-  let (_, tree) = walk(root-body(body), (numbered: none, used: (:)), (:))
+  let root = root-body(body)
+  if root == none { return [] }
+  let (_, tree) = walk(root, (numbered: none, used: (:)), (:))
   render-tree(tree, spacing: spacing, stroke: stroke, compact: compact)
 }

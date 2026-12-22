@@ -45,7 +45,7 @@
 #let tokenize-node(body) = {
   let tokens = ()
   for x in content-parts(body) {
-    if x == [ ] or x.func() == linebreak or x == [,] { continue }
+    if x == [ ] or x.func() == linebreak or x.func() == parbreak or x == [,] { continue }
     if x.func() == text and not is-mark(x) {
       for m in x.text.matches(regex("\([^()]*\)|[()]|[^()\s]+")) {
         if m.text != "," { tokens.push(text(m.text)) }
@@ -57,12 +57,17 @@
   tokens
 }
 
-// Require a single root bullet so the tableau has one root node.
+// Require a single root bullet, or return none for an empty tableau.
 #let root-body(body) = {
-  let roots = content-parts(body).filter(x => x != [ ])
+  let roots = content-parts(body).filter(x => x != [ ] and x.func() != parbreak)
+  if roots.len() == 0 { return none }
   assert(
-    roots.len() == 1 and roots.first().func() == list.item,
-    message: "Start the tableau with exactly one root bullet (-).",
+    roots.len() == 1,
+    message: "Expected a single root bullet (-), found multiple top-level items.",
+  )
+  assert(
+    roots.first().func() == list.item,
+    message: "Start the tableau with a root bullet (-), e.g. - $p$.",
   )
   roots.first().body
 }
@@ -82,9 +87,9 @@
       panic("Place all formulas and annotations before the child branches.")
     } else if x.func() == enum.item {
       let (lines, nested) = parse-node(x.body)
-      assert(x.number != none and x.number > 0, message: "Use an explicit positive line number.")
+      assert(x.number != none and x.number > 0, message: "Use an explicit positive line number, e.g. 1. $p$.")
       assert(lines.len() > 0 and lines.first().mark == none and nested.len() == 0,
-        message: "Expected a formula after the line number.")
+        message: "Expected a formula ($...$) after the line number.")
       lines.first().number = x.number
       steps += lines
     } else if x.func() == math.equation {
@@ -97,22 +102,31 @@
     } else if is-mark(x) {
       steps.push(parse-equation((x,)))
     } else {
-      assert(steps.len() > 0, message: "Place annotations after a formula.")
-      if x.func() == ref {
-        steps.last().refs.push(str(x.target))
-      } else if x == [(] and i + 2 < tokens.len() and tokens.at(i + 1).func() == math.equation and tokens.at(i + 2) == [)] {
-        assert(steps.last().world == none, message: "Only one world is allowed per formula.")
-        steps.last().world = tokens.at(i + 1).body
-        i += 2
-      } else if x.func() == text and x.text.match(regex("^\([a-zA-Z][a-zA-Z0-9]*\)$")) != none {
-        assert(steps.last().world == none, message: "Only one world is allowed per formula.")
-        let key = x.text.slice(1, -1)
-        // Wrap single letters as a symbol so math.equation renders them in math italic.
-        steps.last().world = if key.len() == 1 { symbol(key) } else { [#key] }
-      } else if x.func() == text and x.text.match(regex("^\(\s*[1-9][0-9]*(\s*,\s*[1-9][0-9]*)*\s*\)$")) != none {
-        steps.last().refs += x.text.slice(1, -1).split(",").map(n => n.trim())
+      let is-ref = x.func() == ref
+      let is-math-world = x == [(] and i + 2 < tokens.len() and tokens.at(i + 1).func() == math.equation and tokens.at(i + 2) == [)]
+      let is-text-world = x.func() == text and x.text.match(regex("^\([a-zA-Z][a-zA-Z0-9]*\)$")) != none
+      let is-text-refs = x.func() == text and x.text.match(regex("^\(\s*[1-9][0-9]*(\s*,\s*[1-9][0-9]*)*\s*\)$")) != none
+
+      if is-ref or is-math-world or is-text-world or is-text-refs {
+        assert(steps.len() > 0, message: "Place annotations like (1), (w), or @label after a formula.")
+        if is-ref {
+          steps.last().refs.push(str(x.target))
+        } else if is-math-world {
+          assert(steps.last().world == none, message: "Only one world is allowed per formula.")
+          steps.last().world = tokens.at(i + 1).body
+          i += 2
+        } else if is-text-world {
+          assert(steps.last().world == none, message: "Only one world is allowed per formula.")
+          let key = x.text.slice(1, -1)
+          // Wrap single letters as a symbol so math.equation renders them in math italic.
+          steps.last().world = if key.len() == 1 { symbol(key) } else { [#key] }
+        } else {
+          steps.last().refs += x.text.slice(1, -1).split(",").map(n => n.trim())
+        }
+      } else if steps.len() == 0 {
+        panic("Expected a math formula ($...$), found " + repr(x) + ". Wrap formulas in $...$, e.g. - $p$.")
       } else {
-        panic("Unexpected content in tableau: " + repr(x))
+        panic("Unexpected content in tableau: " + repr(x) + ". Expected a formula ($...$), world (w), reference (1)/@label, or marker (#open/#closed).")
       }
     }
     i += 1
