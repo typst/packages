@@ -1,0 +1,13 @@
+[package]
+name = "fretloom"
+version = "0.3.0"
+entrypoint = "lib.typ"
+compiler = "0.15.0"
+authors = ["Sereinme <sereinme@foxmail.com>"]
+license = "MIT"
+description = "Typeset guitar tabs, linked staves and chord diagrams."
+keywords = ["guitar", "tablature", "chords", "music", "fretboard"]
+categories = ["visualization"]
+disciplines = ["music"]
+repository = "https://github.com/Sereinme/fretloom"
+exclude = ["/examples/**"]
