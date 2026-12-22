@@ -1,0 +1,14 @@
+[package]
+name = "metalogo"
+version = "1.3.0"
+authors = ["Loek Le Blansch <loek@pipeframe.xyz>"]
+license = "MIT"
+description = "Typeset various LaTeX compiler logos"
+repository = "https://github.com/lonkaars/typst-metalogo"
+keywords = ["metalogo", "logo", "LaTeX", "compiler", "XeLaTeX", "XeTeX", "LuaLaTeX"]
+entrypoint = "metalogo.typ"
+compiler = "0.12.0"
+exclude = [".git", "demo.typ", "demo.svg", "makefile", "manual.typ", "manual.pdf", ".editorconfig"]
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [ '\<LaTeX\>', '\<LaTeXe\>', '\<Xe\>', '\<XeTeX\>', '\<XeLaTeX\>', '\<LuaTeX\>', '\<LuaLaTeX\>', '\<TeX\>', '\<Bib\>', '\<BibTeX\>', '\<BibLaTeX\>', ] }
