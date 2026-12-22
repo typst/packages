@@ -1,0 +1,36 @@
+notosaurus-atlas: which file is under what.
+
+- lib.typ, internal.typ and the .typ files it imports (the map function): MIT License, its text in LICENSE.
+- geometry.wasm (the map's rings through its projection, cut to its frame): built from plugin/
+  (https://github.com/cchabanois/notosaurus-atlas), MIT License (LICENSE). Compiled into it, each
+  under the MIT License, their notices in LICENSE-Rust beside this file: Rust's standard library,
+  dlmalloc-rs and unicode-segmentation 1.12.0 (offered under MIT OR Apache-2.0, taken under MIT),
+  and libm 0.2.11 (MIT, from musl's and FreeBSD's math library). The glue wasm-minimal-protocol's macro writes is under the
+  Unlicense, which asks for nothing.
+- The data (the .cbor files), made by tools/atlas.py (https://github.com/cchabanois/notosaurus-atlas):
+  - from Natural Earth (https://www.naturalearthdata.com/), public domain: 1:50m countries (which)
+    and lakes; 1:10m countries (their outlines), lakes (of 100 km² or more: the reservoirs), populated places, rivers, geographic
+    regions, points (capes) and elevation points (peaks), marine areas, first-level divisions and disputed areas (a land given to the country the United
+    Nations recognise it to: Crimea, Western Sahara, the Golan, East Jerusalem); simplified, the sea ways (ways.cbor) computed from them. In every
+    .cbor file.
+  - from Unicode CLDR 46 (https://cldr.unicode.org/), under the Unicode License v3 (its
+    copyright and permission notice in LICENSE-CLDR, beside this file): the countries' and the
+    world's parts' usual names in each language, in atlas.cbor.
+  - from Wikidata (https://www.wikidata.org/, CC0): the places of history lessons Natural Earth
+    lacks (atlas.cbor), the sea's straits, channels and canals (waters.cbor, ways.cbor), the
+    peaks and landforms Natural Earth lacks, which peaks are volcanoes and the peaks' names
+    (reliefs.cbor), the regions', nations' and rivers' names in each language (regions/, names.cbor, rivers.cbor),
+    the years the reservoirs were filled (rivers.cbor).
+  - from NOAA's ETOPO 2022 global relief model (https://www.ncei.noaa.gov/products/etopo-global-relief-model),
+    CC0 1.0: the land's altitude in classes (elevation/*.cbor, tools/atlas_elevation.py), from
+    its 60 arc-second surface grid, smoothed, traced and simplified; with Natural Earth's
+    glaciated areas and Antarctic ice shelves (public domain), the ice. Cited as NOAA asks:
+    NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global
+    Relief Model. NOAA National Centers for Environmental Information.
+    https://doi.org/10.25921/fd45-gt74
+
+- icons.json (the map's own icons, `icon-set: auto`): Maki 8.0.1 by Mapbox
+  (https://github.com/mapbox/maki), CC0 1.0 Universal (its text in LICENSE-Maki, beside this
+  file), its icons' outlines as they are, written by tools/icons.py.
+
+The borders of past years are another package's: notosaurus-atlas-history.
