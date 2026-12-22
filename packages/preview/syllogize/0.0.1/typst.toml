@@ -10,4 +10,4 @@ repository = "https://github.com/maxchang3/syllogize"
 keywords = ["logic", "syllogism", "venn", "diagram", "categorical"]
 categories = ["visualization"]
 disciplines = ["mathematics", "philosophy"]
-exclude = [".github/**", "examples/**", "tests/**", "scripts/**"]
+exclude = [".github/**", "assets/**", "examples/**", "tests/**", "scripts/**"]
