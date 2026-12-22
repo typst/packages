@@ -1,4 +1,4 @@
-#import "@preview/tatras-ieee:0.1.1": ieee
+#import "@preview/tatras-ieee:0.2.0": ieee
 
 #show: ieee.with(
   title: [Názov článku na konferenciu vo formáte IEEE],
@@ -12,22 +12,39 @@
       department: [Fakulta],
       organization: [Univerzita],
       location: [Bratislava, Slovensko],
-      email: "janko@mrkvicka.sk"
+      email: "janko@mrkvicka.sk",
+      orcid: "0000-0002-1825-0097",  // optional, links to orcid.org
     ),
     (
-      name: "Peter Milan",
+      // name can also be content, e.g. with a mark explained in `thanks`
+      name: [Peter Milan#super[\*]],
       department: [Fakulta],
       organization: [Univerzita],
       location: [Bratislava, Slovensko],
-      email: "peter@milan.sk"
+      email: "peter@milan.sk",
+      orcid: "0000-0002-1825-0097",
     ),
   ),
   index-terms: ("Kľúčové", "slová", "článku"),
   bibliography: bibliography("refs.bib"),
-  figure-reference-supplement: [Obr.],  // default
-  table-reference-supplement: [Tabuľka],  // default
-  section-reference-supplement: [Sekcia],  // default
+  // Unmarked note at the bottom of the first column (like \thanks in LaTeX).
+  thanks: [
+    Táto práca bola podporená grantom XXX-0000.
+
+    \*Korešpondenčný autor.
+  ],
+  // Publication ID / copyright line at the bottom of the first page.
+  pubid: [XXX-X-XXXX-XXXX-X/XX/\$XX.00 ©20XX IEEE],
+  lang: "sk",  // default, or "en" for English labels
+  paper-size: "a4",  // default, or "us-letter"
   underline-links: 2,  // default
+  // Labels default to auto (follow `lang`); set them to override, e.g.:
+  // abstract-name: [Súhrn],
+  // index-terms-name: [Kľúčové slová],
+  // bib-name: [Referencie],
+  // figure-reference-supplement: [Obrázok],
+  // table-reference-supplement: [Tabuľka],
+  // section-reference-supplement: [Kapitola],
 )
 
 = Nadpis 1 úrovne
@@ -53,6 +70,11 @@ Citácia zdroja @example.
 
 == Referencia na sekciu
 @sec:heading2 nám hovorí o nadpise druhej úrovne.
+
+== Citát
+#quote(block: true, attribution: [Autor citátu])[
+  #lorem(20)
+]
 
 == Referencia na rovnicu
 Nižšie vidíme rovnicu @eq:com, ktorá nám hovorí o komutatívnosti.
