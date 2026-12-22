@@ -18,6 +18,8 @@ Typeset semantic tableaux (truth trees, tree proofs) in Typst with nested lists.
   <img src="assets/basic.svg" alt="The p branch closes and the q branch stays open.">
 </p>
 
+See [examples/demo.typ](examples/demo.typ) for a complete example.
+
 Start with one root bullet. Write all formulas for a node before its child bullets. Separate steps with a math line break or separate equations.
 
 A leaf can end with one marker, either `open` or `closed` in math, or `#open` or `#closed` in markup. A closure can cite the lines that contradict each other.
@@ -85,7 +87,7 @@ Customize with `tableau(...)` or `tableau.with(...)`:
 
 ## Tree Proof Generator
 
-A userscript is available to copy proofs from [umsu.de/trees](https://www.umsu.de/trees/) directly as `ramus` code and paste Typst formulas into the generator. Install it via [Greasy Fork](https://greasyfork.org/en/scripts/612005) or [GitHub](https://github.com/maxchang3/ramus/blob/v0.0.1/scripts/umsu-to-ramus.user.js).
+A userscript is available to copy proofs from [umsu.de/trees](https://www.umsu.de/trees/) directly as `ramus` code and paste Typst formulas into the generator. Install it via [Greasy Fork](https://greasyfork.org/en/scripts/612005) or [GitHub](https://github.com/maxchang3/ramus/blob/main/scripts/umsu-to-ramus.user.js).
 
 ## Development
 
