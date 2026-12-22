@@ -1,6 +1,6 @@
 # ramus
 
-Typeset semantic tableaux (truth trees, tree proofs) in Typst with nested lists. Powered by [tdtr](https://github.com/Vertsineu/typst-tdtr).
+Typeset semantic tableaux (truth trees, tree proofs) in Typst with nested lists.
 
 ## Quick Start
 
@@ -78,7 +78,7 @@ Customize with `tableau(...)` or `tableau.with(...)`:
 | Parameter | Default | Description |
 | --- | --- | --- |
 | `compact` | `true` | Reduce horizontal spacing between subtrees |
-| `spacing` | `(1em, 1.6em)` | Horizontal and vertical gaps between nodes |
+| `spacing` | `(1.3em, 1.5em)` | Horizontal and vertical gaps between nodes |
 | `stroke` | `auto` | Connecting line style (`0.5pt` in current text color) |
 | `open` | `sym.circle.small` | Symbol or content rendered for open branches |
 | `closed` | `sym.times` | Symbol or content rendered for closed branches |

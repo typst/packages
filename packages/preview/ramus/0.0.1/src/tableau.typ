@@ -1,30 +1,27 @@
-#import "@preview/tdtr:0.6.1": tidy-tree-graph, tidy-tree-draws
 #import "parse.typ": parse-node, root-body
-#import "layout.typ": layout-node
+#import "layout.typ": render-tree
 
 /// Draw a semantic tableau from nested bullet lists.
 ///
 /// - body (content): A list with one root and one or more formulas per item.
 ///   Give every formula a line number or leave every formula unnumbered.
 /// - compact (bool): Reduce horizontal spacing between subtrees.
-/// - spacing (array): Horizontal and vertical gaps between nodes.
-/// - stroke (auto, stroke): Style of the lines joining nodes. Defaults to `0.5pt`
-///   using the current text color.
+/// - spacing (length, array): Horizontal and vertical gaps between nodes, or a
+///   single length applied to both axes.
+/// - stroke (auto, none, stroke, color, length, dictionary): Style of the lines
+///   joining nodes. Unspecified fields default to `0.5pt`, the current text
+///   color, and round caps.
 /// - open (symbol, content): Symbol or content used to render open branch markers.
 /// - closed (symbol, content): Symbol or content used to render closed branch markers.
 /// -> content
 #let tableau(
   body,
   compact: true,
-  spacing: (1em, 1.6em),
+  spacing: (1.3em, 1.5em),
   stroke: auto,
   open: sym.circle.small,
   closed: sym.times,
 ) = {
-  let muted(body) = context {
-    let fill = if type(text.fill) == color { text.fill.transparentize(45%) } else { text.fill }
-    text(fill: fill, body)
-  }
   let render-mark(val) = if type(val) == symbol { math.equation(val) } else { [#val] }
 
   // Line numbers must be unique across the tree. Each subtree gets its own
@@ -53,7 +50,7 @@
           assert(step.name not in path, message: "Duplicate label: " + step.name)
           path.insert(step.name, step.number)
         }
-        num = muted[#key.]
+        num = [#key.]
       }
       rows.push((
         num,
@@ -61,30 +58,18 @@
         else if step.mark == "closed" { render-mark(closed) }
         else { step.formula },
         if step.world == none { [] } else { [(#math.equation(step.world))] },
-        if note.len() == 0 { [] } else { muted[(#note.join([,]))] },
+        if note.len() == 0 { [] } else { [(#note.join([,]))] },
       ))
     }
-    let out = if rows.len() == 0 { [] } else { layout-node(rows) }
+    let subtrees = ()
     for child in children {
       let (updated, subtree) = walk(child, state, path)
       state = updated
-      out += list.item(subtree)
+      subtrees.push(subtree)
     }
-    (state, out)
+    (state, (rows: rows, children: subtrees))
   }
 
   let (_, tree) = walk(root-body(body), (numbered: none, used: (:)), (:))
-  // tdtr expects a sequence of list items, even for a single root.
-  context tidy-tree-graph(
-    [] + list.item(tree),
-    text-size: 1em,
-    node-stroke: none,
-    node-inset: 0.3em,
-    spacing: spacing,
-    compact: compact,
-    draw-edge: (
-      tidy-tree-draws.south-north-draw-edge,
-      (snap-to: (none, none), marks: "-", stroke: if stroke == auto { 0.5pt + text.fill } else { stroke }),
-    ),
-  )
+  render-tree(tree, spacing: spacing, stroke: stroke, compact: compact)
 }

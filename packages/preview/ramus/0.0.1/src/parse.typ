@@ -57,8 +57,7 @@
   tokens
 }
 
-// Only a single bullet can be passed to tdtr as the root. Any other
-// top-level content would be ignored by its list traversal.
+// Require a single root bullet so the tableau has one root node.
 #let root-body(body) = {
   let roots = content-parts(body).filter(x => x != [ ])
   assert(
