@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 303 66">
+  <title>DocDes</title>
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" x2="303">
+      <stop stop-color="#ff86bc"/>
+      <stop offset=".24" stop-color="#9853e5"/>
+      <stop offset=".5" stop-color="#4816ae"/>
+      <stop offset=".75" stop-color="#3667ec"/>
+      <stop offset="1" stop-color="#38c6e6"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#ink)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"
+    d="M7 8H22C58 8 58 58 22 58H7Z
+       M99 39A18.5 19 0 1 1 62 39A18.5 19 0 1 1 99 39Z
+       M142 25C130 14 112 22 112 39S130 64 142 53
+       M159 8H174C210 8 210 58 174 58H159Z
+       M245 54C231 64 214 56 214 39C214 14 250 14 250 38H215
+       M294 24C286 18 265 18 265 29C265 42 296 35 296 48C296 60 275 61 264 54"/>
+</svg>

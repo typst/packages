@@ -1,0 +1,18 @@
+[package]
+name = "docdes"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["DocDes contributors <@Ziyzou02>"]
+# MIT-0 applies to template/ only. All other package files use MIT.
+license = "MIT AND MIT-0"
+description = "Game design documents with diagrams, timelines, and plots."
+repository = "https://github.com/Ziyzou02/DocDes"
+keywords = ["game design", "GDD", "flowchart", "behavior tree", "timeline"]
+categories = ["report", "visualization"]
+compiler = "0.15.0"
+exclude = ["docs/manual.en.pdf", "docs/preview.png", "docs/map2d.png"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
