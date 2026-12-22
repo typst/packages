@@ -1,0 +1,25 @@
+[package]
+name = "unofficial-sorbonne-presentation"
+version = "0.7.0"
+entrypoint = "lib.typ"
+authors = ["David Hajage"]
+license = "MIT"
+keywords = ["presentation", "sorbonne", "sph", "iplesp", "aphp", "academic", "slides", "typstage"]
+description = "Unofficial structured presentation themes for Sorbonne University, Sorbonne Public Health Institute (SPH, ex-IPLESP) and AP-HP, with generic placeholder logos, based on presentate and navigator, with an experimental animated HTML build of the Sorbonne and SPH themes."
+compiler = "0.15.0"
+categories = ["presentation"]
+exclude = [
+  "tests",
+  "*.pdf",
+  "**/*.pdf",
+  "*.html",
+  "**/*.html",
+  ".gitignore",
+  ".DS_Store",
+  "docs"
+]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
