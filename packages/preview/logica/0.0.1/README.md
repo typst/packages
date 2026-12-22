@@ -22,7 +22,7 @@ $ [] phi -> <> phi quad Gamma |- phi $
 	<img src="assets/quick-start.svg" alt="Quick Start: modal symbols, corner quotes, a labeled turnstile, and optional shorthands">
 </p>
 
-See [examples/demo.typ](https://github.com/maxchang3/logica/blob/v0.0.1/examples/demo.typ) for a complete example.
+See [examples/demo.typ](examples/demo.typ) for a complete example.
 
 ## Notation
 
