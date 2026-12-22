@@ -25,6 +25,13 @@
   }
 }
 
+#let validate-middle(middle) = {
+  assert(
+    middle in (bottom, top),
+    message: "Unsupported middle position " + repr(middle) + ": expected bottom or top.",
+  )
+}
+
 #let render-syllogism(
   term-a,
   term-b,
@@ -33,6 +40,7 @@
   marks,
   name: none,
   hidden: false,
+  middle: bottom,
   shade: auto,
   mark: $crossmark$,
   mark-bg: none,
@@ -42,20 +50,31 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  import cetz.draw: content, copy-anchors, get-ctx, group
+  import cetz.draw: content, copy-anchors, get-ctx, group, scale
   get-ctx(ctx => {
     let unit = ctx.length
     let shade-paint = resolve-shade(shade, ctx)
     let fills = shaded.map(k => (k + "-fill", shade-paint)).to-dict()
     let args = venn-args(venn-style, fills, frame: frame, frame-key: "not-abc-stroke")
     let mark-body = build-mark(mark, unit, mark-style, mark-bg)
+    let flip = middle == top
+    let c-offset = if flip { (0, label-offset) } else { (0, -label-offset) }
+    let c-anchor = if flip { "south" } else { "north" }
 
     group(name: name, {
       maybe-hide-draw(hidden, {
-        venn3(name: "venn", ..args)
+        if flip {
+          group(name: "venn", {
+            scale(y: -1)
+            venn3(name: "inner", ..args)
+            copy-anchors("inner")
+          })
+        } else {
+          venn3(name: "venn", ..args)
+        }
         content((rel: (-label-offset, 0), to: "venn.a"), anchor: "east", build-label(term-a, unit, label-style))
         content((rel: (label-offset, 0), to: "venn.b"), anchor: "west", build-label(term-b, unit, label-style))
-        content((rel: (0, -label-offset), to: "venn.c"), anchor: "north", build-label(term-c, unit, label-style))
+        content((rel: c-offset, to: "venn.c"), anchor: c-anchor, build-label(term-c, unit, label-style))
 
         for m in marks {
           content(mark-position(m), mark-body)
@@ -86,6 +105,7 @@
 /// - conclusion (str): Conclusion, e.g. `"SIP"`.
 /// - name (str, none): Optional CeTZ element name exposing `venn3` anchors.
 /// - step (int, none): Animation step (`none` for complete, `0` for empty circles, `1` for major premise, `2+` for both, `< 0` hidden with preserved bounds).
+/// - middle (alignment): Position of the middle-term circle (`bottom` by default, or `top`).
 /// - shade (auto, color, gradient, tiling, none): Fill for empty regions. `auto` inherits the active CeTZ stroke paint.
 /// - mark (content): Content marking a non-empty region or boundary.
 /// - mark-bg (color, gradient, tiling, none): Optional background behind `mark`.
@@ -100,6 +120,7 @@
   conclusion,
   name: none,
   step: none,
+  middle: bottom,
   shade: auto,
   mark: $crossmark$,
   mark-bg: none,
@@ -110,6 +131,7 @@
   mark-style: (:),
 ) = {
   validate-step(step)
+  validate-middle(middle)
   let hidden(min-step) = step != none and step < min-step
 
   let p1 = parse-prop(major)
@@ -129,6 +151,7 @@
     marks,
     name: name,
     hidden: hidden(0),
+    middle: middle,
     shade: shade,
     mark: mark,
     mark-bg: mark-bg,
@@ -171,6 +194,7 @@
 /// - stars (bool): Off by default. Whether to mark terms with `*` following the star test from Harry J. Gensler's "Introduction to Logic" (premises star distributed terms, the conclusion stars terms that are not distributed). Purely notational: the stars are drawn but never counted, so `valid` does not depend on them.
 /// - existential-import (bool): Whether to assume every term denotes something when checking validity (the Aristotelian standpoint). Affects `valid` for particular conclusions, never the drawing.
 /// - step (int, none): Animation step. `none` shows the complete syllogism; `0` shows empty circles; `1` adds the major premise; `2` adds the minor premise; `3` adds the conclusion. Negative values hide content while keeping its space. `valid` is independent of `step`.
+/// - middle (alignment): Position of the middle-term circle (`bottom` by default, or `top`).
 /// - length (length): Base canvas unit. Circle geometry, label offset, and internal font sizes all scale with it.
 /// - shade (auto, color, gradient, tiling, none): Fill for regions asserted to be empty. `auto` (default) follows `text.fill`.
 /// - mark (content): Content marking a region (or a border between two regions) asserted to be non-empty.
@@ -190,6 +214,7 @@
   stars: false,
   existential-import: false,
   step: none,
+  middle: bottom,
   length: 1cm,
   shade: auto,
   mark: $crossmark$,
@@ -201,6 +226,7 @@
   mark-style: (:),
 ) = {
   validate-step(step)
+  validate-middle(middle)
   let hidden(min-step) = step != none and step < min-step
 
   let p1 = parse-prop(major)
@@ -231,6 +257,7 @@
       term-c,
       shaded,
       marks,
+      middle: middle,
       shade: shade,
       mark: mark,
       mark-bg: mark-bg,

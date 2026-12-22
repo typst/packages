@@ -5,13 +5,33 @@
 
 [English](README.md) | 简体中文
 
-在 Typst 中轻松绘制直言命题与三段论的文氏图，支持自动有效性检验与幻灯片分步演示。基于 [CeTZ](https://typst.app/universe/package/cetz) 与 [cetz-venn](https://typst.app/universe/package/cetz-venn) 构建。
+在 Typst 中绘制直言命题与三段论的文氏图，支持有效性检验与分步演示，基于 [CeTZ](https://typst.app/universe/package/cetz) 与 [cetz-venn](https://typst.app/universe/package/cetz-venn)。
 
 完整示例见 [examples/demo.typ](examples/demo.typ) 与 [examples/slides.typ](examples/slides.typ)。
 
+## 快速上手
+
+`syllogism` 返回包含文氏图、论证公式与有效性的 `(diagram, formula, valid)` 字典（`proposition` 返回 `(diagram, formula)`），方便按需自由排版：
+
+```typst
+#import "@preview/syllogize:0.0.1": syllogism
+
+#let (diagram, formula, valid) = syllogism("MAP", "SIM", "SIP")
+#grid(
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+  formula, diagram,
+)
+```
+
+<p align="center">
+  <img src="assets/quickstart.svg" alt="Darii 三段论（MAP、SIM、SIP），左侧为公式，右侧为三圆文氏图">
+</p>
+
 ## 直言命题
 
-`proposition` 接受符合 `^[A-Z][AEIO][A-Z]$` 的三字母编码（主项、直言命题类型、谓项）：
+`proposition` 与 `syllogism` 均接受由三个大写字母组成的命题编码（如 `SAP`），依次表示**主项**、**命题类型**（`A`/`E`/`I`/`O`）与**谓项**：
 
 | 类型 | 读法 | 图示 |
 | --- | --- | --- |
@@ -23,54 +43,30 @@
 ```typst
 #import "@preview/syllogize:0.0.1": proposition
 
-#let (diagram, formula) = proposition("MAP")
+#grid(
+  columns: 4,
+  column-gutter: 1em,
+  align: center,
+  ..("SAP", "SEP", "SIP", "SOP").map(code => {
+    let (diagram, formula) = proposition(code, length: 0.72cm)
+    stack(spacing: 0.5em, formula, diagram)
+  }),
+)
 ```
 
 <p align="center">
   <img src="assets/propositions.svg" alt="A、E、I、O 四种直言命题的二圆文氏图">
 </p>
 
-## 三段论与有效性检验
-
-`syllogism(major, minor, conclusion)` 将结论的主项与谓项分别映射至左圆（`a`）和右圆（`b`），中项映射至下圆（`c`）。绘制时，先由全称前提以 `shade` 填充空区域，再由特称前提在剩余区域放置 `mark`（若跨两个区域，则置于交界线上）。
-
-```typst
-#import "@preview/syllogize:0.0.1": syllogism
-
-#let (diagram, formula, valid) = syllogism("MIP", "MAS", "SAP") // valid: false
-```
-
-<p align="center">
-  <img src="assets/invalid.svg" alt="无效式 IAA-3（MIP、MAS、SAP），存在标记落在两个未涂黑区域的边界线上">
-</p>
-
-- **`valid`** 始终基于完整前提判定（不受 `step` 影响），便于按需排版或省略结论。
-- **`is-valid(major, minor, conclusion, existential-import: false)`** 直接返回有效性布尔值，无需构造文氏图与公式。
-- **`existential-import: true`** 按亚里士多德观点检验有效性（假定每个词项类均非空），仅影响特称结论的 `valid`，不改变图表。
-- **`stars: true`** 按 Gensler 标星测试为词项标注 `*` [^1]。
+## 预设三段论
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
 
-#let darapti-bool = syllogism(
-  ..forms.darapti,
-  stars: true,
-) // valid: false
-
-#let darapti-arist = syllogism(
-  ..forms.darapti,
-  stars: true,
-  existential-import: true,
-) // valid: true
+#let (diagram, formula, valid) = syllogism(..forms.barbara)
 ```
 
-<p align="center">
-  <img src="assets/existential-import.svg" alt="Darapti（MAP、MAS、SIP）在布尔观点与亚里士多德观点下的对比">
-</p>
-
-### 预设三段论（`forms`）
-
-`forms` 是一个导出的字典，将 24 个传统有效三段论的拉丁助记名（15 个布尔观点无条件有效式 + 9 个存在预设条件有效式）映射到使用标准词项 `S`、`P`、`M` 的 `(major, minor, conclusion)` 三元组，可直接展开传入 `syllogism`、`is-valid` 或 `draw-syllogism`（如 `..forms.barbara`）。
+`forms` 内置了 24 个传统有效三段论，可直接展开传入 `syllogism`、`is-valid` 或 `draw-syllogism`（如 `..forms.barbara`）：
 
 | 格 | 无条件有效（布尔观点） | 条件有效（亚里士多德观点） |
 | --- | --- | --- |
@@ -79,11 +75,97 @@
 | 3 | `datisi`, `disamis`, `ferison`, `bocardo` | `darapti`, `felapton` |
 | 4 | `camenes`, `dimaris`, `fresison` | `bramantip`, `camenos`, `fesapo` |
 
-## 词项替换、多语言与样式
+## 有效性检验
+
+`valid` 始终基于完整前提判定（不受 `step` 影响），便于按需排版或省略结论。若只需检验有效性而无需构造图表与公式，可直接调用 `is-valid(major, minor, conclusion, existential-import: false)`。
+
+```typst
+#import "@preview/syllogize:0.0.1": syllogism
+
+#let (diagram, formula, valid) = syllogism("MIP", "MAS", "SAP")
+#grid(
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+  stack(spacing: 0.5em, formula, if valid [Valid] else [Invalid]),
+  diagram,
+)
+```
+
+<p align="center">
+  <img src="assets/invalid.svg" alt="无效式 IAA-3（MIP、MAS、SAP），展示公式、Invalid 判定与文氏图">
+</p>
+
+### 存在预设
+
+默认情况下，我们采取布尔观点（即全称前提不预设词项类非空），因此像 *Darapti* 这样的三段论会被判定为无效。传入 `existential-import: true` 可按亚里士多德观点检验 `valid`（假定每个词项类均非空）：
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let show-darapti(title, existential-import: false) = {
+  let (diagram, formula, valid) = syllogism(
+    ..forms.darapti,
+    existential-import: existential-import,
+    length: 0.85cm,
+  )
+  stack(
+    spacing: 0.5em,
+    strong(title),
+    formula,
+    if valid [Valid] else [Invalid],
+    diagram,
+  )
+}
+
+#grid(
+  columns: 2,
+  column-gutter: 2em,
+  align: center + horizon,
+  show-darapti([Boolean (default)]),
+  show-darapti([Aristotelian (`existential-import: true`)], existential-import: true),
+)
+```
+
+<p align="center">
+  <img src="assets/existential-import.svg" alt="Darapti（MAP、MAS、SIP）在布尔观点与亚里士多德观点下的对比">
+</p>
+
+### 标星测试
+
+传入 `stars: true` 可按 Gensler 标星测试 [^1] 为词项标注 `*`（前提中标注周延词项，结论中标注不周延词项）。在布尔观点下，当且仅当**每个词项字母恰好带星一次**，且**谓项（右侧）位置恰好有一个星号**时，三段论有效：
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let (formula, ..) = syllogism(..forms.baroco, stars: true)
+#formula
+```
+
+<p align="center">
+  <img src="assets/stars.svg" alt="按 Gensler 标星测试标注的 Baroco（PAM、SOM、SOP）公式">
+</p>
+
+## 自定义配置
+
+### 词项替换与多语言
 
 - **`labels`** 将公式中的词项字母替换为自定义内容（文氏图圆圈旁仍保留单字母）。
-- **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），也支持自定义 `(A, E, I, O)` 语言字典或任意内置语言标签：`ar`、`ca`、`cs`、`da`、`de`、`en`、`es`、`et`、`fi`、`fr`、`it`、`ja`、`ko`、`pt`、`ru`、`zh`、`zh-TW`（支持 BCP-47 区域变体）。
-- **样式复用**：通过 `.with(...)` 封装统一主题；默认描边与 `shade: auto` 会自动跟随 `text.fill`（适配暗色主题），未涂黑区域与外框内部默认透明（在 `venn-style` 中设置 `fill` 或 `*-fill` 可覆盖）。
+- **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），也支持任意[内置语言标签](#内置语言)或自定义 `(A, E, I, O)` 字典。
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let (diagram, formula, ..) = syllogism(
+  ..forms.baroco,
+  lang: "zh",
+  labels: (M: [哺乳动物], P: [鱼类], S: [鲸鱼]),
+)
+```
+
+### 样式定制
+
+可通过 `.with(...)` 封装统一主题。默认描边与 `shade: auto` 会自动跟随 `text.fill`（适配暗色主题），未涂黑区域与外框内部默认透明（在 `venn-style` 中设置 `fill` 或 `*-fill` 可覆盖）。
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -100,9 +182,15 @@
   venn-style: (stroke: 0.9pt + luma(40), padding: 0.65),
 )
 
-#let (diagram, formula, valid) = styled-syl(
+#let (diagram, formula, ..) = styled-syl(
   ..forms.ferio,
   labels: (M: [mammals], P: [insects], S: [marine animals]),
+)
+#grid(
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+  formula, diagram,
 )
 ```
 
@@ -112,7 +200,27 @@
 
 ## 分步演示
 
-`step` 使用 `hide` 渐进显示各部分以保持版面稳定：`< 0` 全部隐藏，`0` 仅显示空圆，`1` 显示大前提（对 `proposition` 即为完整命题），`2` 显示小前提，`3+`（或 `none`）显示完整三段论。可直接配合 [Touying](https://typst.app/universe/package/touying) 等幻灯片包使用：
+`step` 使用 `hide` 渐进显示各部分以保持版面稳定：`< 0` 全部隐藏，`0` 仅显示空圆，`1` 显示大前提（对 `proposition` 即为完整命题），`2` 显示小前提，`3+`（或 `none`）显示完整三段论。
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#grid(
+  columns: 4,
+  column-gutter: 0.8em,
+  align: center,
+  ..range(4).map(s => {
+    let (diagram, formula, ..) = syllogism(..forms.disamis, step: s, length: 0.65cm)
+    stack(spacing: 0.4em, raw("step: " + str(s)), diagram, text(size: 0.75em, formula))
+  }),
+)
+```
+
+<p align="center">
+  <img src="assets/steps.svg" alt="Disamis（IAI-3）从 step 0 到 step 3 的四帧分步演示，渐进显示文氏图与公式">
+</p>
+
+可直接配合 [Touying](https://typst.app/universe/package/touying) 等幻灯片包使用：
 
 ```typst no-run
 #slide(repeat: 4, self => [
@@ -120,10 +228,6 @@
   #grid(columns: (1fr, 1fr), align: center + horizon, formula, diagram)
 ])
 ```
-
-<p align="center">
-  <img src="assets/steps.svg" alt="Disamis（IAI-3）从 step 0 到 step 3 的四帧分步演示">
-</p>
 
 ## CeTZ 组合绘制
 
@@ -136,14 +240,20 @@
 #cetz.canvas({
   import cetz.draw: content, line
   draw-syllogism(..forms.darii, name: "s")
-  line((2.5, 2.5), "s.abc", stroke: blue)
-  content((2.5, 2.7), anchor: "south", [witness])
+  line((3.0, 2.8), "s.abc", stroke: blue)
+  content((3.0, 2.9), anchor: "south", [witness])
 })
 ```
 
-## 参数概览
+<p align="center">
+  <img src="assets/cetz.svg" alt="在 CeTZ 画布中嵌入 Darii 并添加指向 s.abc 锚点的蓝色标注线">
+</p>
 
-下表列出 `proposition` 与 `syllogism` 的全部可选参数：
+## 参考手册
+
+### 参数概览
+
+`proposition` 与 `syllogism` 的全部可选参数：
 
 | 参数 | 默认值 | 适用 | 说明 |
 | --- | --- | --- | --- |
@@ -161,14 +271,19 @@
 | `mark-style` | `(:)` | 通用 | `mark` 的文本样式属性。 |
 | `stars` | `false` | `syllogism` | 按 Gensler 标星测试为词项标注 `*`。 |
 | `existential-import` | `false` | `syllogism` | 检验 `valid` 时假定所有词项类均非空。 |
+| `middle` | `bottom` | `syllogism` | 中项圆的位置（`bottom` 或 `top`）。 |
 
-> `draw-proposition` 与 `draw-syllogism` 接收相同的绘图参数（`step`、`shade`、`mark`、`mark-bg`、`label-offset`、`frame`、`venn-style`、`label-style`、`mark-style`）以及可选的 `name`（`str` 或 `none`）。
+> `draw-proposition` 与 `draw-syllogism` 接收相同的绘图参数（`step`、`shade`、`mark`、`mark-bg`、`label-offset`、`frame`、`venn-style`、`label-style`、`mark-style`，以及 `draw-syllogism` 专属的 `middle`）与可选的 `name`（`str` 或 `none`）。
+
+### 内置语言
+
+`lang` 支持 BCP-47 区域变体，内置以下语言标签：`ar`、`ca`、`cs`、`da`、`de`、`en`、`es`、`et`、`fi`、`fr`、`it`、`ja`、`ko`、`pt`、`ru`、`zh`、`zh-TW`。
 
 ## 开发工具
 
 使用 [Typush](https://github.com/Vncntvx/typush)、[Typst Upgrade](https://github.com/Coekjan/typst-upgrade) 与 [Tytanic](https://github.com/typst-community/tytanic) 维护。
 
-## LICENSE
+## License
 
 [MIT](LICENSE)
 

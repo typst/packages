@@ -5,13 +5,33 @@
 
 English | [简体中文](README_zh.md)
 
-Easily draw Venn diagrams for categorical propositions and syllogisms in Typst, with automatic validity checking and step-by-step slide reveals. Built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
+Draw Venn diagrams for categorical propositions and syllogisms in Typst, with validity checking and step-by-step reveals, built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
 
 See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/slides.typ) for complete documents.
 
-## Propositions
+## Quick Start
 
-`proposition` accepts a 3-letter code matching `^[A-Z][AEIO][A-Z]$` (subject, categorical type, predicate):
+`syllogism` returns a `(diagram, formula, valid)` dictionary containing the Venn diagram, argument formula, and validity verdict (`proposition` returns `(diagram, formula)`), letting you lay them out however you like:
+
+```typst
+#import "@preview/syllogize:0.0.1": syllogism
+
+#let (diagram, formula, valid) = syllogism("MAP", "SIM", "SIP")
+#grid(
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+  formula, diagram,
+)
+```
+
+<p align="center">
+  <img src="assets/quickstart.svg" alt="Darii syllogism (MAP, SIM, SIP) showing formula on the left and three-circle Venn diagram on the right">
+</p>
+
+## Categorical Propositions
+
+Both `proposition` and `syllogism` take 3-letter uppercase codes (such as `SAP`): **subject**, **proposition type** (`A`, `E`, `I`, or `O`), and **predicate**:
 
 | Type | Reading | Diagram |
 | --- | --- | --- |
@@ -23,54 +43,30 @@ See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/sl
 ```typst
 #import "@preview/syllogize:0.0.1": proposition
 
-#let (diagram, formula) = proposition("MAP")
+#grid(
+  columns: 4,
+  column-gutter: 1em,
+  align: center,
+  ..("SAP", "SEP", "SIP", "SOP").map(code => {
+    let (diagram, formula) = proposition(code, length: 0.72cm)
+    stack(spacing: 0.5em, formula, diagram)
+  }),
+)
 ```
 
 <p align="center">
   <img src="assets/propositions.svg" alt="The four categorical proposition types A, E, I, and O drawn as two-circle Venn diagrams">
 </p>
 
-## Syllogisms & Validity
-
-`syllogism(major, minor, conclusion)` maps the conclusion's subject and predicate to the left (`a`) and right (`b`) circles, and the middle term to the bottom (`c`) circle. Universal premises are drawn first by filling empty regions with `shade`, followed by particular premises placing `mark` in the remaining region (or on the boundary when spanning two regions).
-
-```typst
-#import "@preview/syllogize:0.0.1": syllogism
-
-#let (diagram, formula, valid) = syllogism("MIP", "MAS", "SAP") // valid: false
-```
-
-<p align="center">
-  <img src="assets/invalid.svg" alt="Invalid syllogism IAA-3 (MIP, MAS, SAP) with a crossmark on the boundary between two unshaded regions">
-</p>
-
-- **`valid`** is always evaluated from both premises (independent of `step`), so you can format or omit the verdict as needed.
-- **`is-valid(major, minor, conclusion, existential-import: false)`** returns the boolean validity directly without constructing a diagram or formula.
-- **`existential-import: true`** evaluates validity from the Aristotelian standpoint (assuming every term class is non-empty), affecting `valid` for particular conclusions without altering the diagram.
-- **`stars: true`** annotates terms with `*` using Gensler's star test. [^1]
+## Named Forms
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
 
-#let darapti-bool = syllogism(
-  ..forms.darapti,
-  stars: true,
-) // valid: false
-
-#let darapti-arist = syllogism(
-  ..forms.darapti,
-  stars: true,
-  existential-import: true,
-) // valid: true
+#let (diagram, formula, valid) = syllogism(..forms.barbara)
 ```
 
-<p align="center">
-  <img src="assets/existential-import.svg" alt="Darapti (MAP, MAS, SIP) compared under Boolean and Aristotelian standpoints">
-</p>
-
-### Named Forms (`forms`)
-
-`forms` is an exported dictionary mapping the 24 traditionally named valid syllogisms (15 unconditionally valid under the Boolean standpoint, plus 9 conditionally valid under existential import) to `(major, minor, conclusion)` tuples using standard terms `S`, `P`, and `M`. Spread any entry directly into `syllogism`, `is-valid`, or `draw-syllogism` (e.g. `..forms.barbara`).
+`forms` provides the 24 traditionally named valid syllogisms, which can be spread directly into `syllogism`, `is-valid`, or `draw-syllogism` (e.g. `..forms.barbara`):
 
 | Figure | Unconditionally valid (Boolean) | Conditionally valid (Aristotelian) |
 | --- | --- | --- |
@@ -79,11 +75,97 @@ See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/sl
 | 3 | `datisi`, `disamis`, `ferison`, `bocardo` | `darapti`, `felapton` |
 | 4 | `camenes`, `dimaris`, `fresison` | `bramantip`, `camenos`, `fesapo` |
 
-## Labels, Languages & Styling
+## Validity
 
-- **`labels`** replaces term letters in the formula (diagram labels stay single-letter).
-- **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), or accepts a custom `(A, E, I, O)` dictionary or any built-in tag: `ar`, `ca`, `cs`, `da`, `de`, `en`, `es`, `et`, `fi`, `fr`, `it`, `ja`, `ko`, `pt`, `ru`, `zh`, `zh-TW` (BCP-47 variants supported).
-- **Styling**: use `.with(...)` to reuse a theme; strokes and `shade: auto` follow `text.fill` (adapting automatically to dark themes), while unshaded regions and the frame are transparent by default (set `fill` or `*-fill` in `venn-style` to override).
+`valid` is always evaluated from the full premises (independent of `step`), so you can format or omit the verdict as needed. If you only need the boolean check without building a diagram or formula, call `is-valid(major, minor, conclusion, existential-import: false)`.
+
+```typst
+#import "@preview/syllogize:0.0.1": syllogism
+
+#let (diagram, formula, valid) = syllogism("MIP", "MAS", "SAP")
+#grid(
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+  stack(spacing: 0.5em, formula, if valid [Valid] else [Invalid]),
+  diagram,
+)
+```
+
+<p align="center">
+  <img src="assets/invalid.svg" alt="Invalid syllogism IAA-3 (MIP, MAS, SAP) with its formula, Invalid verdict, and Venn diagram">
+</p>
+
+### Existential Import
+
+By default, validity is checked under the Boolean standpoint (universal premises do not assume that any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` to check `valid` under the Aristotelian standpoint (assuming every term class is non-empty):
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let show-darapti(title, existential-import: false) = {
+  let (diagram, formula, valid) = syllogism(
+    ..forms.darapti,
+    existential-import: existential-import,
+    length: 0.85cm,
+  )
+  stack(
+    spacing: 0.5em,
+    strong(title),
+    formula,
+    if valid [Valid] else [Invalid],
+    diagram,
+  )
+}
+
+#grid(
+  columns: 2,
+  column-gutter: 2em,
+  align: center + horizon,
+  show-darapti([Boolean (default)]),
+  show-darapti([Aristotelian (`existential-import: true`)], existential-import: true),
+)
+```
+
+<p align="center">
+  <img src="assets/existential-import.svg" alt="Darapti (MAP, MAS, SIP) compared under Boolean and Aristotelian standpoints">
+</p>
+
+### Star Test
+
+Pass `stars: true` to annotate terms with `*` following Gensler's star test [^1] (distributed terms are starred in the premises, undistributed terms in the conclusion). Under the Boolean standpoint, a syllogism is valid if and only if every term letter is starred **exactly once** and there is **exactly one** star on the predicate (right-hand) side:
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let (formula, ..) = syllogism(..forms.baroco, stars: true)
+#formula
+```
+
+<p align="center">
+  <img src="assets/stars.svg" alt="Baroco (PAM, SOM, SOP) formula annotated with Gensler's star test">
+</p>
+
+## Customization
+
+### Labels & Languages
+
+- **`labels`** replaces term letters in the formula while keeping single-letter labels on the diagram.
+- **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), or accepts any [built-in language tag](#built-in-languages) or a custom `(A, E, I, O)` dictionary.
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let (diagram, formula, ..) = syllogism(
+  ..forms.baroco,
+  lang: "fr",
+  labels: (M: [mammifères], P: [poissons], S: [baleines]),
+)
+```
+
+### Styling
+
+Use `.with(...)` to reuse a consistent theme. Default strokes and `shade: auto` follow `text.fill` (adapting automatically to dark themes), while unshaded regions and the outer frame interior are transparent by default (override with `fill` or `*-fill` in `venn-style`).
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -100,9 +182,15 @@ See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/sl
   venn-style: (stroke: 0.9pt + luma(40), padding: 0.65),
 )
 
-#let (diagram, formula, valid) = styled-syl(
+#let (diagram, formula, ..) = styled-syl(
   ..forms.ferio,
   labels: (M: [mammals], P: [insects], S: [marine animals]),
+)
+#grid(
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+  formula, diagram,
 )
 ```
 
@@ -112,7 +200,27 @@ See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/sl
 
 ## Step-by-Step Reveals
 
-`step` reveals components progressively with `hide` to prevent layout shift: `< 0` hides everything, `0` shows empty circles, `1` reveals the major premise (complete for `proposition`), `2` reveals the minor premise, and `3+` (or `none`) reveals the full syllogism. Works directly with slide packages such as [Touying](https://typst.app/universe/package/touying):
+`step` reveals components progressively using `hide` to prevent layout shift: `< 0` hides everything, `0` shows empty circles, `1` reveals the major premise (complete for `proposition`), `2` reveals the minor premise, and `3+` (or `none`) reveals the full syllogism.
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#grid(
+  columns: 4,
+  column-gutter: 0.8em,
+  align: center,
+  ..range(4).map(s => {
+    let (diagram, formula, ..) = syllogism(..forms.disamis, step: s, length: 0.65cm)
+    stack(spacing: 0.4em, raw("step: " + str(s)), diagram, text(size: 0.75em, formula))
+  }),
+)
+```
+
+<p align="center">
+  <img src="assets/steps.svg" alt="Four frames of Disamis (IAI-3) at steps 0 to 3 showing progressive diagram and formula reveals">
+</p>
+
+It integrates directly with slide packages such as [Touying](https://typst.app/universe/package/touying):
 
 ```typst no-run
 #slide(repeat: 4, self => [
@@ -120,10 +228,6 @@ See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/sl
   #grid(columns: (1fr, 1fr), align: center + horizon, formula, diagram)
 ])
 ```
-
-<p align="center">
-  <img src="assets/steps.svg" alt="Four frames of Disamis (IAI-3) at steps 0 to 3">
-</p>
 
 ## CeTZ Integration
 
@@ -136,14 +240,20 @@ To embed diagrams inside an existing `cetz.canvas` and overlay custom arrows or 
 #cetz.canvas({
   import cetz.draw: content, line
   draw-syllogism(..forms.darii, name: "s")
-  line((2.5, 2.5), "s.abc", stroke: blue)
-  content((2.5, 2.7), anchor: "south", [witness])
+  line((3.0, 2.8), "s.abc", stroke: blue)
+  content((3.0, 2.9), anchor: "south", [witness])
 })
 ```
 
-## Parameters
+<p align="center">
+  <img src="assets/cetz.svg" alt="Darii embedded in a CeTZ canvas with a blue callout arrow pointing to the s.abc anchor">
+</p>
 
-The table below lists all optional parameters for `proposition` and `syllogism`:
+## Reference
+
+### Parameters
+
+All optional parameters for `proposition` and `syllogism`:
 
 | Parameter | Default | Scope | Description |
 | --- | --- | --- | --- |
@@ -161,8 +271,13 @@ The table below lists all optional parameters for `proposition` and `syllogism`:
 | `mark-style` | `(:)` | Both | Text attributes for `mark`. |
 | `stars` | `false` | `syllogism` | Annotate terms with Gensler's star test. |
 | `existential-import` | `false` | `syllogism` | Assume all term classes are non-empty when checking `valid`. |
+| `middle` | `bottom` | `syllogism` | Position of the middle-term circle (`bottom` or `top`). |
 
-> `draw-proposition` and `draw-syllogism` accept the same drawing parameters (`step`, `shade`, `mark`, `mark-bg`, `label-offset`, `frame`, `venn-style`, `label-style`, `mark-style`) plus `name` (`str` or `none`).
+> `draw-proposition` and `draw-syllogism` accept the same drawing parameters (`step`, `shade`, `mark`, `mark-bg`, `label-offset`, `frame`, `venn-style`, `label-style`, `mark-style`, plus `middle` for `draw-syllogism`) and `name` (`str` or `none`).
+
+### Built-in Languages
+
+`lang` supports BCP-47 variants and includes built-in translations for: `ar`, `ca`, `cs`, `da`, `de`, `en`, `es`, `et`, `fi`, `fr`, `it`, `ja`, `ko`, `pt`, `ru`, `zh`, `zh-TW`.
 
 ## Development
 
