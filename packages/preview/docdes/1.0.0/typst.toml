@@ -9,7 +9,7 @@ description = "Game design documents with diagrams, timelines, and plots."
 repository = "https://github.com/Ziyzou02/DocDes"
 keywords = ["game design", "GDD", "flowchart", "behavior tree", "timeline"]
 categories = ["report", "visualization"]
-compiler = "0.15.1"
+compiler = "0.15.0"
 exclude = ["docs/manual.en.pdf", "docs/preview.png", "docs/map2d.png"]
 
 [template]

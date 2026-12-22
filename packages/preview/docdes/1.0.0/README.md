@@ -14,12 +14,12 @@ read CSV files or images require separate assets.
 
 ![A game loop, a combat behavior tree, a frame timeline, four growth curves, and a density plot showing the probability of each Strength value at levels 89–99.](docs/preview.png)
 
-![](docs/map2d.png)
+![Two views of the same 8 × 8 map, with terrain alone on the left and mechs and enemies overlaid on the right.](docs/map2d.png)
 
 ## Project setup
 
 With `@preview/docdes:1.0.0` available, the following commands create a local
-project and generate `design/main.pdf` with Typst 0.15.1 or later.
+project and generate `design/main.pdf` with Typst 0.15.0 or later.
 
 ```sh
 typst init @preview/docdes:1.0.0 design
