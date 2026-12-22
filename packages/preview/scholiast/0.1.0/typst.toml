@@ -1,0 +1,12 @@
+[package]
+name = "scholiast"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Martin Rüßler <@mruessler>"]
+license = "MIT"
+description = "Set Tufte-style notes, captions and figures in the margin."
+repository = "https://github.com/mruessler/scholiast"
+keywords = ["sidenote", "marginnote", "margin", "tufte", "caption", "latex"]
+categories = ["layout"]
+compiler = "0.12.0"
+exclude = ["/docs/", "/examples/", "/tests/"]
