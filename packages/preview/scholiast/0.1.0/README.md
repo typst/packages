@@ -20,13 +20,13 @@ scholiast adds the LaTeX feature set and API on top of it.
 Notes work as they do in LaTeX#sidenote[A superscript marker in the text and
 another beside this body, with automatic collision avoidance.], and a note may
 outgrow its column for one-off wide content#sidenote(width: 150%)[
-  #image("diagram.svg")
+  #rect(width: 100%, height: 1cm)
   A widened note.
 ].
 ```
 
-For a complete document, see [*Rhetorical figures*](https://github.com/mruessler/scholiast/blob/main/examples/rhetorical-figures.pdf)
-and its [source](https://github.com/mruessler/scholiast/blob/main/examples/rhetorical-figures.typ).
+For a complete document, see [*Rhetorical figures*](https://github.com/mruessler/scholiast/blob/4a8a2d48bbc8602192952d5afd3b5684e556268e8b5be54f2a688aaf7a967218/examples/rhetorical-figures.pdf)
+and its [source](https://github.com/mruessler/scholiast/blob/4a8a2d48bbc8602192952d5afd3b5684e556268e8b5be54f2a688aaf7a967218/examples/rhetorical-figures.typ).
 
 ## Setting up
 
@@ -46,6 +46,9 @@ document in it with a show rule.
 ## Notes
 
 ```typ
+#import "@preview/scholiast:0.1.0": *
+#show: setup
+
 #sidenote[Numbered, counter stepped.]
 #sidenote(number: 42)[Numbered by hand; the counter is untouched.]
 #margin-note[Unnumbered.]
@@ -62,9 +65,13 @@ with `sidenote-counter.update(0)`.
 A note may be laid out wider than its column:
 
 ```typ
+#import "@preview/scholiast:0.1.0": *
+#show: setup
+#let diagram = rect(width: 100%, height: 1cm)
+
 #sidenote(width: 40mm)[#diagram Grown outwards, into the trim margin.]
 #sidenote(width: 150%, extend: "inward")[#diagram Grown across the gutter.]
-#margin-note(width: 45mm, extend: "both")[#figure(diagram, caption: [...])]
+#margin-note(width: 45mm, extend: "both")[#figure(diagram, caption: [Both ways.])]
 ```
 
 `width` is a length or a ratio of the column width; `extend` is `"outward"`
@@ -84,7 +91,10 @@ Where a note body cannot be written in place — inside a table cell, say — sp
 it in two:
 
 ```typ
-A claim#sidenote-mark() … #sidenote-text[The body, supplied later.]
+#import "@preview/scholiast:0.1.0": *
+#show: setup
+
+A claim#sidenote-mark() and its evidence. #sidenote-text[The body, supplied later.]
 ```
 
 Marks and texts are paired in document order, so an ordinary `sidenote` may
@@ -93,12 +103,24 @@ safely appear between the two halves.
 ## Figures
 
 ```typ
-#margin-figure(body, caption: [...], label: "fig-a")   // wholly in the margin
-#margin-table(body, caption: [...])
-#side-caption(body, caption: [...], vpos: "top")       // caption in the margin
-#wide-figure(body, caption: [...])                     // spans text and margin
-#wide-table(body, caption: [...])
+#import "@preview/scholiast:0.1.0": *
+#show: setup
+#let picture = rect(width: 100%, height: 2cm)
+#let data = table(columns: 2, [a], [b])
+
+// Wholly in the margin
+#margin-figure(picture, caption: [In the margin.], label: "fig-a")
+#margin-table(data, caption: [A small table.])
+
+// Caption in the margin
+#side-caption(picture, caption: [Beside its figure.], vpos: "top")
+
+// Spanning text and margin
+#wide-figure(picture, caption: [A wide figure.])
+#wide-table(data, caption: [A wide table.])
 #wide-block[Any content, spanning text and margin.]
+
+See @fig-a.
 ```
 
 `side-caption` keeps the figure at text-block width and moves only its caption,
@@ -106,7 +128,10 @@ aligning it to the `"top"`, `"centre"` or `"bottom"` of the figure. The default
 per figure kind is set document-wide:
 
 ```typ
-#set-caption-vpos("figure", "c")   // or "top" / "centre" / "bottom"
+#import "@preview/scholiast:0.1.0": *
+#show: setup
+
+#set-caption-vpos("figure", "centre") // or "top", "bottom"
 ```
 
 Because these functions return `context` blocks, a trailing `<label>` cannot

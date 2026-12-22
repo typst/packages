@@ -3,13 +3,13 @@
 #import "geometry.typ": resolve-side, widen
 
 /// Render a note marker.
-#let _mark(n) = super(std.numbering("1", n))
+#let mark(n) = super(std.numbering("1", n))
 
 /// A numbering function that ignores the counter and always shows `n`.
-#let _fixed-mark(n) = (..) => _mark(n)
+#let fixed-mark(n) = (..) => mark(n)
 
 /// Forbids a line break between a word and the marker that follows it.
-#let _glue = sym.wj
+#let glue = sym.wj
 
 /// A numbered note in the margin.
 ///
@@ -44,14 +44,14 @@
   alignment: "baseline",
   /// Forwarded to `marginalia.note`.
   ..args,
-) = _glue + context {
+) = glue + context {
   let cfg = config.get()
   let side = if width == auto { side } else { resolve-side(side) }
   let body = if width == auto { body } else { widen(body, width, extend, side) }
 
   marginalia.note(
     counter: if number == auto { sidenote-counter } else { fixed-counter },
-    numbering: if number == auto { (..i) => _mark(i.pos().first()) } else { _fixed-mark(number) },
+    numbering: if number == auto { (..i) => mark(i.pos().first()) } else { fixed-mark(number) },
     side: side,
     dy: dy,
     shift: shift,
@@ -116,16 +116,16 @@
   /// -> auto | int
   number: auto,
 ) = {
-  _glue
+  glue
   if number != auto {
     [#metadata(number)#label("scholiast:mark")]
-    _mark(number)
+    mark(number)
   } else {
     sidenote-counter.step()
     context {
       let n = sidenote-counter.get().first()
       [#metadata(n)#label("scholiast:mark")]
-      _mark(n)
+      mark(n)
     }
   }
 }
@@ -175,7 +175,7 @@
 
     marginalia.note(
       counter: fixed-counter,
-      numbering: _fixed-mark(number),
+      numbering: fixed-mark(number),
       anchor-numbering: none,
       flush-numbering: false,
       side: side,

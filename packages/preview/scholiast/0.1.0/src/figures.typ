@@ -5,7 +5,7 @@
 ///
 /// The public figure functions are `context` blocks, so a trailing `<label>`
 /// cannot reach the figure inside them; they take a `label` string instead.
-#let _tag(body, name) = if name == none { body } else { [#body#std.label(name)] }
+#let tag(body, name) = if name == none { body } else { [#body#std.label(name)] }
 
 /// A figure set entirely in the margin, body and caption together.
 ///
@@ -31,7 +31,7 @@
   let name = label
   context {
     let cfg = config.get()
-    _tag(
+    tag(
       marginalia.notefigure(
         body,
         caption: caption,
@@ -131,7 +131,7 @@
       }
 
       set figure(gap: 0pt)
-      _tag(figure(body, caption: caption, kind: kind, ..args), name)
+      tag(figure(body, caption: caption, kind: kind, ..args), name)
     })
   }
 }
@@ -168,7 +168,7 @@
   ..args,
 ) = {
   let name = label
-  wide-block(side: side, _tag(figure(body, caption: caption, kind: kind, ..args), name))
+  wide-block(side: side, tag(figure(body, caption: caption, kind: kind, ..args), name))
 }
 
 /// A table spanning the text block and the margin.
