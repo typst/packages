@@ -7,7 +7,7 @@ English | [简体中文](README_zh.md)
 
 Easily draw Venn diagrams for categorical propositions and syllogisms in Typst, with automatic validity checking and step-by-step slide reveals. Built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
 
-See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examples/demo.typ) and [examples/slides.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examples/slides.typ) for complete documents.
+See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/slides.typ) for complete documents.
 
 ## Propositions
 

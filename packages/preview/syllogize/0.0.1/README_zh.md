@@ -7,7 +7,7 @@
 
 在 Typst 中轻松绘制直言命题与三段论的文氏图，支持自动有效性检验与幻灯片分步演示。基于 [CeTZ](https://typst.app/universe/package/cetz) 与 [cetz-venn](https://typst.app/universe/package/cetz-venn) 构建。
 
-完整示例见 [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examples/demo.typ) 与 [examples/slides.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examples/slides.typ)。
+完整示例见 [examples/demo.typ](examples/demo.typ) 与 [examples/slides.typ](examples/slides.typ)。
 
 ## 直言命题
 
