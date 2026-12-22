@@ -1,0 +1,9 @@
+[package]
+name = "kilohinta"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Kahvi Tarjous <https://kahvitarjous.com/kahvin-kilohinta/>"]
+license = "MIT"
+description = "Compare grocery offers by price per kilo (EUR/kg) and render a ranked comparison table"
+keywords = ["price", "unit-price", "grocery", "comparison", "table"]
+compiler = "0.11.0"
