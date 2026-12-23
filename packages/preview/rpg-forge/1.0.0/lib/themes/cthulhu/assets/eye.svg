@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 16">
+  <!-- An unblinking eye with a slit pupil. #COLOR the outline and pupil, #SECOND the iris, #PAPER the white. -->
+  <path d="M1.5 8 Q15 -3.5 28.5 8 Q15 19.5 1.5 8 Z" fill="#PAPER" stroke="#COLOR" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="15" cy="8" r="5" fill="#SECOND"/>
+  <path d="M15 3.4 Q16.6 8 15 12.6 Q13.4 8 15 3.4 Z" fill="#COLOR"/>
+  <circle cx="16.8" cy="6.2" r="0.9" fill="#PAPER"/>
+</svg>

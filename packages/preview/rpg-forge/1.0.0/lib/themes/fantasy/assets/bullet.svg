@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- List bullet: a lozenge with a hollow centre and two side dots. #COLOR is replaced by the theme colour. -->
+  <path d="M10 2 L17 10 L10 18 L3 10 Z" fill="#COLOR"/>
+  <path d="M10 7 L12.6 10 L10 13 L7.4 10 Z" fill="#PAPER"/>
+</svg>

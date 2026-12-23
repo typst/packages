@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">
+  <!-- An open-ended spanner. #COLOR the metal. -->
+  <path fill="#COLOR" d="M4 6 C10 0 22 0 28 8 L31 14 H69 L72 8 C78 0 90 0 96 6 L82 13 V27 L96 34 C90 40 78 40 72 32 L69 26 H31 L28 32 C22 40 10 40 4 34 L18 27 V13 Z"/>
+</svg>

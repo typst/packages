@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- List bullet: a gold doubloon with a cross. #COLOR is the gold, #SECOND the rim and relief, #PAPER the highlight. -->
+  <circle cx="10" cy="10" r="9.2" fill="#COLOR" stroke="#SECOND" stroke-width="1.2"/>
+  <circle cx="10" cy="10" r="6.9" fill="none" stroke="#SECOND" stroke-width="0.6" stroke-dasharray="1 0.8"/>
+  <path d="M8.9 4.6 H11.1 V8.9 H15.4 V11.1 H11.1 V15.4 H8.9 V11.1 H4.6 V8.9 H8.9 Z" fill="#SECOND"/>
+  <circle cx="6.9" cy="6.9" r="0.9" fill="#SECOND"/>
+  <circle cx="13.1" cy="6.9" r="0.9" fill="#SECOND"/>
+  <circle cx="6.9" cy="13.1" r="0.9" fill="#SECOND"/>
+  <circle cx="13.1" cy="13.1" r="0.9" fill="#SECOND"/>
+  <path d="M4.2 7.2 A6.4 6.4 0 0 1 7.2 4.2" fill="none" stroke="#PAPER" stroke-opacity="0.6" stroke-width="1.1" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30">
+  <!-- A propeller plane seen from above, flying right. #COLOR the plane, #PAPER the details. -->
+  <path d="M6 15 Q6 13 9 12.9 L30 12.6 Q36 13 37.5 15 Q36 17 30 17.4 L9 17.1 Q6 17 6 15 Z" fill="#COLOR"/>
+  <path d="M17 13 L20.5 1.5 Q22.2 1 23 2.2 L23.5 13 Z" fill="#COLOR"/>
+  <path d="M17 17 L20.5 28.5 Q22.2 29 23 27.8 L23.5 17 Z" fill="#COLOR"/>
+  <path d="M5.5 13.2 L3.2 8.6 Q4.2 8 5.3 8.4 L9.5 13 Z M5.5 16.8 L3.2 21.4 Q4.2 22 5.3 21.6 L9.5 17 Z" fill="#COLOR"/>
+  <rect x="38" y="9.5" width="1.4" height="11" rx="0.7" fill="#COLOR"/>
+  <ellipse cx="29" cy="15" rx="2.6" ry="1.2" fill="#PAPER" fill-opacity="0.6"/>
+</svg>

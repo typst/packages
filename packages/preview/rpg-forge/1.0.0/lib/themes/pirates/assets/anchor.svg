@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <!-- Anchor for separators. #COLOR is replaced by the theme colour. -->
+  <g fill="none" stroke="#COLOR" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="30" cy="7.5" r="4.5"/>
+    <line x1="30" y1="12" x2="30" y2="53"/>
+    <line x1="19" y1="18" x2="41" y2="18"/>
+    <path d="M10 37 Q12 52 30 54 Q48 52 50 37"/>
+  </g>
+  <g fill="#COLOR">
+    <circle cx="19" cy="18" r="2.6"/>
+    <circle cx="41" cy="18" r="2.6"/>
+    <path d="M10 31 L15 40 L5 39 Z"/>
+    <path d="M50 31 L55 39 L45 40 Z"/>
+  </g>
+</svg>

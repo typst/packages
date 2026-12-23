@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- List bullet: a glowing hexagon. #COLOR the light, #PAPER the core. -->
+  <polygon points="21.96,17.75 12.00,23.50 2.04,17.75 2.04,6.25 12.00,0.50 21.96,6.25" fill="#COLOR" fill-opacity="0.25"/>
+  <polygon points="19.27,16.20 12.00,20.40 4.73,16.20 4.73,7.80 12.00,3.60 19.27,7.80" fill="#COLOR"/>
+  <polygon points="14.94,13.70 12.00,15.40 9.06,13.70 9.06,10.30 12.00,8.60 14.94,10.30" fill="#PAPER" fill-opacity="0.85"/>
+</svg>

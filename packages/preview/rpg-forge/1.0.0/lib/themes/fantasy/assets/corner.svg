@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Top-left corner flourish. #COLOR is replaced by the theme colour. -->
+  <g fill="none" stroke="#COLOR" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="5" d="M14 92 V30 Q14 14 30 14 H92"/>
+    <path stroke-width="3" d="M26 70 V38 Q26 26 38 26 H70"/>
+    <path stroke-width="3.5" d="M38 38 C52 34 60 46 52 54 C46 60 37 54 41 47 C44 42 51 44 49 49"/>
+    <path stroke-width="2.5" d="M58 26 Q66 34 76 30"/>
+    <path stroke-width="2.5" d="M26 58 Q34 66 30 76"/>
+  </g>
+  <g fill="#COLOR">
+    <path d="M14 2 L19 8 L14 14 L9 8 Z" transform="translate(0 0)"/>
+    <circle cx="92" cy="14" r="4"/>
+    <circle cx="14" cy="92" r="4"/>
+    <path d="M2 14 L8 9 L14 14 L8 19 Z"/>
+  </g>
+</svg>

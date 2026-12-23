@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- A cogwheel with six spokes. #COLOR the metal, #PAPER the openings. -->
+  <path d="M90.00 50.00 L97.93 52.58 L97.11 59.21 L88.79 59.77 L86.04 67.36 L92.06 73.12 L88.45 78.73 L80.71 75.64 L74.94 81.27 L77.86 89.08 L72.17 92.57 L66.54 86.42 L58.90 89.00 L58.15 97.30 L51.51 97.98 L49.10 89.99 L41.10 89.00 L36.82 96.15 L30.54 93.88 L31.84 85.64 L25.06 81.27 L18.10 85.86 L13.43 81.09 L18.18 74.23 L13.96 67.36 L5.70 68.47 L3.56 62.15 L10.81 58.02 L10.00 50.00 L2.07 47.42 L2.89 40.79 L11.21 40.23 L13.96 32.64 L7.94 26.88 L11.55 21.27 L19.29 24.36 L25.06 18.73 L22.14 10.92 L27.83 7.43 L33.46 13.58 L41.10 11.00 L41.85 2.70 L48.49 2.02 L50.90 10.01 L58.90 11.00 L63.18 3.85 L69.46 6.12 L68.16 14.36 L74.94 18.73 L81.90 14.14 L86.57 18.91 L81.82 25.77 L86.04 32.64 L94.30 31.53 L96.44 37.85 L89.19 41.98 Z" fill="#COLOR"/>
+  <circle cx="50" cy="50" r="31" fill="#PAPER"/>
+  <circle cx="50" cy="50" r="27" fill="none" stroke="#COLOR" stroke-width="2"/>
+  <line x1="50" y1="50" x2="78.00" y2="50.00" stroke="#COLOR" stroke-width="5"/>
+  <line x1="50" y1="50" x2="64.00" y2="74.25" stroke="#COLOR" stroke-width="5"/>
+  <line x1="50" y1="50" x2="36.00" y2="74.25" stroke="#COLOR" stroke-width="5"/>
+  <line x1="50" y1="50" x2="22.00" y2="50.00" stroke="#COLOR" stroke-width="5"/>
+  <line x1="50" y1="50" x2="36.00" y2="25.75" stroke="#COLOR" stroke-width="5"/>
+  <line x1="50" y1="50" x2="64.00" y2="25.75" stroke="#COLOR" stroke-width="5"/>
+  <circle cx="50" cy="50" r="10" fill="#COLOR"/>
+  <circle cx="50" cy="50" r="4" fill="#PAPER"/>
+</svg>

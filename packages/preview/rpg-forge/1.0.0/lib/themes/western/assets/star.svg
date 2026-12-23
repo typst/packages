@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Sheriff star with ball tips, in a ring. #COLOR is replaced by the theme colour. -->
+  <circle cx="50" cy="52" r="46" fill="none" stroke="#COLOR" stroke-width="4"/>
+  <path d="M50.0 12.0 L60.6 37.4 L88.0 39.6 L67.1 57.6 L73.5 84.4 L50.0 70.0 L26.5 84.4 L32.9 57.6 L12.0 39.6 L39.4 37.4 Z" fill="#COLOR"/>
+  <circle cx="50.0" cy="12.0" r="6" fill="#COLOR"/>
+  <circle cx="88.0" cy="39.6" r="6" fill="#COLOR"/>
+  <circle cx="73.5" cy="84.4" r="6" fill="#COLOR"/>
+  <circle cx="26.5" cy="84.4" r="6" fill="#COLOR"/>
+  <circle cx="12.0" cy="39.6" r="6" fill="#COLOR"/>
+  <path d="M50.0 27.0 L56.5 43.1 L73.8 44.3 L60.5 55.4 L64.7 72.2 L50.0 63.0 L35.3 72.2 L39.5 55.4 L26.2 44.3 L43.5 43.1 Z" fill="none" stroke="#PAPER" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="50" cy="52" r="6" fill="#PAPER"/>
+</svg>
