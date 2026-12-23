@@ -1,0 +1,16 @@
+[package]
+name = "golden-kdd"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "KDD 2027 research papers in the ACM conference style."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["KDD", "ACM SIGKDD Conference on Knowledge Discovery and Data Mining", "data mining"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

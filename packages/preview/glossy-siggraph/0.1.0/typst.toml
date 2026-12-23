@@ -1,0 +1,16 @@
+[package]
+name = "glossy-siggraph"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "SIGGRAPH 2027 technical papers in journal style."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["SIGGRAPH", "ACM SIGGRAPH Conference on Computer Graphics and Interactive Techniques", "computer graphics"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
