@@ -10,3 +10,6 @@ repository = "https://github.com/rice8y/molchemist"
 categories = ["visualization"]
 keywords = ["chemistry", "molecule", "sdf", "molfile", "cetz", "wasm", "science", "alchemist"]
 exclude = ["/images"]
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_[a-z][a-z0-9]*(-[a-z0-9]+)*"] }
