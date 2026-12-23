@@ -2311,8 +2311,8 @@
 // Returns: array of (type: "solution" or "correction", content: content, qr: ...)
 // - may contain 0, 1, or 2 items
 #let determine-content-to-show(solution, correction, cfg, exercise-flags, qr-sol: none, qr-corr: none) = {
-  let solInCorr = exercise-flags.at("solInCorr", default: false)
-  let showCorr = exercise-flags.at("showCorr", default: false)
+  let sol-in-corr = exercise-flags.at("solInCorr", default: false)
+  let show-corr = exercise-flags.at("showCorr", default: false)
   let items = ()
 
   if cfg.corrDisplay == "solution" {
@@ -2328,17 +2328,17 @@
       items.push((type: "correction", content: corr-content))
     }
     // If solution is NOT already in correction, also show solution
-    if not solInCorr and solution != none {
+    if not sol-in-corr and solution != none {
       let sol-content = apply-placeholder(solution, cfg.solution-placeholder, cfg.draft-mode)
       items.push((type: "solution", content: sol-content))
     }
   } else {
     // "mixed" mode: default to solution, but use correction for exercises with showCorr: true
-    if showCorr and correction != none {
+    if show-corr and correction != none {
       let corr-content = apply-placeholder(correction, cfg.correction-placeholder, cfg.draft-mode)
       items.push((type: "correction", content: corr-content))
       // Also show solution if not already in correction
-      if not solInCorr and solution != none {
+      if not sol-in-corr and solution != none {
         let sol-content = apply-placeholder(solution, cfg.solution-placeholder, cfg.draft-mode)
         items.push((type: "solution", content: sol-content))
       }

@@ -1021,6 +1021,7 @@ Put the show rule after `#set page(...)`: it reads the page geometry to place th
 > **Order matters with `exo-auto-chapter`.** Show rules nest in the order they are written, so `exo-page-columns` must come first:
 >
 > ```typst
+> #import "@preview/exercise-bank:0.9.1": *
 > #show: exo-page-columns.with(count: 2, rule: 0.5pt + gray)
 > #show: exo-auto-chapter
 > ```
