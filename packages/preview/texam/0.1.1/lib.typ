@@ -266,7 +266,8 @@
   let s = exam-state.get()
   let qs = if questions == auto { _question-registry.final() } else { questions }
   let _extras = if extras == auto { s.extras } else { extras }
-  let total = qs.fold(0, (acc, q) => acc + q.points) + _extras.fold(0, (acc, e) => acc + e.points)
+  // Round off binary noise: 1.1 + 2.2 must print 3.3, not 3.3000000000000003.
+  let total = calc.round((qs + _extras).fold(0.0, (acc, row) => acc + float(row.points)), digits: 10)
 
   table(
     columns: (auto, auto, auto),
