@@ -1,0 +1,13 @@
+[package]
+name = "wasla"
+version = "0.1.0"
+compiler = "0.14.0"
+entrypoint = "src/lib.typ"
+authors = ["ArabyHost <https://arabyhost.com/en/>"]
+license = "MIT"
+description = "Link to Arabic and other non-Latin domain names."
+homepage = "https://arabyhost.com/en/tools/punycode-converter/"
+repository = "https://github.com/arabyhost/typst-wasla"
+keywords = ["link", "url", "idn", "punycode", "domain", "arabic", "email"]
+categories = ["utility", "languages"]
+exclude = ["/docs"]
