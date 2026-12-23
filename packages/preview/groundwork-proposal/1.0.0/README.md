@@ -36,4 +36,6 @@ Your department's own format always comes first. For help with what goes in each
 
 ## Licence
 
-MIT. Made by Jonathan Naylor.
+The package is under the MIT licence (see `LICENSE`). The files in the `template` directory are under [MIT-0](https://spdx.org/licenses/MIT-0.html), so you can use, change and share your own proposal without crediting anyone.
+
+Made by Jonathan Naylor.
