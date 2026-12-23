@@ -242,10 +242,10 @@ $
 $
 
 = Resistor
-#let R-old = 234.126
-#let R-new = round-to-e(e-base.E24, R-old)
-#assert(R-new.value == 240, message: "Rvalue was not calculated correctly at E24")
-Find the resistor in the E24 range that fits the value #format(R-old, "R") programmatically by using the function #R-new.display
+#let r-old = 234.126
+#let r-new = round-to-e(e-base.E24, r-old)
+#assert(r-new.value == 240, message: "Rvalue was not calculated correctly at E24")
+Find the resistor in the E24 range that fits the value #format(r-old, "R") programmatically by using the function #r-new.display
 
 = PCB design
 #let voltage = 400
