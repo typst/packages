@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16">
+  <!-- List bullet: an adventurer's fedora. #COLOR the felt, #SECOND the band, #PAPER the highlight. -->
+  <path d="M1 12.2 Q3 10 8.5 10.2 L23.5 10.2 Q29 10 31 12.2 Q27 14.6 16 14.6 Q5 14.6 1 12.2 Z" fill="#COLOR"/>
+  <path d="M8.6 10.6 Q8.2 5 10.5 2.6 Q13 1.2 16 3 Q19 1.2 21.5 2.6 Q23.8 5 23.4 10.6 Q16 11.8 8.6 10.6 Z" fill="#COLOR"/>
+  <path d="M8.7 8.2 Q16 9.4 23.3 8.2 L23.4 10.6 Q16 11.8 8.6 10.6 Z" fill="#SECOND"/>
+  <path d="M11 4 Q12.6 3 14.4 4" fill="none" stroke="#PAPER" stroke-opacity="0.45" stroke-width="0.9" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,32 @@
+[package]
+name = "rpg-forge"
+version = "1.0.0"
+entrypoint = "lib/main.typ"
+authors = [ "Christophe Dos Santos" ]
+license = "MIT"
+repository = "https://github.com/Ajrarn/rpg-forge"
+description = "Themed layouts for tabletop RPG supplements, scenarios and game master screens, in your language."
+keywords = [
+  "rpg",
+  "tabletop",
+  "role-playing",
+  "scenario",
+  "game master",
+  "theme"
+]
+categories = [ "layout", "book", "fun" ]
+compiler = "0.15.0"
+exclude = [ ".gitignore", "tests", "docs", ".idea", "fonts", "examples/*.pdf" ]
+disciplines = [ ]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "rpg-forge.png"
+
+[tool.tytanic.default]
+ppi = 72
+
+# The leading underscore marks the private functions.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }

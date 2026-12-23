@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- A double chevron. #COLOR the light. -->
+  <path d="M3 3 L9 10 L3 17 H6.5 L12.5 10 L6.5 3 Z M9 3 L15 10 L9 17 H12.5 L18.5 10 L12.5 3 Z" fill="#COLOR"/>
+</svg>

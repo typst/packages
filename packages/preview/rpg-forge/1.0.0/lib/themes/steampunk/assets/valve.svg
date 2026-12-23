@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- A valve handwheel. #COLOR the wheel, #SECOND its outline. -->
+  <circle cx="50" cy="50" r="40" fill="none" stroke="#SECOND" stroke-width="13"/>
+  <line x1="50" y1="50" x2="50.00" y2="12.00" stroke="#SECOND" stroke-width="10"/>
+  <line x1="50" y1="50" x2="82.91" y2="69.00" stroke="#SECOND" stroke-width="10"/>
+  <line x1="50" y1="50" x2="17.09" y2="69.00" stroke="#SECOND" stroke-width="10"/>
+  <line x1="50" y1="50" x2="50.00" y2="12.00" stroke="#COLOR" stroke-width="6"/>
+  <line x1="50" y1="50" x2="82.91" y2="69.00" stroke="#COLOR" stroke-width="6"/>
+  <line x1="50" y1="50" x2="17.09" y2="69.00" stroke="#COLOR" stroke-width="6"/>
+  <circle cx="70.00" cy="15.36" r="8" fill="#COLOR" stroke="#SECOND" stroke-width="2"/>
+  <circle cx="90.00" cy="50.00" r="8" fill="#COLOR" stroke="#SECOND" stroke-width="2"/>
+  <circle cx="70.00" cy="84.64" r="8" fill="#COLOR" stroke="#SECOND" stroke-width="2"/>
+  <circle cx="30.00" cy="84.64" r="8" fill="#COLOR" stroke="#SECOND" stroke-width="2"/>
+  <circle cx="10.00" cy="50.00" r="8" fill="#COLOR" stroke="#SECOND" stroke-width="2"/>
+  <circle cx="30.00" cy="15.36" r="8" fill="#COLOR" stroke="#SECOND" stroke-width="2"/>
+  <circle cx="50" cy="50" r="40" fill="none" stroke="#COLOR" stroke-width="9"/>
+  <circle cx="50" cy="50" r="11" fill="#COLOR" stroke="#SECOND" stroke-width="2.4"/>
+  <circle cx="50" cy="50" r="3.6" fill="#SECOND"/>
+</svg>

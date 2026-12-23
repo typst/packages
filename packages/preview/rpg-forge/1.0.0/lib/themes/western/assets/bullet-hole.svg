@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Second-level list bullet: a bullet hole with a torn edge. #COLOR is the ink, #PAPER the torn paper. -->
+  <path d="M18.41 9.76 L15.23 11.67 L17.30 14.75 L17.00 17.01 L14.24 17.72 L11.16 15.39 L8.78 19.28 L7.96 15.29 L3.62 17.07 L5.02 13.12 L1.92 11.72 L0.12 9.43 L1.85 8.10 L4.53 6.72 L3.76 3.50 L7.69 4.63 L8.67 0.19 L10.41 4.37 L13.88 2.11 L13.86 5.27 L17.22 5.29 L16.06 8.53 Z" fill="#PAPER" stroke="#COLOR" stroke-width="1.1" stroke-linejoin="round"/>
+  <line x1="14.39" y1="12.40" x2="16.05" y2="14.60" stroke="#COLOR" stroke-width="0.6" stroke-linecap="round"/><line x1="6.67" y1="13.73" x2="4.15" y2="14.85" stroke="#COLOR" stroke-width="0.6" stroke-linecap="round"/><line x1="7.13" y1="5.91" x2="6.61" y2="3.20" stroke="#COLOR" stroke-width="0.6" stroke-linecap="round"/><line x1="13.17" y1="6.14" x2="15.65" y2="4.91" stroke="#COLOR" stroke-width="0.6" stroke-linecap="round"/>
+  <circle cx="10" cy="10" r="4.3" fill="#COLOR"/>
+  <path d="M7.9 8.6 A2.6 2.6 0 0 1 10.4 7.2" fill="none" stroke="#PAPER" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>

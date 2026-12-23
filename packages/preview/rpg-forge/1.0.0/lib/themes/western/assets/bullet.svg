@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 12">
+  <!-- List bullet: a cartridge lying down, pointing right, in an engraved style. #COLOR is the ink, #PAPER the highlights. -->
+  <g transform="translate(26 0) rotate(90)">
+  <path d="M1.6 10.5 C1.6 5 3.6 1.2 6 0.6 C8.4 1.2 10.4 5 10.4 10.5 Z" fill="#COLOR"/>
+  <rect x="1.2" y="11.2" width="9.6" height="10.6" fill="#COLOR"/>
+  <rect x="0.6" y="22.5" width="10.8" height="3" rx="0.4" fill="#COLOR"/>
+  <path d="M3.1 9.8 C3.1 6.2 4.1 3.4 5.4 2.4" fill="none" stroke="#PAPER" stroke-width="0.9" stroke-linecap="round"/>
+  <rect x="2.6" y="12.4" width="1.1" height="8.4" fill="#PAPER"/>
+  <rect x="4.6" y="12.4" width="0.45" height="8.4" fill="#PAPER" fill-opacity="0.7"/>
+  <rect x="1.2" y="21.8" width="9.6" height="0.7" fill="#PAPER" fill-opacity="0.5"/>
+  <rect x="2.4" y="23.4" width="1" height="1.2" fill="#PAPER" fill-opacity="0.8"/>
+  </g>
+</svg>

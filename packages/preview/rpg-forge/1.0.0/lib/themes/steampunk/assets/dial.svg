@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- List bullet: a tiny gauge. #COLOR the rim and needle, #PAPER the dial. -->
+  <circle cx="50" cy="50" r="41" fill="#PAPER" stroke="#COLOR" stroke-width="17"/>
+  <line x1="42" y1="60" x2="66" y2="29" stroke="#COLOR" stroke-width="11" stroke-linecap="round"/>
+</svg>

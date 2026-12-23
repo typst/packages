@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Top-left HUD bracket. #COLOR is replaced by the theme colour. -->
+  <path d="M8 70 V8 H70" fill="none" stroke="#COLOR" stroke-width="9" stroke-linecap="square"/>
+  <rect x="22" y="22" width="10" height="10" fill="#COLOR"/>
+</svg>

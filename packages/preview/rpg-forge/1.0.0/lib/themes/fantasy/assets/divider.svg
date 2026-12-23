@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 20">
+  <!-- Horizontal flourish under level-1 headings. #COLOR is replaced by the theme colour. -->
+  <g fill="#COLOR">
+    <path d="M0 10 L98 8.6 L98 11.4 Z"/>
+    <path d="M240 10 L142 8.6 L142 11.4 Z"/>
+    <path d="M120 1 L129 10 L120 19 L111 10 Z"/>
+    <circle cx="104" cy="10" r="2.6"/>
+    <circle cx="136" cy="10" r="2.6"/>
+  </g>
+  <path d="M120 6 L124 10 L120 14 L116 10 Z" fill="#PAPER"/>
+</svg>
