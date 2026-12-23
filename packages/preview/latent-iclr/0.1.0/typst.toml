@@ -1,0 +1,16 @@
+[package]
+name = "latent-iclr"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "ICLR 2027 papers with small caps and review rulers."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["ICLR", "International Conference on Learning Representations", "representation learning"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
