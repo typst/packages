@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/punctual-icaps:0.1.0": paper, bib-style
+#import "@preview/punctual-icaps:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -39,6 +39,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 ICAPS uses the AAAI Press format. The two-column layout includes a review notice and run-in headings. Override `notice` when you have the required text.
 
 Verify the requirements of your ICAPS track and replace the example notice. Footnote order and line wrapping can differ from the author kit.
+
+## Appendices
+
+Prepare a supplementary appendix as a separate anonymous PDF. Use the same heading style as in the paper.
+
+```typst
+#import "@preview/punctual-icaps:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Headings stay unnumbered by default. To number them, set `#set heading(numbering: "1.1")` before the main text. Appendices then use `A`, `A.1` and `B`, and `@app:proofs` prints “Appendix A”.
 
 ## Fonts and fidelity
 

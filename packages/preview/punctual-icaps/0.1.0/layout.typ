@@ -103,6 +103,14 @@
   names
 }
 
+// AAAI Press leaves headings unnumbered unless the author enables numbering.
+#let appendix(body) = context {
+  counter(heading).update(0)
+  let numbered = heading.numbering != none
+  set heading(numbering: if numbered { "A.1" }, supplement: [Appendix])
+  manuscript(body)
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -163,6 +171,12 @@
   show heading.where(level: 1): set text(size: 11.955pt)
   show heading.where(level: 1): set align(center)
   show heading.where(level: 2): set text(size: 10.909pt)
+  show heading: it => if it.level <= 2 and it.numbering != none {
+    block(sticky: true, width: 100%)[
+      #text(weight: "bold")[#context counter(heading).display(it.numbering)#h(1em)#it.body]
+    ]
+  } else { it }
+  show heading.where(level: 3): set heading(numbering: none)
   show heading.where(level: 3): it => {
     block(height: 0pt, sticky: true, above: 10.2pt, below: 0pt)[]
     text(size: 9.963pt, weight: "bold", it.body)

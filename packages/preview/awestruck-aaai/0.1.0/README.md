@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/awestruck-aaai:0.1.0": paper, bib-style
+#import "@preview/awestruck-aaai:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -39,6 +39,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The technical-track layout includes a two-column abstract area, an anonymous review notice and run-in headings. Supply `notice` to override the notice.
 
 The sample notice is illustrative. Replace it with the assigned wording when applicable. Verify the conference rules on links, footnotes and final files.
+
+## Appendices
+
+Place content appendices after the main text, before any ethics statement, acknowledgments and references. They count toward the content limit.
+
+```typst
+#import "@preview/awestruck-aaai:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Headings stay unnumbered by default. To number them, set `#set heading(numbering: "1.1")` before the main text. Appendices then use `A`, `A.1` and `B`, and `@app:proofs` prints “Appendix A”.
 
 ## Fonts and fidelity
 

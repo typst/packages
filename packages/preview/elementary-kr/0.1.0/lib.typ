@@ -1,1 +1,1 @@
-#import "layout.typ": paper, bib-style, theorem, proof, run-in
+#import "layout.typ": paper, bib-style, appendix, theorem, proof, run-in

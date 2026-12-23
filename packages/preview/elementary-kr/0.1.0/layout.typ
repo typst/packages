@@ -105,6 +105,13 @@
   names
 }
 
+// Use once before the first appendix. Keep figure, table and equation counters.
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: [Appendix])
+  manuscript(body)
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,

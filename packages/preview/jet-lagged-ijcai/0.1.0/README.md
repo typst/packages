@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` and `paper-id` in `main.typ`. Re
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/jet-lagged-ijcai:0.1.0": paper, bib-style
+#import "@preview/jet-lagged-ijcai:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -38,6 +38,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 Change `paper-id` or set it to `none`. For a named review track, set `anonymous: false` while retaining the review line numbers.
 
 Replace the AI disclosure and follow the authorship policy. This draft omits the submission-specific PDF TemplateVersion field. Use the official author kit to produce the submission.
+
+## Appendices
+
+Place content appendices after the main text and before the unnumbered statements and references. They count toward the page limit. Upload any supplementary material separately.
+
+```typst
+#import "@preview/jet-lagged-ijcai:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings stay unnumbered. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Fonts and fidelity
 

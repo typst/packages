@@ -1,4 +1,4 @@
-#import "@preview/elementary-kr:0.1.0": paper, bib-style
+#import "@preview/elementary-kr:0.1.0": paper, bib-style, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -24,5 +24,10 @@
 )
 
 #include "paper.typ"
+
+// Optional content appendices.
+// #show: appendix
+// = Further details
+// == Proof of the main result
 
 #bibliography("references.bib", style: bib-style, title: [References])

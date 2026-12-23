@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/elementary-kr:0.1.0": paper, bib-style
+#import "@preview/elementary-kr:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -41,6 +41,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The review byline uses the content areas in `keywords`. The package also exports `theorem`, `proof` and `run-in` for formal arguments.
 
 Use the 2026 kit when comparing this layout. The custom PDF tag used by the publisher is absent in this draft.
+
+## Appendices
+
+Place appendices after the main text and any acknowledgments, before the references. They count toward the page limit. Upload any supplementary material separately.
+
+```typst
+#import "@preview/elementary-kr:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings stay unnumbered. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Fonts and fidelity
 

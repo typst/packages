@@ -1,1 +1,1 @@
-#import "layout.typ": paper, bib-style, run-in
+#import "layout.typ": paper, bib-style, appendix, run-in
