@@ -1,0 +1,16 @@
+[package]
+name = "blurry-cvpr"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "CVPR 2027 papers with numbered lines and citation links."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["CVPR", "Conference on Computer Vision and Pattern Recognition", "computer vision"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

@@ -1,0 +1,16 @@
+[package]
+name = "panoramic-eccv"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "ECCV 2026 papers with a cropped LNCS review page."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["ECCV", "European Conference on Computer Vision", "computer vision"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

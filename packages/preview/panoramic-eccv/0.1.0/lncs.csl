@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>ECCV numeric references for Typst</title>
+    <id>https://github.com/Aphlios/ML-conference-template-Typst/eccv</id>
+    <updated>2026-12-20T00:00:00+00:00</updated>
+  </info>
+  <citation collapse="citation-number">
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter=", "><text variable="citation-number"/></layout>
+  </citation>
+  <bibliography second-field-align="flush">
+    <sort><key variable="author"/><key variable="issued"/><key variable="title"/></sort>
+    <layout>
+      <text variable="citation-number" suffix="."/>
+      <names variable="author" suffix=": ">
+        <name name-as-sort-order="all" initialize-with="."/>
+        <substitute><names variable="editor"/></substitute>
+      </names>
+      <group delimiter=". ">
+        <choose>
+          <if type="book thesis report" match="any"><text variable="title"/></if>
+          <else><text variable="title" text-case="sentence"/></else>
+        </choose>
+        <choose>
+          <if type="paper-conference chapter" match="any">
+            <group delimiter=". ">
+              <text variable="container-title" prefix="In: "/>
+              <text variable="page" prefix="pp. "/>
+            </group>
+          </if>
+          <else>
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <text variable="container-title"/>
+                <group>
+                  <text variable="volume" font-weight="bold"/>
+                  <text variable="issue" prefix="(" suffix=")"/>
+                </group>
+              </group>
+              <text variable="page"/>
+            </group>
+          </else>
+        </choose>
+        <group delimiter=", ">
+          <text variable="publisher"/>
+          <text variable="publisher-place"/>
+          <text variable="edition" suffix=" edn."/>
+        </group>
+      </group>
+      <date variable="issued" prefix=" (" suffix=")"><date-part name="year"/></date>
+      <choose>
+        <if variable="DOI"><text variable="DOI" prefix=". https://doi.org/"/></if>
+        <else-if variable="URL"><text variable="URL" prefix=". "/></else-if>
+      </choose>
+      <text prefix="⋮" variable="citation-key" suffix="⋮"/>
+    </layout>
+  </bibliography>
+</style>
