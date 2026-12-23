@@ -1,0 +1,9 @@
+// area mil^2 to mm^2 converter.
+#let mil2-to-mm2(mil2) = mil2 * 0.00064516
+#let mil-to-mm(mil) = mil * 0.0254
+#let mm2-to-mil2(mm2) = mm2 * 1550.0031
+#let mm-to-cm(mm) = mm / 10
+#let um-to-cm(um) = um * 0.0001
+#let oz-to-um(oz) = oz * 34.8
+#let oz-to-mm(oz) = (oz-to-um(oz)) / 1000
+#let oz-to-cm(oz) = (oz-to-um(oz)) / 10000
