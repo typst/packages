@@ -1,7 +1,7 @@
 # simple-plot
 
 [![simple-plot on Typst Universe](https://img.shields.io/badge/Typst_Universe-v._1.2.1-239dad?labelColor=eee)](https://typst.app/universe/package/simple-plot)
-[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-simple-plot/blob/9528bbd4fca22f1ed216df5a57ccae750c63d83f/docs/manual.pdf)
+[![Full package manual as PDF](https://img.shields.io/badge/Manual-pdf-333333?labelColor=eee)](https://github.com/nathan-ed/typst-package-simple-plot/blob/b71ad7d37b6b4bfced13a22adf0e2f0ae9eaf78b/docs/manual.pdf)
 [![Distributed under the MIT license](https://img.shields.io/badge/License-MIT-333333?labelColor=eee)](LICENSE)
 
 A simple, pgfplots-like function plotting library for Typst. Create beautiful mathematical plots with minimal code.
@@ -10,7 +10,7 @@ A simple, pgfplots-like function plotting library for Typst. Create beautiful ma
 
 ## Manual
 
-A full manual is available in [docs/manual.pdf](https://github.com/nathan-ed/typst-package-simple-plot/blob/9528bbd4fca22f1ed216df5a57ccae750c63d83f/docs/manual.pdf).
+A full manual is available in [docs/manual.pdf](https://github.com/nathan-ed/typst-package-simple-plot/blob/b71ad7d37b6b4bfced13a22adf0e2f0ae9eaf78b/docs/manual.pdf).
 
 ## Gallery
 
@@ -320,6 +320,7 @@ them clear of the tick numbers (which sit below / left of the axis).
 ### Function Specification
 
 ```typst
+#import "@preview/simple-plot:1.2.1": *
 (
   fn: x => ...,           // Required: the function
   stroke: blue + 1.2pt,   // Line style
@@ -543,7 +544,10 @@ MIT License — see LICENSE file for details.
 
 ## Changelog
 
-### [1.2.1] - 2026-12-21
+### [1.2.1] - 2026-12-22
+
+#### Changed
+- Split clipping, drawing primitives and zoom insets into modules without changing the public plot API.
 
 #### Fixed
 - Manual and API comments: the dashed `vline` / `hline` examples added a dictionary to a stroke, which Typst rejects; they now use `stroke(paint: ..., thickness: ..., dash: "dashed")` ([#20](https://github.com/nathan-ed/typst-package-simple-plot/issues/20))
