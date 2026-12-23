@@ -217,7 +217,7 @@ Returns a dictionary containing:
 ## Example
 
 ```typ
-#import "@local/radiant-flux:0.1.0": *
+#import "@preview/radiant-flux:0.1.0": *
 
 #show: flux-title.with("Radiant Flux Test case", "Magnus Sörensen")
 
