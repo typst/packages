@@ -22,6 +22,8 @@ Source data: [PubChem Compound CID 93406](https://pubchem.ncbi.nlm.nih.gov/compo
 SMILES input uses the same renderer after generating a 2D layout. This example is melatonin (PubChem CID 896):
 
 ```typ
+#import "@preview/molchemist:0.1.7": *
+
 #render-smiles(
   "CC(=O)NCCC1=CNC2=C1C=C(C=C2)OC",
   abbreviate: true,
@@ -39,6 +41,8 @@ Source data: [PubChem Compound CID 896](https://pubchem.ncbi.nlm.nih.gov/compoun
 All three modes below use the bundled 2D SDF for benzene, PubChem CID 241:
 
 ```typ
+#import "@preview/molchemist:0.1.7": *
+
 #let benzene = read("Structure2D_COMPOUND_CID_241.sdf")
 
 #grid(
@@ -66,6 +70,8 @@ Appearance is controlled through the `config` dictionary passed to Alchemist.
 The same isotope-labelled molecule is drawn at `atom-sep: 1.2em` in both panels. `layout: "coordinates"` retains the crowded spacing; the default `"avoid"` increases it to clear measured labels and retain visible bond lengths. `layout: "reflow"` additionally regenerates SDF coordinates.
 
 ```typ
+#import "@preview/molchemist:0.1.7": *
+
 #let molecule = "[13CH3:7]C(=O)O"
 #context {
   let first = render-smiles(molecule, abbreviate: true,
@@ -95,6 +101,8 @@ The same isotope-labelled molecule is drawn at `atom-sep: 1.2em` in both panels.
 Both rows show 1-bromopropane becoming 1-propanol. Highlighting marks the broken C–Br bond and the formed C–O bond, plus their endpoint element symbols. Atom and bond backgrounds form continuous regions. The C–C backbone, hydrogen labels, and atom-map numbers remain unhighlighted. `highlight-center` switches this highlighting on or off.
 
 ```typ
+#import "@preview/molchemist:0.1.7": *
+
 #let reaction = "[CH3:1][CH2:2][CH2:3]Br>>[CH3:1][CH2:2][CH2:3]O"
 #grid(
   columns: 2, column-gutter: 5mm, row-gutter: 6mm,
@@ -111,6 +119,8 @@ Both rows show 1-bromopropane becoming 1-propanol. Highlighting marks the broken
 The same RGfile supplies both panels: its root structure on the left, and the root plus methoxy/cyano alternatives, numbered attachment symbols, and readable occurrence conditions on the right.
 
 ```typ
+#import "@preview/molchemist:0.1.7": *
+
 #let data = read("rgroup-alternatives.mol")
 #let groups = inspect-rgroup(data)
 #let root = render-mol(groups.root, skeletal: true)
@@ -131,6 +141,8 @@ The R-group example uses the bundled [synthetic RGfile](https://github.com/rice8
 This ACD/Labs fixture distributed by RDKit contains two multi-atom `SUP` SGroups. Both panels use the same record: the default contracts them to `NO₂` and `COOH`, while `sgroups: "expanded"` displays their atoms and bonds, including the hydroxyl H inferred from ordinary valence. The two views share a scaffold baseline. `inspect-mol` retains the source semantics in either case.
 
 ```typ
+#import "@preview/molchemist:0.1.7": *
+
 #let data = read("Sgroups_Abbreviations.mol")
 #context {
   let first = render-mol(data, skeletal: true, fidelity: "strict",
