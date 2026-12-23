@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>JMLR author–year for Typst drafts</title>
+    <id>https://github.com/Aphlios/ML-conference-template-Typst/tree/main/jmlr</id>
+    <updated>2026-12-20T00:00:00Z</updated>
+  </info>
+  <macro name="year">
+    <date variable="issued"><date-part name="year"/></date>
+  </macro>
+  <macro name="author">
+    <names variable="author">
+      <name and="text" initialize="false"/>
+      <substitute><names variable="editor"/><text variable="publisher"/></substitute>
+    </names>
+  </macro>
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true">
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=", ">
+        <group delimiter=", ">
+          <names variable="author">
+            <name form="short" and="text"/>
+            <substitute><names variable="editor"/><text variable="title" form="short"/></substitute>
+          </names>
+          <text macro="year"/>
+        </group>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography entry-spacing="1" hanging-indent="true">
+    <sort><key variable="author"/><key variable="issued"/><key variable="title"/></sort>
+    <layout suffix=".">
+      <group delimiter=". ">
+        <text macro="author"/>
+        <choose>
+          <if type="book report thesis" match="any">
+            <text variable="title" font-style="italic"/>
+          </if>
+          <else>
+            <text variable="title" text-case="sentence"/>
+          </else>
+        </choose>
+        <group delimiter=", ">
+          <group delimiter=", ">
+            <choose>
+              <if type="paper-conference chapter" match="any">
+                <text variable="container-title" font-style="italic" prefix="In "/>
+              </if>
+              <else>
+                <text variable="container-title" font-style="italic"/>
+              </else>
+            </choose>
+            <group delimiter=":">
+              <group>
+                <text variable="volume"/>
+                <text variable="issue" prefix="(" suffix=")"/>
+              </group>
+              <text variable="page"/>
+            </group>
+          </group>
+          <group delimiter=": ">
+            <text variable="publisher-place"/>
+            <text variable="publisher"/>
+          </group>
+          <text variable="edition" suffix=" edition"/>
+          <text macro="year"/>
+        </group>
+        <text variable="DOI" prefix="doi: "/>
+        <choose>
+          <if type="webpage post post-weblog" match="any">
+            <text variable="URL"/>
+          </if>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>

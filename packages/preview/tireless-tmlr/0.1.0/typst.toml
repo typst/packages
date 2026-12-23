@@ -1,0 +1,16 @@
+[package]
+name = "tireless-tmlr"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "TMLR articles with review and preprint modes."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["TMLR", "Transactions on Machine Learning Research", "machine learning"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

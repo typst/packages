@@ -1,0 +1,16 @@
+[package]
+name = "rewarding-rlj"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "RLJ and RLC papers with a separate contribution cover."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["RLJ", "Reinforcement Learning Journal", "reinforcement learning", "RLC", "Reinforcement Learning Conference"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
