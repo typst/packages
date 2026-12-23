@@ -281,11 +281,7 @@
 
 ## 开发工具
 
-使用与 CI 相同的字体运行测试：
-
-```sh
-scripts/test.sh
-```
+使用 `tt run --warnings promote` 运行测试。渲染测试需要 Noto Naskh Arabic 和 Noto Serif CJK SC 字体；CI 会下载 `.github/workflows/ci.yml` 中固定版本的字体。
 
 使用 [Typush](https://github.com/Vncntvx/typush)、[Typst Upgrade](https://github.com/Coekjan/typst-upgrade) 与 [Tytanic](https://github.com/typst-community/tytanic) 维护。
 
