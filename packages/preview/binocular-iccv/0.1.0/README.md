@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` and `paper-id` in `main.typ`. Re
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/binocular-iccv:0.1.0": paper, bib-style
+#import "@preview/binocular-iccv:0.1.0": paper, bib-style, appendix, supplementary
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -38,6 +38,12 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 Set `paper-id` to the ICCV submission ID. Page links in the bibliography point to the first citation on each page. Use `backrefs: false` to turn them off.
 
 The style follows the 2025 ICCV kit. Check the target year before submitting. Individual illustrations can request automatic float placement.
+
+## Appendices
+
+Use `#show: appendix` for lettered sections (`A.`, `A.1.`, `B.`) within the main page limit. Label a section with `<app:proofs>` and cite it with `@app:proofs` for “Appendix A”.
+
+For a combined proof, place `#show: supplementary` after the bibliography. It starts a new two-column page with the paper title and “Supplementary Material” across both columns. The kit’s `\maketitlesupplementary` keeps page, section and line numbers continuous. Separate the supplementary pages before submitting the main paper.
 
 ## Fonts and fidelity
 

@@ -1,1 +1,1 @@
-#import "layout.typ": paper, bib-style
+#import "layout.typ": paper, bib-style, appendix, supplementary

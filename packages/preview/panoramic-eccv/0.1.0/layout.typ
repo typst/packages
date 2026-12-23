@@ -22,6 +22,15 @@
   names
 }
 
+#let appendix(body) = {
+  // Natural LNCS skips before page stretching.
+  show heading.where(level: 1): set block(above: 23.5pt, below: 16.94pt)
+  show heading.where(level: 2): set block(above: 22.91pt, below: 12.95pt)
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: [Appendix])
+  body
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,

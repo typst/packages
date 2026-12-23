@@ -1,4 +1,4 @@
-#import "@preview/panoramic-eccv:0.1.0": paper, bib-style
+#import "@preview/panoramic-eccv:0.1.0": paper, bib-style, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -25,5 +25,10 @@
 )
 
 #include "paper.typ"
+
+// Optional in-paper appendix within the main page limit.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Additional lemmas
 
 #bibliography("references.bib", style: bib-style, title: [References])

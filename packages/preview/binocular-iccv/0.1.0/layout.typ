@@ -22,6 +22,35 @@
   names
 }
 
+// Natural heading skips in the kit, before two-column page stretching.
+#let backmatter(body) = {
+  show heading.where(level: 1): set block(above: 15.54pt, below: 11.95pt)
+  show heading.where(level: 2): set block(above: 12.26pt, below: 9.96pt)
+  body
+}
+
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1.", supplement: [Appendix])
+  backmatter(body)
+}
+
+// The kit's supplementary title spans both columns without a byline.
+#let supplementary(body) = {
+  pagebreak(weak: true)
+  place(top + center, scope: "parent", float: true, clearance: 19.05pt, block(width: 100%)[
+    #set align(center)
+    #set par(justify: false, first-line-indent: 0pt, leading: 7.89pt)
+    #set par.line(numbering: none)
+    #set text(size: 14.346pt, spacing: 100%, tracking: 0pt, kerning: true)
+    #v(-3.16pt)
+    #context text(weight: "bold", document.title)
+    #v(7.89pt)
+    Supplementary Material
+  ])
+  backmatter(body)
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,

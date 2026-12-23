@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` and `paper-id` in `main.typ`. Re
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/panoramic-eccv:0.1.0": paper, bib-style
+#import "@preview/panoramic-eccv:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,10 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The review page is cropped to 146 × 217 mm. The named preview restores a full sheet. Set `paper-id` and edit `running-title` as needed.
 
 Bibliography page links default to review mode. The named preview supports ORCID text links. No external logo or institutional font is bundled.
+
+## Appendices
+
+Use `#show: appendix` for lettered sections (`A`, `A.1`, `B`) within the main page limit. Label a section with `<app:proofs>` and cite it with `@app:proofs` for “Appendix A”. The LNCS class keeps the same page layout and unnumbered run-in headings. Send supplementary files separately.
 
 ## Fonts and fidelity
 

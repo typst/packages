@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/blurry-cvpr:0.1.0": paper, bib-style
+#import "@preview/blurry-cvpr:0.1.0": paper, bib-style, appendix, supplementary
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -38,6 +38,12 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 Review mode prints the confidentiality header and margin line numbers without showing a paper ID. Set `backrefs: false` to suppress links from bibliography entries to citing pages.
 
 Replace the model usage disclosure. Check line numbering and floats after edits. Use the required conference kit for submission.
+
+## Appendices
+
+Use `#show: appendix` for lettered sections (`A.`, `A.1.`, `B.`) within the main page limit. Label a section with `<app:proofs>` and cite it with `@app:proofs` for “Appendix A”.
+
+For a combined proof, place `#show: supplementary` after the bibliography. It starts a new two-column page with the paper title and “Supplementary Material” across both columns. The page number resets to 1 as in `sec/X_suppl.tex`. Section and line numbers continue. Separate the supplementary pages before submitting the main paper.
 
 ## Fonts and fidelity
 
