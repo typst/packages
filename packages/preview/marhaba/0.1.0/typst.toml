@@ -1,0 +1,13 @@
+[package]
+name = "marhaba"
+version = "0.1.0"
+compiler = "0.14.0"
+entrypoint = "src/lib.typ"
+authors = ["ArabyBot <https://arabybot.com>"]
+license = "MIT"
+description = "Draw links and QR codes that open a chat."
+homepage = "https://arabybot.com/tools/whatsapp-link-generator?lang=en"
+repository = "https://github.com/arabybot/typst-marhaba"
+keywords = ["chat", "qr-code", "link", "whatsapp", "telegram", "signal", "sms", "phone", "contact"]
+categories = ["components", "integration"]
+exclude = ["/docs"]
