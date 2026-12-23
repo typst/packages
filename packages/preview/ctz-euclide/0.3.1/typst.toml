@@ -13,4 +13,6 @@ compiler = "0.14.0"
 exclude = ["gallery"]
 
 [tool.package-check.lints]
-"src/kebab-case" = { allow.matches = ["_.*"] }
+# `_...`: internal helpers. The others name points (A, O1, Hp) and tangents (tM, tPp),
+# written as in the figures.
+"src/kebab-case" = { allow.matches = ["_.*", "[A-Z][0-9]*", "[A-Z][a-z]", "t[A-Z]p?"] }
