@@ -219,7 +219,7 @@ Returns a dictionary containing:
 ```typ
 #import "@local/radiant-flux:0.1.0": *
 
-#show: flux-title.with("Test", "Magnus Sörensen")
+#show: flux-title.with("Radiant Flux Test case", "Magnus Sörensen")
 
 = Test
 my test page
@@ -230,7 +230,7 @@ The total power from the project at #format(U, "V") and #format(I, "A") is #form
 
 #let R1 = 1000
 #let R2 = 1200
-#let Uut = U * (R1 / (R1 + R2))
+#let u-ut = U * (R1 / (R1 + R2))
 
 Using the voltage divider from:
 $
@@ -238,32 +238,32 @@ $
 $
 Thus:
 $
-  V_("out") = #format(Uut, "v")
+  V_("out") = #format(u-ut, "v")
 $
 
 = Resistor
-#let Rold = 234.126
-#let Rnew = round-to-e(e-base.E24, Rold)
-#assert(Rnew.value == 240, message: "Rvalue was not calculated correctly at E24")
-Find the resistor in the E24 range that fits the value #format(Rold, "R") programmatically by using the function #Rnew.display
+#let R-old = 234.126
+#let R-new = round-to-e(e-base.E24, R-old)
+#assert(R-new.value == 240, message: "Rvalue was not calculated correctly at E24")
+Find the resistor in the E24 range that fits the value #format(R-old, "R") programmatically by using the function #R-new.display
 
 = PCB design
 #let voltage = 400
 #let clerance = ipc-clearance(voltage)
-#let trace_width = 40
-#let trace_length = 70
-#let trace_height_oz = 3
-#let trace_height = oz-to-cm(trace_height_oz)
-#let trace_resistance = pcb-trace-resistance(mm-to-cm(trace_length), mm-to-cm(trace_width), trace_height)
+#let trace-width = 40
+#let trace-length = 70
+#let trace-height-oz = 3
+#let trace-height = oz-to-cm(trace-height-oz)
+#let trace-resistance = pcb-trace-resistance(mm-to-cm(trace-length), mm-to-cm(trace-width), trace-height)
 Using ipc-clearance function for #format(voltage, "v") gives a clearance table like this:
 #clerance
 
 Assuming a PCB trace with the following shape:
-/ Trace width: #mm-to-cm(trace_width)CM
-/ Trace length: #mm-to-cm(trace_length)CM
-/ Trace Height: #trace_height_oz Oz in cm  #trace_height CM
+/ Trace width: #mm-to-cm(trace-width)CM
+/ Trace length: #mm-to-cm(trace-length)CM
+/ Trace Height: #trace-height-oz Oz in cm  #trace-height CM
 
-Thus under those conditions the trace resistance is #format(trace_resistance, "r")
+Thus under those conditions the trace resistance is #format(trace-resistance, "r")
 
 = Current rating for via
 #let via-type = "exposed"
@@ -278,7 +278,6 @@ a via of size #via-diam-mm mm then the via could support up to #round(via) Amper
 #test.text-body
 
 Trace with #round(test.trace-with) mm has the resistance of #format(test.trace-resistance, "r") that gives the total temperature of #format(test.trace-temp, "c")
-
 
 
 ```
