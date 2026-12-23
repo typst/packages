@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/noisy-neurips:0.1.0": paper, bib-style
+#import "@preview/noisy-neurips:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -38,6 +38,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The main track starts in anonymous review mode. Change `track` for position papers, workshops or other tracks. Creative AI and Education show names by default. Use `preprint: true` for a named draft without the conference notice.
 
 The short example omits the mandatory checklist. Put the unmodified 2026 `checklist.tex` from the author kit beside `main.typ`. Compile with `--input checklist=on`. Unanswered items display red TODO markers. Fill in all 16 answers and justifications in `main.typ`. The parser reads text and does not run TeX. Use the official sources for submission.
+
+## Appendices
+
+Place `#show: appendix` once after the references and before the paper checklist. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#import "@preview/noisy-neurips:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “A Proofs” and “A.1 Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
 
 ## Fonts and fidelity
 

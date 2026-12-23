@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/stochastic-icml:0.1.0": paper, bib-style
+#import "@preview/stochastic-icml:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,10 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The first column reserves space for affiliations and the publication notice. Set `corresponding` to the zero-based contact author index. Set `stretch-abstract: false` for compact spacing after a manual break.
 
 Replace the AI disclosure and impact statement. The review ruler has 55 positions per page. Check the official font and source requirements before submitting.
+
+## Appendices
+
+After the bibliography, use `#show: appendix` to start a new page with one column, as in the ICML example. Use `#show: appendix.with(columns: 2)` to keep two columns. Headings follow `A.`, `A.1.`, `B.` and references such as `@app:proofs` print “Appendix A” for a section labeled `<app:proofs>`. Page numbers and review rulers continue across the break.
 
 ## Fonts and fidelity
 

@@ -18,6 +18,19 @@
   names
 }
 
+#let appendix(columns: 1, body) = {
+  assert(columns in (1, 2), message: "Choose one or two appendix columns.")
+  pagebreak(weak: true)
+  set page(columns: columns)
+  // Use the natural skips of the full-width example on an unstretched page.
+  show heading.where(level: 1): set block(above: 20.35pt, below: 12.6pt)
+  show heading.where(level: 2): set block(above: 18.35pt, below: 11.9pt)
+  v(1.83pt)
+  counter(heading).update(0)
+  set heading(numbering: "A.1.", supplement: [Appendix])
+  body
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,

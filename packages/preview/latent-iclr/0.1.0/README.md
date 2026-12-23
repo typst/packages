@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/latent-iclr:0.1.0": paper, bib-style
+#import "@preview/latent-iclr:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The review header and fixed 54-position ruler follow the conference style. Lowercase heading letters are rendered as reduced capitals.
 
 Replace the AI use and reproducibility statements. The ruler follows the page, so it need not coincide with every line of text. Prepare the submission in the required conference sources.
+
+## Appendices
+
+Place `#show: appendix` once after the references. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#import "@preview/latent-iclr:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “A Proofs” and “A.1 Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
 
 ## Fonts and fidelity
 

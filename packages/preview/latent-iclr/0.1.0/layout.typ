@@ -46,6 +46,22 @@
   names
 }
 
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: [Appendix])
+  // The natural section skips in the LaTeX sample, without page stretching.
+  show heading.where(level: 1, numbering: "A.1"): set block(above: 20.76pt, below: 16.89pt)
+  show heading.where(level: 2, numbering: "A.1"): set block(above: 18.22pt, below: 13.75pt)
+  show heading.where(level: 3, numbering: "A.1"): set block(above: 16.9pt, below: 12.4pt)
+  show heading.where(numbering: "A.1"): it => context {
+    let number = counter(heading).display(it.numbering)
+    let prefix = text(tracking: .05em, number) + h(1.05em)
+    let title = caps(it.body)
+    block(sticky: true, par(hanging-indent: measure(prefix).width, prefix + title))
+  }
+  body
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
