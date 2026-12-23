@@ -30,6 +30,38 @@
   names
 }
 
+// Like \appendix in article.cls, change only the section counter and its format.
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: [Appendix])
+  // Natural section skips in rlj.sty, independent of page stretching.
+  show heading.where(level: 1, numbering: "A.1"): set block(above: 20.76pt, below: 17.88pt)
+  show heading.where(level: 2, numbering: "A.1"): set block(above: 19.23pt, below: 14.75pt)
+  show heading.where(level: 3, numbering: "A.1"): set block(above: 17.88pt, below: 13.40pt)
+  show heading.where(numbering: "A.1"): it => context {
+    let prefix = text(tracking: 0pt, counter(heading).display(it.numbering)) + h(1em)
+    block(sticky: true, par(hanging-indent: measure(prefix).width, prefix + it.body))
+  }
+  body
+}
+
+// RLJ's \beginSupplementaryMaterials starts a new sheet without resetting
+// section, equation, page or review line numbers.
+#let supplementary(body) = {
+  pagebreak(weak: true)
+  block(width: 100%, breakable: false, sticky: true, below: 11.35pt, inset: (top: .116pt), {
+    set align(center)
+    set text(spacing: 100%, tracking: 0pt)
+    set par(spacing: 0pt, justify: false)
+    text(size: 17.215pt, weight: "bold")[Supplementary Materials]
+    v(8.02pt)
+    emph[The following content was not necessarily subject to peer review.]
+    v(9.54pt)
+    box(width: 100%, height: 0pt, line(length: 100%, stroke: .4pt))
+  })
+  body
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,

@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/untamed-colt:0.1.0": paper, bib-style
+#import "@preview/untamed-colt:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -39,6 +39,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The PMLR layout includes theorem and proof helpers. Set `running-title` and `running-authors` for a long title or author list.
 
 This edition follows the 2026 class. Check volume, editors, copyright details and the assigned page range before publication.
+
+## Appendices
+
+Place `#show: appendix` once after the references. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#import "@preview/untamed-colt:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “Appendix A. Proofs” and “A.1. Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
 
 ## Fonts and fidelity
 

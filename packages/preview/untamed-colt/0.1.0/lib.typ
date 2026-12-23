@@ -1,1 +1,1 @@
-#import "layout.typ": paper, bib-style, theorem, proof
+#import "layout.typ": paper, bib-style, appendix, theorem, proof

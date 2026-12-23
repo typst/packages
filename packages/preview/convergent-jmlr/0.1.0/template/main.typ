@@ -1,4 +1,4 @@
-#import "@preview/convergent-jmlr:0.1.0": paper, bib-style
+#import "@preview/convergent-jmlr:0.1.0": paper, bib-style, appendix
 
 // JMLR keeps names in the manuscript. Add editorial details when assigned.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -26,5 +26,11 @@
 )
 
 #include "paper.typ"
+
+// Optional appendices. Switch numbering once before the first appendix.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Lemmas
+// = Additional experiments
 
 #bibliography("references.bib", style: bib-style, title: [References])

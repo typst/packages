@@ -1,4 +1,4 @@
-#import "@preview/untamed-colt:0.1.0": paper, bib-style
+#import "@preview/untamed-colt:0.1.0": paper, bib-style, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -26,3 +26,9 @@
 #include "paper.typ"
 
 #bibliography("references.bib", style: bib-style, title: [References])
+
+// Optional appendices. Switch numbering once before the first appendix.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Lemmas
+// = Additional experiments

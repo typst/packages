@@ -98,6 +98,26 @@
   names
 }
 
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1.", supplement: [Appendix])
+  // The natural section skips in the LaTeX sample, without page stretching.
+  show heading.where(level: 1, numbering: "A.1."): set block(above: 23.10pt, below: 13.33pt)
+  show heading.where(level: 2, numbering: "A.1."): set block(above: 20.54pt, below: 11.89pt)
+  show heading.where(numbering: "A.1."): it => context {
+    // Only top-level titles carry the prefix. Keep it out of the reference number.
+    let number = counter(heading).display(it.numbering)
+    let prefix = if it.level == 1 {
+      [Appendix#h(.225em)#number#h(.5em)]
+    } else if it.level == 3 {
+      text(tracking: .05em, number) + h(.575em)
+    } else { number + h(.5em) }
+    let title = if it.level == 3 { capitals(it.body) } else { it.body }
+    block(sticky: true, par(hanging-indent: measure(prefix).width, prefix + title))
+  }
+  body
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -182,7 +202,7 @@
   }
   show math.equation.where(block: true): set block(above: 5pt, below: 10pt)
   show ref: it => {
-    show regex("[0-9]+"): set text(fill: rgb("#0000ff"))
+    show regex("\\b[A-Z](\\.[0-9]+)*\\b|[0-9]+"): set text(fill: rgb("#0000ff"))
     it
   }
   set footnote.entry(separator: line(length: 2.4in, stroke: 0.4pt), clearance: 9pt, gap: 5pt, indent: 0pt)

@@ -1,4 +1,4 @@
-#import "@preview/rewarding-rlj:0.1.0": paper, bib-style
+#import "@preview/rewarding-rlj:0.1.0": paper, bib-style, appendix, supplementary
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -35,4 +35,14 @@
 
 #include "paper.typ"
 
+// Optional, before the references. Cite the first appendix with @app:proofs.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Proof of Lemma 1
+// = Additional experiments
+
 #bibliography("references.bib", style: bib-style, title: [References])
+
+// Optional, after the references. The heading and disclaimer are automatic.
+// #show: supplementary
+// We report the parameters used in each run.

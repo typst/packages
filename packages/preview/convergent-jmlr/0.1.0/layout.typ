@@ -21,6 +21,26 @@
   names
 }
 
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: [Appendix])
+  // The natural section skips in the LaTeX sample, without page stretching.
+  show heading.where(level: 1, numbering: "A.1"): set block(above: 23.10pt, below: 13.33pt)
+  show heading.where(level: 2, numbering: "A.1"): set block(above: 20.54pt, below: 11.89pt)
+  show heading.where(level: 3, numbering: "A.1"): set block(above: 19.09pt, below: 11.89pt)
+  show heading.where(numbering: "A.1"): it => context {
+    // Only top-level titles carry the prefix. Keep it out of the reference number.
+    let number = counter(heading).display(it.numbering)
+    let prefix = if it.level == 1 {
+      [Appendix~#number.#h(.488em)]
+    } else {
+      number + h(if it.level == 3 { .552em } else { .575em })
+    }
+    block(sticky: true, par(hanging-indent: measure(prefix).width, prefix + it.body))
+  }
+  body
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,

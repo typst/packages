@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/rewarding-rlj:0.1.0": paper, bib-style
+#import "@preview/rewarding-rlj:0.1.0": paper, bib-style, appendix, supplementary
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -38,6 +38,32 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The first sheet is a cover. Edit `summary` and the `contributions` records in the starter. Each record pairs a claim with context. Manuscript page numbering restarts after the cover.
 
 Keep the cover to one sheet. This package serves RLC and RLJ using the August 2026 rolling style. Check the current journal kit before submission.
+
+## Appendices
+
+Place the appendices before the bibliography. RLJ counts these pages towards
+the main text limit. Put supplementary material after the bibliography.
+
+```typst
+#import "@preview/rewarding-rlj:0.1.0": appendix, supplementary
+
+#show: appendix
+= Proofs <app:proofs>
+== First lemma
+= Experiments
+
+// Keep your bibliography here.
+
+#show: supplementary
+We report the parameters used in each run.
+```
+
+The headings use A, A.1 and B. Cite the first with `@app:proofs` for “Appendix A”.
+For one unnumbered appendix, use `#heading(numbering: none)[Appendix]` instead.
+
+The supplement starts a new page with the RLJ title, peer review notice and rule. Page, line
+and section numbers continue. Either rule can also wrap a block of content,
+for example `#supplementary[Additional results.]`.
 
 ## Fonts and fidelity
 

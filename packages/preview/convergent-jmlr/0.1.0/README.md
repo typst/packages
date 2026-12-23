@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/convergent-jmlr:0.1.0": paper, bib-style
+#import "@preview/convergent-jmlr:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 JMLR drafts retain author names by default. Set `anonymous: true` to hide them independently of the review switch. Set `editor: none` to omit the unassigned editor line.
 
 Supply volume, year, editor and article history only after assignment. Check the applicable license and use the journal style for submission.
+
+## Appendices
+
+Place `#show: appendix` once after any acknowledgments and before the references. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#import "@preview/convergent-jmlr:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “Appendix A. Proofs” and “A.1 Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
 
 ## Fonts and fidelity
 
