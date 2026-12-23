@@ -6,9 +6,9 @@ Molfile/SDF parsing is powered by [`sdfrust`](https://github.com/hfooladi/sdfrus
 
 ## Quick start
 
-This SDF example uses the bundled PubChem record for CID 93406:
+For examples that use `read`, save the linked file next to your Typst document. Start with [the PubChem SDF for CID 93406](https://github.com/rice8y/molchemist/blob/v0.1.7/package/docs/assets/Structure2D_COMPOUND_CID_93406.sdf).
 
-```typ
+```typ no-run
 #import "@preview/molchemist:0.1.7": *
 
 #let molecule = read("Structure2D_COMPOUND_CID_93406.sdf")
@@ -38,9 +38,9 @@ Source data: [PubChem Compound CID 896](https://pubchem.ncbi.nlm.nih.gov/compoun
 
 ## Rendering modes
 
-All three modes below use the bundled 2D SDF for benzene, PubChem CID 241:
+All three modes below use [the 2D SDF for benzene, PubChem CID 241](https://github.com/rice8y/molchemist/blob/v0.1.7/package/docs/assets/Structure2D_COMPOUND_CID_241.sdf).
 
-```typ
+```typ no-run
 #import "@preview/molchemist:0.1.7": *
 
 #let benzene = read("Structure2D_COMPOUND_CID_241.sdf")
@@ -116,9 +116,9 @@ Both rows show 1-bromopropane becoming 1-propanol. Highlighting marks the broken
 
 ### R-group alternatives
 
-The same RGfile supplies both panels: its root structure on the left, and the root plus methoxy/cyano alternatives, numbered attachment symbols, and readable occurrence conditions on the right.
+The same [synthetic RGfile](https://github.com/rice8y/molchemist/blob/v0.1.7/package/docs/assets/rgroup-alternatives.mol) supplies both panels: its root structure on the left, and the root plus methoxy/cyano alternatives, numbered attachment symbols, and readable occurrence conditions on the right.
 
-```typ
+```typ no-run
 #import "@preview/molchemist:0.1.7": *
 
 #let data = read("rgroup-alternatives.mol")
@@ -134,13 +134,13 @@ The same RGfile supplies both panels: its root structure on the left, and the ro
 
 ![R-group root compared with the root and all alternatives](images/comparison-rgroups.png)
 
-The R-group example uses the bundled [synthetic RGfile](https://github.com/rice8y/molchemist/blob/v0.1.7/package/docs/assets/rgroup-alternatives.mol). MOL2, RXN, optional atom correspondence, and 3D stereo projection are also supported; see the manual for their APIs and inference limits.
+MOL2, RXN, optional atom correspondence, and 3D stereo projection are also supported; see the manual for their APIs and inference limits.
 
 ## CTfile fidelity
 
-This ACD/Labs fixture distributed by RDKit contains two multi-atom `SUP` SGroups. Both panels use the same record: the default contracts them to `NO₂` and `COOH`, while `sgroups: "expanded"` displays their atoms and bonds, including the hydroxyl H inferred from ordinary valence. The two views share a scaffold baseline. `inspect-mol` retains the source semantics in either case.
+This [ACD/Labs fixture](https://github.com/rice8y/molchemist/blob/v0.1.7/package/docs/assets/Sgroups_Abbreviations.mol) distributed by RDKit contains two multi-atom `SUP` SGroups. Both panels use the same record: the default contracts them to `NO₂` and `COOH`, while `sgroups: "expanded"` displays their atoms and bonds, including the hydroxyl H inferred from ordinary valence. The two views share a scaffold baseline. `inspect-mol` retains the source semantics in either case.
 
-```typ
+```typ no-run
 #import "@preview/molchemist:0.1.7": *
 
 #let data = read("Sgroups_Abbreviations.mol")
@@ -167,7 +167,7 @@ This ACD/Labs fixture distributed by RDKit contains two multi-atom `SUP` SGroups
 
 ![Contracted and expanded superatoms from the same source record](images/comparison-superatoms.png)
 
-Source data: [RDKit `Sgroups_Abbreviations.mol`](https://github.com/rdkit/rdkit/blob/b421f19c9f564d0cb66148c4e614c59abadf5413/Code/GraphMol/FileParsers/sgroup_test_data/Sgroups_Abbreviations.mol). The bundled copy only normalizes CRLF line endings to LF.
+Source data: [RDKit `Sgroups_Abbreviations.mol`](https://github.com/rdkit/rdkit/blob/b421f19c9f564d0cb66148c4e614c59abadf5413/Code/GraphMol/FileParsers/sgroup_test_data/Sgroups_Abbreviations.mol). The example file only normalizes CRLF line endings to LF.
 
 The inspected record includes source IDs, query attributes, SGroups, Collections, link nodes, ordered SDF properties, and diagnostics. Strict mode reports unsupported or malformed fidelity data rather than inventing a glyph.
 
