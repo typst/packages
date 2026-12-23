@@ -281,6 +281,12 @@
 
 ## 开发工具
 
+使用与 CI 相同的字体运行测试：
+
+```sh
+scripts/test.sh
+```
+
 使用 [Typush](https://github.com/Vncntvx/typush)、[Typst Upgrade](https://github.com/Coekjan/typst-upgrade) 与 [Tytanic](https://github.com/typst-community/tytanic) 维护。
 
 ## License

@@ -281,6 +281,12 @@ All optional parameters for `proposition` and `syllogism`:
 
 ## Development
 
+Run the test suite with the same fonts as CI:
+
+```sh
+scripts/test.sh
+```
+
 Maintained with [Typush](https://github.com/Vncntvx/typush), [Typst Upgrade](https://github.com/Coekjan/typst-upgrade), and [Tytanic](https://github.com/typst-community/tytanic).
 
 ## License
