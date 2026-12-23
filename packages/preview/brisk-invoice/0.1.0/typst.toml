@@ -1,0 +1,18 @@
+[package]
+name = "brisk-invoice"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["ReceiptEdit Team <hello@receiptedit.com>"]
+license = "MIT AND MIT-0"
+description = "US invoices and sales receipts with sales tax."
+homepage = "https://receiptedit.com"
+keywords = ["invoice", "receipt", "sales receipt", "sales tax", "billing", "thermal receipt", "small business", "ReceiptEdit"]
+categories = ["office"]
+disciplines = ["business"]
+compiler = "0.13.0"
+exclude = ["docs/"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
