@@ -1,0 +1,15 @@
+[package]
+name = "groundwork-proposal"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Jonathan Naylor <@JonathanNaylor>"]
+license = "MIT"
+description = "Research proposal with a timeline and an alignment table."
+keywords = ["research proposal", "dissertation", "thesis", "gantt", "timeline"]
+categories = ["thesis", "report"]
+compiler = "0.12.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
