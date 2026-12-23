@@ -73,6 +73,30 @@
   }
 }
 
+// Use once before the first appendix. Keep figure, table and equation counters.
+#let appendix(body) = {
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: [Appendix])
+  // In acmart a third-level title shares a line with its first paragraph.
+  show heading.where(level: 3): it => {
+    block(height: 0pt, sticky: true, above: 8.4pt, below: 0pt)[]
+    text(font: display, size: 8.97pt, weight: "regular", style: "italic", {
+      if it.numbering != none { context counter(heading).display(it.numbering) + h(1em) }
+      it.body
+      if it.body.func() != text or not it.body.text.ends-with(regex("[.?!]$")) { [.] }
+    })
+    h(3.49pt)
+  }
+  if body.func() != [].func() { return body }
+  let run-in = false
+  for node in body.children {
+    if run-in and node.func() in (parbreak, [ ].func()) { continue }
+    run-in = node.func() == heading and (node.at("level", default: auto) == 3
+      or node.at("depth", default: 1) == 3)
+    node
+  }
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (), review: true,
   paper-id: none, running-title: none,
@@ -132,7 +156,6 @@
   )
 
   set heading(numbering: "1.1")
-  show heading: set par(first-line-indent: 0pt, justify: false)
   show heading: set text(size: 10.91pt, weight: "bold")
   show heading: it => context {
     if balance { balance-short-page(it, 87.3pt, 82.7pt) }
@@ -145,6 +168,7 @@
     } else { false }
     let space = if compact { 5.9pt } else { 12.4pt }
     block(sticky: true, above: space, below: 5.2pt, {
+      set par(first-line-indent: 0pt, justify: false)
       let num = if it.numbering != none {
         counter(heading).display(it.numbering) + h(1em)
       }

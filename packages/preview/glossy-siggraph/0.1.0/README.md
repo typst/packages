@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` and `paper-id` in `main.typ`. Re
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/glossy-siggraph:0.1.0": paper, bib-style
+#import "@preview/glossy-siggraph:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The technical-paper layout uses author–year citations and a journal-style title. Set `teaser` for a wide lead illustration and `paper-id` for review.
 
 The proof omits unassigned journal metadata. Check teaser sizing and the rights line. Use the required publisher sources for submission.
+
+## Appendices
+
+To remain eligible for the Conference Paper track, keep appendices out of the main PDF. Use a separate anonymous document for supplemental material.
+
+```typst
+#import "@preview/glossy-siggraph:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Fonts and fidelity
 

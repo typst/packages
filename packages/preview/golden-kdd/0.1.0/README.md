@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/golden-kdd:0.1.0": paper, bib-style
+#import "@preview/golden-kdd:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content and `balance: false` to turn off short final-page balancing. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.
 
 Supply a DOI and rights notice only when assigned. Check track-specific page limits, the reference block and any spanning floats.
+
+## Appendices
+
+Place the optional appendix after the references in the same PDF. The submission keeps the two-column paper layout. The camera-ready page limit also covers the references and appendix.
+
+```typst
+#import "@preview/golden-kdd:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Fonts and fidelity
 

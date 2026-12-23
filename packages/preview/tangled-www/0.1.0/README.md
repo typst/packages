@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` in `main.typ`. Replace `paper.ty
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/tangled-www:0.1.0": paper, bib-style
+#import "@preview/tangled-www:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Set `balance: false` to break the final columns manually. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.
 
 Verify rights and venue information with the publisher. The example omits unassigned publication identifiers.
+
+## Appendices
+
+Place the optional appendix after the references in the same PDF. It counts toward the total page limit for both short and long papers.
+
+```typst
+#import "@preview/tangled-www:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Fonts and fidelity
 

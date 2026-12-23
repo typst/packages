@@ -16,7 +16,7 @@ Edit `title`, `authors`, `keywords`, `abstract` and `paper-id` in `main.typ`. Re
 ## Use the layout in an existing document
 
 ```typst
-#import "@preview/sociable-aamas:0.1.0": paper, bib-style
+#import "@preview/sociable-aamas:0.1.0": paper, bib-style, appendix
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -37,6 +37,21 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 The default track is the Research Paper Track. Edit `track` for the label and `running-title` for the header. Use `balance: false` to manage the last column manually.
 
 Keep the review anonymous and insert only confirmed rights information in a named proof. AAMAS requires its own LaTeX files for submission.
+
+## Appendices
+
+Keep the extra pages of the main submission for references. For a technical appendix, prepare a separate anonymous document and include it in the supplementary archive.
+
+```typst
+#import "@preview/sociable-aamas:0.1.0": appendix
+
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Fonts and fidelity
 

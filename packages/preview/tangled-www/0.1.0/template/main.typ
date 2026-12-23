@@ -1,4 +1,4 @@
-#import "@preview/tangled-www:0.1.0": paper, bib-style
+#import "@preview/tangled-www:0.1.0": paper, bib-style, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -26,3 +26,8 @@
 #include "paper.typ"
 
 #bibliography("references.bib", style: bib-style, title: [References])
+
+// Optional appendices.
+// #show: appendix
+// = Further details
+// == Proof of the main result
