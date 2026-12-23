@@ -281,8 +281,6 @@ All optional parameters for `proposition` and `syllogism`:
 
 ## Development
 
-Run tests with `tt run --warnings promote`. The render tests require Noto Naskh Arabic and Noto Serif CJK SC; CI downloads the font versions pinned in `.github/workflows/ci.yml`.
-
 Maintained with [Typush](https://github.com/Vncntvx/typush), [Typst Upgrade](https://github.com/Coekjan/typst-upgrade), and [Tytanic](https://github.com/typst-community/tytanic).
 
 ## License
