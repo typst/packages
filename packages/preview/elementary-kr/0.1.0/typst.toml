@@ -1,0 +1,16 @@
+[package]
+name = "elementary-kr"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Zekang Wang <@Aphlios>"]
+license = "MIT AND MIT-0"
+description = "KR 2026 papers with the review topic line."
+categories = ["paper"]
+disciplines = ["computer-science"]
+keywords = ["KR", "International Conference on Principles of Knowledge Representation and Reasoning", "knowledge representation"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
