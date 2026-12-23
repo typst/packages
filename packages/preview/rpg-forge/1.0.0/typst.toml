@@ -26,3 +26,7 @@ thumbnail = "rpg-forge.png"
 
 [tool.tytanic.default]
 ppi = 72
+
+# The leading underscore marks the private functions.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }

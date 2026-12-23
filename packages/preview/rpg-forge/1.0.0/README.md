@@ -42,6 +42,8 @@ Smaller examples, one per feature:
 ### Components
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #read-aloud[A cold mist rises from the graveyard…]
 #callout(title: "Optional rule", kind: "rule")[...]   // kinds: note, tip, warning, rule
 #sidebar(title: "Legend")[...]
@@ -64,6 +66,8 @@ Supported dice: `dX`, `NdX` (`1d6`, `2d6`, `d100`…) and `d66`. See [examples/c
 ### Scenario components and ornaments
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #scene(title: "The ambush", fields: (Where: [The old bridge], Goal: [Survive]))  // "Scene 1 · The ambush"
 #location(name: "The ossuary", map: "B3", label: <ossuary>)[...]                 // numbered locations
 #clue(title: "Bloody footprints", label: <footprints>)[...]
@@ -86,9 +90,11 @@ Both layouts accept `paper` (any Typst paper name such as `"a5"` or `"us-letter"
 dimensions) and `orientation` (`"portrait"` or `"landscape"`):
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #show: book.with(paper: "a5")
-#show: book.with(paper: (width: 20cm, height: 25cm))
-#show: gm-screen.with(orientation: "portrait")
+// or: #show: book.with(paper: (width: 20cm, height: 25cm))
+// or: #show: gm-screen.with(orientation: "portrait")
 ```
 
 The default is A4, portrait for `book` and landscape for `gm-screen`. Custom dimensions are used
@@ -100,12 +106,18 @@ as given. Font sizes and margins do not change with the paper: on a small format
 One page per panel, landscape A4 by default (see [Page size](#page-size)). Each panel is a grid of cells holding any component.
 
 ```typst
-#show: gm-screen.with(theme: themes.fantasy, panels: 3, debug: false)
+#import "@preview/rpg-forge:1.0.0": *
+
+#show: gm-screen.with(theme: themes.fantasy, panels: 1, debug: false)
 
 #panel(columns: 3, rows: 2, title: "Combat")[
   #cell(title: "Turn order")[...]
-  #cell(colspan: 2)[#reference-table(...)]
-  #cell(rowspan: 2)[#random-table(...)]
+  #cell(colspan: 2)[
+    #reference-table(header: ("DC", "Task"), [10], [Easy], [15], [Hard])
+  ]
+  #cell(rowspan: 2)[
+    #random-table(dice: "1d4", ("Rats", "Skeleton", "Ghoul", "The lich"))
+  ]
 ]
 ```
 
@@ -168,7 +180,9 @@ fonts, sizes and colours, it can define:
 Each theme can draw its own list bullets, one per nesting level, and the numbers of numbered
 lists. To use your own images (SVG or PNG), size them with `bullet`:
 
-```typst
+```typst no-run
+#import "@preview/rpg-forge:1.0.0": *
+
 #let my-theme = customize(themes.plain, (ornaments: (
   list-markers: (bullet(image("skull.svg")), bullet(image("bone.svg"), height: 0.5em), [–]),
   enum-numbering: "I.",
@@ -185,6 +199,8 @@ separator after it. Change them with `ornaments.terms` (a dictionary, or a funct
 `theme => dictionary`); the keys you leave out keep their default:
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #let my-theme = customize(themes.plain, (ornaments: (terms: (
   term: t => text(fill: red, smallcaps(t)),   // style of the term
   separator: [ — ],                           // between the term and the description
@@ -201,6 +217,8 @@ For a theme with a dark page, such as `cyberpunk`, the backdrop is black instead
 Framed components get a backdrop in the shape of their frame.
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #npc(name: "Velka", backdrop: true)[...]
 #callout(title: "Optional rule", backdrop: 85%)[...]
 ```
@@ -214,14 +232,18 @@ drawn over the page decor but under the frame of the page, in its shape. The com
 such a panel then skip their own backdrop, unless they ask for one explicitly.
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #show: gm-screen.with(theme: customize(themes.dark-sf, (backdrop: true)))
-#panel(title: "Combat")[...]                 // backdrop from the theme
-#panel(title: "Maps", backdrop: false)[...]  // none on this panel
+#panel(title: "Combat")[#cell[...]]                 // backdrop from the theme
+#panel(title: "Maps", backdrop: false)[#cell[...]]  // none on this panel
 ```
 
 ### Customising a theme
 
 ```typst
+#import "@preview/rpg-forge:1.0.0": *
+
 #show: book.with(
   theme: customize(themes.plain, (colors: (primary: rgb("#2a4d14")))),
 )
