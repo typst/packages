@@ -1,0 +1,16 @@
+[package]
+name = "sourcecraft"
+version = "0.2.0"
+compiler = "0.14.0"
+entrypoint = "src/lib.typ"
+authors = ["Leandro Souza"]
+license = "MIT"
+description = "UML class diagrams generated from Java and C# source code, built on CeTZ, with pluggable grammars."
+repository = "https://github.com/typst-things/sourcecraft"
+categories = ["visualization", "components"]
+keywords = ["uml", "source-diagram", "cetz", "diagram"]
+exclude = ["tests/", "docs/", "gallery/", "exemplos/", "openspec/"]
+
+[tool.package-check.lints]
+# Private helpers use a leading underscore, followed by kebab-case.
+"src/kebab-case" = { allow.matches = ["_[a-z][a-z0-9-]*"] }
