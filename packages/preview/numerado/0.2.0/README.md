@@ -103,7 +103,7 @@ Optional arguments are as follows:
   `cycle` option.
   For this to work one should use `numerado-wrap-it` function in `show` rule
   as follows
-  ```typst
+  ```typst ignore
   #show enum: numerado-wrap-it
   ```
 
