@@ -98,7 +98,7 @@
 
 ### 存在预设
 
-默认情况下，我们采取布尔观点（即全称前提不预设词项类非空），因此像 *Darapti* 这样的三段论会被判定为无效。传入 `existential-import: true` 可按亚里士多德观点检验 `valid`（假定每个词项类均非空）：
+默认情况下，我们采取布尔观点（即全称前提不预设词项类非空），因此像 *Darapti* 这样的三段论会被判定为无效。传入 `existential-import: true` 可按亚里士多德观点检验 `valid`（假定每个词项类均非空；文氏图本身不变）：
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -151,7 +151,7 @@
 ### 词项替换与多语言
 
 - **`labels`** 将公式中的词项字母替换为自定义内容（文氏图圆圈旁仍保留单字母）。
-- **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），也支持任意[内置语言标签](#内置语言)或自定义 `(A, E, I, O)` 字典。
+- **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），也支持任意[内置语言标签](#内置语言)或自定义字典——将 `A`/`E`/`I`/`O` 映射到 `(s, p) => content`（缺省键回退英文，如 `lang: (A: (s, p) => [所有 #s 都是 #p])`）。
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -260,13 +260,13 @@
 | `labels` | `(:)` | 通用 | 替换公式中词项字母的自定义内容。 |
 | `lang` | `auto` | 通用 | 内置语言标签、自定义语言字典或 `auto`。 |
 | `step` | `none` | 通用 | 分步动画步骤（`int` 或 `none`）。 |
-| `length` | `1cm` | 通用 | 画布基准单位，等比缩放圆、偏移量与字号。 |
+| `length` | `1cm` | 通用 | 画布基准单位，等比缩放圆、偏移量与图内字号。 |
 | `shade` | `auto` | 通用 | 空区域填充（`auto` 跟随 `text.fill`，或 `color`、`gradient`、`tiling`、`none`）。 |
 | `mark` | `$crossmark$` | 通用 | 非空区域或边界上的存在标记内容。 |
 | `mark-bg` | `none` | 通用 | `mark` 后方的背景填充。 |
-| `label-offset` | `0.8` | 通用 | 词项标签距圆心的偏移量（画布单位）。 |
-| `frame` | `auto` | 通用 | 外框描边：`auto`/`true`（默认）、`none`/`false` 隐藏，或自定义 `stroke`。 |
-| `venn-style` | `(:)` | 通用 | 透传给 `venn2` / `venn3` 的样式属性。 |
+| `label-offset` | `0.8` | 通用 | 词项标签相对区域锚点的偏移量（画布单位）。 |
+| `frame` | `auto` | 通用 | 外框描边：`auto`/`true`（跟随 `venn-style.stroke`）、`none`/`false` 隐藏，或自定义 `stroke`。 |
+| `venn-style` | `(:)` | 通用 | 透传给 [cetz-venn](https://typst.app/universe/package/cetz-venn)（`venn2` / `venn3`）的样式属性，如 `stroke`、`fill`、`padding`。 |
 | `label-style` | `(:)` | 通用 | 词项标签的文本样式属性。 |
 | `mark-style` | `(:)` | 通用 | `mark` 的文本样式属性。 |
 | `stars` | `false` | `syllogism` | 按 Gensler 标星测试为词项标注 `*`。 |

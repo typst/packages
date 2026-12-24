@@ -106,10 +106,10 @@
 /// - name (str, none): Optional CeTZ element name exposing `venn3` anchors.
 /// - step (int, none): Animation step (`none` for complete, `0` for empty circles, `1` for major premise, `2+` for both, `< 0` hidden with preserved bounds).
 /// - middle (alignment): Position of the middle-term circle (`bottom` by default, or `top`).
-/// - shade (auto, color, gradient, tiling, none): Fill for empty regions. `auto` inherits the active CeTZ stroke paint.
+/// - shade (auto, color, gradient, tiling, none): Fill for regions asserted to be empty. `auto` inherits the active CeTZ stroke paint.
 /// - mark (content): Content marking a non-empty region or boundary.
 /// - mark-bg (color, gradient, tiling, none): Optional background behind `mark`.
-/// - label-offset (number): Distance of term labels from the circles, in canvas units.
+/// - label-offset (number): Offset of term labels from their region anchors, in canvas units.
 /// - frame (auto, bool, stroke, none): Outer rectangle border.
 /// - venn-style (dictionary): Style attributes forwarded to `venn3`.
 /// - label-style (dictionary): Text style for term labels.
@@ -199,7 +199,7 @@
 /// - shade (auto, color, gradient, tiling, none): Fill for regions asserted to be empty. `auto` (default) follows `text.fill`.
 /// - mark (content): Content marking a region (or a border between two regions) asserted to be non-empty.
 /// - mark-bg (color, gradient, tiling, none): Optional background behind `mark`.
-/// - label-offset (number): Distance of term labels from the circles, in canvas units.
+/// - label-offset (number): Offset of term labels from their region anchors, in canvas units.
 /// - frame (auto, bool, stroke, none): Outer rectangle border. `auto` (default) or `true` follows `venn-style.stroke`; `none` or `false` hides the border; a stroke customizes it directly.
 /// - venn-style (dictionary): Style attributes passed through to `venn3` (e.g. `stroke`, `fill`, `padding`). Unshaded regions and the frame are transparent by default; set `fill` or any `*-fill` key to override.
 /// - label-style (dictionary): Text style for term labels.

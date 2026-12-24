@@ -98,7 +98,7 @@ Both `proposition` and `syllogism` take 3-letter uppercase codes (such as `SAP`)
 
 ### Existential Import
 
-By default, validity is checked under the Boolean standpoint (universal premises do not assume that any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` to check `valid` under the Aristotelian standpoint (assuming every term class is non-empty):
+By default, validity is checked under the Boolean standpoint (universal premises do not assume that any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` to check `valid` under the Aristotelian standpoint (assuming every term class is non-empty; the diagram itself is unchanged):
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -151,7 +151,7 @@ Pass `stars: true` to annotate terms with `*` following Gensler's star test [^1]
 ### Labels & Languages
 
 - **`labels`** replaces term letters in the formula while keeping single-letter labels on the diagram.
-- **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), or accepts any [built-in language tag](#built-in-languages) or a custom `(A, E, I, O)` dictionary.
+- **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), or accepts any [built-in language tag](#built-in-languages) or a custom dictionary mapping `A`/`E`/`I`/`O` to `(s, p) => content` (omitted keys fall back to English, e.g. `lang: (A: (s, p) => [Every #s is #p])`).
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -260,13 +260,13 @@ All optional parameters for `proposition` and `syllogism`:
 | `labels` | `(:)` | Both | Content replacing term letters in the formula. |
 | `lang` | `auto` | Both | Language tag, custom locale dictionary, or `auto`. |
 | `step` | `none` | Both | Animation step (`int` or `none`). |
-| `length` | `1cm` | Both | Base canvas unit scaling geometry, offsets, and text sizes. |
+| `length` | `1cm` | Both | Base canvas unit scaling geometry, offsets, and diagram text sizes. |
 | `shade` | `auto` | Both | Empty-region fill (`auto` follows `text.fill`, or `color`, `gradient`, `tiling`, `none`). |
 | `mark` | `$crossmark$` | Both | Content marking a non-empty region or boundary. |
 | `mark-bg` | `none` | Both | Background fill behind `mark`. |
-| `label-offset` | `0.8` | Both | Distance of term labels from circles (canvas units). |
-| `frame` | `auto` | Both | Outer border: `auto`/`true` (default), `none`/`false` to hide, or a custom `stroke`. |
-| `venn-style` | `(:)` | Both | Style attributes forwarded to `venn2` / `venn3`. |
+| `label-offset` | `0.8` | Both | Offset of term labels from region anchors (canvas units). |
+| `frame` | `auto` | Both | Outer border: `auto`/`true` (follows `venn-style.stroke`), `none`/`false` to hide, or a custom `stroke`. |
+| `venn-style` | `(:)` | Both | Style attributes forwarded to [cetz-venn](https://typst.app/universe/package/cetz-venn) (`venn2` / `venn3`), e.g. `stroke`, `fill`, `padding`. |
 | `label-style` | `(:)` | Both | Text attributes for term labels. |
 | `mark-style` | `(:)` | Both | Text attributes for `mark`. |
 | `stars` | `false` | `syllogism` | Annotate terms with Gensler's star test. |
