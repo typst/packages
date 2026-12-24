@@ -1,0 +1,22 @@
+[package]
+name = "modern-nuist-thesis"
+version = "0.1.0"
+compiler = "0.14.0"
+entrypoint = "lib.typ"
+authors = ["KTS <@sleptworld>"]
+license = "MIT AND MIT-0"
+description = "Bachelor’s thesis at NUIST. 南京信息工程大学本科毕业论文（设计）"
+repository = "https://github.com/sleptworld/modern-nuist-thesis"
+keywords = [
+  "NUIST",
+  "Nanjing University of Information Science and Technology",
+  "南京信息工程大学",
+  "南信大",
+  "本科毕业论文",
+]
+categories = ["thesis"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
