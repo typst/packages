@@ -1,0 +1,17 @@
+[package]
+name = "plcetz"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Maxime Puys"]
+license = "MIT"
+description = "Draw GRAFCET, ladder and timing diagrams with CeTZ."
+repository = "https://github.com/drakes00/plcetz"
+keywords = ["cetz", "plc", "grafcet", "sfc", "ladder", "chronogram", "automation"]
+categories = ["visualization"]
+disciplines = ["engineering", "education"]
+compiler = "0.15.0"
+exclude = ["/examples", "/images", "/scripts"]
+
+[tool.package-check.lints]
+# Internal names start with an underscore.
+"src/kebab-case" = { allow.matches = ["_.*"] }
