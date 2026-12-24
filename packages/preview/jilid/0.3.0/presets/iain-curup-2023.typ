@@ -1,0 +1,112 @@
+// Body spacing is 1.5 lines of 12 pt Times New Roman. One line is 13.8 pt.
+#let preset = (
+  meta: (
+    name: "iain-curup-2023",
+    status: "guide-based",
+    guide-url: "https://lpm.iaincurup.ac.id/wp-content/uploads/2024/02/1.BUKU-PEDOMAN-PENULISAN-SKRIPSI-2023.pdf",
+    guide-year: 2023,
+    contributor: "shuretokki",
+    min-version: "0.2.0",
+  ),
+  options: (
+    paper: "iso-b5",
+    margin: (top: 3cm, bottom: 3cm, left: 4cm, right: 3cm),
+    university: "Institut Agama Islam Negeri Curup",
+    text: (font: "Times New Roman", size: 12pt),
+    footnote: (size: 10pt),
+    paragraph: (leading: 1.06em, spacing: 1.06em),
+    chapter: (numbering: "I", above: 0pt, below: 33pt, page-break: "odd"),
+    section: (numbering: "A."),
+    subsection: (numbering: "1."),
+    subsubsection: (numbering: "a."),
+    page-numbers: (
+      front: bottom + center,
+      body: bottom + right,
+      chapter-start: bottom + center,
+      front-numbering: "i",
+    ),
+    outlines: (
+      contents: (chapter: (weight: "regular")),
+      tables: (min-items: 6),
+      figures: (min-items: 6),
+    ),
+    cover: (
+      order: (
+        "title",
+        "subtitle",
+        "kind",
+        "cover-details",
+        "logo",
+        "students",
+        "program",
+        "department",
+        "faculty",
+        "university",
+        "year",
+      ),
+      title: (size: 14pt),
+      subtitle: (size: 12pt, upper: false),
+      kind: (size: 20pt),
+      cover-details: (size: 12pt, weight: "regular", upper: false),
+      logo: (width: 3cm),
+      students: (
+        size: 16pt,
+        upper: true,
+        label: text(size: 14pt, weight: "bold")[OLEH:],
+        id-label: "NIM:",
+        id-pos: "below",
+      ),
+      program: (size: 14pt),
+      department: (size: 14pt),
+      faculty: (size: 14pt),
+      university: (size: 14pt),
+      year: (size: 14pt),
+    ),
+  ),
+  locks: (
+    "paper": (reason: "Reports use B5 paper", page: 27),
+    "text.font": (reason: "Body text uses Times New Roman", page: 27),
+    "text.size": (reason: "Body text is 12 pt", page: 27),
+    "footnote.size": (reason: "Footnotes are 10 pt", page: 27),
+    "chapter.page-break": (
+      reason: "Chapters open on a right-hand page",
+      page: 28,
+    ),
+    "chapter.numbering": (
+      reason: "Chapter numbers are uppercase Roman numerals",
+      page: 30,
+    ),
+    "section.numbering": (
+      reason: "Section numbers are capital letters",
+      page: 31,
+    ),
+    "subsection.numbering": (
+      reason: "Subsection numbers are 1, 2, 3",
+      page: 31,
+    ),
+    "page-numbers.front": (
+      reason: "Front page numbers are at the bottom center",
+      page: 30,
+    ),
+    "page-numbers.front-numbering": (
+      reason: "Front page numbers are lowercase Roman numerals",
+      page: 29,
+    ),
+    "page-numbers.body": (
+      reason: "Page numbers are at the bottom right",
+      page: 30,
+    ),
+    "page-numbers.chapter-start": (
+      reason: "Pages that open a chapter have a number at the bottom center",
+      page: 30,
+    ),
+    "outlines.tables.min-items": (
+      reason: "A table list is for more than five tables",
+      page: 22,
+    ),
+    "outlines.figures.min-items": (
+      reason: "A figure list is for more than five figures",
+      page: 22,
+    ),
+  ),
+)
