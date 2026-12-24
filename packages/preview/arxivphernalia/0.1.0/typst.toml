@@ -1,0 +1,23 @@
+[package]
+name = "arxivphernalia"
+version = "0.1.0"
+compiler = "0.14.0"
+entrypoint = "src/lib.typ"
+authors = ["Typstphernalia <https://github.com/Typstphernalia>"]
+license = "(MIT OR Apache-2.0) AND MIT-0"
+description = "Preprints in the classic arXiv style."
+repository = "https://github.com/Typstphernalia/arXiv"
+keywords = ["arXiv", "preprint", "article", "paper", "NeurIPS", "ORCID"]
+categories = ["paper"]
+exclude = ["/docs"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
+
+[tool.tytanic]
+tests = "tests"
+
+[tool.package-check]
+targets = ["paged"]
