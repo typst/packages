@@ -26,52 +26,62 @@
 )))
 
 
-/// Main function.
+/// The function that formats nums according to the parsed format given.
 /// - parsed (dictionary): a parsed format string.
 /// - cycle (bool): a flag indicating whether we should use pattern cycling
-///   if the length of `nums` is begger than the size of a pattern.
+///   if the length of `nums` is bigger than the size of a pattern.
 /// - nums (arguments): numbers to format.
 /// -> content
-#let process-format(parsed, cycle: false, is-list: false, ..nums) = context {
+#let process-format(parsed, cycle: false, ..nums) = {
+  let front = ()
+  let first-loop = true
   let nums = nums.pos()
 
-  if is-list and nums.len() == 1 {
-    let depth = list-depth.get()
-    let i = if cycle {
-      calc.rem(depth - 1, parsed.pieces.len())
-    } else {
-      calc.min(depth, parsed.pieces.len()) - 1
+  /// Loop while the tail is not empty.
+  while nums.len() > 0 {
+    (front, nums) = get-head-tail(nums, parsed.pieces.len())
+
+    for (i, n) in front.enumerate() {
+      let (prefix, style) = parsed.pieces.at(i)
+      if i == 0 and not first-loop {
+        parsed.pieces.last().prefix
+      } else { prefix }
+      format-number(style, n)
     }
-    let (prefix, style) = parsed.pieces.at(i)
-    format-number(style, nums.at(0))
-  } else {
-    let front = ()
-    let first-loop = true
 
-    /// Loop while the tail is not empty.
-    while nums.len() > 0 {
-      (front, nums) = get-head-tail(nums, parsed.pieces.len())
-
-      for (i, n) in front.enumerate() {
-        let (prefix, style) = parsed.pieces.at(i)
-        // The first prefix can be too long
-        if first-loop { prefix } else { parsed.pieces.last().prefix }
+    /// If `cycle: false` apply the last pattern
+    /// and empty nums.
+    if not cycle {
+      let (prefix, style) = parsed.pieces.last()
+      for n in nums {
+        if prefix != "" { prefix } else { parsed.suffix }
         format-number(style, n)
       }
-
-      if not cycle {
-        let (prefix, style) = parsed.pieces.last()
-        for n in nums {
-          if prefix != "" { prefix } else { parsed.suffix }
-          format-number(style, n)
-        }
-        nums = ()
-      }
-
-      first-loop = false
+      nums = ()
     }
-  }
 
+    first-loop = false
+  }
+  parsed.suffix
+}
+
+/// The function that formats nums according to the parsed format given.
+/// This function is applied for lists only when only a single num is provided.
+/// - parsed (dictionary): a parsed format string.
+/// - cycle (bool): a flag indicating whether we should use pattern cycling
+///   if the length of `nums` is bigger than the size of a pattern.
+/// - nums (arguments): numbers to format.
+/// -> content
+#let process-list-notfull(parsed, cycle: false, ..nums) = context {
+  let num = nums.pos().at(0)
+  let depth = list-depth.get()
+  let i = if cycle {
+    calc.rem(depth - 1, parsed.pieces.len())
+  } else {
+    calc.min(depth, parsed.pieces.len()) - 1
+  }
+  let (prefix, style) = parsed.pieces.at(i)
+  format-number(style, nums.at(0))
   parsed.suffix
 }
 
@@ -85,12 +95,14 @@
 ///   as numbering of a numbered or bulleted list.
 /// - nums (arguments): numbers to format.
 /// -> content
-#let format(fmt, styles: (:), cycle: false, is-list: false, ..nums) = process-format(
-  parse-format-to-styles(fmt, builtin-styles + styles),
-  cycle: cycle,
-  is-list: is-list,
-  ..nums,
-)
+#let format(fmt, styles: (:), cycle: false, is-list: false, ..nums) = {
+  let parsed = parse-format-to-styles(fmt, builtin-styles + styles)
+  if is-list and nums.pos().len() == 1 {
+    process-list-notfull(parsed, cycle: cycle, ..nums)
+  } else {
+    process-format(parsed, cycle: cycle, ..nums)
+  }
+}
 
 /// The function to use as numbering argument value.
 /// - fmt (str): a string, defining numbering pattern.
