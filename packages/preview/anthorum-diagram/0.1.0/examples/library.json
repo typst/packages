@@ -1,0 +1,21 @@
+{
+  "title": "A small library",
+  "nodes": [
+    {"id": "ada", "x": 20, "y": 40, "w": 160, "h": 70, "shape": "person", "title": "Ada", "body": "reader since 2024", "color": "#B8D8BA"},
+    {"id": "loan", "x": 280, "y": 40, "w": 170, "h": 110, "shape": "record", "title": "Loan", "rows": ["due: date", "returned: bool", "extend()"], "sections": [2]},
+    {"id": "book", "x": 550, "y": 40, "w": 170, "h": 110, "shape": "record", "title": "Book", "rows": ["title: text", "author: text", "year: int"]},
+    {"id": "ask", "x": 280, "y": 240, "w": 170, "h": 90, "shape": "card", "outline": "diamond", "title": "Overdue?", "color": "#F6D186"},
+    {"id": "remind", "x": 550, "y": 250, "w": 170, "h": 70, "shape": "card", "title": "Send a reminder", "body": "once a week", "color": "#F4A6A0"},
+    {"id": "done", "x": 20, "y": 260, "w": 160, "h": 50, "shape": "card", "outline": "stadium", "title": "All good", "color": "#B8D8BA"}
+  ],
+  "edges": [
+    {"from": "ada", "to": "loan", "label": "makes", "head": "crow-many", "tail": "crow-one"},
+    {"from": "loan", "to": "book", "label": "of", "head": "crow-one"},
+    {"from": "loan", "to": "ask", "head": "arrow", "style": "dashed"},
+    {"from": "ask", "to": "remind", "label": "yes", "head": "arrow"},
+    {"from": "ask", "to": "done", "label": "no", "head": "arrow"}
+  ],
+  "frames": [
+    {"id": "f1", "title": "Data", "x": 260, "y": 10, "w": 480, "h": 160}
+  ]
+}
