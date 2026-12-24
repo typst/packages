@@ -1,0 +1,12 @@
+[package]
+name = "citeforge"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["bri <@112345brian>"]
+license = "MIT"
+repository = "https://github.com/112345brian/citeforge"
+description = "Cite to your own specification: control each part of a citation and use short forms."
+keywords = ["citation", "pandoc", "csl", "bibliography"]
+compiler = "0.15.0"
+categories = ["model"]
+exclude = ["tests", "examples"]
