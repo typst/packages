@@ -10,3 +10,7 @@ repository = "https://github.com/typst-things/sourcecraft"
 categories = ["visualization", "components"]
 keywords = ["uml", "source-diagram", "cetz", "diagram"]
 exclude = ["tests/", "docs/", "gallery/", "exemplos/", "openspec/"]
+
+[tool.package-check.lints]
+# Private helpers use a leading underscore, followed by kebab-case.
+"src/kebab-case" = { allow.matches = ["_[a-z][a-z0-9-]*"] }
