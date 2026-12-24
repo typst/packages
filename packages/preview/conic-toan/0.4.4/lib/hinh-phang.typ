@@ -192,7 +192,7 @@
 
 // ---------- Đường tròn liên quan tam giác / đa giác ----------
 // Khoảng cách từ P tới ĐOẠN thẳng AB (không phải tới đường thẳng AB).
-#let _cach-doan(P, A, B) = {
+#let nb-cach-doan(P, A, B) = {
   let ux = B.at(0) - A.at(0)
   let uy = B.at(1) - A.at(1)
   let d2 = ux * ux + uy * uy
@@ -202,21 +202,21 @@
 }
 
 // Khoảng cách từ P tới cạnh GẦN NHẤT của đa giác (mảng đỉnh, khép kín).
-#let _cach-canh(P, dinh) = calc.min(
-  ..range(dinh.len()).map(i => _cach-doan(P, dinh.at(i), dinh.at(calc.rem(i + 1, dinh.len())))),
+#let nb-cach-canh(P, dinh) = calc.min(
+  ..range(dinh.len()).map(i => nb-cach-doan(P, dinh.at(i), dinh.at(calc.rem(i + 1, dinh.len())))),
 )
 
 // 8 hướng đặt nhãn + vectơ tương ứng trong TOẠ ĐỘ TOÁN (y hướng lên).
-#let _tam-huong = (
+#let nb-tam-huong = (
   ("phai", (1, 0)), ("tren-phai", (0.7, 0.7)), ("tren", (0, 1)), ("tren-trai", (-0.7, 0.7)),
   ("trai", (-1, 0)), ("duoi-trai", (-0.7, -0.7)), ("duoi", (0, -1)), ("duoi-phai", (0.7, -0.7)),
 )
 
 // Hướng đặt nhãn tâm sao cho chữ KHÔNG rơi lên cạnh nào của đa giác.
-#let _huong-thoang(O, dinh, r) = {
-  let d = _tam-huong.map(((ten, v)) => (
+#let nb-huong-thoang(O, dinh, r) = {
+  let d = nb-tam-huong.map(((ten, v)) => (
     ten,
-    _cach-canh((O.at(0) + 0.3 * r * v.at(0), O.at(1) + 0.3 * r * v.at(1)), dinh),
+    nb-cach-canh((O.at(0) + 0.3 * r * v.at(0), O.at(1) + 0.3 * r * v.at(1)), dinh),
   ))
   let tot = calc.max(..d.map(x => x.at(1)))
   d.find(x => x.at(1) == tot).at(0)
@@ -252,7 +252,7 @@
   if ban-kinh {
     // đỉnh nào có bán kính nằm THOÁNG nhất (không trùng cạnh đa giác)
     let i = if dinh-r != auto { dinh-r } else {
-      let d = dinh.map(V => _cach-canh(trung-diem(O, V), dinh))
+      let d = dinh.map(V => nb-cach-canh(trung-diem(O, V), dinh))
       let tot = calc.max(..d)
       d.position(x => x == tot)
     }
@@ -262,7 +262,7 @@
   }
   if ten-tam != none {
     diem(ctx, O, ten: ten-tam,
-      huong: if huong-tam == auto { _huong-thoang(O, dinh, r) } else { huong-tam })
+      huong: if huong-tam == auto { nb-huong-thoang(O, dinh, r) } else { huong-tam })
   }
 }
 

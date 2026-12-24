@@ -199,7 +199,7 @@
 }
 
 // Nội dung "y = px + q" rút gọn (nhãn tiệm cận xiên).
-#let _pt-bac-nhat(p, q) = {
+#let nb-pt-bac-nhat(p, q) = {
   let hs = if calc.abs(p - 1) < 0.001 { $x$ } else if calc.abs(p + 1) < 0.001 { $-x$ } else { $#so-toan(p) x$ }
   if calc.abs(q) < 0.001 { $y = #hs$ } else if q > 0 { $y = #hs + #so-toan(q)$ } else { $y = #hs - #so-toan(-q)$ }
 }
@@ -245,7 +245,7 @@
       doan(
         ctx, (X1, tt(X1)), (X2, tt(X2)),
         mau: mau, day: day, dut: dut,
-        ten: if ten == auto { _pt-bac-nhat(k, y - k * x) } else { ten },
+        ten: if ten == auto { nb-pt-bac-nhat(k, y - k * x) } else { ten },
         tai: tai, huong: huong-ten, cach: cach, ten-quay: ten-quay, mau-ten: mau,
       )
     }
@@ -283,7 +283,7 @@
 // Bước chia "đẹp" 1/2/5·10^k, chọn theo cả miền số và chiều dài thật của trục.
 // Mục tiêu khoảng 32pt/vạch: đủ thoáng cho số có nhiều chữ số mà vẫn có
 // chừng 5–8 vạch trên một hình thông dụng. Giá trị truyền tay luôn được giữ.
-#let _buoc-truc(ctx, truc: "x", muc: 32pt) = {
+#let nb-buoc-truc(ctx, truc: "x", muc: 32pt) = {
   let ngang = truc == "x"
   let khoang = if ngang { ctx.xmax - ctx.xmin } else { ctx.ymax - ctx.ymin }
   let dai = if ngang { ctx.w } else { ctx.h }
@@ -299,8 +299,8 @@
 // Lưới mờ. `buoc:` là lối cũ (cùng bước trên hai trục); `auto` cho phép
 // hai trục dùng hai bước đẹp khác nhau khi hệ toạ độ là hình chữ nhật.
 #let luoi(ctx, buoc: auto, buoc-x: auto, buoc-y: auto, mau: luma(87%), day: 0.5pt) = {
-  let bx = if buoc != auto { buoc } else if buoc-x != auto { buoc-x } else { _buoc-truc(ctx, truc: "x") }
-  let by = if buoc != auto { buoc } else if buoc-y != auto { buoc-y } else { _buoc-truc(ctx, truc: "y") }
+  let bx = if buoc != auto { buoc } else if buoc-x != auto { buoc-x } else { nb-buoc-truc(ctx, truc: "x") }
+  let by = if buoc != auto { buoc } else if buoc-y != auto { buoc-y } else { nb-buoc-truc(ctx, truc: "y") }
   let x = calc.ceil(ctx.xmin / bx) * bx
   while x <= ctx.xmax + 0.0001 {
     doan(ctx, (x, ctx.ymin), (x, ctx.ymax), mau: mau, day: day)
@@ -315,8 +315,8 @@
 
 // Vạch chia + số trên hai trục (bỏ qua 0).
 #let vach-chia(ctx, buoc-x: auto, buoc-y: auto, so: true, mau: black) = {
-  let buoc-x = if buoc-x == auto { _buoc-truc(ctx, truc: "x") } else { buoc-x }
-  let buoc-y = if buoc-y == auto { _buoc-truc(ctx, truc: "y") } else { buoc-y }
+  let buoc-x = if buoc-x == auto { nb-buoc-truc(ctx, truc: "x") } else { buoc-x }
+  let buoc-y = if buoc-y == auto { nb-buoc-truc(ctx, truc: "y") } else { buoc-y }
   let t = 3pt / ctx.sy   // nửa chiều dài vạch, đổi sang đơn vị toạ độ
   let x = calc.ceil((ctx.xmin + 0.3) / buoc-x) * buoc-x
   while x <= ctx.xmax - 0.3 {
@@ -390,7 +390,7 @@
 // ---------- Bộ trợ giúp cửa sổ & nhãn (dùng nội bộ) ----------
 // Cửa sổ thông minh: bao các "điểm chốt" + gốc O, thêm lề tương xứng,
 // bảo đảm kích thước tối thiểu.
-#let _cua-so(diem-chot, le: 0.16, rong-min: 4.2, cao-min: 3.4, goc: true) = {
+#let nb-cua-so(diem-chot, le: 0.16, rong-min: 4.2, cao-min: 3.4, goc: true) = {
   let pts = diem-chot
   if goc { pts = pts + ((0, 0),) }
   let xs = pts.map(p => p.at(0))
@@ -414,7 +414,7 @@
 }
 
 // Nghiệm của f trên [a, b] bằng chia đôi (chỉ bắt nghiệm đổi dấu).
-#let _nghiem(f, a, b, n: 160) = {
+#let nb-nghiem(f, a, b, n: 160) = {
   let kq = ()
   let m = lay-mau(f, a, b, n: n)
   for i in range(n) {
@@ -434,14 +434,14 @@
 }
 
 // Lấy hướng thứ i từ tuỳ chọn none|auto|chuỗi|tuple chuỗi.
-#let _huong-i(tuy-chon, i, mac-dinh) = {
+#let nb-huong-i(tuy-chon, i, mac-dinh) = {
   if type(tuy-chon) == str { tuy-chon } else if type(tuy-chon) == array and i < tuy-chon.len() { tuy-chon.at(i) } else { mac-dinh }
 }
 
 // Gióng điểm đặc biệt thứ i (cực trị/điểm uốn) theo tuỳ chọn tương ứng.
 // ten-x/ten-y: nhãn CHÍNH XÁC (căn thức/phân số) tính sẵn từ hệ số — dùng khi
 // người dùng không tự đặt tên; auto = lấy số từ toạ độ (so-toan).
-#let _huong-ct-x(P) = if P.at(1) > 0.0001 {
+#let nb-huong-ct-x(P) = if P.at(1) > 0.0001 {
   "below"
 } else if P.at(1) < -0.0001 {
   "above"
@@ -449,7 +449,7 @@
   "below"
 }
 
-#let _huong-ct-y(P) = if P.at(0) > 0.0001 {
+#let nb-huong-ct-y(P) = if P.at(0) > 0.0001 {
   "left"
 } else if P.at(0) < -0.0001 {
   "right"
@@ -461,13 +461,13 @@
   "left"
 }
 
-#let _giong-ct(ctx, P, tuy-chon, i, ten-x: auto, ten-y: auto, thong-minh: false) = {
+#let nb-giong-ct(ctx, P, tuy-chon, i, ten-x: auto, ten-y: auto, thong-minh: false) = {
   if tuy-chon == none or tuy-chon == false { return }
   let o = if type(tuy-chon) == array {
     if i < tuy-chon.len() { tuy-chon.at(i) } else { (:) }
   } else if type(tuy-chon) == dictionary { tuy-chon } else { (:) }
-  let hx = if thong-minh { _huong-ct-x(P) } else { "below" }
-  let hy = if thong-minh { _huong-ct-y(P) } else { "left" }
+  let hx = if thong-minh { nb-huong-ct-x(P) } else { "below" }
+  let hy = if thong-minh { nb-huong-ct-y(P) } else { "left" }
   giong(
     ctx, P,
     huong-x: o.at("x", default: hx),
@@ -489,7 +489,7 @@
     if x >= ctx.xmin + le and x <= ctx.xmax - le and calc.abs(x) > 0.001 {
       diem(ctx, (x, 0), bk: 1.9pt, mau: red)
       let nd = if j < ten.len() { ten.at(j) } else { so-toan(x) }
-      nhan(ctx, (x, 0), nd, huong: _huong-i(tuy-chon, i, "below"), cach: 4pt)
+      nhan(ctx, (x, 0), nd, huong: nb-huong-i(tuy-chon, i, "below"), cach: 4pt)
       i = i + 1
     }
     j = j + 1
@@ -497,21 +497,21 @@
 }
 
 // Nhãn giao điểm với Oy (y = f(0)).
-#let _nhan-giao-oy(ctx, y, tuy-chon) = {
+#let nb-nhan-giao-oy(ctx, y, tuy-chon) = {
   if tuy-chon == none or y == none { return }
   // giao điểm trùng gốc O thì bỏ qua hẳn
   if y < ctx.ymin or y > ctx.ymax or ctx.xmin > 0 or ctx.xmax < 0 or calc.abs(y) <= 0.001 { return }
   diem(ctx, (0, y), bk: 1.9pt, mau: red)
-  nhan(ctx, (0, y), so-toan(y), huong: _huong-i(tuy-chon, 0, "left"), cach: 4pt)
+  nhan(ctx, (0, y), so-toan(y), huong: nb-huong-i(tuy-chon, 0, "left"), cach: 4pt)
 }
 
 // Chuẩn hoá true/false cũ về auto/none.
-#let _chuan-tc(t) = if t == true { auto } else if t == false { none } else { t }
+#let nb-chuan-tc(t) = if t == true { auto } else if t == false { none } else { t }
 
 // Nhãn tên hàm đặt ở 1 trong 4 góc hoặc toạ độ (x, y) tuỳ ý.
 //   goc-ten: "above-right" (mặc định) | "above-left" | "below-left"
 //            | "below-right" | (x, y)
-#let _nhan-ten(ctx, ten, goc, mau) = {
+#let nb-nhan-ten(ctx, ten, goc, mau) = {
   if ten == none { return }
   let dx = ctx.xmax - ctx.xmin
   let dy = ctx.ymax - ctx.ymin
@@ -529,7 +529,7 @@
 
 // Co/giãn cửa sổ quanh tâm: dan > 1 phóng to (đơn vị trục lớn hơn),
 // dan < 1 thu nhỏ (nhìn được vùng rộng hơn). Dùng khi đơn vị quá lớn/bé.
-#let _dan(cs, dan-x, dan-y) = {
+#let nb-dan(cs, dan-x, dan-y) = {
   if dan-x == 1 and dan-y == 1 { return cs }
   let cx = (cs.xmin + cs.xmax) / 2
   let cy = (cs.ymin + cs.ymax) / 2
@@ -555,14 +555,14 @@
   dan-x: 1, dan-y: 1,   // co/giãn cửa sổ quanh tâm (xem đầu file)
   them: none,       // ctx => nội dung vẽ thêm
 ) = {
-  let cs = _dan((xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax), dan-x, dan-y)
+  let cs = nb-dan((xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax), dan-x, dan-y)
   hinh(w: w, h: h, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
     toa-do-chu-nhat: true, ctx => {
     if luoi-o { luoi(ctx, buoc: buoc-luoi, buoc-x: buoc-x, buoc-y: buoc-y) }
     truc(ctx, huong-goc: huong-goc)
     if vach { vach-chia(ctx, buoc-x: buoc-x, buoc-y: buoc-y) }
     ve-ham(ctx, f, tu: tu, den: den, n: n, mau: mau, day: day,)
-    _nhan-ten(ctx, ten, goc-ten, mau)
+    nb-nhan-ten(ctx, ten, goc-ten, mau)
     if them != none { them(ctx) }
   })
 }
@@ -579,7 +579,7 @@
   let f = x => a * x + b
   let chot = ((0, b),)
   if a != 0 { chot = chot + ((-b / a, 0),) }
-  let cs = _dan(_cua-so(chot, rong-min: 4.6), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot, rong-min: 4.6), dan-x, dan-y)
   do-thi-ham(
     f,
     w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
@@ -589,7 +589,7 @@
     them: ctx => {
       if giao-truc {
         if a != 0 { _nhan-giao-ox(ctx, (-b / a,), giao-ox) }
-        _nhan-giao-oy(ctx, b, giao-oy)
+        nb-nhan-giao-oy(ctx, b, giao-oy)
       }
       if them != none { them(ctx) }
     },
@@ -612,7 +612,7 @@
   let f = x => a * x * x + b * x + c
   let xv = -b / (2 * a)
   let yv = c - b * b / (4 * a)
-  let dinh = _chuan-tc(dinh)
+  let dinh = nb-chuan-tc(dinh)
   // điểm chốt: đỉnh, giao Oy, giao Ox (nếu có)
   let chot = ((xv, yv), (0, c))
   let dlt = b * b - 4 * a * c
@@ -627,7 +627,7 @@
   let mien = calc.max(calc.max(..xs) - calc.min(..xs), 3.0)
   let (e1, e2) = (f(xv - 0.62 * mien), f(xv + 0.62 * mien))
   let ye = if a > 0 { calc.min(e1, e2) } else { calc.max(e1, e2) }
-  let cs = _dan(_cua-so(chot + ((xv - 0.62 * mien, ye), (xv + 0.62 * mien, ye)), rong-min: 4.6), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot + ((xv - 0.62 * mien, ye), (xv + 0.62 * mien, ye)), rong-min: 4.6), dan-x, dan-y)
   do-thi-ham(
     f,
     w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
@@ -637,7 +637,7 @@
       if truc-dx and calc.abs(xv) > 0.001 {
         doan(ctx, (xv, cs.ymin), (xv, cs.ymax), mau: red, day: 0.8pt, dut: true)
       }
-      _giong-ct(
+      nb-giong-ct(
         ctx, (xv, yv), dinh, 0,
         ten-x: so-can-thuc(-b, 0, 0, 2 * a),
         ten-y: so-can-thuc(4 * a * c - b * b, 0, 0, 4 * a),
@@ -649,7 +649,7 @@
           (so-can-thuc(-b, -sg, dlt, 2 * a), so-can-thuc(-b, sg, dlt, 2 * a))
         } else { () },
       )
-      _nhan-giao-oy(ctx, c, giao-oy)
+      nb-nhan-giao-oy(ctx, c, giao-oy)
       if them != none { them(ctx) }
     },
   )
@@ -657,7 +657,7 @@
 
 // ---------- Căn bậc hai của tam thức: y = √(ax² + bx + c) ----------
 // Tự xét dấu tam thức và tách đúng 0/1/2 nhánh miền xác định.
-#let _tam-thuc-bac-hai(a, b, c) = {
+#let nb-tam-thuc-bac-hai(a, b, c) = {
   let ax2 = if a == 1 { $x^2$ } else if a == -1 { $-x^2$ } else { $#so-dep(a) x^2$ }
   let bx = if b == 0 { [] } else if b > 0 {
     if b == 1 { $+ x$ } else { $+ #so-dep(b) x$ }
@@ -720,7 +720,7 @@
       if giao-oy and xmin <= 0 and xmax >= 0 and q(0) >= 0 {
         diem(ctx, (0, f(0)), mau: mau)
       }
-      _nhan-ten(ctx, if ten == auto { _tam-thuc-bac-hai(a, b, c) } else { ten }, goc-ten, mau)
+      nb-nhan-ten(ctx, if ten == auto { nb-tam-thuc-bac-hai(a, b, c) } else { ten }, goc-ten, mau)
       if them != none { them(ctx) }
     },
   )
@@ -742,7 +742,7 @@
   let f = x => ((a * x + b) * x + c) * x + d
   let delta = b * b - 3 * a * c
   let tam = -b / (3 * a)
-  let cuc-tri = _chuan-tc(cuc-tri)
+  let cuc-tri = nb-chuan-tc(cuc-tri)
   let (x1, x2) = (none, none)
   let chot = ((tam, f(tam)),)
   if delta > 0 {
@@ -765,9 +765,9 @@
   // giao Ox (tìm số) chỉ khi cần nhãn
   let ng = if giao-ox != none {
     let bk = 1 + calc.max(calc.abs(b), calc.abs(c), calc.abs(d)) / calc.abs(a)
-    _nghiem(f, tam - calc.min(bk, 12), tam + calc.min(bk, 12))
+    nb-nghiem(f, tam - calc.min(bk, 12), tam + calc.min(bk, 12))
   } else { () }
-  let cs = _dan(_cua-so(chot + ng.map(x => (x, 0))), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot + ng.map(x => (x, 0))), dan-x, dan-y)
   do-thi-ham(
     f,
     w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
@@ -777,17 +777,17 @@
       if x1 != none {
         // giá trị cực trị CHÍNH XÁC (phân số/căn thức) thay vì số thập phân
         let ct = cuc-tri-bac-ba(a, b, c, d)
-        _giong-ct(ctx, (x1, f(x1)), cuc-tri, 0, ten-x: ct.x1, ten-y: ct.y1, thong-minh: true)
-        _giong-ct(ctx, (x2, f(x2)), cuc-tri, 1, ten-x: ct.x2, ten-y: ct.y2, thong-minh: true)
+        nb-giong-ct(ctx, (x1, f(x1)), cuc-tri, 0, ten-x: ct.x1, ten-y: ct.y1, thong-minh: true)
+        nb-giong-ct(ctx, (x2, f(x2)), cuc-tri, 1, ten-x: ct.x2, ten-y: ct.y2, thong-minh: true)
       }
-      _giong-ct(
+      nb-giong-ct(
         ctx, (tam, f(tam)), diem-uon, 0,
         ten-x: so-can-thuc(-b, 0, 0, 3 * a),
         ten-y: so-can-thuc(2 * b * b * b - 9 * a * b * c + 27 * a * a * d, 0, 0, 27 * a * a),
         thong-minh: true,
       )
       _nhan-giao-ox(ctx, ng, giao-ox)
-      _nhan-giao-oy(ctx, d, giao-oy)
+      nb-nhan-giao-oy(ctx, d, giao-oy)
       if them != none { them(ctx) }
     },
   )
@@ -807,7 +807,7 @@
 ) = {
   let f = x => a * calc.pow(x, 4) + b * x * x + c
   let co-3ct = a * b < 0
-  let cuc-tri = _chuan-tc(cuc-tri)
+  let cuc-tri = nb-chuan-tc(cuc-tri)
   let xc = if co-3ct { calc.sqrt(-b / (2 * a)) } else { 0 }
   let chot = ((0, c),)
   if co-3ct {
@@ -824,9 +824,9 @@
   }
   let ng = if giao-ox != none {
     let xs = chot.map(p => p.at(0))
-    _nghiem(f, calc.min(..xs) - 0.5, calc.max(..xs) + 0.5)
+    nb-nghiem(f, calc.min(..xs) - 0.5, calc.max(..xs) + 0.5)
   } else { () }
-  let cs = _dan(_cua-so(chot + ng.map(x => (x, 0))), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot + ng.map(x => (x, 0))), dan-x, dan-y)
   do-thi-ham(
     f,
     w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
@@ -841,19 +841,19 @@
           // Hai cực trị ngoài có cùng tung độ. Với chế độ tự động, chỉ ghi
           // nhãn y ở điểm bên phải để tránh cùng một số xuất hiện hai phía Oy.
           // Chế độ tuỳ chỉnh vẫn giữ đủ từng nhãn như trước.
-          _giong-ct(
+          nb-giong-ct(
             ctx, (-xc, f(xc)), cuc-tri, 0,
             ten-x: nXc, ten-y: if cuc-tri == auto { none } else { Yc },
             thong-minh: true,
           )
-          _giong-ct(ctx, (0, c), cuc-tri, 1, thong-minh: true)
-          _giong-ct(ctx, (xc, f(xc)), cuc-tri, 2, ten-x: Xc, ten-y: Yc, thong-minh: true)
+          nb-giong-ct(ctx, (0, c), cuc-tri, 1, thong-minh: true)
+          nb-giong-ct(ctx, (xc, f(xc)), cuc-tri, 2, ten-x: Xc, ten-y: Yc, thong-minh: true)
         } else {
-          _giong-ct(ctx, (0, c), cuc-tri, 0, thong-minh: true)
+          nb-giong-ct(ctx, (0, c), cuc-tri, 0, thong-minh: true)
         }
       }
       _nhan-giao-ox(ctx, ng, giao-ox)
-      _nhan-giao-oy(ctx, c, giao-oy)
+      nb-nhan-giao-oy(ctx, c, giao-oy)
       if them != none { them(ctx) }
     },
   )
@@ -878,7 +878,7 @@
   let chot = ((x0, y0), (x0 - 1.7, y0 - 1.7), (x0 + 1.7, y0 + 1.7))
   if a != 0 { chot = chot + ((-b / a, 0),) }
   if d != 0 { chot = chot + ((0, b / d),) }
-  let cs = _dan(_cua-so(chot, le: 0.2), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot, le: 0.2), dan-x, dan-y)
   hinh(
     w: w, h: w * 0.74,
     xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
@@ -896,8 +896,8 @@
       ve-ham(ctx, f, tu: cs.xmin, den: x0 - g, n: 130, mau: mau)
       ve-ham(ctx, f, tu: x0 + g, den: cs.xmax, n: 130, mau: mau)
       if a != 0 { _nhan-giao-ox(ctx, (-b / a,), giao-ox) }
-      if d != 0 { _nhan-giao-oy(ctx, b / d, giao-oy) }
-      _nhan-ten(ctx, ten, goc-ten, mau)
+      if d != 0 { nb-nhan-giao-oy(ctx, b / d, giao-oy) }
+      nb-nhan-ten(ctx, ten, goc-ten, mau)
       if them != none { them(ctx) }
     },
   )
@@ -929,7 +929,7 @@
   let r = c - q * e                  // y = px + q + r/(dx + e)
   let f = x => (a * x * x + b * x + c) / (d * x + e)
   let tcx = x => p * x + q
-  let cuc-tri = _chuan-tc(cuc-tri)
+  let cuc-tri = nb-chuan-tc(cuc-tri)
   let co-ct = p != 0 and r * d * p > 0
   let hien-tam = if tam == none { false } else if tam == auto { not co-ct } else { true }
   let (xt1, xt2) = (none, none)
@@ -957,7 +957,7 @@
     let s = calc.sqrt(b * b - 4 * a * c) / (2 * calc.abs(a))
     (-b / (2 * a) - s, -b / (2 * a) + s)
   } else { () }
-  let cs = _dan(_cua-so(chot + ng.map(x => (x, 0)), le: 0.14), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot + ng.map(x => (x, 0)), le: 0.14), dan-x, dan-y)
   hinh(
     w: w, h: w * 0.78,
     xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
@@ -975,7 +975,7 @@
       } else { (cs.xmin, cs.xmax) }
       doan(ctx, (X1, tcx(X1)), (X2, tcx(X2)), mau: red, day: 0.9pt, dut: true)
       if ten-tcx != none {
-        let nd = if ten-tcx == auto { _pt-bac-nhat(p, q) } else { ten-tcx }
+        let nd = if ten-tcx == auto { nb-pt-bac-nhat(p, q) } else { ten-tcx }
         let Xn = X1 + 0.88 * (X2 - X1)
         nhan(ctx, (Xn, tcx(Xn)), nd, huong: huong-tcx, cach: 5pt, mau: red)
       }
@@ -986,8 +986,8 @@
       // cực trị (nếu có)
       if xt1 != none {
         let ct = cuc-tri-huu-ti(a, b, c, d, e)
-        _giong-ct(ctx, (xt1, f(xt1)), cuc-tri, 0, ten-x: ct.x1, ten-y: ct.y1, thong-minh: true)
-        _giong-ct(ctx, (xt2, f(xt2)), cuc-tri, 1, ten-x: ct.x2, ten-y: ct.y2, thong-minh: true)
+        nb-giong-ct(ctx, (xt1, f(xt1)), cuc-tri, 0, ten-x: ct.x1, ten-y: ct.y1, thong-minh: true)
+        nb-giong-ct(ctx, (xt2, f(xt2)), cuc-tri, 1, ten-x: ct.x2, ten-y: ct.y2, thong-minh: true)
       }
       // tâm đối xứng I = giao 2 tiệm cận
       if hien-tam {
@@ -1008,8 +1008,8 @@
           (so-can-thuc(-b, -sg, dl, 2 * a), so-can-thuc(-b, sg, dl, 2 * a))
         } else { () },
       )
-      if e != 0 { _nhan-giao-oy(ctx, c / e, giao-oy) }
-      _nhan-ten(ctx, ten, goc-ten, mau)
+      if e != 0 { nb-nhan-giao-oy(ctx, c / e, giao-oy) }
+      nb-nhan-ten(ctx, ten, goc-ten, mau)
       if them != none { them(ctx) }
     },
   )
@@ -1240,7 +1240,7 @@
   them: none,
 ) = {
   let ds = cac-ham.pos().map(hs => if type(hs) == function { ham(hs) } else { hs })
-  let cs = _dan((xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax), dan-x, dan-y)
+  let cs = nb-dan((xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax), dan-x, dan-y)
   let hh = if h == auto { w * 0.68 } else { h }
   hinh(w: w, h: hh, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax, ctx => {
     if luoi-o { luoi(ctx) }
@@ -1273,7 +1273,7 @@
         for j in range(i + 1, ds.len()) {
           let fi = ds.at(i).f
           let fj = ds.at(j).f
-          for x in _nghiem(x => fi(x) - fj(x), cs.xmin, cs.xmax) {
+          for x in nb-nghiem(x => fi(x) - fj(x), cs.xmin, cs.xmax) {
             let y = fi(x)
             if y > cs.ymin and y < cs.ymax { diem(ctx, (x, y), bk: 2pt, mau: red) }
           }
@@ -1328,7 +1328,7 @@
 )
 
 // Đoạn nhìn thấy của đường a·x + b·y = c trong cửa sổ (none nếu ngoài).
-#let _doan-cua-so(ctx, a, b, c) = {
+#let nb-doan-cua-so(ctx, a, b, c) = {
   let gd = ()
   let canh = (
     ((ctx.xmin, ctx.ymin), (ctx.xmax, ctx.ymin)),
@@ -1399,7 +1399,7 @@
     if vach { vach-chia(ctx, buoc-x: buoc-x, buoc-y: buoc-y) }
     // đường biên (đứt nếu BPT ngặt) + nhãn
     for d in ds {
-      let dc = _doan-cua-so(ctx, d.a, d.b, d.c)
+      let dc = nb-doan-cua-so(ctx, d.a, d.b, d.c)
       if dc != none {
         let (A, B) = dc
         doan(ctx, A, B, mau: d.mau, day: d.day, dut: d.dau in ("<", ">"))
@@ -1413,7 +1413,7 @@
             // nhãn dài + đường xiên thì khung rất to nên nhãn bị đẩy xa đường).
             let xuoi = toa-pt(ctx, A).at(0) <= toa-pt(ctx, B).at(0)
             let ang = if xuoi { goc-truc(ctx, A, B) } else { goc-truc(ctx, B, A) }
-            let n = _phap-tuyen(ctx, A, B)                 // pháp tuyến hướng LÊN (trang)
+            let n = nb-phap-tuyen(ctx, A, B)                 // pháp tuyến hướng LÊN (trang)
             if d.huong-ten in ("below", "duoi") { n = (-n.at(0), -n.at(1)) }
             context {
               let nd = text(fill: d.mau, d.ten)
@@ -1434,7 +1434,7 @@
       }
       if giao-truc == auto {
         if d.a != 0 { _nhan-giao-ox(ctx, (d.c / d.a,), auto) }
-        if d.b != 0 { _nhan-giao-oy(ctx, d.c / d.b, auto) }
+        if d.b != 0 { nb-nhan-giao-oy(ctx, d.c / d.b, auto) }
       }
     }
     // gióng giao điểm của từng cặp đường biên (toạ độ khác 0)
@@ -1520,7 +1520,7 @@
 //   #dien-tich-2-ham(x => calc.sin(x), a: 0, b: calc.pi)         // trên [a, b]
 // =====================================================================
 // Điểm đặt nhãn: điểm trên đồ thị gần mép phải mà còn nằm trong cửa sổ.
-#let _diem-nhan(cs, f, a, b) = {
+#let nb-diem-nhan(cs, f, a, b) = {
   let le = (cs.ymax - cs.ymin) * 0.08
   let i = 40
   while i >= 0 {
@@ -1550,13 +1550,13 @@
   them: none,
 ) = {
   let hieu = x => f(x) - g(x)
-  let giao = _nghiem(hieu, tu, den)
+  let giao = nb-nghiem(hieu, tu, den)
   let aa = if a == auto { if giao.len() > 0 { giao.first() } else { tu } } else { a }
   let bb = if b == auto { if giao.len() > 0 { giao.last() } else { den } } else { b }
   let m = (bb - aa) * keo-dai + 0.3
   // cửa sổ: bao miền tô trên [aa, bb]; đồ thị ngoài đoạn bị cắt theo cửa sổ
   let chot = lay-mau(f, aa, bb, n: 60) + lay-mau(g, aa, bb, n: 60)
-  let cs = _dan(_cua-so(chot + ((aa - m, 0), (bb + m, 0))), dan-x, dan-y)
+  let cs = nb-dan(nb-cua-so(chot + ((aa - m, 0), (bb + m, 0))), dan-x, dan-y)
   let hh = if h == auto { w * 0.68 } else { h }
   hinh(w: w, h: hh, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax, ctx => {
     // các đoạn con tách tại giao điểm nằm trong (aa, bb)
@@ -1585,11 +1585,11 @@
       }
     }
     if ten-f != none {
-      let P = _diem-nhan(cs, f, aa - m, bb + m)
+      let P = nb-diem-nhan(cs, f, aa - m, bb + m)
       if P != none { nhan(ctx, P, ten-f, huong: huong-ten-f, mau: mau-f, cach: 7pt) }
     }
     if ten-g != none {
-      let P = _diem-nhan(cs, g, aa - m, bb + m)
+      let P = nb-diem-nhan(cs, g, aa - m, bb + m)
       if P != none { nhan(ctx, P, ten-g, huong: huong-ten-g, mau: mau-g, cach: 7pt) }
     }
     if them != none { them(ctx) }
@@ -1621,7 +1621,7 @@
 //   #truc-so((-2, 1, "()"), (3, "+oo", "[)"))
 // dau: "ngoac" (mặc định) | "cham" (chấm đặc/rỗng)
 // =====================================================================
-#let _vc(v) = type(v) == str          // v là vô cực ("-oo"/"+oo") ?
+#let nb-vc(v) = type(v) == str          // v là vô cực ("-oo"/"+oo") ?
 
 #let truc-so(
   ..khoang,
@@ -1641,8 +1641,8 @@
   // các đầu mút hữu hạn -> cửa sổ tự động
   let huu-han = ()
   for k in ks {
-    if not _vc(k.at(0)) { huu-han.push(k.at(0)) }
-    if not _vc(k.at(1)) { huu-han.push(k.at(1)) }
+    if not nb-vc(k.at(0)) { huu-han.push(k.at(0)) }
+    if not nb-vc(k.at(1)) { huu-han.push(k.at(1)) }
   }
   for m in moc-phu { huu-han.push(if type(m) == array { m.at(0) } else { m }) }
   let lo = if huu-han.len() > 0 { calc.min(..huu-han) } else { -4 }
@@ -1654,8 +1654,8 @@
     // ---- gạch chéo phần loại bỏ (bù của hợp các khoảng) ----
     if gach {
       let segs = ks.map(k => {
-        let a = if _vc(k.at(0)) { xa } else { k.at(0) }
-        let b = if _vc(k.at(1)) { xb } else { k.at(1) }
+        let a = if nb-vc(k.at(0)) { xa } else { k.at(0) }
+        let b = if nb-vc(k.at(1)) { xb } else { k.at(1) }
         (calc.min(a, b), calc.max(a, b))
       }).sorted(key: s => s.at(0))
       let merged = ()
@@ -1695,8 +1695,8 @@
       if so { nhan(ctx, (x, 0), so-toan(x), huong: "below", cach: 11pt) }
     }
     for k in ks {
-      if not _vc(k.at(0)) { ghi-moc(k.at(0)) }
-      if not _vc(k.at(1)) { ghi-moc(k.at(1)) }
+      if not nb-vc(k.at(0)) { ghi-moc(k.at(0)) }
+      if not nb-vc(k.at(1)) { ghi-moc(k.at(1)) }
     }
     for m in moc-phu { ghi-moc(if type(m) == array { m.at(0) } else { m }) }
     // ---- đoạn nghiệm + đầu mút ----
@@ -1721,10 +1721,10 @@
     for k in ks {
       let (a, b, kieu) = (k.at(0), k.at(1), k.at(2))
       let m = if k.len() >= 4 { k.at(3) } else { mau }
-      let xl = if _vc(a) { xa } else { a }
-      let xr = if _vc(b) { xb } else { b }
+      let xl = if nb-vc(a) { xa } else { a }
+      let xr = if nb-vc(b) { xb } else { b }
       doan(ctx, (xl, 0), (xr, 0), mau: m, day: 2.6pt)
-      if not _vc(a) {
+      if not nb-vc(a) {
         let mo = kieu.at(0) == "("
         if dau == "cham" { dau-mut(a, mo, "trai") }
         else {
@@ -1732,7 +1732,7 @@
           nhan(ctx, (a, 0), text(size: 1.45em, weight: "bold", fill: m)[#sym], huong: "center")
         }
       }
-      if not _vc(b) {
+      if not nb-vc(b) {
         let mo = kieu.at(1) == ")"
         if dau == "cham" { dau-mut(b, mo, "phai") }
         else {
@@ -1792,7 +1792,7 @@
       diem(ctx, (-c, 0), ten: ten-tieu.at(0), huong: "above", bk: 1.9pt)
       diem(ctx, (c, 0), ten: ten-tieu.at(1), huong: "above", bk: 1.9pt)
     }
-    _nhan-ten(ctx, nd, gt, mau)
+    nb-nhan-ten(ctx, nd, gt, mau)
     if them != none { them(ctx) }
   })
 }
@@ -1841,7 +1841,7 @@
     if tieu-diem {
       diem(ctx, (xf, 0), ten: ten-tieu, huong: "below", bk: 1.9pt, mau: red)
     }
-    _nhan-ten(ctx, nd, gt, mau)
+    nb-nhan-ten(ctx, nd, gt, mau)
     if them != none { them(ctx) }
   })
 }
@@ -1886,7 +1886,7 @@
         diem(ctx, (0, c), ten: ten-tieu.at(1), huong: "right", bk: 1.9pt)
       }
     }
-    _nhan-ten(ctx, nd, goc-ten, mau)
+    nb-nhan-ten(ctx, nd, goc-ten, mau)
     if them != none { them(ctx) }
   })
 }

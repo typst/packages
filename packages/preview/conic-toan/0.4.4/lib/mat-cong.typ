@@ -51,7 +51,7 @@
 // là tiếp tuyến, xét ở đó sẽ chập chờn làm nét biên lúc liền lúc đứt.
 // =====================================================================
 #import "ve.typ": *
-#import "da-dien.typ": v3-cong, v3-tru, v3-nhan, v3-dai, v3-vo-huong, v3-co-huong, v3-chuan, _cam, chieu-3d, chieu-xien, chieu-oxyz, chieu-truc-giao, tam-3d, phap-da-giac, _canh-vong, _khoa, _huong-khe
+#import "da-dien.typ": v3-cong, v3-tru, v3-nhan, v3-dai, v3-vo-huong, v3-co-huong, v3-chuan, nb-cam, chieu-3d, chieu-xien, chieu-oxyz, chieu-truc-giao, tam-3d, phap-da-giac, nb-canh-vong, nb-khoa, nb-huong-khe
 
 // =====================================================================
 // KHUNG RIÊNG CỦA KHỐI — (u, v) trong mặt đáy, w dọc trục
@@ -61,11 +61,11 @@
 // NGHIÊNG trong khi trục khối vẫn dựng đứng — đáy nghiêng mà trục đứng, nhìn
 // vô lý. Chiếu trực giao cho elip đáy có trục lớn NẰM NGANG, khối vẽ ra NGAY
 // NGẮN đúng lối sách giáo khoa. Muốn lối cũ thì khai rõ `cam: chieu-xien()`.
-#let _cam-mc(c) = if c == auto {
+#let nb-cam-mc(c) = if c == auto {
   chieu-truc-giao(ngang: 15deg, cao: 22deg)
-} else { _cam(c) }
+} else { nb-cam(c) }
 
-#let _khung(w0) = {
+#let nb-khung(w0) = {
   let w = v3-chuan(w0)
   // chọn vectơ mồi KHÔNG song song với w, kẻo tích có hướng ra vectơ không
   let moi = if calc.abs(w.at(2)) > 0.9 { (1.0, 0.0, 0.0) } else { (0.0, 0.0, 1.0) }
@@ -76,12 +76,12 @@
 // Nhận CẢ kiểu angle (`30deg`) LẪN số trần (`30` = 30 ĐỘ) — cùng lối
 // `toa-cuc` của ve.typ. Không có dòng này thì `nghieng: 210` bị Typst hiểu
 // là 210 RADIAN, khối quay đi đâu không biết mà KHÔNG hề báo lỗi.
-#let _goc-do(a) = if type(a) == angle { a } else { a * 1deg }
+#let nb-goc-do(a) = if type(a) == angle { a } else { a * 1deg }
 
 // Trục khối suy từ hai góc: `nghieng` = góc so với Oz, `huong` = hướng ngả.
-#let _truc-tu-goc(nghieng0, huong0) = {
-  let nghieng = _goc-do(nghieng0)
-  let huong = _goc-do(huong0)
+#let nb-truc-tu-goc(nghieng0, huong0) = {
+  let nghieng = nb-goc-do(nghieng0)
+  let huong = nb-goc-do(huong0)
   (
     calc.sin(nghieng) * calc.cos(huong),
     calc.sin(nghieng) * calc.sin(huong),
@@ -89,9 +89,9 @@
   )
 }
 
-#let _khoi(loai, tam, r, cao, nghieng, huong, truc, mau, to) = {
-  let w0 = if truc == auto { _truc-tu-goc(nghieng, huong) } else { truc }
-  let (u, v, w) = _khung(w0)
+#let nb-khoi(loai, tam, r, cao, nghieng, huong, truc, mau, to) = {
+  let w0 = if truc == auto { nb-truc-tu-goc(nghieng, huong) } else { truc }
+  let (u, v, w) = nb-khung(w0)
   (loai: loai, tam: tam, r: r, cao: cao, u: u, v: v, w: w, mau: mau, to: to)
 }
 
@@ -107,13 +107,13 @@
   tam: (0, 0, 0), r: 2, cao: 4,
   nghieng: 0deg, huong: 0deg, truc: auto,
   mau: auto, to: auto,
-) = _khoi("non", tam, r, cao, nghieng, huong, truc, mau, to)
+) = nb-khoi("non", tam, r, cao, nghieng, huong, truc, mau, to)
 
 #let mat-tru(
   tam: (0, 0, 0), r: 2, cao: 4,
   nghieng: 0deg, huong: 0deg, truc: auto,
   mau: auto, to: auto,
-) = _khoi("tru", tam, r, cao, nghieng, huong, truc, mau, to)
+) = nb-khoi("tru", tam, r, cao, nghieng, huong, truc, mau, to)
 
 // KHỐI CẦU — `tam` là TÂM cầu (không phải tâm đáy), `cao` không có nghĩa.
 //   xich-dao   : vẽ đường tròn lớn vuông góc TRỤC CỰC (nửa sau tự đứt)
@@ -128,7 +128,7 @@
   xich-dao: true, kinh-tuyen: 0,
   nghieng: 0deg, huong: 0deg, truc: auto,
   mau: auto, to: auto,
-) = _khoi("cau", tam, r, 0, nghieng, huong, truc, mau, to) + (
+) = nb-khoi("cau", tam, r, 0, nghieng, huong, truc, mau, to) + (
   xich-dao: xich-dao, kinh-tuyen: kinh-tuyen,
 )
 
@@ -160,8 +160,8 @@
   // cạnh DUY NHẤT (bỏ trùng bằng khoá i-j như da-dien.typ)
   let bang = (:)
   for m in mat {
-    for (i, j) in _canh-vong(m) {
-      bang.insert(_khoa(i, j), (calc.min(i, j), calc.max(i, j)))
+    for (i, j) in nb-canh-vong(m) {
+      bang.insert(nb-khoa(i, j), (calc.min(i, j), calc.max(i, j)))
     }
   }
   (
@@ -182,7 +182,7 @@
 // vuông góc với `truc` — đưa vào `duong:` của `ve-mat-cong` để vẽ thiết diện,
 // đường tròn phụ… mà vẫn được tự chia liền/đứt. TRẢ GIÁ TRỊ (không kê).
 #let tron-ngang(tam, r, truc: (0, 0, 1), n: 48) = {
-  let (u, v, w) = _khung(truc)
+  let (u, v, w) = nb-khung(truc)
   range(n + 1).map(i => {
     let t = 360deg * (i / n)
     v3-cong(tam, v3-cong(v3-nhan(r * calc.cos(t), u), v3-nhan(r * calc.sin(t), v)))
@@ -192,12 +192,12 @@
 // Điểm P có nằm HẲN trong lòng khối không?
 // `lui` CO KHỐI LẠI một chút — KHÔNG phải để làm đẹp mà là BẮT BUỘC:
 // đường tròn được vẽ bằng đa giác n cạnh, nên TRUNG ĐIỂM DÂY CUNG (điểm mà
-// `_duong-tu-dong` đem đi thử) thụt vào trong vành đúng bằng độ võng
+// `nb-duong-tu-dong` đem đi thử) thụt vào trong vành đúng bằng độ võng
 // `r·(1 − cos(180°/n))`. Tia bắn từ đó xuyên qua một LÁT MỎNG của chính khối
 // rồi ra ngay ⇒ phép thử giải tích bắt đúng lát đó và báo KHUẤT oan, làm cả
 // vành đáy thành nét đứt. Vì vậy `ve-mat-cong` tính `lui` theo `n` rồi gắn
 // vào từng khối. (Bản quét mẫu cũ vô tình NHẢY QUA lát này nên không lộ lỗi.)
-#let _trong-khoi(k, P) = {
+#let nb-trong-khoi(k, P) = {
   let lui = k.at("lui", default: 1e-4)
   if k.loai == "cau" {
     return v3-dai(v3-tru(P, k.tam)) < k.r - lui
@@ -224,7 +224,7 @@
 // đi qua khối ⇒ tia "nhảy qua" khối và nét khuất bị bỏ sót. Đã vấp đúng lỗi
 // đó (đường sinh trụ nằm trong lòng nón mà vẫn vẽ liền): bước 1.13 trong khi
 // dây cung chỉ 0.5.
-#let _moc-tia(k, P, e) = {
+#let nb-moc-tia(k, P, e) = {
   // CẦU: chỉ một mặt bậc hai, không có mặt đáy ⇒ nhiều nhất 2 mốc.
   if k.loai == "cau" {
     let q = v3-tru(P, k.tam)
@@ -288,13 +288,13 @@
 
 // Điểm P có bị khối nào che không: bắn tia P + s·e về phía người nhìn.
 // CHÍNH XÁC (không quét mẫu): trạng thái trong/ngoài chỉ đổi tại các mốc
-// của `_moc-tia`, nên chỉ cần xét TRUNG ĐIỂM giữa hai mốc liên tiếp.
+// của `nb-moc-tia`, nên chỉ cần xét TRUNG ĐIỂM giữa hai mốc liên tiếp.
 // `bo` = chỉ số khối được BỎ QUA (không tự che).
-#let _bi-che(P, e, ds-khoi, bo: -1) = {
+#let nb-bi-che(P, e, ds-khoi, bo: -1) = {
   let moc = (1e-6,)
   for j in range(ds-khoi.len()) {
     if j == bo { continue }
-    for s in _moc-tia(ds-khoi.at(j), P, e) {
+    for s in nb-moc-tia(ds-khoi.at(j), P, e) {
       if s > 1e-6 { moc.push(s) }
     }
   }
@@ -302,7 +302,7 @@
   for i in range(moc.len() - 1) {
     let Q = v3-cong(P, v3-nhan((moc.at(i) + moc.at(i + 1)) / 2, e))
     for j in range(ds-khoi.len()) {
-      if j != bo and _trong-khoi(ds-khoi.at(j), Q) { return true }
+      if j != bo and nb-trong-khoi(ds-khoi.at(j), Q) { return true }
     }
   }
   false
@@ -311,9 +311,9 @@
 // =====================================================================
 // VẼ MỘT ĐƯỜNG 3D, TỰ CHIA LIỀN / ĐỨT
 // Mỗi mắt lưới xét ở TRUNG ĐIỂM rồi gom các mắt liên tiếp cùng trạng thái
-// (cùng lối với `_doan-tu-dong` của da-dien.typ).
+// (cùng lối với `nb-doan-tu-dong` của da-dien.typ).
 // =====================================================================
-#let _duong-tu-dong(
+#let nb-duong-tu-dong(
   ctx, p, e, ds-khoi, pts,
   mau: black, day: 1.1pt, hien-khuat: true,
   mau-khuat: auto, day-khuat: auto, bo: -1,
@@ -322,7 +322,7 @@
   if m < 2 { return }
   let trang = range(m - 1).map(i => {
     let M = v3-nhan(0.5, v3-cong(pts.at(i), pts.at(i + 1)))
-    _bi-che(M, e, ds-khoi, bo: bo)
+    nb-bi-che(M, e, ds-khoi, bo: bo)
   })
   let dau = 0
   let i = 1
@@ -349,60 +349,60 @@
 // HÌNH HỌC CỦA TỪNG KHỐI — viết theo KHUNG RIÊNG (u, v, w)
 // =====================================================================
 // Điểm trên đường tròn bán kính R quanh trục, cách đáy `h` dọc trục.
-#let _diem-vanh(k, R, t, h) = v3-cong(
+#let nb-diem-vanh(k, R, t, h) = v3-cong(
   v3-cong(k.tam, v3-nhan(h, k.w)),
   v3-cong(v3-nhan(R * calc.cos(t), k.u), v3-nhan(R * calc.sin(t), k.v)),
 )
-#let _cung-vanh(k, R, h, tu, den, n: 48) = range(n + 1).map(i => {
-  _diem-vanh(k, R, tu + (den - tu) * (i / n), h)
+#let nb-cung-vanh(k, R, h, tu, den, n: 48) = range(n + 1).map(i => {
+  nb-diem-vanh(k, R, tu + (den - tu) * (i / n), h)
 })
 
 // Hiệu hai điểm 2D · tích có hướng 2D.
-#let _tru2(a, b) = (a.at(0) - b.at(0), a.at(1) - b.at(1))
-#let _cheo2(a, b) = a.at(0) * b.at(1) - a.at(1) * b.at(0)
+#let nb-tru2(a, b) = (a.at(0) - b.at(0), a.at(1) - b.at(1))
+#let nb-cheo2(a, b) = a.at(0) * b.at(1) - a.at(1) * b.at(0)
 
 // Góc ứng với điểm GẦN người nhìn nhất trên vành: độ sâu tỉ lệ với
 // cos t·(u·e) + sin t·(v·e), lớn nhất tại atan2(u·e, v·e).
-#let _goc-gan(k, e) = calc.atan2(v3-vo-huong(k.u, e), v3-vo-huong(k.v, e))
+#let nb-goc-gan(k, e) = calc.atan2(v3-vo-huong(k.u, e), v3-vo-huong(k.v, e))
 
 // Hai góc ứng với ĐƯỜNG SINH BIÊN của khối.
-//   • trụ : pháp tuyến mặt bên vuông góc tia nhìn ⇔ _goc-gan ± 90°.
+//   • trụ : pháp tuyến mặt bên vuông góc tia nhìn ⇔ nb-goc-gan ± 90°.
 //   • nón : điều kiện hình chiếu đường sinh TIẾP XÚC elip đáy —
 //       (W×U)·sin t − (W×V)·cos t = −r·(U×V)/cao,
 //     với U, V, W là ảnh của khung riêng (u, v, w) qua phép chiếu.
 //     (Kiểm chứng với trục đứng + chieu-oxyz: ra đúng
 //      cos t + k·cos(goc)·sin t = −r·k·sin(goc)/cao.)
-#let _goc-bien(k, p, e) = {
-  let g0 = _goc-gan(k, e)
+#let nb-goc-bien(k, p, e) = {
+  let g0 = nb-goc-gan(k, e)
   if k.loai != "non" { return (g0 - 90deg, g0 + 90deg) }
   let o = p((0, 0, 0))
-  let U = _tru2(p(k.u), o)
-  let V = _tru2(p(k.v), o)
-  let W = _tru2(p(k.w), o)
-  let a = _cheo2(W, U)
-  let b = -_cheo2(W, V)
+  let U = nb-tru2(p(k.u), o)
+  let V = nb-tru2(p(k.v), o)
+  let W = nb-tru2(p(k.w), o)
+  let a = nb-cheo2(W, U)
+  let b = -nb-cheo2(W, V)
   let bien-do = calc.sqrt(a * a + b * b)
   if bien-do < 1e-12 { return (g0 - 90deg, g0 + 90deg) }
-  let ve-phai = -k.r * _cheo2(U, V) / (k.cao * bien-do)
+  let ve-phai = -k.r * nb-cheo2(U, V) / (k.cao * bien-do)
   let dt = calc.acos(calc.max(-1.0, calc.min(1.0, ve-phai)))
   let ph = calc.atan2(b, a)
   (ph - dt, ph + dt)
 }
 
 // Đường tròn lớn của mặt cầu, nằm trong mặt phẳng có PHÁP TUYẾN `nrm`.
-#let _tron-lon(k, nrm, n: 48) = tron-ngang(k.tam, k.r, truc: nrm, n: n)
+#let nb-tron-lon(k, nrm, n: 48) = tron-ngang(k.tam, k.r, truc: nrm, n: n)
 
 // Các đường phải vẽ của một khối: mảng (pts, tu-che). `tu-che = false`
 // nghĩa là đường BIÊN — không để chính khối đó che.
-#let _duong-khoi(k, p, e, n: 48) = {
+#let nb-duong-khoi(k, p, e, n: 48) = {
   // CẦU: biên là đường tròn lớn VUÔNG GÓC hướng nhìn (đúng với mọi phép
   // chiếu song song, kể cả chiếu xiên) ⇒ `tu-che: false` như đường sinh biên
   // của nón/trụ. Xích đạo/kinh tuyến thì để CHÍNH cầu che — nhờ vậy nửa sau
   // tự thành nét đứt mà không phải chia cung bằng tay.
   if k.loai == "cau" {
-    let ds = ((_tron-lon(k, e, n: n), false),)
+    let ds = ((nb-tron-lon(k, e, n: n), false),)
     if k.at("xich-dao", default: true) {
-      ds.push((_tron-lon(k, k.w, n: n), true))
+      ds.push((nb-tron-lon(k, k.w, n: n), true))
     }
     let sk = k.at("kinh-tuyen", default: 0)
     for i in range(sk) {
@@ -413,11 +413,11 @@
         v3-nhan(-calc.sin(ph), k.u),
         v3-nhan(calc.cos(ph), k.v),
       )
-      ds.push((_tron-lon(k, nrm, n: n), true))
+      ds.push((nb-tron-lon(k, nrm, n: n), true))
     }
     return ds
   }
-  // ĐA DIỆN: mỗi CẠNH là một đoạn thẳng, chia nhỏ để `_duong-tu-dong` cắt
+  // ĐA DIỆN: mỗi CẠNH là một đoạn thẳng, chia nhỏ để `nb-duong-tu-dong` cắt
   // được chỗ chui vào khối. `tu-che: true` — cạnh PHẢI để chính khối của nó
   // che, vì đó chính là cơ chế sinh ra nét khuất của đa diện (thay cho
   // back-face culling của da-dien.typ).
@@ -429,24 +429,24 @@
       (range(nc + 1).map(i => v3-cong(A, v3-nhan(i / nc, v3-tru(B, A)))), true)
     })
   }
-  let (t1, t2) = _goc-bien(k, p, e)
+  let (t1, t2) = nb-goc-bien(k, p, e)
   // ÉP KIỂU int: calc.round và phép chia của Typst trả FLOAT, mà `range`
   // chỉ nhận số nguyên ("expected integer, found float").
   let ns = calc.max(2, int(n / 2))
-  let ds = ((_cung-vanh(k, k.r, 0, 0deg, 360deg, n: n), true),)
+  let ds = ((nb-cung-vanh(k, k.r, 0, 0deg, 360deg, n: n), true),)
   if k.loai == "non" {
     let S = dinh-non(k)
     for t in (t1, t2) {
-      let B = _diem-vanh(k, k.r, t, 0)
+      let B = nb-diem-vanh(k, k.r, t, 0)
       ds.push((
         range(ns + 1).map(i => v3-cong(B, v3-nhan(i / ns, v3-tru(S, B)))),
         false,
       ))
     }
   } else {
-    ds.push((_cung-vanh(k, k.r, k.cao, 0deg, 360deg, n: n), true))
+    ds.push((nb-cung-vanh(k, k.r, k.cao, 0deg, 360deg, n: n), true))
     for t in (t1, t2) {
-      let A = _diem-vanh(k, k.r, t, 0)
+      let A = nb-diem-vanh(k, k.r, t, 0)
       ds.push((
         range(ns + 1).map(i => v3-cong(A, v3-nhan(k.cao * i / ns, k.w))),
         false,
@@ -461,7 +461,7 @@
 // BAO LỒI 2D — trả CHỈ SỐ theo thứ tự vòng. Dùng gói quà (Jarvis march):
 // O(n²) nhưng n ≤ vài chục đỉnh, và KHÔNG phải sắp xếp mảng-khoá (Typst chưa
 // chắc so sánh được hai mảng bằng `<`).
-#let _bao-loi-cs(pts) = {
+#let nb-bao-loi-cs(pts) = {
   let n = pts.len()
   if n < 3 { return range(n) }
   let i0 = 0
@@ -495,24 +495,24 @@
   kq
 }
 
-#let _bao-khoi(k, p, e, n: 48) = {
-  if k.loai == "cau" { return _tron-lon(k, e, n: n) }
+#let nb-bao-khoi(k, p, e, n: 48) = {
+  if k.loai == "cau" { return nb-tron-lon(k, e, n: n) }
   // ĐA DIỆN: đường bao = BAO LỒI của các đỉnh ĐÃ CHIẾU (khối lồi nên hình
   // chiếu cũng lồi). Trả điểm 3D theo thứ tự vòng để chỗ gọi chiếu như mọi
   // khối khác. Đây là tô BÓNG KHỐI một màu, KHÔNG phải tô từng mặt như
   // `ve-da-dien` — muốn tô từng mặt thì dùng đường đi cũ.
   if k.loai == "dadien" {
-    return _bao-loi-cs(k.dinh.map(p)).map(i => k.dinh.at(i))
+    return nb-bao-loi-cs(k.dinh.map(p)).map(i => k.dinh.at(i))
   }
-  let (t1, t2) = _goc-bien(k, p, e)
+  let (t1, t2) = nb-goc-bien(k, p, e)
   if k.loai == "non" {
-    _cung-vanh(k, k.r, 0, t1, t2, n: n) + (dinh-non(k),)
+    nb-cung-vanh(k, k.r, 0, t1, t2, n: n) + (dinh-non(k),)
   } else {
     // BẮT BUỘC bọc ngoặc: `+` ở ĐẦU dòng nối bị Typst đọc thành dấu dương
     // một ngôi ("cannot apply unary '+' to array").
     (
-      _cung-vanh(k, k.r, 0, t1, t2, n: n)
-        + _cung-vanh(k, k.r, k.cao, t2, t1 + 360deg, n: n)
+      nb-cung-vanh(k, k.r, 0, t1, t2, n: n)
+        + nb-cung-vanh(k, k.r, k.cao, t2, t1 + 360deg, n: n)
     )
   }
 }
@@ -523,10 +523,10 @@
 // `e` = hướng nhìn: CẦU không có vành cố định, chốt của nó chính là ĐƯỜNG
 // BIÊN (đường tròn lớn vuông góc `e`) — lấy đúng đường bao nên khung hình
 // khít, không phải nới rộng theo hộp bao r ở cả ba trục.
-#let _chot-khoi(k, e, m: 12) = {
+#let nb-chot-khoi(k, e, m: 12) = {
   if k.loai == "dadien" { return k.dinh }
   if k.loai == "cau" {
-    let (u, v, w) = _khung(e)
+    let (u, v, w) = nb-khung(e)
     return range(m).map(i => {
       let t = 360deg * (i / m)
       v3-cong(
@@ -538,13 +538,13 @@
   let ds = ()
   for h in (0, k.cao) {
     let bk = if k.loai == "non" and h == k.cao { 0.0 } else { k.r }
-    for i in range(m) { ds.push(_diem-vanh(k, bk, 360deg * (i / m), h)) }
+    for i in range(m) { ds.push(nb-diem-vanh(k, bk, 360deg * (i / m), h)) }
   }
   ds
 }
-#let _chot-tat-ca(ds, e) = {
+#let nb-chot-tat-ca(ds, e) = {
   let kq = ()
-  for k in ds { kq = kq + _chot-khoi(k, e) }
+  for k in ds { kq = kq + nb-chot-khoi(k, e) }
   kq
 }
 
@@ -570,7 +570,7 @@
   huong-goc: "below-right",
   mau: black, day: 0.9pt, cach: 5pt,
 ) = {
-  let p = _cam(cam).p
+  let p = nb-cam(cam).p
   let bo3 = (
     ((1, 0, 0), x, ten.at(0), huong-ten.at(0)),
     ((0, 1, 0), y, ten.at(1), huong-ten.at(1)),
@@ -587,7 +587,7 @@
 }
 
 // Hai đầu mút ba trục (để cửa sổ khung hình bao được cả hệ trục).
-#let _chot-truc(tr) = {
+#let nb-chot-truc(tr) = {
   let am = tr.at("am", default: 0.4)
   let dm = tr.at("dm", default: 0.55)
   let kq = ()
@@ -600,12 +600,12 @@
 }
 
 // Chấm đỉnh + nhãn đỉnh cho khối đa diện. Hướng nhãn lấy PHÂN GIÁC KHE GÓC
-// RỘNG NHẤT (`_huong-khe` mượn của da-dien.typ) nên nhãn không đè lên cạnh.
+// RỘNG NHẤT (`nb-huong-khe` mượn của da-dien.typ) nên nhãn không đè lên cạnh.
 // `hien-khuat: false` thì bỏ luôn đỉnh bị che — phép thử là CHÍNH cơ chế bắn
 // tia đang dùng cho nét, nên đỉnh và cạnh luôn nhất quán với nhau.
-// ⚠️ PHẢI đặt SAU `_bi-che`: Typst phân giải tên lúc GỌI, hàm tham chiếu một
+// ⚠️ PHẢI đặt SAU `nb-bi-che`: Typst phân giải tên lúc GỌI, hàm tham chiếu một
 // binding định nghĩa phía dưới sẽ báo "unknown variable" khi chạy.
-#let _diem-khoi(ctx, k, p, e, ds, hien-khuat: true, mau: black, cach: 6pt) = {
+#let nb-diem-khoi(ctx, k, p, e, ds, hien-khuat: true, mau: black, cach: 6pt) = {
   if k.loai != "dadien" { return }
   let ten = k.at("ten", default: none)
   let hd = k.at("hien-dinh", default: true)
@@ -621,11 +621,11 @@
   }
   for i in range(k.dinh.len()) {
     let P = k.dinh.at(i)
-    if not hien-khuat and _bi-che(P, e, ds) { continue }
+    if not hien-khuat and nb-bi-che(P, e, ds) { continue }
     let Q = p(P)
     let t = if ten == none { none } else { ten.at(i, default: none) }
     let hg = if hgs == auto {
-      _huong-khe(ctx, Q, ke.at(str(i), default: ()).map(j => p(k.dinh.at(j))))
+      nb-huong-khe(ctx, Q, ke.at(str(i), default: ()).map(j => p(k.dinh.at(j))))
     } else { hgs.at(i, default: "above") }
     if hd {
       diem(ctx, Q, ten: t, huong: hg, bk: k.at("bk", default: 1.6pt),
@@ -658,11 +658,11 @@
   let ds0 = khoi.pos()
   if ds0.len() == 0 { return }
   // gắn `lui` cho từng khối: phải LỚN HƠN độ võng dây cung của lưới n cạnh,
-  // xem giải thích ở `_trong-khoi`. Hệ số 1.6 là biên an toàn.
+  // xem giải thích ở `nb-trong-khoi`. Hệ số 1.6 là biên an toàn.
   let ds = ds0.map(k => k + (
     lui: calc.max(1e-4, 1.6 * k.r * (1 - calc.cos(180deg / n))),
   ))
-  let cm = _cam-mc(cam)
+  let cm = nb-cam-mc(cam)
   let p = cm.p
   let e = cm.nhin
   // 0) hệ trục + lớp vẽ nền — nằm DƯỚI khối
@@ -672,15 +672,15 @@
   for k in ds {
     let mt = if k.to == auto { to } else { k.to }
     if mt != none {
-      da-giac-pt(_bao-khoi(k, p, e, n: n).map(P => toa-pt(ctx, p(P))), to: mt)
+      da-giac-pt(nb-bao-khoi(k, p, e, n: n).map(P => toa-pt(ctx, p(P))), to: mt)
     }
   }
   // 2) rồi mới kẻ nét, tự chia liền / đứt
   for j in range(ds.len()) {
     let k = ds.at(j)
     let mk = if k.mau == auto { mau } else { k.mau }
-    for (pts, tu-che) in _duong-khoi(k, p, e, n: n) {
-      _duong-tu-dong(
+    for (pts, tu-che) in nb-duong-khoi(k, p, e, n: n) {
+      nb-duong-tu-dong(
         ctx, p, e, ds, pts,
         mau: mk, day: day, hien-khuat: hien-khuat,
         mau-khuat: mau-khuat, day-khuat: day-khuat,
@@ -691,7 +691,7 @@
   // 3) các đường vẽ thêm (thiết diện, đường tròn phụ…) — cũng tự chia liền/đứt.
   //    Mỗi mục là một DICT: (pts: mảng điểm 3D, mau: …, day: …, hien-khuat: …)
   for m in duong {
-    _duong-tu-dong(
+    nb-duong-tu-dong(
       ctx, p, e, ds, m.pts,
       mau: m.at("mau", default: mau),
       day: m.at("day", default: day),
@@ -701,7 +701,7 @@
   }
   // 4) chấm + nhãn đỉnh của các khối ĐA DIỆN — vẽ SAU nét để không bị đè
   for k in ds {
-    _diem-khoi(ctx, k, p, e, ds, hien-khuat: hien-khuat, mau: mau)
+    nb-diem-khoi(ctx, k, p, e, ds, hien-khuat: hien-khuat, mau: mau)
   }
   if them != none { them(ctx, p) }
 }
@@ -711,9 +711,9 @@
 // Mọi tuỳ chọn khác đều chảy thẳng xuống `ve-mat-cong` qua sink `..khoi`.
 // =====================================================================
 #let mat-cong(..khoi, cam: auto, w: 7cm, le: 0.75, co-chu: 10em / 11) = {
-  let cm = _cam-mc(cam)
+  let cm = nb-cam-mc(cam)
   let tr = khoi.named().at("truc", default: none)
-  let chot = _chot-tat-ca(khoi.pos(), cm.nhin) + (if tr == none { () } else { _chot-truc(tr) })
+  let chot = nb-chot-tat-ca(khoi.pos(), cm.nhin) + (if tr == none { () } else { nb-chot-truc(tr) })
   let pts = chot.map(cm.p)
   let xs = pts.map(q => q.at(0))
   let ys = pts.map(q => q.at(1))

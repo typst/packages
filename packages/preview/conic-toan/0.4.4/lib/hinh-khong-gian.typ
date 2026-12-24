@@ -25,7 +25,7 @@
 // Chọn góc trống quanh một đỉnh để đặt nhãn. Khác `huong-ra` (chỉ nhìn
 // trọng tâm), helper này tránh trực tiếp mọi cạnh kề đỉnh; nếu hai hướng
 // thoáng tương đương thì ưu tiên hướng ra ngoài hình theo G.
-#let _huong-goc-trong(P, hang-xom, G: none) = {
+#let nb-huong-goc-trong(P, hang-xom, G: none) = {
   let ung-vien = (
     ("phai",      (1.0,  0.0)),
     ("tren-phai", (0.7,  0.7)),
@@ -435,7 +435,7 @@
       )
       for (i, cap) in dinh.zip(ten).enumerate() {
         let (P, t) = cap
-        diem(ctx, P, ten: t, huong: _huong-goc-trong(P, ke.at(i), G: G))
+        diem(ctx, P, ten: t, huong: nb-huong-goc-trong(P, ke.at(i), G: G))
       }
       goi-them(them, ctx, d)
     },
@@ -487,7 +487,7 @@
   )
   for (i, cap) in dinh.zip(ten).enumerate() {
     let (P, t) = cap
-    diem(ctx, P, ten: t, huong: _huong-goc-trong(P, ke.at(i), G: G))
+    diem(ctx, P, ten: t, huong: nb-huong-goc-trong(P, ke.at(i), G: G))
   }
   goi-them(them, ctx, d)
 })
@@ -653,7 +653,7 @@
 }
 
 // Các mốc bội của buoc trong [a, b], bỏ 0 (vạch chia/số/lưới của oxyz).
-#let _moc-oxyz(a, b, buoc) = {
+#let nb-moc-oxyz(a, b, buoc) = {
   let kq = ()
   let t = calc.ceil(a / buoc - 0.0001) * buoc
   while t <= b + 0.0001 {
@@ -664,12 +664,12 @@
 }
 
 // Phạm vi một trục: n -> (0, n) | số âm -> (n, 0) | tuple (mn, mx) giữ nguyên.
-#let _mien-oxyz(v) = if type(v) == array {
+#let nb-mien-oxyz(v) = if type(v) == array {
   (v.at(0), v.at(1))
 } else if v < 0 { (v, 0) } else { (0, v) }
 
 // Định dạng số gọn cho nhãn trục: 2.0 -> "2", 0.5 -> "0.5".
-#let _so-oxyz(t) = if calc.abs(t - calc.round(t)) < 0.0001 {
+#let nb-so-oxyz(t) = if calc.abs(t - calc.round(t)) < 0.0001 {
   str(int(calc.round(t)))
 } else { str(t) }
 
@@ -698,9 +698,9 @@
   )
   let dm = 0.9   // lề cho mũi tên + nhãn
   // phạm vi từng trục (chấp nhận số âm / tuple 2 phía)
-  let (xa, xb) = _mien-oxyz(x)
-  let (ya, yb) = _mien-oxyz(y)
-  let (za, zb) = _mien-oxyz(z)
+  let (xa, xb) = nb-mien-oxyz(x)
+  let (ya, yb) = nb-mien-oxyz(y)
+  let (za, zb) = nb-mien-oxyz(z)
   // cửa sổ: bao 8 đỉnh hộp phạm vi và đầu mút các trục
   let chot = (
     (xb + am + dm, 0, 0), (xa - am, 0, 0),
@@ -722,14 +722,14 @@
     let mp = if luoi == true { ("xy", "xz", "yz") } else if luoi == none or luoi == false { () } else if type(luoi) == str { (luoi,) } else { luoi }
     for m in mp {
       if m == "xy" {
-        for i in _moc-oxyz(xa, xb, buoc) { doan(ctx, t3((i, ya, 0)), t3((i, yb, 0)), mau: mau-luoi, day: 0.5pt) }
-        for j in _moc-oxyz(ya, yb, buoc) { doan(ctx, t3((xa, j, 0)), t3((xb, j, 0)), mau: mau-luoi, day: 0.5pt) }
+        for i in nb-moc-oxyz(xa, xb, buoc) { doan(ctx, t3((i, ya, 0)), t3((i, yb, 0)), mau: mau-luoi, day: 0.5pt) }
+        for j in nb-moc-oxyz(ya, yb, buoc) { doan(ctx, t3((xa, j, 0)), t3((xb, j, 0)), mau: mau-luoi, day: 0.5pt) }
       } else if m == "xz" {
-        for i in _moc-oxyz(xa, xb, buoc) { doan(ctx, t3((i, 0, za)), t3((i, 0, zb)), mau: mau-luoi, day: 0.5pt) }
-        for l in _moc-oxyz(za, zb, buoc) { doan(ctx, t3((xa, 0, l)), t3((xb, 0, l)), mau: mau-luoi, day: 0.5pt) }
+        for i in nb-moc-oxyz(xa, xb, buoc) { doan(ctx, t3((i, 0, za)), t3((i, 0, zb)), mau: mau-luoi, day: 0.5pt) }
+        for l in nb-moc-oxyz(za, zb, buoc) { doan(ctx, t3((xa, 0, l)), t3((xb, 0, l)), mau: mau-luoi, day: 0.5pt) }
       } else if m == "yz" {
-        for j in _moc-oxyz(ya, yb, buoc) { doan(ctx, t3((0, j, za)), t3((0, j, zb)), mau: mau-luoi, day: 0.5pt) }
-        for l in _moc-oxyz(za, zb, buoc) { doan(ctx, t3((0, ya, l)), t3((0, yb, l)), mau: mau-luoi, day: 0.5pt) }
+        for j in nb-moc-oxyz(ya, yb, buoc) { doan(ctx, t3((0, j, za)), t3((0, j, zb)), mau: mau-luoi, day: 0.5pt) }
+        for l in nb-moc-oxyz(za, zb, buoc) { doan(ctx, t3((0, ya, l)), t3((0, yb, l)), mau: mau-luoi, day: 0.5pt) }
       }
     }
     mui-ten(ctx, t3((xa - am, 0, 0)), t3((xb + am + dm, 0, 0)), mau: mau, day: day)
@@ -752,7 +752,7 @@
         let (dx, dy) = (u2.at(0) - o2.at(0), u2.at(1) - o2.at(1))
         let l = calc.sqrt(dx * dx + dy * dy)
         let (nx, ny) = (-dy / l, dx / l)
-        for tm in _moc-oxyz(lo, hi, buoc) {
+        for tm in nb-moc-oxyz(lo, hi, buoc) {
           let p = toa-pt(ctx, f(tm))
           if vach {
             doan-pt(
@@ -761,7 +761,7 @@
               mau: mau, day: 0.8pt,
             )
           }
-          if so { nhan(ctx, f(tm), $#_so-oxyz(tm)$, huong: hg, cach: 4pt) }
+          if so { nhan(ctx, f(tm), $#nb-so-oxyz(tm)$, huong: hg, cach: 4pt) }
         }
       }
     }
@@ -783,13 +783,13 @@
 //   #hinh-chop-cut-deu(n: 3|4|6)       — chóp cụt đều tam/tứ/lục giác
 // =====================================================================
 // Chiếu điểm 3D (x, y, z) -> điểm 2D trên trang (y = chiều sâu ra sau).
-#let _pr(P) = (
+#let nb-pr(P) = (
   P.at(0) + 0.5 * P.at(1) * calc.cos(40deg),
   P.at(2) + 0.5 * P.at(1) * calc.sin(40deg),
 )
 
 // Đỉnh đa giác đều n cạnh, tâm trục Oz, bán kính R, độ cao z, lệch pha.
-#let _dinh-deu(n, R, z, pha) = range(n).map(i => {
+#let nb-dinh-deu(n, R, z, pha) = range(n).map(i => {
   let a = pha + i * 360deg / n
   (R * calc.cos(a), R * calc.sin(a), z)
 })
@@ -797,12 +797,12 @@
 // Pha mặc định: đỉnh A rơi vào phía trước-trái, các cạnh trước hiện rõ.
 // n = 6 dùng 210° (như n = 3): các đỉnh toả đều 2 phía, D và E (hay D', E')
 // không dồn sát nhau bên phải như pha 180° cũ.
-#let _pha-deu(n) = if n == 3 { 210deg } else if n == 4 { 225deg } else { 210deg }
+#let nb-pha-deu(n) = if n == 3 { 210deg } else if n == 4 { 225deg } else { 210deg }
 
 // Phân loại nét khuất của đáy: trả (canh-sau, dinh-sau).
 // P2: đỉnh đáy đã chiếu; y3: độ sâu 3D tương ứng. Đáy lồi -> hai chuỗi
 // giữa đỉnh trái-nhất và phải-nhất; chuỗi có độ sâu lớn hơn là "sau" (khuất).
-#let _khuat(P2, y3) = {
+#let nb-khuat(P2, y3) = {
   let n = P2.len()
   let L = 0
   let R = 0
@@ -824,10 +824,10 @@
   for t in range(sau.len() - 1) { canh-sau.push((sau.at(t), sau.at(t + 1))) }
   (canh-sau: canh-sau, dinh-sau: sau.slice(1, sau.len() - 1))
 }
-#let _la-khuat(canh, i, j) = canh.any(c => (c.at(0) == i and c.at(1) == j) or (c.at(0) == j and c.at(1) == i))
+#let nb-la-khuat(canh, i, j) = canh.any(c => (c.at(0) == i and c.at(1) == j) or (c.at(0) == j and c.at(1) == i))
 
 // Cửa sổ bao các điểm 2D + lề.
-#let _cua-so-2d(pts, mg: 0.7) = {
+#let nb-cua-so-2d(pts, mg: 0.7) = {
   let xs = pts.map(p => p.at(0))
   let ys = pts.map(p => p.at(1))
   (xmin: calc.min(..xs) - mg, xmax: calc.max(..xs) + mg, ymin: calc.min(..ys) - mg, ymax: calc.max(..ys) + mg)
@@ -844,19 +844,19 @@
   them: none,
 ) = {
   let n = 6
-  let B3 = _dinh-deu(n, R, 0, _pha-deu(n))
+  let B3 = nb-dinh-deu(n, R, 0, nb-pha-deu(n))
   let S3 = (0, 0, cao)
   let O3 = (0, 0, 0)
-  let B2 = B3.map(_pr)
-  let S2 = _pr(S3)
-  let O2 = _pr(O3)
-  let kl = _khuat(B2, B3.map(P => P.at(1)))
-  let cs = _cua-so-2d(B2 + (S2,))
+  let B2 = B3.map(nb-pr)
+  let S2 = nb-pr(S3)
+  let O2 = nb-pr(O3)
+  let kl = nb-khuat(B2, B3.map(P => P.at(1)))
+  let cs = nb-cua-so-2d(B2 + (S2,))
   hinh(w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax, ctx => {
     // cạnh đáy: sau đứt
     for i in range(n) {
       let j = calc.rem(i + 1, n)
-      doan(ctx, B2.at(i), B2.at(j), mau: mau, day: day, dut: _la-khuat(kl.canh-sau, i, j))
+      doan(ctx, B2.at(i), B2.at(j), mau: mau, day: day, dut: nb-la-khuat(kl.canh-sau, i, j))
     }
     // cạnh bên: tới đỉnh sau thì đứt
     for i in range(n) {
@@ -883,13 +883,13 @@
   them: none,
 ) = {
   let n = 6
-  let pha = _pha-deu(n)
-  let B3 = _dinh-deu(n, R, 0, pha)
-  let T3 = _dinh-deu(n, R, cao, pha)
-  let B2 = B3.map(_pr)
-  let T2 = T3.map(_pr)
-  let kl = _khuat(B2, B3.map(P => P.at(1)))
-  let cs = _cua-so-2d(B2 + T2)
+  let pha = nb-pha-deu(n)
+  let B3 = nb-dinh-deu(n, R, 0, pha)
+  let T3 = nb-dinh-deu(n, R, cao, pha)
+  let B2 = B3.map(nb-pr)
+  let T2 = T3.map(nb-pr)
+  let kl = nb-khuat(B2, B3.map(P => P.at(1)))
+  let cs = nb-cua-so-2d(B2 + T2)
   hinh(w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax, ctx => {
     // đáy trên: liền hết
     for i in range(n) {
@@ -903,17 +903,17 @@
     // đáy dưới: sau đứt
     for i in range(n) {
       let j = calc.rem(i + 1, n)
-      doan(ctx, B2.at(i), B2.at(j), mau: mau, day: day, dut: _la-khuat(kl.canh-sau, i, j))
+      doan(ctx, B2.at(i), B2.at(j), mau: mau, day: day, dut: nb-la-khuat(kl.canh-sau, i, j))
     }
     let Gb = trong-tam(..B2)
     let Gt = trong-tam(..T2)
     for i in range(n) {
       let truoc = calc.rem(i + n - 1, n)
       let sau = calc.rem(i + 1, n)
-      diem(ctx, B2.at(i), ten: ten.at(i), huong: _huong-goc-trong(
+      diem(ctx, B2.at(i), ten: ten.at(i), huong: nb-huong-goc-trong(
         B2.at(i), (B2.at(truoc), B2.at(sau), T2.at(i)), G: Gb,
       ))
-      diem(ctx, T2.at(i), ten: ten.at(i + n), huong: _huong-goc-trong(
+      diem(ctx, T2.at(i), ten: ten.at(i + n), huong: nb-huong-goc-trong(
         T2.at(i), (T2.at(truoc), T2.at(sau), B2.at(i)), G: Gt,
       ))
     }
@@ -933,19 +933,19 @@
   mau-phu: red,
   them: none,
 ) = {
-  let pha = _pha-deu(n)
-  let B3 = _dinh-deu(n, R, 0, pha)
-  let T3 = _dinh-deu(n, r, cao, pha)
-  let B2 = B3.map(_pr)
-  let T2 = T3.map(_pr)
-  let kl = _khuat(B2, B3.map(P => P.at(1)))
+  let pha = nb-pha-deu(n)
+  let B3 = nb-dinh-deu(n, R, 0, pha)
+  let T3 = nb-dinh-deu(n, r, cao, pha)
+  let B2 = B3.map(nb-pr)
+  let T2 = T3.map(nb-pr)
+  let kl = nb-khuat(B2, B3.map(P => P.at(1)))
   let chu = ("A", "B", "C", "D", "E", "F", "G", "H")
   let ten2 = if ten == auto {
     range(n).map(i => eval(chu.at(i), mode: "math")) + range(n).map(i => eval(chu.at(i) + "'", mode: "math"))
   } else { ten }
   let O3 = (0, 0, 0)
   let O13 = (0, 0, cao)
-  let cs = _cua-so-2d(B2 + T2)
+  let cs = nb-cua-so-2d(B2 + T2)
   hinh(w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax, ctx => {
     // đáy trên: liền hết
     for i in range(n) {
@@ -959,11 +959,11 @@
     // đáy dưới: sau đứt
     for i in range(n) {
       let j = calc.rem(i + 1, n)
-      doan(ctx, B2.at(i), B2.at(j), mau: mau, day: day, dut: _la-khuat(kl.canh-sau, i, j))
+      doan(ctx, B2.at(i), B2.at(j), mau: mau, day: day, dut: nb-la-khuat(kl.canh-sau, i, j))
     }
     if truc {
-      let O2 = _pr(O3)
-      let O12 = _pr(O13)
+      let O2 = nb-pr(O3)
+      let O12 = nb-pr(O13)
       doan(ctx, O2, O12, mau: mau-phu, day: 1pt, dut: true)
       diem(ctx, O2, ten: ten-tam.at(0), huong: "below", bk: 1.1pt, mau: mau-phu)
       diem(ctx, O12, ten: ten-tam.at(1), huong: "above", bk: 1.1pt, mau: mau-phu)
@@ -973,10 +973,10 @@
     for i in range(n) {
       let truoc = calc.rem(i + n - 1, n)
       let sau = calc.rem(i + 1, n)
-      diem(ctx, B2.at(i), ten: ten2.at(i), huong: _huong-goc-trong(
+      diem(ctx, B2.at(i), ten: ten2.at(i), huong: nb-huong-goc-trong(
         B2.at(i), (B2.at(truoc), B2.at(sau), T2.at(i)), G: Gb,
       ))
-      diem(ctx, T2.at(i), ten: ten2.at(i + n), huong: _huong-goc-trong(
+      diem(ctx, T2.at(i), ten: ten2.at(i + n), huong: nb-huong-goc-trong(
         T2.at(i), (T2.at(truoc), T2.at(sau), B2.at(i)), G: Gt,
       ))
     }

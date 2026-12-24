@@ -21,7 +21,7 @@
 #import "slide.typ": _phong-to
 
 // Nhãn ô góc: gắn thêm (đơn vị) nếu có.
-#let _nhan(ten, don-vi) = if don-vi == none { ten } else { [#ten] + [ (] + [#don-vi] + [)] }
+#let nb-nhan(ten, don-vi) = if don-vi == none { ten } else { [#ten] + [ (] + [#don-vi] + [)] }
 
 // Một khoảng nửa mở/đóng, vd [35; 40). In-line, hợp gu SGK.
 #let khoang(a, b, dong-trai: true, dong-phai: false) = {
@@ -39,7 +39,7 @@
 // nhan-gia-tri : nội dung ô góc trên-trái (nhãn hàng giá trị).
 // gia-tri      : mảng nhãn các cột giá trị.
 // hang         : mảng ((nhãn-hàng, mảng-số), ...) cho các dòng tần số.
-#let _bang(
+#let nb-bang(
   nhan-gia-tri,
   gia-tri,
   hang,
@@ -91,8 +91,8 @@
   ten-tan-so: [Tần số],
   don-vi: none,
   ..tuy-chon,
-) = _bang(
-  _nhan(ten-gia-tri, don-vi),
+) = nb-bang(
+  nb-nhan(ten-gia-tri, don-vi),
   gia-tri,
   ((ten-tan-so, tan-so),),
   ..tuy-chon,
@@ -108,8 +108,8 @@
   ten-2: [Nhóm 2],
   don-vi: none,
   ..tuy-chon,
-) = _bang(
-  _nhan(ten-gia-tri, don-vi),
+) = nb-bang(
+  nb-nhan(ten-gia-tri, don-vi),
   gia-tri,
   ((ten-1, tan-so-1), (ten-2, tan-so-2)),
   ..tuy-chon,
@@ -129,8 +129,8 @@
   ..tuy-chon,
 ) = {
   let cac-khoang = if nhom != none { nhom } else { khoang-tu-moc(moc, dong-phai: dong-phai) }
-  _bang(
-    _nhan(ten-nhom, don-vi),
+  nb-bang(
+    nb-nhan(ten-nhom, don-vi),
     cac-khoang,
     ((ten-tan-so, tan-so),),
     ..tuy-chon,
@@ -151,8 +151,8 @@
   ..tuy-chon,
 ) = {
   let cac-khoang = if nhom != none { nhom } else { khoang-tu-moc(moc, dong-phai: dong-phai) }
-  _bang(
-    _nhan(ten-nhom, don-vi),
+  nb-bang(
+    nb-nhan(ten-nhom, don-vi),
     cac-khoang,
     ((ten-1, tan-so-1), (ten-2, tan-so-2)),
     ..tuy-chon,

@@ -49,11 +49,11 @@
 }
 
 // ---------- duyệt cây (nội bộ) ----------
-#let _la-so(n) = if n.con.len() == 0 { 1 } else { n.con.map(_la-so).sum() }
-#let _sau-max(n) = if n.con.len() == 0 { 0 } else { 1 + calc.max(..n.con.map(_sau-max)) }
+#let nb-la-so(n) = if n.con.len() == 0 { 1 } else { n.con.map(nb-la-so).sum() }
+#let nb-sau-max(n) = if n.con.len() == 0 { 0 } else { 1 + calc.max(..n.con.map(nb-sau-max)) }
 
 // Trả về (y: tung độ tâm, cuoi: y0 còn lại, nut/canh/kq: dữ liệu vẽ).
-#let _duyet(n, sau, y0) = {
+#let nb-duyet(n, sau, y0) = {
   if n.con.len() == 0 {
     (y: y0 - 0.5, cuoi: y0 - 1, nut: (), canh: (), kq: ())
   } else {
@@ -63,7 +63,7 @@
     let kqs = ()
     let ys = ()
     for c in n.con {
-      let r = _duyet(c, sau + 1, yc)
+      let r = nb-duyet(c, sau + 1, yc)
       yc = r.cuoi
       ys.push(r.y)
       nuts += r.nut
@@ -94,9 +94,9 @@
   them: none,              // ctx => vẽ thêm
 ) = {
   let root = nut(goc, con: nhanh)
-  let L = _la-so(root)
-  let D = _sau-max(root)
-  let r = _duyet(root, 0, L)
+  let L = nb-la-so(root)
+  let D = nb-sau-max(root)
+  let r = nb-duyet(root, 0, L)
   let cac-nut = r.nut + ((P: (0, r.y), nd: root.ten, sau: 0, mau: root.mau),)
   let co-kq = r.kq.len() > 0
   let xkq = D + cach-kq

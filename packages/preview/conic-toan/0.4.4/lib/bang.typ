@@ -66,9 +66,9 @@
 // vì ("","+","0","-","")) — trước đây lỗi ra "array index out of bounds",
 // VS Code không báo trước, GV phải tự thêm tay.
 //
-// `_diem-day-dau` chấm điểm một dãy theo quy ước vị trí: "+"/"-" phải nằm ở
+// `nb-diem-day-dau` chấm điểm một dãy theo quy ước vị trí: "+"/"-" phải nằm ở
 // chỉ số LẺ (trên khoảng), "0"/"||" ở chỉ số CHẴN (tại mốc).
-#let _diem-day-dau(day) = {
+#let nb-diem-day-dau(day) = {
   let d = 0
   for (j, s) in day.enumerate() {
     let so = type(s) == int or type(s) == float
@@ -82,7 +82,7 @@
 // Chuẩn hoá dãy dấu về đúng `m` = 2n−1 phần tử. CHỈ chèn "" vào ĐẦU/CUỐI,
 // không bao giờ chèn vào giữa; chọn cách chèn khớp quy ước nhất, hoà thì ưu
 // tiên chèn CÂN hai đầu. Thiếu quá 2 phần tử hoặc thừa -> báo lỗi rõ ràng.
-#let _chuan-day-dau(day, m, ten: "dau") = {
+#let nb-chuan-day-dau(day, m, ten: "dau") = {
   if day == none { return none }
   if type(day) != array {
     panic("`" + ten + "` phải là MẢNG " + str(m) + " phần tử (= 2 × số mốc − 1).")
@@ -106,14 +106,14 @@
   for k in range(thieu + 1) {
     let thu = range(k).map(i => "") + day + range(thieu - k).map(i => "")
     // ưu tiên điểm khớp quy ước; hoà thì ưu tiên chèn cân hai đầu
-    let uu = _diem-day-dau(thu) * 10 - calc.abs(k - (thieu - k))
+    let uu = nb-diem-day-dau(thu) * 10 - calc.abs(k - (thieu - k))
     if uu > diem-tot { diem-tot = uu; tot = thu }
   }
   tot
 }
 
 // Đổi độ dài -> số pt (nhận sẵn số thì giữ nguyên).
-#let _pt-so(v) = if type(v) == length { v.pt() } else { v }
+#let nb-pt-so(v) = if type(v) == length { v.pt() } else { v }
 
 // Mũi tên biến thiên trong ô (rong × cao).
 // `y1`, `y2` (tuỳ chọn): TUNG ĐỘ đầu/cuối tính từ MÉP TRÊN ô, y hướng XUỐNG.
@@ -137,8 +137,8 @@
       "xuong-duoi": (h / 2, h - 1.5),
       "ngang":      (h / 2, h / 2),
     ).at(huong)
-    let ya = if y1 == auto { dau-cuoi.at(0) } else { _pt-so(y1) }
-    let yb = if y2 == auto { dau-cuoi.at(1) } else { _pt-so(y2) }
+    let ya = if y1 == auto { dau-cuoi.at(0) } else { nb-pt-so(y1) }
+    let yb = if y2 == auto { dau-cuoi.at(1) } else { nb-pt-so(y2) }
     let (p, q) = ((1.5, ya), (w - 1.5, yb))
     doan-pt(p, q, mau: mau, day: day)
     let dx = q.at(0) - p.at(0)
@@ -193,8 +193,8 @@
 // (Typst không nhận số ở vị trí nội dung). Hàm này quy về nội dung toán:
 // chuỗi vô cực -> $-oo$/$+oo$, số nguyên -> $#v$, số thập phân -> so-toan
 // (ra phân số đẹp: -5/3). Nội dung có sẵn ($...$) giữ NGUYÊN.
-#let _chuan-o(v) = {
-  if type(v) == array { return v.map(_chuan-o) }
+#let nb-chuan-o(v) = {
+  if type(v) == array { return v.map(nb-chuan-o) }
   if type(v) == int { return $#v$ }
   if type(v) == float { return so-toan(v) }
   if type(v) != str { return v }
@@ -223,16 +223,16 @@
   w: auto,           // BỀ RỘNG cả bảng: 12cm · 80% (vùng chứa) · auto = như cũ
 ) = _phong-to(co: true, w: w, context {
   // `co-chu` mặc định 1em: quy ra độ dài TUYỆT ĐỐI ngay đầu hàm — các ô gạch
-  // (`o-gach`) và đầu mút mũi tên (`_pt-so`) gọi `.pt()`, mà `.pt()` từ chối
+  // (`o-gach`) và đầu mút mũi tên (`nb-pt-so`) gọi `.pt()`, mà `.pt()` từ chối
   // độ dài còn dính em (lỗi "10pt + 1.3em to pt", 0.4.2).
   let co-chu = if type(co-chu) == length { co-chu.to-absolute() } else { co-chu }
   let n = x.len()
   let m = 2 * n - 1
-  // "-oo"/số trần -> nội dung toán (xem _chuan-o)
-  let x = x.map(_chuan-o)
-  let gia-tri = gia-tri.map(_chuan-o)
-  // tự bù 2 ô trống hai đầu nếu dãy dấu bị thiếu (xem _chuan-day-dau)
-  let dau = _chuan-day-dau(dau, m)
+  // "-oo"/số trần -> nội dung toán (xem nb-chuan-o)
+  let x = x.map(nb-chuan-o)
+  let gia-tri = gia-tri.map(nb-chuan-o)
+  // tự bù 2 ô trống hai đầu nếu dãy dấu bị thiếu (xem nb-chuan-day-dau)
+  let dau = nb-chuan-day-dau(dau, m)
   // báo lỗi RÕ thay cho "array index out of bounds" khi mảng bị hụt
   if gia-tri.len() < n {
     panic("`gia-tri` có " + str(gia-tri.len()) + " phần tử nhưng `x` có "
@@ -462,12 +462,12 @@
   w: auto,           // BỀ RỘNG cả bảng: 12cm · 80% (vùng chứa) · auto = như cũ
 ) = _phong-to(co: true, w: w, context {
   // `co-chu` mặc định 1em: quy ra độ dài TUYỆT ĐỐI ngay đầu hàm — các ô gạch
-  // (`o-gach`) và đầu mút mũi tên (`_pt-so`) gọi `.pt()`, mà `.pt()` từ chối
+  // (`o-gach`) và đầu mút mũi tên (`nb-pt-so`) gọi `.pt()`, mà `.pt()` từ chối
   // độ dài còn dính em (lỗi "10pt + 1.3em to pt", 0.4.2).
   let co-chu = if type(co-chu) == length { co-chu.to-absolute() } else { co-chu }
   let n = x.len()
   let m = 2 * n - 1
-  let x = x.map(_chuan-o)
+  let x = x.map(nb-chuan-o)
   let cols = (auto,) + range(m).map(j => if calc.odd(j) { rong-cot } else { auto })
   // hàng cao cố định để kẹp ‖ và dải gạch phủ kín
   let cao-hang = co-chu * 1.3 + 14pt
@@ -480,7 +480,7 @@
   }
   for (ten, mang) in dong {
     // tự bù 2 ô trống hai đầu cho từng dòng dấu
-    let mang = _chuan-day-dau(mang, m, ten: "mảng dấu của dòng")
+    let mang = nb-chuan-day-dau(mang, m, ten: "mảng dấu của dòng")
     cells.push(align(horizon + center, ten))
     for j in range(m) {
       if calc.odd(j) {
@@ -544,7 +544,7 @@
 // FORM CŨ (named: a:, x1:, y1:, x0:, yc:, dong-bien:, ...) vẫn chạy song song.
 
 // eps so sánh 0 (hệ số thường là số "đẹp")
-#let _eps-bbt = 0.000001
+#let nb-eps-bbt = 0.000001
 
 // BBT hàm bậc hai y = ax² + bx + c.
 // Form mới: bbt-bac-hai(a, b, c). Form cũ: bbt-bac-hai(a: 1, xd: .., yd: ..).
@@ -552,7 +552,7 @@
   let hs = he-so.pos()
   let (a, xd, yd) = if hs.len() == 3 {
     let (a, b, c) = hs
-    assert(calc.abs(a) > _eps-bbt, message: "bbt-bac-hai: cần a ≠ 0")
+    assert(calc.abs(a) > nb-eps-bbt, message: "bbt-bac-hai: cần a ≠ 0")
     (a, so-toan(-b / (2 * a)), so-toan(c - b * b / (4 * a)))
   } else { (a, xd, yd) }
   if a > 0 {
@@ -585,13 +585,13 @@
 //   a < 0, Δ > 0 (g có 2 nghiệm): TXĐ = [x₁, x₂]; đồng biến rồi nghịch biến,
 //       cực đại y₀ tại đỉnh, giá trị 2 nghiệm = 0. (a < 0 mà Δ ≤ 0 → TXĐ rỗng.)
 #let bbt-can-bac-hai-ham-bac-hai(a, b, c, ten-f: $y$, ten-fp: $y'$, w: auto) = {
-  assert(calc.abs(a) > _eps-bbt, message: "bbt-can-bac-hai-ham-bac-hai: cần a ≠ 0")
+  assert(calc.abs(a) > nb-eps-bbt, message: "bbt-can-bac-hai-ham-bac-hai: cần a ≠ 0")
   let delta = b * b - 4 * a * c
   let x-dinh = so-toan(-b / (2 * a))
   // giá trị tại đỉnh: y₀ = √((4ac − b²)/(4a)) (đúng cho cả a≷0 khi TXĐ ≠ ∅)
   let y-dinh = so-can-thuc(0, 1, (4 * a * c - b * b) / (4 * a), 1)
   if a > 0 {
-    if delta > _eps-bbt {
+    if delta > nb-eps-bbt {
       // 2 nghiệm: gạch khoảng giữa (ngoài TXĐ), x₁ < x₂
       let x1 = so-can-thuc(-b, -1, delta, 2 * a)
       let x2 = so-can-thuc(-b, 1, delta, 2 * a)
@@ -603,7 +603,7 @@
         gach: (1,),
         ten-f: ten-f, ten-fp: ten-fp,
       )
-    } else if delta < -_eps-bbt {
+    } else if delta < -nb-eps-bbt {
       // vô nghiệm: TXĐ = ℝ, cực tiểu y₀ tại đỉnh (y' = 0)
       bbt(w: w,
         x: ($-oo$, x-dinh, $+oo$),
@@ -624,7 +624,7 @@
     }
   } else {
     // a < 0: TXĐ = [x₁, x₂] chỉ khi Δ > 0
-    assert(delta > _eps-bbt, message: "bbt-can-bac-hai-ham-bac-hai: a < 0 thì cần Δ > 0 (nếu không TXĐ rỗng)")
+    assert(delta > nb-eps-bbt, message: "bbt-can-bac-hai-ham-bac-hai: a < 0 thì cần Δ > 0 (nếu không TXĐ rỗng)")
     let x1 = so-can-thuc(-b, 1, delta, 2 * a)
     let x2 = so-can-thuc(-b, -1, delta, 2 * a)
     bbt(w: w,
@@ -652,10 +652,10 @@
   let hs = he-so.pos()
   if hs.len() == 4 {
     let (a, b, c, d) = hs
-    assert(calc.abs(a) > _eps-bbt, message: "bbt-bac-ba: cần a ≠ 0")
+    assert(calc.abs(a) > nb-eps-bbt, message: "bbt-bac-ba: cần a ≠ 0")
     let f = x => ((a * x + b) * x + c) * x + d
     let delta = b * b - 3 * a * c
-    if delta > _eps-bbt {
+    if delta > nb-eps-bbt {
       // 2 cực trị — giá trị CHÍNH XÁC dạng căn thức (cuc-tri-bac-ba)
       let ct = cuc-tri-bac-ba(a, b, c, d)
       return bbt-bac-ba(w: w,
@@ -665,7 +665,7 @@
         ten-f: ten-f, ten-fp: ten-fp,
       )
     }
-    if delta < -_eps-bbt {
+    if delta < -nb-eps-bbt {
       // y' vô nghiệm: đơn điệu, không mốc
       return if a > 0 {
         bbt(w: w,
@@ -758,8 +758,8 @@
   let hs = he-so.pos()
   if hs.len() == 3 {
     let (a, b, c) = hs
-    assert(calc.abs(a) > _eps-bbt, message: "bbt-trung-phuong: cần a ≠ 0")
-    if a * b < -_eps-bbt {
+    assert(calc.abs(a) > nb-eps-bbt, message: "bbt-trung-phuong: cần a ≠ 0")
+    if a * b < -nb-eps-bbt {
       // 3 cực trị — x0 và giá trị cực trị CHÍNH XÁC (kể cả căn thức/phân số)
       return bbt-trung-phuong(w: w,
         a: a,
@@ -824,9 +824,9 @@
   let hs = he-so.pos()
   let (x0, y0, dong-bien) = if hs.len() == 4 {
     let (a, b, c, d) = hs
-    assert(calc.abs(c) > _eps-bbt, message: "bbt-phan-thuc: cần c ≠ 0")
+    assert(calc.abs(c) > nb-eps-bbt, message: "bbt-phan-thuc: cần c ≠ 0")
     let D = a * d - b * c
-    assert(calc.abs(D) > _eps-bbt, message: "bbt-phan-thuc: ad − bc = 0 (hàm hằng, không có BBT)")
+    assert(calc.abs(D) > nb-eps-bbt, message: "bbt-phan-thuc: ad − bc = 0 (hàm hằng, không có BBT)")
     (so-toan(-d / c), so-toan(a / c), D > 0)
   } else { (x0, y0, dong-bien) }
   if dong-bien {
@@ -857,13 +857,13 @@
 // Tự phân 3 trường hợp: p·r·d > 0: 2 cực trị hai bên tiệm cận đứng |
 // p·r·d < 0: đơn điệu (2 khoảng) | r = 0: suy biến (đường thẳng khuyết điểm).
 #let bbt-huu-ti(a, b, c, d, e, ten-f: $y$, ten-fp: $y'$, w: auto) = {
-  assert(calc.abs(a) > _eps-bbt and calc.abs(d) > _eps-bbt, message: "bbt-huu-ti: cần a ≠ 0 và d ≠ 0")
+  assert(calc.abs(a) > nb-eps-bbt and calc.abs(d) > nb-eps-bbt, message: "bbt-huu-ti: cần a ≠ 0 và d ≠ 0")
   let x0 = -e / d
   let p = a / d
   let q = (b * d - a * e) / (d * d)
   let r = c - q * e
   let f = x => (a * x * x + b * x + c) / (d * x + e)
-  if p * r * d > _eps-bbt {
+  if p * r * d > nb-eps-bbt {
     // 2 cực trị — hoành độ & giá trị CHÍNH XÁC dạng căn thức (cuc-tri-huu-ti)
     let ct = cuc-tri-huu-ti(a, b, c, d, e)
     return if p > 0 {
@@ -888,7 +888,7 @@
   }
   // đơn điệu trên từng khoảng. Giới hạn tại x₀: trái = −sign(rd)·∞,
   // phải = +sign(rd)·∞; riêng r = 0 (suy biến): 2 bên hữu hạn = px₀ + q.
-  let (trai, phai) = if calc.abs(r) < _eps-bbt {
+  let (trai, phai) = if calc.abs(r) < nb-eps-bbt {
     let l = so-toan(p * x0 + q)
     (l, l)
   } else if r * d > 0 { ($-oo$, $+oo$) } else { ($+oo$, $-oo$) }

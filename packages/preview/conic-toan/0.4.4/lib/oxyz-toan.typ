@@ -16,11 +16,11 @@
 #import "da-dien.typ": *
 #import "do-thi.typ": so-toan, so-dep, so-can-thuc
 
-#let _e0 = 1e-9
+#let nb-e0 = 1e-9
 
-#let _gan-int(x, eps: 1e-9) = calc.abs(x - calc.round(x)) < eps * calc.max(1, calc.abs(x))
+#let nb-gan-int(x, eps: 1e-9) = calc.abs(x - calc.round(x)) < eps * calc.max(1, calc.abs(x))
 
-#let _gcd2(a, b) = {
+#let nb-gcd2(a, b) = {
   let (a, b) = (calc.abs(int(a)), calc.abs(int(b)))
   while b != 0 { let r = calc.rem(a, b); a = b; b = r }
   a
@@ -28,18 +28,18 @@
 
 // Nhân dãy hệ số với số hữu tỉ nhỏ nhất để thành NGUYÊN rồi chia ước chung;
 // dấu chuẩn hoá: hệ số khác 0 đầu tiên > 0. Không nguyên hoá được -> none.
-#let _rut-gon(ds) = {
+#let nb-rut-gon(ds) = {
   let ok = none
   for q in range(1, 61) {
     let t = ds.map(v => v * q)
-    if t.all(v => _gan-int(v, eps: 1e-7)) {
+    if t.all(v => nb-gan-int(v, eps: 1e-7)) {
       ok = t.map(v => int(calc.round(v)))
       break
     }
   }
   if ok == none { return none }
   let g = 0
-  for v in ok { g = _gcd2(g, v) }
+  for v in ok { g = nb-gcd2(g, v) }
   if g == 0 { return ok }
   let r = ok.map(v => int(v / g))
   let am = false
@@ -53,20 +53,20 @@
 // Số -> CHUỖI toán (nguyên, phân số p/q rút gọn, cùng lắm là thập phân 3 chữ số).
 // Lượt mẫu LỚN (tới 5000, khớp chặt 1e-11) để tâm ngoại tiếp/trực tâm — vốn là
 // phân số mẫu vài trăm — vẫn hiện CHÍNH XÁC thay vì số thập phân.
-#let _ms(v) = {
-  if _gan-int(v) { return str(int(calc.round(v))) }
+#let nb-ms(v) = {
+  if nb-gan-int(v) { return str(int(calc.round(v))) }
   for q in range(2, 101) {
     let p = v * q
-    if _gan-int(p) {
+    if nb-gan-int(p) {
       let p = int(calc.round(p))
-      if _gcd2(p, q) == 1 { return str(p) + "/" + str(q) }
+      if nb-gcd2(p, q) == 1 { return str(p) + "/" + str(q) }
     }
   }
   for q in range(101, 5001) {
     let p = v * q
-    if _gan-int(p, eps: 1e-11) {
+    if nb-gan-int(p, eps: 1e-11) {
       let p = int(calc.round(p))
-      if _gcd2(p, q) == 1 { return str(p) + "/" + str(q) }
+      if nb-gcd2(p, q) == 1 { return str(p) + "/" + str(q) }
     }
   }
   let r = calc.round(v, digits: 3)
@@ -74,23 +74,23 @@
 }
 
 // Có phải chuỗi số NGUYÊN (để biết cần bọc ngoặc hay không).
-#let _la-nguyen(v) = _gan-int(v)
+#let nb-la-nguyen(v) = nb-gan-int(v)
 
 // Vế trái "2x - 3y + z - 5" từ hệ số + tên biến ("" = hạng tử tự do).
-#let _ve-trai(hs, bien) = {
+#let nb-ve-trai(hs, bien) = {
   let s = ""
   for (v, b) in hs.zip(bien) {
     if calc.abs(v) < 1e-12 { continue }
     let am = v < 0
     let a = calc.abs(v)
     let t = if b == "" {
-      _ms(a)
-    } else if _la-nguyen(a) and calc.round(a) == 1 {
+      nb-ms(a)
+    } else if nb-la-nguyen(a) and calc.round(a) == 1 {
       b
-    } else if _la-nguyen(a) {
-      _ms(a) + b
+    } else if nb-la-nguyen(a) {
+      nb-ms(a) + b
     } else {
-      "(" + _ms(a) + ")" + b
+      "(" + nb-ms(a) + ")" + b
     }
     if s == "" {
       s = if am { "-" + t } else { t }
@@ -103,9 +103,9 @@
 }
 
 // Bọc ngoặc khi số âm hoặc là phân số (dùng làm mẫu số, hệ số đứng riêng).
-#let _ms-ngoac(v) = {
-  let s = _ms(v)
-  if v < 0 or not _la-nguyen(v) { "(" + s + ")" } else { s }
+#let nb-ms-ngoac(v) = {
+  let s = nb-ms(v)
+  if v < 0 or not nb-la-nguyen(v) { "(" + s + ")" } else { s }
 }
 
 // =====================================================================
@@ -129,7 +129,7 @@
 // cos của góc giữa hai vectơ (giá trị thực, đã chặn trong [-1; 1]).
 #let cos-goc-vecto(u, v) = {
   let m = v3-dai(u) * v3-dai(v)
-  if m < _e0 { return 0.0 }
+  if m < nb-e0 { return 0.0 }
   calc.max(-1.0, calc.min(1.0, v3-vo-huong(u, v) / m))
 }
 // Góc giữa hai vectơ (0° -> 180°), trả về kiểu angle.
@@ -160,7 +160,7 @@
   let be = b2 * (c2 + a2 - b2)
   let ga = c2 * (a2 + b2 - c2)
   let s = al + be + ga
-  if calc.abs(s) < _e0 { return trong-tam-3d(A, B, C) }
+  if calc.abs(s) < nb-e0 { return trong-tam-3d(A, B, C) }
   v3-nhan(1 / s, v3-cong(v3-cong(v3-nhan(al, A), v3-nhan(be, B)), v3-nhan(ga, C)))
 }
 
@@ -176,7 +176,7 @@
   let b = khoang-cach-3d(C, A)
   let c = khoang-cach-3d(A, B)
   let s = a + b + c
-  if s < _e0 { return A }
+  if s < nb-e0 { return A }
   v3-nhan(1 / s, v3-cong(v3-cong(v3-nhan(a, A), v3-nhan(b, B)), v3-nhan(c, C)))
 }
 
@@ -186,7 +186,7 @@
   let b = khoang-cach-3d(C, A)
   let c = khoang-cach-3d(A, B)
   let s = -a + b + c
-  if calc.abs(s) < _e0 { return A }
+  if calc.abs(s) < nb-e0 { return A }
   v3-nhan(1 / s, v3-cong(v3-cong(v3-nhan(-a, A), v3-nhan(b, B)), v3-nhan(c, C)))
 }
 
@@ -206,12 +206,12 @@
 )
 #let ban-kinh-ngoai-tiep-3d(A, B, C) = {
   let s = dien-tich-tam-giac-3d(A, B, C)
-  if s < _e0 { return 0.0 }
+  if s < nb-e0 { return 0.0 }
   (khoang-cach-3d(B, C) * khoang-cach-3d(C, A) * khoang-cach-3d(A, B)) / (4 * s)
 }
 #let ban-kinh-noi-tiep-3d(A, B, C) = {
   let p = (khoang-cach-3d(B, C) + khoang-cach-3d(C, A) + khoang-cach-3d(A, B)) / 2
-  if p < _e0 { return 0.0 }
+  if p < nb-e0 { return 0.0 }
   dien-tich-tam-giac-3d(A, B, C) / p
 }
 
@@ -220,23 +220,23 @@
 // =====================================================================
 
 // Nhận cả dạng (a,b,c,d) lẫn dạng (n: đơn vị, d:) của da-dien.typ.
-#let _hs-mp(m) = {
+#let nb-hs-mp(m) = {
   if "a" in m { (m.a, m.b, m.c, m.d) } else { (m.n.at(0), m.n.at(1), m.n.at(2), -m.d) }
 }
 #let phap-tuyen-mp(m) = {
-  let h = _hs-mp(m)
+  let h = nb-hs-mp(m)
   (h.at(0), h.at(1), h.at(2))
 }
 // Đổi sang dạng (n: , d: ) để VẼ bằng mat-phang-bh / hinh-chieu-mp của da-dien.
 #let mp-de-ve(m) = {
-  let h = _hs-mp(m)
+  let h = nb-hs-mp(m)
   let n = v3-chuan((h.at(0), h.at(1), h.at(2)))
   let l = v3-dai((h.at(0), h.at(1), h.at(2)))
-  (n: n, d: if l < _e0 { 0.0 } else { -h.at(3) / l })
+  (n: n, d: if l < nb-e0 { 0.0 } else { -h.at(3) / l })
 }
 
 #let mat-phang-qua-phap(A, n) = {
-  let h = _rut-gon((n.at(0), n.at(1), n.at(2), -v3-vo-huong(n, A)))
+  let h = nb-rut-gon((n.at(0), n.at(1), n.at(2), -v3-vo-huong(n, A)))
   let h = if h == none { (n.at(0), n.at(1), n.at(2), -v3-vo-huong(n, A)) } else { h }
   (a: h.at(0), b: h.at(1), c: h.at(2), d: h.at(3))
 }
@@ -254,25 +254,25 @@
 
 // Thay toạ độ điểm vào vế trái: ax + by + cz + d.
 #let the-vao-mp(A, m) = {
-  let h = _hs-mp(m)
+  let h = nb-hs-mp(m)
   h.at(0) * A.at(0) + h.at(1) * A.at(1) + h.at(2) * A.at(2) + h.at(3)
 }
 #let khoang-cach-diem-mp(A, m) = {
   let n = phap-tuyen-mp(m)
   let l = v3-dai(n)
-  if l < _e0 { return 0.0 }
+  if l < nb-e0 { return 0.0 }
   calc.abs(the-vao-mp(A, m)) / l
 }
 #let hinh-chieu-len-mp(A, m) = {
   let n = phap-tuyen-mp(m)
   let l2 = v3-vo-huong(n, n)
-  if l2 < _e0 { return A }
+  if l2 < nb-e0 { return A }
   v3-tru(A, v3-nhan(the-vao-mp(A, m) / l2, n))
 }
 #let doi-xung-qua-mp(A, m) = {
   let n = phap-tuyen-mp(m)
   let l2 = v3-vo-huong(n, n)
-  if l2 < _e0 { return A }
+  if l2 < nb-e0 { return A }
   v3-tru(A, v3-nhan(2 * the-vao-mp(A, m) / l2, n))
 }
 // Khung tứ giác biểu diễn mặt phẳng để VẼ bằng mat-phang-bh của da-dien.typ:
@@ -293,20 +293,20 @@
 #let vi-tri-2-mp(m1, m2) = {
   let (n1, n2) = (phap-tuyen-mp(m1), phap-tuyen-mp(m2))
   if not cung-phuong(n1, n2) { return "cắt nhau" }
-  let (h1, h2) = (_hs-mp(m1), _hs-mp(m2))
+  let (h1, h2) = (nb-hs-mp(m1), nb-hs-mp(m2))
   let k = 0.0
   for i in range(3) {
-    if calc.abs(h2.at(i)) > _e0 { k = h1.at(i) / h2.at(i) }
+    if calc.abs(h2.at(i)) > nb-e0 { k = h1.at(i) / h2.at(i) }
   }
   if calc.abs(h1.at(3) - k * h2.at(3)) < 1e-7 { "trùng nhau" } else { "song song" }
 }
 
 // Phương trình mặt phẳng: nội dung  $2x - 3y + z - 5 = 0$
 #let pt-mat-phang(m, an: ("x", "y", "z")) = {
-  let h = _hs-mp(m)
-  let r = _rut-gon(h)
+  let h = nb-hs-mp(m)
+  let r = nb-rut-gon(h)
   let h = if r == none { h } else { r }
-  eval(_ve-trai(h, (an.at(0), an.at(1), an.at(2), "")) + " = 0", mode: "math")
+  eval(nb-ve-trai(h, (an.at(0), an.at(1), an.at(2), "")) + " = 0", mode: "math")
 }
 
 // =====================================================================
@@ -315,7 +315,7 @@
 // Vectơ chỉ phương "đẹp": nhân lên thành nguyên, chia ước chung, thành phần
 // khác 0 đầu tiên dương. Không nguyên hoá được thì giữ nguyên.
 #let vtcp-dep(u) = {
-  let r = _rut-gon(u)
+  let r = nb-rut-gon(u)
   if r == none { u } else { r }
 }
 #let duong-thang-qua-vtcp(A, u) = (P: A, u: u)
@@ -324,12 +324,12 @@
 
 #let khoang-cach-diem-duong(A, d) = {
   let l = v3-dai(d.u)
-  if l < _e0 { return khoang-cach-3d(A, d.P) }
+  if l < nb-e0 { return khoang-cach-3d(A, d.P) }
   v3-dai(v3-co-huong(v3-tru(A, d.P), d.u)) / l
 }
 #let hinh-chieu-len-duong(A, d) = {
   let l2 = v3-vo-huong(d.u, d.u)
-  if l2 < _e0 { return d.P }
+  if l2 < nb-e0 { return d.P }
   v3-cong(d.P, v3-nhan(v3-vo-huong(v3-tru(A, d.P), d.u) / l2, d.u))
 }
 #let doi-xung-qua-duong(A, d) = v3-tru(v3-nhan(2, hinh-chieu-len-duong(A, d)), A)
@@ -369,7 +369,7 @@
   let (n1, n2) = (phap-tuyen-mp(m1), phap-tuyen-mp(m2))
   let u = v3-co-huong(n1, n2)
   if v3-dai(u) < 1e-7 { return none }
-  let (h1, h2) = (_hs-mp(m1), _hs-mp(m2))
+  let (h1, h2) = (nb-hs-mp(m1), nb-hs-mp(m2))
   let (k1, k2) = (-h1.at(3), -h2.at(3))
   let (a11, a12) = (v3-vo-huong(n1, n1), v3-vo-huong(n1, n2))
   let a22 = v3-vo-huong(n2, n2)
@@ -382,7 +382,7 @@
 // Phương trình THAM SỐ:  cases(x = ..., y = ..., z = ...)
 #let pt-tham-so(d, t: "t", an: ("x", "y", "z")) = {
   let dong = range(3).map(i => (
-    an.at(i) + " = " + _ve-trai((d.P.at(i), d.u.at(i)), ("", t))
+    an.at(i) + " = " + nb-ve-trai((d.P.at(i), d.u.at(i)), ("", t))
   ))
   eval("cases(" + dong.join(", ") + ")", mode: "math")
 }
@@ -391,11 +391,11 @@
   let ph = ()
   let le = ()
   for i in range(3) {
-    if calc.abs(d.u.at(i)) < _e0 {
-      le.push(an.at(i) + " = " + _ms(d.P.at(i)))
+    if calc.abs(d.u.at(i)) < nb-e0 {
+      le.push(an.at(i) + " = " + nb-ms(d.P.at(i)))
     } else {
       ph.push(
-        "(" + _ve-trai((1, -d.P.at(i)), (an.at(i), "")) + ")/" + _ms-ngoac(d.u.at(i)),
+        "(" + nb-ve-trai((1, -d.P.at(i)), (an.at(i), "")) + ")/" + nb-ms-ngoac(d.u.at(i)),
       )
     }
   }
@@ -416,7 +416,7 @@
   let ve = ((q(B) - q(A)) / 2, (q(C) - q(A)) / 2, (q(D) - q(A)) / 2)
   let de = tich-hon-tap(ha.at(0), ha.at(1), ha.at(2))
   if calc.abs(de) < 1e-9 { return none }
-  let _cot-j(j) = {
+  let nb-cot-j(j) = {
     let m = ha.map(r => r)
     let k = range(3).map(i => {
       let r = m.at(i)
@@ -424,7 +424,7 @@
     })
     tich-hon-tap(k.at(0), k.at(1), k.at(2))
   }
-  let I = (_cot-j(0) / de, _cot-j(1) / de, _cot-j(2) / de)
+  let I = (nb-cot-j(0) / de, nb-cot-j(1) / de, nb-cot-j(2) / de)
   (I: I, R: khoang-cach-3d(I, A))
 }
 #let vi-tri-mp-mat-cau(m, S) = {
@@ -441,16 +441,16 @@
 // Phương trình mặt cầu dạng CHÍNH TẮC: (x - a)^2 + (y - b)^2 + (z - c)^2 = R^2
 #let pt-mat-cau(S, an: ("x", "y", "z")) = {
   let ve = range(3).map(i => {
-    let t = _ve-trai((1, -S.I.at(i)), (an.at(i), ""))
+    let t = nb-ve-trai((1, -S.I.at(i)), (an.at(i), ""))
     if t.contains(" ") { "(" + t + ")^2" } else { t + "^2" }
   })
   let r2 = S.R * S.R
-  eval(ve.join(" + ") + " = " + _ms(r2), mode: "math")
+  eval(ve.join(" + ") + " = " + nb-ms(r2), mode: "math")
 }
 // Phương trình mặt cầu dạng KHAI TRIỂN: x^2+y^2+z^2 - 2ax - 2by - 2cz + d = 0
 #let pt-mat-cau-khai-trien(S, an: ("x", "y", "z")) = {
   let d0 = v3-vo-huong(S.I, S.I) - S.R * S.R
-  let dau = _ve-trai(
+  let dau = nb-ve-trai(
     (-2 * S.I.at(0), -2 * S.I.at(1), -2 * S.I.at(2), d0),
     (an.at(0), an.at(1), an.at(2), ""),
   )
@@ -469,7 +469,7 @@
 // Số CHÍNH XÁC nếu là nguyên / phân số (mẫu tới 5000), ngược lại là thập phân
 // 3 chữ số. KHÔNG "đoán" căn thức như so-toan (dễ ra dạng đẹp mà SAI với số vô
 // tỉ); cần căn thức chính xác thì dùng hien-can / hien-do-dai / hien-dien-tich-*.
-#let hien-so(v) = eval(_ms(v), mode: "math")
+#let hien-so(v) = eval(nb-ms(v), mode: "math")
 // Giá trị gần đúng (mặc định 2 chữ số thập phân).
 #let hien-gan-dung(v, chu-so: 2) = {
   let r = calc.round(v, digits: chu-so)
@@ -479,22 +479,22 @@
 #let hien-can(n) = so-can-thuc(0, 1, n, 1)
 // Tên điểm/vectơ: chuỗi "AB" -> $A B$ (math của Typst coi chuỗi nhiều chữ cái
 // là MỘT biến nên phải tách ra); truyền thẳng nội dung toán cũng được.
-#let _ten-toan(t) = if type(t) == str { eval(t.clusters().join(" "), mode: "math") } else { t }
-#let _bo-ba(u) = eval("(" + u.map(v => _ms(v)).join("; ") + ")", mode: "math")
+#let nb-ten-toan(t) = if type(t) == str { eval(t.clusters().join(" "), mode: "math") } else { t }
+#let nb-bo-ba(u) = eval("(" + u.map(v => nb-ms(v)).join("; ") + ")", mode: "math")
 
 // Toạ độ điểm:  A(1; 2; -3)
 #let hien-diem(A, ten: none) = {
-  let s = _bo-ba(A)
-  if ten == none { s } else { $#_ten-toan(ten)#s$ }
+  let s = nb-bo-ba(A)
+  if ten == none { s } else { $#nb-ten-toan(ten)#s$ }
 }
 // Toạ độ vectơ:  arrow(u) = (1; 2; -3)
 #let hien-vecto(u, ten: none) = {
-  let s = _bo-ba(u)
-  if ten == none { s } else { $arrow(#_ten-toan(ten)) = #s$ }
+  let s = nb-bo-ba(u)
+  if ten == none { s } else { $arrow(#nb-ten-toan(ten)) = #s$ }
 }
 #let hien-goc(g, chu-so: 1) = {
   let d = g.deg()
-  let s = if _gan-int(d, eps: 1e-6) {
+  let s = if nb-gan-int(d, eps: 1e-6) {
     str(int(calc.round(d)))
   } else { so-dep(calc.round(d, digits: chu-so)) }
   eval(s + " degree", mode: "math")
@@ -506,21 +506,21 @@
 #let hien-cos-goc(u, v) = {
   let t = v3-vo-huong(u, v)
   let n = v3-vo-huong(u, u) * v3-vo-huong(v, v)
-  if n < _e0 { return $0$ }
+  if n < nb-e0 { return $0$ }
   so-can-thuc(0, t, n, n)
 }
 #let hien-khoang-cach-diem-mp(A, m) = {
-  let h = _hs-mp(m)
-  let r = _rut-gon(h)
+  let h = nb-hs-mp(m)
+  let r = nb-rut-gon(h)
   let h = if r == none { h } else { r }
   let n = h.at(0) * h.at(0) + h.at(1) * h.at(1) + h.at(2) * h.at(2)
-  if n < _e0 { return $0$ }
+  if n < nb-e0 { return $0$ }
   let t = calc.abs(h.at(0) * A.at(0) + h.at(1) * A.at(1) + h.at(2) * A.at(2) + h.at(3))
   so-can-thuc(0, t, n, n)
 }
 #let hien-khoang-cach-diem-duong(A, d) = {
   let n2 = v3-vo-huong(d.u, d.u)
-  if n2 < _e0 { return hien-khoang-cach(A, d.P) }
+  if n2 < nb-e0 { return hien-khoang-cach(A, d.P) }
   let c = v3-co-huong(v3-tru(A, d.P), d.u)
   so-can-thuc(0, 1, v3-vo-huong(c, c) * n2, n2)
 }

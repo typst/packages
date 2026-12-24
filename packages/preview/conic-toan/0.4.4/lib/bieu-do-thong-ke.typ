@@ -24,13 +24,13 @@
 #import "slide.typ": _phong-to
 
 // Bảng màu mặc định cho biểu đồ quạt/cột.
-#let _mau-bd = (
+#let nb-mau-bd = (
   rgb("#4e79a7"), rgb("#f28e2b"), rgb("#e15759"), rgb("#76b7b4"),
   rgb("#59a14f"), rgb("#edc949"), rgb("#b07aa1"), rgb("#9c755f"),
 )
 
 // Bước chia "đẹp" 1/2/5·10^k cho trục tung (~muc vạch).
-#let _buoc-dep(vmax, muc: 5) = {
+#let nb-buoc-dep(vmax, muc: 5) = {
   let raw = calc.max(vmax, 1e-9) / muc
   let k = calc.floor(calc.log(raw))
   let p = calc.pow(10.0, k)
@@ -44,7 +44,7 @@
 // (trục vẽ xuyên qua chữ). Nay nhãn lui hẳn sang phải đầu mũi tên, và khung
 // được nới đúng bằng bề rộng chữ để nhãn không tràn ra ngoài hình.
 // TRẢ VỀ số ĐƠN VỊ TOẠ ĐỘ cần cộng thêm vào xmax. PHẢI gọi trong `context`.
-#let _cho-ten-x(ten-x, w, base, co-chu: 10em / 11, cach: 5pt) = {
+#let nb-cho-ten-x(ten-x, w, base, co-chu: 10em / 11, cach: 5pt) = {
   if ten-x == none { return 0 }
   let s = measure(text(size: co-chu, ten-x))
   let k = calc.min((s.width + cach) / w, 0.55)
@@ -55,14 +55,14 @@
 // A4 cũ, mốc 18% vẫn thắng nên hình không đổi; khi chữ lớn theo beamer, phần
 // đầu trục tự nới để tên trục và số trên đỉnh cột không đè nhau.
 // PHẢI gọi trong `context` vì `co-chu` có thể dùng đơn vị em.
-#let _dinh-bd(fmax, buoc, h, co-chu) = {
+#let nb-dinh-bd(fmax, buoc, h, co-chu) = {
   let cao-chu = measure(text(size: co-chu)[Mg]).height
   let r = calc.min(0.45, 1.5 * cao-chu / h)
   calc.max(fmax * 1.18, buoc, fmax / (1 - r))
 }
 
 // Trục Ox + Oy (mũi tên), nhãn tên trục.
-#let _truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: "right") = {
+#let nb-truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: "right") = {
   doan(ctx, (x0, 0), (xb, 0), day: 0.9pt)
   dau-mui-ten(ctx, (x0, 0), (xb, 0))
   doan(ctx, (x0, 0), (x0, ytop), day: 0.9pt)
@@ -72,7 +72,7 @@
 }
 
 // Vạch chia + số trên trục tung (tại k·buoc) và các đường lưới ngang mờ.
-#let _vach-tung(ctx, x0, xb, buoc, vmax, so: true, luoi: false) = {
+#let nb-vach-tung(ctx, x0, xb, buoc, vmax, so: true, luoi: false) = {
   let dx = 2.6pt / ctx.sx
   let k = 1
   while k * buoc <= vmax * 1.02 + buoc * 0.0001 {
@@ -85,7 +85,7 @@
 }
 
 // Vạch chia + số trên trục hoành tại các hoành độ xs.
-#let _vach-hoanh(ctx, xs, so: true) = {
+#let nb-vach-hoanh(ctx, xs, so: true) = {
   let dy = 2.6pt / ctx.sy
   for x in xs {
     doan(ctx, (x, -dy), (x, dy), day: 0.8pt)
@@ -121,23 +121,23 @@
   let m0 = moc.first()
   let mn = moc.last()
   let fmax = calc.max(..tan-so)
-  let by = if buoc-y == auto { _buoc-dep(fmax) } else { buoc-y }
+  let by = if buoc-y == auto { nb-buoc-dep(fmax) } else { buoc-y }
   let b1 = moc.at(1) - m0
   let bn = mn - moc.at(n - 1)
   let x0 = m0 - b1 * 0.55        // trục tung đặt hụt sang trái nửa nhóm
   let xb = mn + bn * 0.7
   let xa = x0 - (xb - x0) * 0.02
   _phong-to(context {
-  let ytop = _dinh-bd(fmax, by, h, co-chu)
+  let ytop = nb-dinh-bd(fmax, by, h, co-chu)
   let huong-y = if (measure(text(size: co-chu)[MMMM]).width
       > measure(text(size: 12pt)[MMMM]).width) { "above-right" } else { "right" }
   hinh(
     w: w, h: h,
-    xmin: xa, xmax: xb + _cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu),
+    xmin: xa, xmax: xb + nb-cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu),
     ymin: -ytop * 0.16, ymax: ytop * 1.06,
     co-chu: co-chu,
     ctx => {
-      if luoi-ngang { _vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
+      if luoi-ngang { nb-vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
       // các cột dính sát nhau
       for i in range(n) {
         let (a, b, f) = (moc.at(i), moc.at(i + 1), tan-so.at(i))
@@ -156,9 +156,9 @@
         duong-gap-khuc(ctx, pts, mau: mau-gap-khuc, day: 1.1pt)
         for p in pts { diem(ctx, p, mau: mau-gap-khuc, bk: 1.8pt) }
       }
-      _truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
-      _vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
-      _vach-hoanh(ctx, moc, so: so-truc)
+      nb-truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
+      nb-vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
+      nb-vach-hoanh(ctx, moc, so: so-truc)
       if them != none { them(ctx) }
     },
   )
@@ -188,23 +188,23 @@
   let m0 = moc.first()
   let mn = moc.last()
   let fmax = calc.max(..tan-so)
-  let by = if buoc-y == auto { _buoc-dep(fmax) } else { buoc-y }
+  let by = if buoc-y == auto { nb-buoc-dep(fmax) } else { buoc-y }
   let b1 = moc.at(1) - m0
   let bn = mn - moc.at(n - 1)
   let x0 = m0 - b1 * 0.55
   let xb = mn + bn * 0.7
   let xa = x0 - (xb - x0) * 0.02
   _phong-to(context {
-  let ytop = _dinh-bd(fmax, by, h, co-chu)
+  let ytop = nb-dinh-bd(fmax, by, h, co-chu)
   let huong-y = if (measure(text(size: co-chu)[MMMM]).width
       > measure(text(size: 12pt)[MMMM]).width) { "above-right" } else { "right" }
   hinh(
     w: w, h: h,
-    xmin: xa, xmax: xb + _cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu),
+    xmin: xa, xmax: xb + nb-cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu),
     ymin: -ytop * 0.16, ymax: ytop * 1.06,
     co-chu: co-chu,
     ctx => {
-      if luoi-ngang { _vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
+      if luoi-ngang { nb-vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
       let giua = range(n).map(i => ((moc.at(i) + moc.at(i + 1)) / 2, tan-so.at(i)))
       let pts = if keo-dai {
         ((m0 - b1 / 2, 0),) + giua + ((mn + bn / 2, 0),)
@@ -216,9 +216,9 @@
           if tan-so.at(i) > 0 { nhan(ctx, p, [#so-dep(p.at(1))], huong: "above", cach: 5pt, mau: mau) }
         }
       }
-      _truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
-      _vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
-      _vach-hoanh(ctx, moc, so: so-truc)
+      nb-truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
+      nb-vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
+      nb-vach-hoanh(ctx, moc, so: so-truc)
       if them != none { them(ctx) }
     },
   )
@@ -256,29 +256,29 @@
   } else { 1 }
   let nua = kc * rong / 2
   let fmax = calc.max(..tan-so)
-  let by = if buoc-y == auto { _buoc-dep(fmax) } else { buoc-y }
+  let by = if buoc-y == auto { nb-buoc-dep(fmax) } else { buoc-y }
   let x0 = xs.first() - kc * 0.8
   let xb = xs.last() + kc * 0.8
   let xa = x0 - (xb - x0) * 0.02
   _phong-to(context {
-  let ytop = _dinh-bd(fmax, by, h, co-chu)
+  let ytop = nb-dinh-bd(fmax, by, h, co-chu)
   let huong-y = if (measure(text(size: co-chu)[MMMM]).width
       > measure(text(size: 12pt)[MMMM]).width) { "above-right" } else { "right" }
   hinh(
     w: w, h: h,
-    xmin: xa, xmax: xb + _cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu),
+    xmin: xa, xmax: xb + nb-cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu),
     ymin: -ytop * 0.16, ymax: ytop * 1.06,
     co-chu: co-chu,
     ctx => {
-      if luoi-ngang { _vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
+      if luoi-ngang { nb-vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
       for i in range(n) {
         let (x, f) = (xs.at(i), tan-so.at(i))
         da-giac(ctx, ((x - nua, 0), (x + nua, 0), (x + nua, f), (x - nua, f)),
           to: mau, mau: vien, day: 0.9pt)
         if so-dinh and f > 0 { nhan(ctx, (x, f), [#so-dep(f)], huong: "above", cach: 4pt) }
       }
-      _truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
-      _vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
+      nb-truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
+      nb-vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
       // nhãn chân cột: số -> so-dep, chữ -> in nguyên
       let dy = 2.6pt / ctx.sy
       for (i, x) in xs.enumerate() {
@@ -299,7 +299,7 @@
 // sắp xếp tăng; Q2 = trung vị; Q1/Q3 = trung vị nửa dưới/nửa trên
 // (n lẻ thì KHÔNG kể Q2 vào hai nửa).
 // =====================================================================
-#let _trung-vi(d) = {
+#let nb-trung-vi(d) = {
   let n = d.len()
   if calc.rem(n, 2) == 1 { d.at(int((n - 1) / 2)) }
   else { (d.at(int(n / 2) - 1) + d.at(int(n / 2))) / 2 }
@@ -311,9 +311,9 @@
   let nd = int(calc.floor(n / 2))
   (
     min: d.first(),
-    q1: _trung-vi(d.slice(0, nd)),
-    q2: _trung-vi(d),
-    q3: _trung-vi(d.slice(n - nd)),
+    q1: nb-trung-vi(d.slice(0, nd)),
+    q2: nb-trung-vi(d),
+    q3: nb-trung-vi(d.slice(n - nd)),
     max: d.last(),
   )
 }
@@ -369,7 +369,7 @@
   _phong-to(context {
   hinh(
     w: w, h: h,
-    xmin: xa, xmax: xb + _cho-ten-x(ten, w, xb - xa, co-chu: co-chu),
+    xmin: xa, xmax: xb + nb-cho-ten-x(ten, w, xb - xa, co-chu: co-chu),
     ymin: -1.62, ymax: 1.05, co-chu: co-chu,
     ctx => {
     // gióng nét đứt 5 đặc trưng xuống trục
@@ -422,7 +422,7 @@
       for (i, m) in ms.enumerate() {
         let phan = m.at(1) / tong
         let g2 = g - phan * 360deg        // chiều kim đồng hồ
-        let mq = if m.len() >= 3 { m.at(2) } else { _mau-bd.at(calc.rem(i, _mau-bd.len())) }
+        let mq = if m.len() >= 3 { m.at(2) } else { nb-mau-bd.at(calc.rem(i, nb-mau-bd.len())) }
         let pts = ((0, 0),) + diem-cung((0, 0), 1, 1, g2, g, n: calc.max(int(phan * 72), 2))
         da-giac(ctx, pts, to: mq, mau: vien, day: 1.2pt)
         // nhãn tại tia phân giác của quạt
@@ -458,7 +458,7 @@
 // =====================================================================
 
 // Bung bảng tần số (gia-tri + tan-so) thành mảng thô; tan-so: none -> giữ nguyên.
-#let _bung(du-lieu, tan-so) = {
+#let nb-bung(du-lieu, tan-so) = {
   if tan-so == none { return du-lieu }
   let d = ()
   for (i, v) in du-lieu.enumerate() {
@@ -489,14 +489,14 @@
   range(gt.len()).filter(i => ts.at(i) == fmax).map(i => gt.at(i))
 }
 
-#let trung-vi(du-lieu, tan-so: none) = _trung-vi(_bung(du-lieu, tan-so).sorted())
+#let trung-vi(du-lieu, tan-so: none) = nb-trung-vi(nb-bung(du-lieu, tan-so).sorted())
 
 // tu-phan-vi nay nhận thêm tan-so: (bảng tần số) — bọc lại bản gốc phía trên.
-#let _tpv-tho = tu-phan-vi
-#let tu-phan-vi(du-lieu, tan-so: none) = _tpv-tho(_bung(du-lieu, tan-so))
+#let nb-tpv-tho = tu-phan-vi
+#let tu-phan-vi(du-lieu, tan-so: none) = nb-tpv-tho(nb-bung(du-lieu, tan-so))
 
 #let khoang-bien-thien(du-lieu, tan-so: none) = {
-  let d = _bung(du-lieu, tan-so)
+  let d = nb-bung(du-lieu, tan-so)
   calc.max(..d) - calc.min(..d)
 }
 
@@ -507,7 +507,7 @@
 
 // Phương sai s² (SGK: chia n); hieu-chinh: true -> s'² chia (n − 1).
 #let phuong-sai(du-lieu, tan-so: none, hieu-chinh: false) = {
-  let d = _bung(du-lieu, tan-so)
+  let d = nb-bung(du-lieu, tan-so)
   let n = d.len()
   let m = d.sum() / n
   d.map(v => (v - m) * (v - m)).sum() / (if hieu-chinh { n - 1 } else { n })
@@ -520,9 +520,9 @@
 // -------------------- GHÉP NHÓM (moc: n+1 mốc, tan-so: n) --------------------
 
 // Giá trị đại diện = trung điểm từng nhóm.
-#let _dai-dien(moc) = range(moc.len() - 1).map(i => (moc.at(i) + moc.at(i + 1)) / 2)
+#let nb-dai-dien(moc) = range(moc.len() - 1).map(i => (moc.at(i) + moc.at(i + 1)) / 2)
 
-#let so-trung-binh-ghep-nhom(moc, tan-so) = so-trung-binh(_dai-dien(moc), tan-so: tan-so)
+#let so-trung-binh-ghep-nhom(moc, tan-so) = so-trung-binh(nb-dai-dien(moc), tan-so: tan-so)
 
 // Mốt (SGK 11): nhóm chứa mốt = nhóm tần số LỚN NHẤT (nhiều nhóm bằng nhau
 // thì lấy nhóm đầu); Mo = L + (f₁−f₀)/((f₁−f₀)+(f₁−f₂))·h, f ngoài biên = 0.
@@ -539,7 +539,7 @@
 #let trung-vi-ghep-nhom(moc, tan-so) = tu-phan-vi-ghep-nhom(moc, tan-so).q2
 
 #let phuong-sai-ghep-nhom(moc, tan-so, hieu-chinh: false) = phuong-sai(
-  _dai-dien(moc), tan-so: tan-so, hieu-chinh: hieu-chinh,
+  nb-dai-dien(moc), tan-so: tan-so, hieu-chinh: hieu-chinh,
 )
 
 #let do-lech-chuan-ghep-nhom(moc, tan-so, hieu-chinh: false) = calc.sqrt(

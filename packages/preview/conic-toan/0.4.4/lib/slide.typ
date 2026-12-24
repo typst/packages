@@ -14,12 +14,12 @@
 // =====================================================================
 
 // Bảng màu (đọc qua state để mọi hàm dùng chung).
-#let _mau = state("bg-mau", (
+#let nb-mau = state("bg-mau", (
   chinh: rgb("#0f4c81"),   // xanh đậm chủ đạo
   nhan: rgb("#e67e22"),    // cam nhấn
   nen: rgb("#f7f9fc"),
 ))
-#let _thong-tin = state("bg-thong-tin", (tieu-de: [], gv: none, ngan: none))
+#let nb-thong-tin = state("bg-thong-tin", (tieu-de: [], gv: none, ngan: none))
 #let _muc-ht = state("bg-muc", none)
 #let _buoc-ht = state("bg-buoc", 1)     // bước hoạt hình hiện tại
 #let _dem-slide = counter("bg-slide")   // số thứ tự slide (không tính bước)
@@ -31,7 +31,7 @@
 // ghi hồ sơ thật bằng `.update`, nhưng ở lượt 1 Typst chưa giải state nên mọi
 // `_ho-so.get()` trả giá trị khởi đầu. Trước đây là "beamer" ⇒ bản A4 nào
 // cũng dựng THỬ cả bản trình chiếu ở lượt 1 — riêng bộ tự ngắt màn
-// (`_cat-man-vua`) đo đi đo lại mọi câu có lời giải, câu có `#hinh` tự dò cửa
+// (`nb-cat-man-vua`) đo đi đo lại mọi câu có lời giải, câu có `#hinh` tự dò cửa
 // sổ thì mỗi phép đo lại dò lại từ đầu (đề 8 câu TLN có hình: 3,7 GB RAM).
 // Nay đoán theo `--input ho-so=…` nếu có, không có thì đoán bản A4 (đa số
 // file khai `default: "loigiai"`). Đoán sai chỉ tốn thêm MỘT lượt dựng, kết
@@ -41,18 +41,18 @@
   let v = lower(str(sys.inputs.at("ho-so", default: "loigiai"))).replace("-", "").replace("_", "")
   if v == "beamer" or v.starts-with("sach") { v } else { "sach" + v }
 })
-#let _tieng-anh = state("bg-tieng-anh", false)
+#let nb-tieng-anh = state("bg-tieng-anh", false)
 // Chọn nhãn do thư viện tự sinh. Nội dung người dùng truyền tay được giữ nguyên.
-#let _nhan(vi, en) = context { if _tieng-anh.get() { en } else { vi } }
-#let _chuan-hs(hs) = lower(hs).replace("-", "").replace("_", "")
-#let _la-sach(hs) = _chuan-hs(hs) != "beamer"   // khác beamer = bản in A4
+#let nb-nhan(vi, en) = context { if nb-tieng-anh.get() { en } else { vi } }
+#let nb-chuan-hs(hs) = lower(hs).replace("-", "").replace("_", "")
+#let nb-la-sach(hs) = nb-chuan-hs(hs) != "beamer"   // khác beamer = bản in A4
 
 // ----- KÍCH THƯỚC THÂN SLIDE 16:9 -----
 // Rút thành hằng số để `slide()` và bộ TỰ NGẮT MÀN (che-do.typ) dùng CHUNG
 // một bộ số — đổi lề ở đây là chỗ đo cũng đổi theo, không lệch nhau.
 // `presentation-16-9` của Typst = 297mm × 167,06mm.
-#let _kho-slide = (rong: 841.89pt, cao: 473.55pt)
-#let _le-slide = (
+#let nb-kho-slide = (rong: 841.89pt, cao: 473.55pt)
+#let nb-le-slide = (
   tren: 73pt,        // chừa thanh tiêu đề slide
   tren-tron: 26pt,   // slide không có tiêu đề
   duoi: 34pt,        // chừa thanh điều hướng
@@ -60,10 +60,10 @@
   du: 8pt,           // hụt an toàn khi đo (đo bao giờ cũng có sai số)
 )
 // Vùng chữ thật sự của một slide — dùng để biết lời giải có tràn trang không.
-#let _vung-than(co-tieu-de: true) = (
-  rong: _kho-slide.rong - 2 * _le-slide.ngang,
-  cao: _kho-slide.cao - _le-slide.duoi - _le-slide.du
-    - (if co-tieu-de { _le-slide.tren } else { _le-slide.tren-tron }),
+#let nb-vung-than(co-tieu-de: true) = (
+  rong: nb-kho-slide.rong - 2 * nb-le-slide.ngang,
+  cao: nb-kho-slide.cao - nb-le-slide.duoi - nb-le-slide.du
+    - (if co-tieu-de { nb-le-slide.tren } else { nb-le-slide.tren-tron }),
 )
 
 // ----- PHÓNG TO BẢNG / BIỂU ĐỒ THEO CỠ CHỮ (0.4.2) -----
@@ -74,20 +74,20 @@
 // mũi tên, ô, chữ cùng to theo MỘT tỉ lệ = cỡ chữ hiện tại / 11pt ⇒ giữ dáng.
 //   • Bản in A4 (dethi/loigiai): hệ số 1 ⇒ trả NGUYÊN, không thêm lớp nào.
 //   • Không vượt bề rộng vùng chứa (cột hình, chia-cot…), và ở beamer không
-//     cao quá `_phong-tran` thân slide. Không phóng được (> 1) thì giữ dáng cũ.
+//     cao quá `nb-phong-tran` thân slide. Không phóng được (> 1) thì giữ dáng cũ.
 //   • `#phong-hinh(k)`: auto (mặc định, theo cỡ chữ ở beamer) · số k (ép hệ
 //     số, cả bản A4) · false (tắt). App làm bài online dựng hình riêng lẻ nên
 //     truyền `--input phong-hinh=1.4` (sys.inputs) — gói cũ bỏ qua input lạ.
-#let _co-goc-hinh = 11pt
-#let _phong-tran = 0.6
-#let _phong-vao = sys.inputs.at("phong-hinh", default: none)
-#let _phong = state("bg-phong-hinh", if _phong-vao == none { auto }
-  else if lower(_phong-vao) in ("false", "tat", "khong", "none", "auto") {
-    if lower(_phong-vao) == "auto" { auto } else { false }
-  } else { float(_phong-vao) })
+#let nb-co-goc-hinh = 11pt
+#let nb-phong-tran = 0.6
+#let nb-phong-vao = sys.inputs.at("phong-hinh", default: none)
+#let nb-phong = state("bg-phong-hinh", if nb-phong-vao == none { auto }
+  else if lower(nb-phong-vao) in ("false", "tat", "khong", "none", "auto") {
+    if lower(nb-phong-vao) == "auto" { auto } else { false }
+  } else { float(nb-phong-vao) })
 /// Phóng to BBT, bảng xét dấu, bảng thống kê, biểu đồ thống kê.
 /// k: auto (theo cỡ chữ ở bản trình chiếu) · số (ép hệ số) · false (tắt).
-#let phong-hinh(k) = _phong.update(k)
+#let phong-hinh(k) = nb-phong.update(k)
 // co: true — gánh luôn việc CO cho vừa vùng chứa (BBT, bảng xét dấu): đo một
 //   lần cho cả phóng lẫn co, thay vì hai lớp `layout`+`measure` lồng nhau
 //   (lồng nhau làm file nhiều BBT ở beamer chậm gấp đôi, RAM gấp đôi rưỡi).
@@ -98,15 +98,15 @@
 //   A4; bản trình chiếu nhân thêm hệ số phóng k (cùng dáng với chữ slide).
 //   Tỉ lệ % thì luôn tính theo vùng chứa, bản nào cũng vậy.
 #let _phong-to(co: false, w: auto, body) = context {
-  let p = _phong.get()
-  let beamer = not _la-sach(_ho-so.get())
+  let p = nb-phong.get()
+  let beamer = not nb-la-sach(_ho-so.get())
   let k = if p == false or p == none { 1.0 }
-    else if p == auto { if beamer { 1em.to-absolute() / _co-goc-hinh } else { 1.0 } }
+    else if p == auto { if beamer { 1em.to-absolute() / nb-co-goc-hinh } else { 1.0 } }
     else { float(p) }
   // k chỉ dùng để đưa chữ về cỡ A4; khai `w` mà hệ số bị tắt thì vẫn dựng
   // theo cỡ chữ beamer quy về 11pt cho dáng nhất quán giữa các bản.
   let kd = if w != auto and beamer and (p == false or p == none) {
-    1em.to-absolute() / _co-goc-hinh } else { k }
+    1em.to-absolute() / nb-co-goc-hinh } else { k }
   if w != auto {
     let noi = if calc.abs(kd - 1) < 0.01 { body } else { set text(size: 1em / kd); body }
     return layout(kv => {
@@ -132,7 +132,7 @@
     let s = k
     if kv.width.pt() < 1e5 { s = calc.min(s, kv.width / nat.width) }
     if beamer and type(page.height) == length {
-      s = calc.min(s, _phong-tran * _vung-than().cao / nat.height)
+      s = calc.min(s, nb-phong-tran * nb-vung-than().cao / nat.height)
     }
     if co and s < 1 and s < k - 0.001 {
       // thiếu chỗ (vd chia-2-cot): co cả khối dựng ở cỡ GỐC như bản cũ
@@ -161,27 +161,27 @@
 // giãn ra mà chỗ cách bằng dòng trống (sang đoạn mới) lại y nguyên — đó là lý
 // do trước đây #voi-gian-dong "chỉ ăn đoạn đầu".
 // 1.2em là mốc mặc định của Typst ⇒ he-so = 1.0 giữ nguyên bố cục mọi bài cũ.
-#let _doan-nen = 1.2em
-#let _gd = state("bg-gian-dong", (nen: 0.62em, doan: _doan-nen, he-so: 1.0))
-#let _dat-gian(nen, k, doan: _doan-nen) = _gd.update((nen: nen, doan: doan, he-so: k))
-#let gian-dong(k) = _gd.update(g => (
-  nen: g.nen, doan: g.at("doan", default: _doan-nen), he-so: k))
+#let nb-doan-nen = 1.2em
+#let nb-gd = state("bg-gian-dong", (nen: 0.62em, doan: nb-doan-nen, he-so: 1.0))
+#let nb-dat-gian(nen, k, doan: nb-doan-nen) = nb-gd.update((nen: nen, doan: doan, he-so: k))
+#let gian-dong(k) = nb-gd.update(g => (
+  nen: g.nen, doan: g.at("doan", default: nb-doan-nen), he-so: k))
 // Ba helper dưới đây CHỈ gọi được trong `context`.
-#let _he-so-gian() = _gd.get().he-so
-#let _gian-ht() = {
-  let g = _gd.get()
+#let nb-he-so-gian() = nb-gd.get().he-so
+#let nb-gian-ht() = {
+  let g = nb-gd.get()
   g.nen * g.he-so
 }
-#let _gian-doan() = {
-  let g = _gd.get()
-  g.at("doan", default: _doan-nen) * g.he-so
+#let nb-gian-doan() = {
+  let g = nb-gd.get()
+  g.at("doan", default: nb-doan-nen) * g.he-so
 }
 // Áp hệ số giãn dòng cho MỘT KHỐI nội dung bất kì (phần còn lại không đổi):
 //   #voi-gian-dong(1.4)[ ... đoạn nhiều phân số ... ]
 // Giãn CẢ khoảng cách dòng lẫn khoảng cách đoạn.
 #let voi-gian-dong(k, body) = context {
-  let g = _gd.get()
-  set par(leading: g.nen * k, spacing: g.at("doan", default: _doan-nen) * k)
+  let g = nb-gd.get()
+  set par(leading: g.nen * k, spacing: g.at("doan", default: nb-doan-nen) * k)
   body
 }
 
@@ -208,7 +208,7 @@
 //   bat    : bật/tắt toàn bộ cơ chế.
 //   nguong : nét tràn dưới mức này thì bỏ qua (khỏi chèn cột chống vô ích).
 //   them   : nới thêm bấy nhiêu ở MỖI phía (chỉ dùng khi muốn thoáng hơn nữa).
-#let _cao-that = state("bg-cao-that", (bat: true, nguong: 1pt, them: 0pt, chia: 0.5, hien: false))
+#let nb-cao-that = state("bg-cao-that", (bat: true, nguong: 1pt, them: 0pt, chia: 0.5, hien: false))
 
 // #cao-that(false) — tắt từ đây trở đi;  #cao-that() — bật lại;
 // #cao-that(them: 1pt) — nới thêm 1pt mỗi phía cho mọi công thức có tràn nét.
@@ -217,7 +217,7 @@
 // Không thấy số đỏ nào hiện ra ⇒ bản lib đang chạy KHÔNG phải bản này.
 #let cao-that(..a, nguong: auto, them: auto, chia: auto, hien: auto) = {
   let bat = if a.pos().len() > 0 { a.pos().first() } else { true }
-  _cao-that.update(c => (
+  nb-cao-that.update(c => (
     bat: bat,
     nguong: if nguong == auto { c.at("nguong", default: 1pt) } else { nguong },
     them: if them == auto { c.at("them", default: 0pt) } else { them },
@@ -228,7 +228,7 @@
 
 // (tren, duoi) = phần NÉT VẼ nhô lên trên / thò xuống dưới đường chân chữ.
 // CHỈ gọi trong `context`.
-#let _do-net(nd) = (
+#let nb-do-net(nd) = (
   measure({ set text(top-edge: "bounds", bottom-edge: "baseline"); nd }).height,
   measure({ set text(top-edge: "baseline", bottom-edge: "bounds"); nd }).height,
 )
@@ -247,9 +247,9 @@
 // `thieu` chính là phần đè sang hàng trên/dòng trên. Cách này không phụ thuộc
 // vào việc Typst tính khung công thức thế nào, nên đúng với cả math.display,
 // cả phông chữ khác, cả cỡ chữ khác.
-#let _mau-chu = [Ág]
+#let nb-mau-chu = [Ág]
 
-#let _cao-ink(nd) = measure({
+#let nb-cao-ink(nd) = measure({
   set text(top-edge: "bounds", bottom-edge: "bounds")
   nd
 }).height
@@ -258,11 +258,11 @@
 // `chia` = phần `thieu` dồn xuống DƯỚI đường chân chữ (0.5 = chia đôi, hợp với
 // phân số vì tử tràn lên còn mẫu tràn xuống gần bằng nhau).
 #let _chong-net(nd) = context {
-  let c = _cao-that.get()
+  let c = nb-cao-that.get()
   if not c.at("bat", default: true) { nd } else {
-    let mau = _mau-chu
+    let mau = nb-mau-chu
     let ca = [#mau#nd]
-    let du = _cao-ink(ca) - _cao-ink(mau)
+    let du = nb-cao-ink(ca) - nb-cao-ink(mau)
     let hop = measure(ca).height - measure(mau).height
     let thieu = calc.max(0pt, du - hop)
     let ng = c.at("nguong", default: 1pt)
@@ -345,7 +345,7 @@
 // trong file này (bên trong package) sẽ tìm ảnh CẠNH package, không phải cạnh
 // file bài giảng của người dùng. Bọc image(...) trong file người dùng thì Typst
 // mới tìm đúng thư mục. Truyền chuỗi => panic có hướng dẫn.
-#let _bia-logo(logo, cao) = if logo != none {
+#let nb-bia-logo(logo, cao) = if logo != none {
   if type(logo) == str {
     panic("logo phải bọc image(...): dùng  logo: image(\"" + logo + "\")  thay cho chuỗi \"" + logo + "\" (ảnh đặt cùng thư mục file .typ của bạn).")
   }
@@ -353,35 +353,35 @@
 }
 
 // Gom các trường phụ có giá trị thành mảng (nhan, gia-tri).
-#let _bia-truong(mon, lop, gv, ngay) = {
+#let nb-bia-truong(mon, lop, gv, ngay) = {
   let ds = ()
-  if mon != none { ds.push((_nhan([Môn], [Subject]), mon)) }
-  if lop != none { ds.push((_nhan([Lớp], [Class]), lop)) }
-  if gv != none { ds.push((_nhan([Giáo viên], [Teacher]), gv)) }
-  if ngay != none { ds.push((_nhan([Ngày], [Date]), ngay)) }
+  if mon != none { ds.push((nb-nhan([Môn], [Subject]), mon)) }
+  if lop != none { ds.push((nb-nhan([Lớp], [Class]), lop)) }
+  if gv != none { ds.push((nb-nhan([Giáo viên], [Teacher]), gv)) }
+  if ngay != none { ds.push((nb-nhan([Ngày], [Date]), ngay)) }
   ds
 }
 
-#let _co(x) = x != none
+#let nb-co(x) = x != none
 
 // ---------- Kiểu 1: Tối giản & Thanh lịch ----------
-#let _bia-1(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
+#let nb-bia-1(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
   place(rect(width: 100%, height: 100%, fill: white))
   place(bottom, rect(width: 100%, height: 5pt, fill: n))
-  place(top + right, dx: -2.4cm, dy: 2.2cm, _bia-logo(logo, 1.9cm))
+  place(top + right, dx: -2.4cm, dy: 2.2cm, nb-bia-logo(logo, 1.9cm))
   place(left + horizon, dx: 2.6cm, block(width: 19.5cm, {
     rect(width: 42pt, height: 4pt, fill: n)
     v(18pt)
-    if _co(don-vi) {
+    if nb-co(don-vi) {
       text(size: 12.5pt, tracking: 2.5pt, fill: luma(45%), upper(don-vi))
       v(14pt)
     }
     text(fill: c, weight: "bold", size: 40pt, tieu-de)
-    if _co(phu-de) { v(10pt); text(size: 19pt, fill: luma(38%), phu-de) }
+    if nb-co(phu-de) { v(10pt); text(size: 19pt, fill: luma(38%), phu-de) }
     v(22pt)
     line(length: 6.5cm, stroke: 0.6pt + luma(55%))
     v(16pt)
-    let ds = _bia-truong(mon, lop, gv, ngay)
+    let ds = nb-bia-truong(mon, lop, gv, ngay)
     if ds.len() > 0 {
       text(size: 14pt, fill: c.darken(5%), ds.map(p =>
         [#text(fill: luma(50%))[#p.at(0): ]#p.at(1)]).join(text(fill: n)[#h(10pt)•#h(10pt)]))
@@ -390,7 +390,7 @@
 }
 
 // ---------- Kiểu 2: Trẻ trung & Sáng tạo ----------
-#let _bia-2(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
+#let nb-bia-2(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
   place(rect(width: 100%, height: 100%,
     fill: gradient.linear(c, n, angle: 40deg)))
   // Khối hình học trang trí (bán trong suốt).
@@ -404,20 +404,20 @@
   place(bottom + right, dx: -3.6cm, dy: -2.4cm,
     box(rotate(12deg, rect(width: 34pt, height: 34pt, radius: 8pt,
       fill: white.transparentize(78%)))))
-  place(top + right, dx: -2.2cm, dy: 2cm, _bia-logo(logo, 1.7cm))
+  place(top + right, dx: -2.2cm, dy: 2cm, nb-bia-logo(logo, 1.7cm))
   place(center + horizon, align(center, block(width: 21cm, {
-    if _co(don-vi) {
+    if nb-co(don-vi) {
       box(fill: white.transparentize(78%), radius: 20pt, inset: (x: 16pt, y: 7pt),
         text(fill: white, size: 13pt, weight: "medium", tracking: 1pt, upper(don-vi)))
       v(20pt)
     }
     text(fill: white, weight: "bold", size: 42pt, tieu-de)
-    if _co(phu-de) {
+    if nb-co(phu-de) {
       v(12pt)
       text(fill: white.transparentize(12%), size: 21pt, phu-de)
     }
     v(26pt)
-    let ds = _bia-truong(mon, lop, gv, ngay)
+    let ds = nb-bia-truong(mon, lop, gv, ngay)
     if ds.len() > 0 {
       grid(columns: ds.len(), column-gutter: 12pt,
         ..ds.map(p => box(fill: white.transparentize(82%), radius: 10pt,
@@ -431,7 +431,7 @@
 }
 
 // ---------- Kiểu 3: Chuẩn mực Học thuật Cổ điển ----------
-#let _bia-3(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
+#let nb-bia-3(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
   place(rect(width: 100%, height: 100%, fill: rgb("#f6f1e6")))
   // Khung viền kép cổ điển.
   place(center + horizon, rect(width: 100% - 1.6cm, height: 100% - 1.6cm,
@@ -439,9 +439,9 @@
   place(center + horizon, rect(width: 100% - 2.0cm, height: 100% - 2.0cm,
     stroke: 0.6pt + n))
   place(center + horizon, align(center, block(width: 20cm, {
-    _bia-logo(logo, 2.1cm)
-    if _co(logo) { v(14pt) }
-    if _co(don-vi) {
+    nb-bia-logo(logo, 2.1cm)
+    if nb-co(logo) { v(14pt) }
+    if nb-co(don-vi) {
       text(size: 14pt, tracking: 3pt, fill: c, upper(don-vi))
       v(6pt)
     }
@@ -453,7 +453,7 @@
     v(18pt)
     text(fill: c, weight: "bold", size: 38pt,
       font: ("Charis SIL", "Noto Serif", "Libertinus Serif"), tieu-de)
-    if _co(phu-de) {
+    if nb-co(phu-de) {
       v(12pt)
       text(size: 19pt, style: "italic", fill: c.lighten(15%), phu-de)
     }
@@ -463,7 +463,7 @@
       text(fill: n, size: 13pt, "✦"),
       line(length: 100%, stroke: 0.6pt + n))
     v(20pt)
-    let ds = _bia-truong(mon, lop, gv, ngay)
+    let ds = nb-bia-truong(mon, lop, gv, ngay)
     if ds.len() > 0 {
       text(size: 14pt, fill: c, ds.map(p =>
         [#emph[#p.at(0):] #p.at(1)]).join(h(18pt)))
@@ -472,7 +472,7 @@
 }
 
 // ---------- Kiểu 4: Chuyên nghiệp & Khoa học ----------
-#let _bia-4(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
+#let nb-bia-4(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
   place(rect(width: 100%, height: 100%, fill: white))
   // Dải màu dọc bên trái (~38%).
   place(left + top, rect(width: 38%, height: 100%,
@@ -480,13 +480,13 @@
   place(left + top, dx: 38%, rect(width: 6pt, height: 100%, fill: n))
   // Nội dung panel trái.
   place(left + horizon, dx: 1.6cm, block(width: 8cm, {
-    _bia-logo(logo, 2cm)
-    if _co(logo) { v(20pt) }
-    if _co(don-vi) {
+    nb-bia-logo(logo, 2cm)
+    if nb-co(logo) { v(20pt) }
+    if nb-co(don-vi) {
       text(fill: white, size: 15pt, weight: "bold", don-vi)
       v(16pt)
     }
-    let ds = _bia-truong(mon, lop, gv, ngay)
+    let ds = nb-bia-truong(mon, lop, gv, ngay)
     for p in ds {
       text(fill: white.transparentize(45%), size: 10.5pt, upper(p.at(0)))
       linebreak()
@@ -499,7 +499,7 @@
     rect(width: 46pt, height: 5pt, fill: n)
     v(16pt)
     text(fill: c, weight: "bold", size: 34pt, tieu-de)
-    if _co(phu-de) {
+    if nb-co(phu-de) {
       v(12pt)
       text(fill: luma(35%), size: 19pt, phu-de)
     }
@@ -507,14 +507,14 @@
 }
 
 // ---------- Kiểu 5: Tiêu chuẩn cho Tài liệu Kỹ thuật ----------
-#let _bia-5(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
+#let nb-bia-5(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
   place(rect(width: 100%, height: 100%, fill: white))
   // Thanh đầu trang.
   place(top, block(width: 100%, height: 1.7cm, fill: c,
     align(horizon, pad(x: 1.6cm, grid(columns: (1fr, auto), align: horizon + left,
       text(fill: white, size: 14pt, weight: "bold", tracking: 1pt,
-        if _co(don-vi) { upper(don-vi) } else { [TÀI LIỆU] }),
-      _bia-logo(logo, 1.1cm))))))
+        if nb-co(don-vi) { upper(don-vi) } else { [TÀI LIỆU] }),
+      nb-bia-logo(logo, 1.1cm))))))
   place(top, dy: 1.7cm, rect(width: 100%, height: 4pt, fill: n))
   // Nhãn loại tài liệu + tiêu đề.
   place(left + horizon, dx: 1.7cm, dy: -1.2cm, block(width: 21cm, {
@@ -523,13 +523,13 @@
         font: ("DejaVu Sans Mono", "Consolas"), "TAI-LIEU / DOC"))
     v(16pt)
     text(fill: c, weight: "bold", size: 36pt, tieu-de)
-    if _co(phu-de) {
+    if nb-co(phu-de) {
       v(10pt)
       text(fill: luma(35%), size: 19pt, phu-de)
     }
     v(22pt)
     // Bảng siêu dữ liệu.
-    let ds = _bia-truong(mon, lop, gv, ngay)
+    let ds = nb-bia-truong(mon, lop, gv, ngay)
     if ds.len() > 0 {
       block(stroke: (left: 3pt + n), inset: (left: 14pt, y: 2pt),
         grid(columns: (auto, auto), column-gutter: 16pt, row-gutter: 7pt,
@@ -544,12 +544,12 @@
   place(bottom, block(width: 100%, height: 0.8cm, fill: c.lighten(8%),
     align(horizon, pad(x: 1.6cm, text(fill: white.transparentize(25%), size: 9.5pt,
       font: ("DejaVu Sans Mono", "Consolas"),
-      if _co(ngay) { [\/\/ #ngay] } else { [\/\/ bài giảng · typst] })))))
+      if nb-co(ngay) { [\/\/ #ngay] } else { [\/\/ bài giảng · typst] })))))
 }
 
 // Dispatch trang bìa theo kiểu.
 #let _ve-bia(kieu, c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay) = {
-  let f = (_bia-1, _bia-2, _bia-3, _bia-4, _bia-5).at(kieu - 1)
+  let f = (nb-bia-1, nb-bia-2, nb-bia-3, nb-bia-4, nb-bia-5).at(kieu - 1)
   block(width: 100%, height: 100%,
     f(c, n, don-vi, logo, tieu-de, phu-de, mon, lop, gv, ngay))
 }
@@ -602,18 +602,18 @@
   ho-so: "beamer",     // "beamer" | "sach-dethi" | "sach-loigiai"
   body,
 ) = {
-  _ho-so.update(_chuan-hs(ho-so))
-  _tieng-anh.update(tieng-anh)
-  let tieu-de = if tieu-de == auto { _nhan([BÀI GIẢNG TOÁN], [MATHEMATICS LESSON]) } else { tieu-de }
+  _ho-so.update(nb-chuan-hs(ho-so))
+  nb-tieng-anh.update(tieng-anh)
+  let tieu-de = if tieu-de == auto { nb-nhan([BÀI GIẢNG TOÁN], [MATHEMATICS LESSON]) } else { tieu-de }
   // Giải màu theo kiểu bìa: auto -> tông mặc định của kieu-bia; nếu người
   // dùng truyền màu cụ thể thì GHI ĐÈ. mau-chinh/mau-nhan cũng là màu chủ đạo
   // của toàn slide (header/footer/khung) nên bìa và bài luôn đồng bộ.
-  let _kb = _bia-so(kieu-bia)
-  let _tm = _bia-mau(_kb)
-  let mau-chinh = if mau-chinh == auto { _tm.chinh } else { mau-chinh }
-  let mau-nhan = if mau-nhan == auto { _tm.nhan } else { mau-nhan }
+  let nb-kb = _bia-so(kieu-bia)
+  let nb-tm = _bia-mau(nb-kb)
+  let mau-chinh = if mau-chinh == auto { nb-tm.chinh } else { mau-chinh }
+  let mau-nhan = if mau-nhan == auto { nb-tm.nhan } else { mau-nhan }
   // Nền slide: tên preset hoặc màu tuỳ ý; chân trang tự pha đậm hơn một chút.
-  let _giay = if type(nen) == str {
+  let nb-giay = if type(nen) == str {
     (
       trang: white,
       kem: rgb("#fdf8ee"),
@@ -622,11 +622,11 @@
       xam: rgb("#f4f5f7"),
     ).at(lower(nen).replace("-", "").replace("_", ""), default: white)
   } else { nen }
-  _mau.update((
+  nb-mau.update((
     chinh: mau-chinh, nhan: mau-nhan,
-    nen: if type(_giay) == color { _giay.darken(3%) } else { rgb("#f7f9fc") },
+    nen: if type(nb-giay) == color { nb-giay.darken(3%) } else { rgb("#f7f9fc") },
   ))
-  _thong-tin.update((
+  nb-thong-tin.update((
     tieu-de: tieu-de, gv: gv,
     ngan: if tieu-de-ngan == none { tieu-de } else { tieu-de-ngan },
   ))
@@ -642,22 +642,22 @@
     }
   }
 
-  if _la-sach(ho-so) {
+  if nb-la-sach(ho-so) {
     // ================= BẢN IN A4 (sách / đề) =================
     // Công tắc đáp án: "loigiai" -> hiện tất cả; ngược lại (dethi) -> ẩn.
-    state("ch-hien-da", false).update(_chuan-hs(ho-so).contains("loigiai"))
+    state("ch-hien-da", false).update(nb-chuan-hs(ho-so).contains("loigiai"))
     _buoc-ht.update(1000000)   // mọi #lo(n) hiện hết trên bản in
     set page(
       paper: "a4",
       margin: (x: 2cm, top: 2cm, bottom: 2cm),
       fill: white,
       footer: context align(center, text(size: 9pt, fill: luma(40%),
-        [#_nhan([Trang], [Page]) #counter(page).display() / #counter(page).final().first()])),
+        [#nb-nhan([Trang], [Page]) #counter(page).display() / #counter(page).final().first()])),
     )
     set text(font: phong, size: 11.5pt * ti-le-chu,
       lang: if tieng-anh { "en" } else { "vi" }, fill: rgb("#1c2833"))
-    _dat-gian(0.6em, gian-dong)
-    set par(justify: true, leading: 0.6em * gian-dong, spacing: _doan-nen * gian-dong)
+    nb-dat-gian(0.6em, gian-dong)
+    set par(justify: true, leading: 0.6em * gian-dong, spacing: nb-doan-nen * gian-dong)
     // Công thức trong dòng khai ĐÚNG chiều cao nét vẽ ⇒ dòng/ô tự nới đúng chỗ.
     show math.equation.where(block: false): _chong-net
     set heading(numbering: none)   // không đánh số — chỉ dùng thanh màu
@@ -676,7 +676,7 @@
       if don-vi != none { text(size: 12pt, fill: luma(30%), don-vi); linebreak() }
       text(weight: "bold", size: 17pt, fill: mau-chinh, tieu-de)
       if phu-de != none { linebreak(); v(2pt); text(size: 12pt, fill: luma(25%), phu-de) }
-      if gv != none { linebreak(); v(3pt); text(size: 11pt, style: "italic", [#_nhan([Giáo viên], [Teacher]): #gv]) }
+      if gv != none { linebreak(); v(3pt); text(size: 11pt, style: "italic", [#nb-nhan([Giáo viên], [Teacher]): #gv]) }
       if ngay != none { linebreak(); text(size: 10pt, fill: luma(40%), ngay) }
     })
     v(4pt)
@@ -688,15 +688,15 @@
     // Bật công tắc đáp án: khi trình chiếu, đáp án luôn được đánh dấu
     // ở bước lo-da (bước cuối) của mỗi câu. Muốn ẩn hẳn: #tat-dap-an().
     state("ch-hien-da", false).update(true)
-    set page(paper: "presentation-16-9", margin: 0pt, fill: _giay)
+    set page(paper: "presentation-16-9", margin: 0pt, fill: nb-giay)
     set text(font: phong, size: co-chu * ti-le-chu,
       lang: if tieng-anh { "en" } else { "vi" }, fill: rgb("#1c2833"))
-    _dat-gian(0.62em, gian-dong)
-    set par(justify: false, leading: 0.62em * gian-dong, spacing: _doan-nen * gian-dong)
+    nb-dat-gian(0.62em, gian-dong)
+    set par(justify: false, leading: 0.62em * gian-dong, spacing: nb-doan-nen * gian-dong)
     show math.equation.where(block: false): _chong-net
 
     // ----- Trang bìa (1 trong 5 kiểu) -----
-    _ve-bia(_kb, mau-chinh, mau-nhan, don-vi, logo, tieu-de, phu-de,
+    _ve-bia(nb-kb, mau-chinh, mau-nhan, don-vi, logo, tieu-de, phu-de,
       mon, lop, gv, ngay)
 
     body
@@ -706,7 +706,7 @@
 // ---------- Gỡ enum trong tiêu đề ----------
 // Nội dung "[1. Tên mục]" bị Typst parse thành MỤC DANH SÁCH đánh số (enum);
 // khi căn phải/giữa, số "1." bị tách xa phần chữ. Hàm này gỡ về chữ thường.
-#let _go-enum(nd) = {
+#let nb-go-enum(nd) = {
   if type(nd) != content { return nd }
   if nd.func() == enum.item {
     let so = nd.at("number", default: none)
@@ -714,18 +714,18 @@
   } else if nd.func() == list.item {
     nd.body
   } else if nd.has("children") {
-    nd.children.map(c => _go-enum(c)).join()
+    nd.children.map(c => nb-go-enum(c)).join()
   } else { nd }
 }
 
 // ---------- Slide mục (chuyển phần) ----------
 // ngan: tên rút gọn hiển thị trên thanh điều hướng (mặc định = ten).
 #let muc(ten, ngan: none) = {
-  let ten = _go-enum(ten)
-  let ngan = _go-enum(ngan)
+  let ten = nb-go-enum(ten)
+  let ngan = nb-go-enum(ngan)
   _muc-ht.update(ten)
   context {
-    if _la-sach(_ho-so.get()) {
+    if nb-la-sach(_ho-so.get()) {
       // Bản in: mở phần mới ở đầu trang, tiêu đề = heading cấp 1 (thanh màu).
       pagebreak(weak: true)
       heading(level: 1, ten)
@@ -736,7 +736,7 @@
         loai: "muc", ten: ten,
         ngan: if ngan == none { ten } else { ngan },
       ))<bg-nav>])
-      let m = _mau.get()
+      let m = nb-mau.get()
       block(width: 100%, height: 100%, {
         place(rect(width: 100%, height: 100%, fill: m.chinh))
         place(left + horizon, rect(width: 10pt, height: 42%, fill: m.nhan))
@@ -754,34 +754,34 @@
 // Nội dung dài quá một trang sẽ TỰ NGẮT sang trang kế tiếp:
 // đầu/chân trang lặp lại, số slide và chấm điều hướng giữ nguyên.
 #let slide(tieu-de: none, so-buoc: 1, co-chu: auto, body) = context {
-  let tieu-de = _go-enum(tieu-de)
+  let tieu-de = nb-go-enum(tieu-de)
   // Giãn dòng hiện hành (nen × he-so) — đặt lại ở mỗi slide để #gian-dong(k)
   // gọi giữa bài có tác dụng cho các slide phía sau. Với he-so = 1.0 giá trị
   // này TRÙNG mốc mặc định nên bố cục không đổi.
-  let _gl = _gian-ht()
-  let _gs = _gian-doan()
-  if _la-sach(_ho-so.get()) {
+  let nb-gl = nb-gian-ht()
+  let nb-gs = nb-gian-doan()
+  if nb-la-sach(_ho-so.get()) {
     // Bản in A4: thanh tiêu đề màu (heading cấp 2) + nội dung chảy liên tục.
     if tieu-de != none { heading(level: 2, tieu-de) }
     block(above: 4pt, below: 12pt, {
       if co-chu != auto { set text(size: co-chu) }
-      set par(leading: _gl, spacing: _gs)
+      set par(leading: nb-gl, spacing: nb-gs)
       body
     })
   } else {
   for k in range(1, so-buoc + 1) {
     set page(
       margin: (
-        top: if tieu-de != none { _le-slide.tren } else { _le-slide.tren-tron },
-        bottom: _le-slide.duoi, x: 0pt,
+        top: if tieu-de != none { nb-le-slide.tren } else { nb-le-slide.tren-tron },
+        bottom: nb-le-slide.duoi, x: 0pt,
       ),
       header-ascent: 12pt,
       footer-descent: 12pt,
       // đầu trang: thanh tiêu đề (lặp lại nếu slide tràn trang)
       header: if tieu-de != none {
         context {
-          let m = _mau.get()
-          let tt = _thong-tin.get()
+          let m = nb-mau.get()
+          let tt = nb-thong-tin.get()
           let mh = _muc-ht.get()
           // Dải trên (đậm hơn): TÊN BÀI HỌC nổi bật trên MỌI slide,
           // kèm tên mục hiện tại ở góc phải.
@@ -804,7 +804,7 @@
       },
       // chân trang: thanh điều hướng + số slide (không tăng theo bước)
       footer: context {
-        let m = _mau.get()
+        let m = nb-mau.get()
         block(width: 100%, height: 22pt, fill: m.nen, {
           place(top, line(length: 100%, stroke: 0.5pt + m.chinh.lighten(55%)))
           let tat-ca = query(<bg-nav>)
@@ -851,11 +851,11 @@
         muc: _muc-ht.get(), so: _dem-slide.get().first(),
       ))<bg-nav>])
     }
-    pad(x: _le-slide.ngang, {
+    pad(x: nb-le-slide.ngang, {
       // `co-chu` chỉ đổi phần thân; header/footer vẫn dùng các mốc pt riêng.
       // Giữ auto để kế thừa cỡ nền của bai-giang/de-toan như trước.
       if co-chu != auto { set text(size: co-chu) }
-      set par(leading: _gl, spacing: _gs)
+      set par(leading: nb-gl, spacing: nb-gs)
       body
     })
     // hết slide: cộng dồn số đã dùng vào tổng tích luỹ (đúng một lần)
@@ -887,12 +887,12 @@
 //   #chi(2)[...]                — CHỈ hiện ở bước 2
 //   #chi(2, giu-cho: false)[..] — chỉ hiện ở bước 2, không giữ chỗ
 #let lo(n, giu-cho: false, body) = context {
-  if _la-sach(_ho-so.get()) or _buoc-ht.get() >= n { body }
+  if nb-la-sach(_ho-so.get()) or _buoc-ht.get() >= n { body }
   else if giu-cho { hide(body) }
 }
 
 #let chi(n, giu-cho: true, body) = context {
-  if _la-sach(_ho-so.get()) { body }        // bản in: hiện hết
+  if nb-la-sach(_ho-so.get()) { body }        // bản in: hiện hết
   else if _buoc-ht.get() == n { body } else if giu-cho { hide(body) }
 }
 
@@ -911,7 +911,7 @@
 // Bản in (dethi/loigiai) HIỆN HẾT như #lo — muốn bản in chỉ giữ trạng thái
 // cuối thì đặt phần biến mất trong #chi (chỉ hiện đúng một bước).
 #let an(n, giu-cho: false, body) = context {
-  if _la-sach(_ho-so.get()) or _buoc-ht.get() < n { body }
+  if nb-la-sach(_ho-so.get()) or _buoc-ht.get() < n { body }
   else if giu-cho { hide(body) }
 }
 
@@ -920,7 +920,7 @@
 // #lo(tu) + #an(den) gộp lại.
 //   #hien-khoang(2, 4)[...]    — hiện ở bước 2 và 3, biến mất từ bước 4.
 #let hien-khoang(tu, den, giu-cho: false, body) = context {
-  if _la-sach(_ho-so.get()) { body }        // bản in: hiện hết
+  if nb-la-sach(_ho-so.get()) { body }        // bản in: hiện hết
   else {
     let k = _buoc-ht.get()
     if k >= tu and k < den { body }
@@ -939,7 +939,7 @@
 // ---------- Khung nội dung ----------
 // Hai block rời (đầu khung "dính" với thân) thay vì stack,
 // để khung dài có thể tự ngắt sang trang/slide kế tiếp.
-#let _khung(nhan, mau, body) = {
+#let nb-khung(nhan, mau, body) = {
   block(
     width: 100%, fill: mau, inset: (x: 12pt, y: 6.5pt),
     radius: (top: 5pt), above: 11pt, below: 0pt, sticky: true,
@@ -952,42 +952,42 @@
   )
 }
 
-#let dinh-nghia(body, ten: none) = _khung(
-  if ten == none { _nhan([ĐỊNH NGHĨA], [DEFINITION]) }
-  else { [#_nhan([ĐỊNH NGHĨA], [DEFINITION]) — #ten] },
+#let dinh-nghia(body, ten: none) = nb-khung(
+  if ten == none { nb-nhan([ĐỊNH NGHĨA], [DEFINITION]) }
+  else { [#nb-nhan([ĐỊNH NGHĨA], [DEFINITION]) — #ten] },
   rgb("#0f4c81"), body,
 )
 
-#let dinh-ly(body, ten: none) = _khung(
-  if ten == none { _nhan([ĐỊNH LÝ], [THEOREM]) }
-  else { [#_nhan([ĐỊNH LÝ], [THEOREM]) — #ten] },
+#let dinh-ly(body, ten: none) = nb-khung(
+  if ten == none { nb-nhan([ĐỊNH LÝ], [THEOREM]) }
+  else { [#nb-nhan([ĐỊNH LÝ], [THEOREM]) — #ten] },
   rgb("#a93226"), body,
 )
 
-#let tinh-chat(body, ten: none) = _khung(
-  if ten == none { _nhan([TÍNH CHẤT], [PROPERTY]) }
-  else { [#_nhan([TÍNH CHẤT], [PROPERTY]) — #ten] },
+#let tinh-chat(body, ten: none) = nb-khung(
+  if ten == none { nb-nhan([TÍNH CHẤT], [PROPERTY]) }
+  else { [#nb-nhan([TÍNH CHẤT], [PROPERTY]) — #ten] },
   rgb("#6c3483"), body,
 )
 
-#let cong-thuc(body, ten: none) = _khung(
-  if ten == none { _nhan([CÔNG THỨC], [FORMULA]) }
-  else { [#_nhan([CÔNG THỨC], [FORMULA]) — #ten] },
+#let cong-thuc(body, ten: none) = nb-khung(
+  if ten == none { nb-nhan([CÔNG THỨC], [FORMULA]) }
+  else { [#nb-nhan([CÔNG THỨC], [FORMULA]) — #ten] },
   rgb("#148f77"), body,
 )
 
-#let vi-du(body, ten: none) = _khung(
+#let vi-du(body, ten: none) = nb-khung(
   {
-    _nhan([VÍ DỤ ], [EXAMPLE ])
+    nb-nhan([VÍ DỤ ], [EXAMPLE ])
     _so-moi(_bd-vd)
     if ten != none { [ — #ten] }
   },
   rgb("#1e8449"), body,
 )
 
-#let luyen-tap(body, ten: none) = _khung(
+#let luyen-tap(body, ten: none) = nb-khung(
   {
-    _nhan([LUYỆN TẬP ], [PRACTICE ])
+    nb-nhan([LUYỆN TẬP ], [PRACTICE ])
     _so-moi(_bd-lt)
     if ten != none { [ — #ten] }
   },
@@ -999,9 +999,9 @@
 //   #phuong-phap(ten: [Tìm số hạng tổng quát])[ ... ]  -> PHƯƠNG PHÁP 1 — …
 //   #phuong-phap(so: false)[ ... ]                     -> PHƯƠNG PHÁP (không số)
 // Đặt lại số: #dat-lai-cau-pp()  (hoặc #dat-lai-cau-tat-ca()).
-#let phuong-phap(body, ten: none, so: true) = _khung(
+#let phuong-phap(body, ten: none, so: true) = nb-khung(
   {
-    _nhan([PHƯƠNG PHÁP], [METHOD])
+    nb-nhan([PHƯƠNG PHÁP], [METHOD])
     if so { [ ]; _so-moi(_bd-pp) }
     if ten != none { [ — #ten] }
   },
@@ -1015,7 +1015,7 @@
   above: 10pt, below: 10pt,
   {
     align(center, text(fill: rgb("#1e8449"), weight: "bold", size: 0.82em,
-      _nhan([Lời giải], [Solution])))
+      nb-nhan([Lời giải], [Solution])))
     body
   },
 )
@@ -1026,7 +1026,7 @@
   above: 11pt, below: 11pt,
   {
     text(fill: rgb("#b7950b"), weight: "bold", size: 0.82em,
-      _nhan([⚠ Chú ý. ], [⚠ Note. ]))
+      nb-nhan([⚠ Chú ý. ], [⚠ Note. ]))
     body
   },
 )
@@ -1037,7 +1037,7 @@
   above: 11pt, below: 11pt,
   {
     text(fill: rgb("#0f4c81"), weight: "bold", size: 0.82em,
-      _nhan([★ Ghi nhớ. ], [★ Key Point. ]))
+      nb-nhan([★ Ghi nhớ. ], [★ Key Point. ]))
     body
   },
 )
@@ -1049,7 +1049,7 @@
   above: 11pt, below: 11pt,
   {
     text(fill: rgb("#117a65"), weight: "bold", size: 0.82em,
-      _nhan([✎ Nhận xét. ], [✎ Remark. ]))
+      nb-nhan([✎ Nhận xét. ], [✎ Remark. ]))
     body
   },
 )
@@ -1084,18 +1084,18 @@
 // Tự liệt kê mọi mục và tiêu đề slide; bấm vào là nhảy thẳng tới nơi.
 // Đặt ngay sau trang bìa: #muc-luc()
 #let muc-luc(tieu-de: auto, cot-so: 2) = context {
-  let tieu-de = if tieu-de == auto { _nhan([Nội dung bài học], [Lesson Contents]) } else { tieu-de }
-  if _la-sach(_ho-so.get()) {
+  let tieu-de = if tieu-de == auto { nb-nhan([Nội dung bài học], [Lesson Contents]) } else { tieu-de }
+  if nb-la-sach(_ho-so.get()) {
     // Bản in: mục lục tự sinh từ các thanh tiêu đề (heading cấp 1 & 2).
     block(above: 8pt, below: 12pt, {
-      text(weight: "bold", size: 1.1em, fill: _mau.get().chinh, tieu-de)
+      text(weight: "bold", size: 1.1em, fill: nb-mau.get().chinh, tieu-de)
       v(5pt)
       outline(title: none, depth: 2, indent: 1.2em)
     })
   } else {
     slide(tieu-de: tieu-de)[
       #context {
-        let m = _mau.get()
+        let m = nb-mau.get()
         let tat-ca = query(<bg-nav>)
         let cac-muc = tat-ca.filter(e => e.value.loai == "muc")
         grid(
@@ -1119,16 +1119,16 @@
 // Trang kết thúc.
 #let trang-cam-on(loi: auto) = context {
   let loi = if loi == auto {
-    _nhan([Cảm ơn các em đã tích cực hợp tác!], [Thank you for your active participation!])
+    nb-nhan([Cảm ơn các em đã tích cực hợp tác!], [Thank you for your active participation!])
   } else { loi }
-  if _la-sach(_ho-so.get()) {
+  if nb-la-sach(_ho-so.get()) {
     // Bản in: kết thúc gọn, không tạo trang bìa cuối.
     v(8pt)
     line(length: 100%, stroke: 0.5pt + luma(60%))
     align(center, text(style: "italic", fill: luma(40%), loi))
   } else {
     pagebreak(weak: true)
-    let m = _mau.get()
+    let m = nb-mau.get()
     block(width: 100%, height: 100%, {
       place(rect(width: 100%, height: 100%,
         fill: gradient.linear(m.chinh, m.chinh.darken(35%), angle: 55deg)))

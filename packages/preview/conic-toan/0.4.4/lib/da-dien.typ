@@ -24,8 +24,8 @@
 // Bí danh nội bộ: `ve-da-dien` có THAM SỐ tên `diem`/`duong`, mà tham số CHE
 // mất hàm cùng tên của ve.typ. Giữ tham chiếu tới hàm vẽ ở đây để dùng bên
 // trong thân hàm. (Đừng bỏ hai dòng này.)
-#let _ve-diem = diem
-#let _ve-duong = duong
+#let nb-ve-diem = diem
+#let nb-ve-duong = duong
 
 // =====================================================================
 // VECTƠ 3D — mọi hàm ở khối này TRẢ VỀ GIÁ TRỊ (không kê vào ve-voi)
@@ -118,7 +118,7 @@
 }
 
 // auto -> chiếu xiên mặc định · hàm -> tự suy hướng nhìn · dict -> dùng luôn.
-#let _cam(c) = {
+#let nb-cam(c) = {
   if c == auto { chieu-xien() }
   else if type(c) == function { chieu-3d(c) }
   else { c }
@@ -132,14 +132,14 @@
 //   .mat   mảng thông tin mặt: (chi-so, phap (ra ngoài), tam, sau, truoc)
 //   .canh  mảng cạnh duy nhất: (i, j, hien) — hien = false thì vẽ ĐỨT
 // =====================================================================
-#let _canh-vong(m) = {
+#let nb-canh-vong(m) = {
   let n = m.len()
   range(n).map(i => (m.at(i), m.at(calc.rem(i + 1, n))))
 }
-#let _khoa(i, j) = if i < j { str(i) + "-" + str(j) } else { str(j) + "-" + str(i) }
+#let nb-khoa(i, j) = if i < j { str(i) + "-" + str(j) } else { str(j) + "-" + str(i) }
 
 #let phan-tich-khoi(dinh, mat, cam: auto) = {
-  let cm = _cam(cam)
+  let cm = nb-cam(cam)
   let e = cm.nhin
   let C = tam-3d(dinh)
   let d2 = dinh.map(cm.p)
@@ -160,8 +160,8 @@
   // cạnh: hiện nếu thuộc ÍT NHẤT MỘT mặt trước; mặt hở (cạnh 1 mặt) luôn hiện
   let bang = (:)
   for f in ttm {
-    for (i, j) in _canh-vong(f.chi-so) {
-      let k = _khoa(i, j)
+    for (i, j) in nb-canh-vong(f.chi-so) {
+      let k = nb-khoa(i, j)
       let cu = bang.at(k, default: (i: calc.min(i, j), j: calc.max(i, j), hien: false, so: 0))
       bang.insert(k, (i: cu.i, j: cu.j, hien: cu.hien or f.truoc, so: cu.so + 1))
     }
@@ -175,7 +175,7 @@
 }
 
 // Cửa sổ bao các điểm 2D + lề (nội bộ).
-#let _cs2(pts, mg: 0.7) = {
+#let nb-cs2(pts, mg: 0.7) = {
   let xs = pts.map(p => p.at(0))
   let ys = pts.map(p => p.at(1))
   (
@@ -188,7 +188,7 @@
 // đi ra từ Q (ds-ke = các đỉnh kề, toạ độ toán 2D) — nhãn không đè lên cạnh
 // nào. Tính trên TOẠ ĐỘ TRANG nên đúng cả khi hai trục khác tỉ lệ.
 // Trả vectơ (dx, dy) trên trang (y hướng XUỐNG) — đúng dạng `huong` của `nhan`.
-#let _huong-khe(ctx, Q, ds-ke) = {
+#let nb-huong-khe(ctx, Q, ds-ke) = {
   let q = toa-pt(ctx, Q)
   let gs = ()
   for R in ds-ke {
@@ -215,7 +215,7 @@
 }
 
 // Hướng nhãn TOẢ RA XA tâm hình chiếu (cho điểm KHÔNG nằm trên cạnh nào).
-#let _huong-xa(Q, C2) = {
+#let nb-huong-xa(Q, C2) = {
   let dx = Q.at(0) - C2.at(0)
   let dy = Q.at(1) - C2.at(1)
   let l = calc.sqrt(dx * dx + dy * dy)
@@ -249,7 +249,7 @@
 // Vẽ ĐOẠN PHỤ trong/quanh khối, TỰ phân loại nét: phần bị khối che vẽ ĐỨT,
 // phần thấy vẽ LIỀN (một đoạn có thể vừa liền vừa đứt — vd đường cao SO
 // xuất phát từ đỉnh S thấy được rồi chui vào trong khối).
-#let _doan-tu-dong(
+#let nb-doan-tu-dong(
   ctx, p, e, mat-tt, A, B,
   n: 160, mau: black, day: 1pt,
   hien-khuat: true, mau-khuat: auto, day-khuat: auto, dut: auto,
@@ -284,7 +284,7 @@
 }
 
 // Cạnh của khối CHỨA điểm P (nếu có) — trả phần tử của `.canh`, hoặc none.
-#let _canh-chua(dinh, canh, P, eps: 1e-6) = {
+#let nb-canh-chua(dinh, canh, P, eps: 1e-6) = {
   for c in canh {
     let A = dinh.at(c.i)
     let B = dinh.at(c.j)
@@ -300,7 +300,7 @@
 }
 
 // Nhận dạng một điểm 3D trần (mảng 3 số) — phân biệt với mục (P, ten, ...).
-#let _la-diem3(x) = (
+#let nb-la-diem3(x) = (
   type(x) == array and x.len() == 3 and type(x.at(0)) != array
 )
 
@@ -385,7 +385,7 @@
     let tc = if m.len() > 2 { m.at(2) } else { (:) }
     let mc = tc.at("mau", default: mau)
     let hk = tc.at("hien-khuat", default: hien-khuat)
-    _doan-tu-dong(
+    nb-doan-tu-dong(
       ctx, p, e, pt.mat, A, B,
       mau: mc, day: tc.at("day", default: day),
       hien-khuat: hk,
@@ -406,7 +406,7 @@
       if hk or not _bi-khoi-che(M, e, pt.mat) {
         nhan(
           ctx, p(M), tc.at("ten"),
-          huong: if hg == auto { _phap-tuyen(ctx, p(A), p(B)) } else { hg },
+          huong: if hg == auto { nb-phap-tuyen(ctx, p(A), p(B)) } else { hg },
           cach: tc.at("cach", default: cach), mau: mc,
         )
       }
@@ -425,10 +425,10 @@
     if not hien-khuat and not pt.mat.any(f => f.truoc and i in f.chi-so) { continue }
     let t = if ten == none { none } else { ten.at(i, default: none) }
     let hg = if huong == auto {
-      _huong-khe(ctx, d2.at(i), ke.at(str(i), default: ()).map(j => d2.at(j)))
+      nb-huong-khe(ctx, d2.at(i), ke.at(str(i), default: ()).map(j => d2.at(j)))
     } else { huong.at(i, default: "above") }
     if hien-dinh {
-      _ve-diem(ctx, d2.at(i), ten: t, huong: hg, bk: bk, cach: cach, mau: mau, mau-ten: mau-ten)
+      nb-ve-diem(ctx, d2.at(i), ten: t, huong: hg, bk: bk, cach: cach, mau: mau, mau-ten: mau-ten)
     } else if t != none {
       nhan(ctx, d2.at(i), t, huong: hg, cach: cach, mau: mau-ten)
     }
@@ -439,24 +439,24 @@
     d2.map(q => q.at(1)).sum() / d2.len(),
   )
   for m in diem {
-    let (P, t, hg, mc) = if _la-diem3(m) { (m, none, auto, auto) } else {
+    let (P, t, hg, mc) = if nb-la-diem3(m) { (m, none, auto, auto) } else {
       (m.at(0), m.at(1, default: none), m.at(2, default: auto), m.at(3, default: auto))
     }
     if not hien-khuat and _bi-khoi-che(P, e, pt.mat) { continue }
-    let c = _canh-chua(dinh, pt.canh, P)
+    let c = nb-canh-chua(dinh, pt.canh, P)
     let h = if hg != auto { hg } else if c != none {
-      _huong-khe(ctx, p(P), (d2.at(c.i), d2.at(c.j)))
-    } else { _huong-xa(p(P), C2) }
+      nb-huong-khe(ctx, p(P), (d2.at(c.i), d2.at(c.j)))
+    } else { nb-huong-xa(p(P), C2) }
     let m2 = if mc != auto { mc } else if mau-diem == auto { mau } else { mau-diem }
-    _ve-diem(ctx, p(P), ten: t, huong: h, bk: bk-diem, cach: cach, mau: m2, mau-ten: m2)
+    nb-ve-diem(ctx, p(P), ten: t, huong: h, bk: bk-diem, cach: cach, mau: m2, mau-ten: m2)
   }
   if them != none { them(ctx, p) }
 }
 
 // Các điểm 3D phụ (từ `diem`/`duong`) — để cửa sổ bao luôn phần chìa ra ngoài.
-#let _diem-phu(diem, duong) = {
+#let nb-diem-phu(diem, duong) = {
   let ds = ()
-  for m in diem { ds.push(if _la-diem3(m) { m } else { m.at(0) }) }
+  for m in diem { ds.push(if nb-la-diem3(m) { m } else { m.at(0) }) }
   for m in duong {
     ds.push(m.at(0))
     ds.push(m.at(1))
@@ -472,8 +472,8 @@
   diem: (), duong: (),
   ..dt,
 ) = {
-  let cm = _cam(cam)
-  let cs = _cs2((dinh + _diem-phu(diem, duong)).map(cm.p), mg: le)
+  let cm = nb-cam(cam)
+  let cs = nb-cs2((dinh + nb-diem-phu(diem, duong)).map(cm.p), mg: le)
   hinh(
     w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
     co-chu: co-chu,
@@ -487,16 +487,16 @@
 // KHỐI DỰNG SẴN — TRẢ (dinh:, mat:, ten:), dùng với toán tử `..`
 //   #da-dien(..khoi-lang-tru-deu(n: 6, R: 1.8, cao: 3.4), to: blue.lighten(88%))
 // =====================================================================
-#let _chu = ("A", "B", "C", "D", "E", "F", "G", "H", "I", "K", "L", "M")
-#let _ten-day(n, phay: false) = range(n).map(i => {
-  let t = _chu.at(calc.rem(i, _chu.len()))
+#let nb-chu = ("A", "B", "C", "D", "E", "F", "G", "H", "I", "K", "L", "M")
+#let nb-ten-day(n, phay: false) = range(n).map(i => {
+  let t = nb-chu.at(calc.rem(i, nb-chu.len()))
   eval(if phay { t + "'" } else { t }, mode: "math")
 })
 // Pha mặc định của đa giác đều: đỉnh A rơi ra phía trước-trái.
-#let _pha(n) = if n == 4 { 225deg } else { 210deg }
+#let nb-pha(n) = if n == 4 { 225deg } else { 210deg }
 // Mảng đỉnh đa giác đều n cạnh, tâm trên trục Oz, bán kính R, cao z.
 #let day-deu(n, R, z: 0, pha: auto) = {
-  let ph = if pha == auto { _pha(n) } else { pha }
+  let ph = if pha == auto { nb-pha(n) } else { pha }
   range(n).map(i => {
     let a = ph + i * 360deg / n
     (R * calc.cos(a), R * calc.sin(a), z)
@@ -509,7 +509,7 @@
   (
     dinh: day + (S,),
     mat: (range(n),) + range(n).map(i => (i, calc.rem(i + 1, n), n)),
-    ten: if ten == auto { _ten-day(n) + ($S$,) } else { ten },
+    ten: if ten == auto { nb-ten-day(n) + ($S$,) } else { ten },
   )
 }
 // Lăng trụ: đáy `day` tịnh tiến theo vectơ v (đáy trên ghi dấu phẩy).
@@ -523,7 +523,7 @@
         let j = calc.rem(i + 1, n)
         (i, j, j + n, i + n)
       }),
-    ten: if ten == auto { _ten-day(n) + _ten-day(n, phay: true) } else { ten },
+    ten: if ten == auto { nb-ten-day(n) + nb-ten-day(n, phay: true) } else { ten },
   )
 }
 // Chóp cụt: hai đáy CÙNG số đỉnh, tương ứng theo thứ tự.
@@ -536,7 +536,7 @@
         let j = calc.rem(i + 1, n)
         (i, j, j + n, i + n)
       }),
-    ten: if ten == auto { _ten-day(n) + _ten-day(n, phay: true) } else { ten },
+    ten: if ten == auto { nb-ten-day(n) + nb-ten-day(n, phay: true) } else { ten },
   )
 }
 // Hình hộp tổng quát: đỉnh A + ba vectơ cạnh u, v, w.
@@ -603,7 +603,7 @@
 #let mp-song-song(mp, P) = (n: mp.n, d: v3-vo-huong(mp.n, P))
 
 // Điểm 2D có nằm trong đa giác LỒI (mảng điểm 2D) hay không.
-#let _trong-dg2(q, dg) = {
+#let nb-trong-dg2(q, dg) = {
   let duong = false
   let am = false
   let n = dg.len()
@@ -623,7 +623,7 @@
 // Vẽ ĐỨT phần đoạn AB (3D) bị đa giác `dg3` che: nằm SAU mặt phẳng chứa
 // đa giác VÀ hình chiếu rơi vào trong đa giác. Quét mẫu nên đúng với mọi
 // cấu hình (đoạn cắt ngang mặt phẳng, ló ra hai đầu…).
-#let _dut-bi-che(ctx, p, nhin, dg3, A, B, n: 240, mau: black, day: 0.9pt) = {
+#let nb-dut-bi-che(ctx, p, nhin, dg3, A, B, n: 240, mau: black, day: 0.9pt) = {
   let dg2 = dg3.map(p)
   let nm = phap-da-giac(dg3)
   let d0 = v3-vo-huong(nm, dg3.at(0))
@@ -635,7 +635,7 @@
     let t = s / n
     let P = chia-3d(A, B, t)
     let f = (v3-vo-huong(nm, P) - d0) * phia
-    let che = f < -1e-9 and _trong-dg2(p(P), dg2)
+    let che = f < -1e-9 and nb-trong-dg2(p(P), dg2)
     if che and dau == none { dau = t }
     if not che and dau != none {
       dai.push((dau, t))
@@ -671,7 +671,7 @@
     doan(ctx, d2.at(i), d2.at(calc.rem(i + 1, n)), mau: mau, day: day, dut: dut)
   }
   for (A, B) in che {
-    _dut-bi-che(ctx, p, e, dinh3, A, B, mau: mau-che, day: day-che)
+    nb-dut-bi-che(ctx, p, e, dinh3, A, B, mau: mau-che, day: day-che)
   }
   if ten != none {
     nhan(ctx, d2.at(calc.rem(ten-tai, n)), ten, huong: huong, cach: cach, mau: mau)
@@ -773,8 +773,8 @@
   let f = P => v3-vo-huong(mp.n, P) - mp.d
   let bang = (:)
   for m in mat {
-    for (i, j) in _canh-vong(m) {
-      bang.insert(_khoa(i, j), (calc.min(i, j), calc.max(i, j)))
+    for (i, j) in nb-canh-vong(m) {
+      bang.insert(nb-khoa(i, j), (calc.min(i, j), calc.max(i, j)))
     }
   }
   let ds = ()
@@ -841,7 +841,7 @@
   for i in range(n) {
     let t = if ten == none { none } else { ten.at(i, default: none) }
     let hg = if huong == auto {
-      _huong-khe(ctx, d2.at(i), (d2.at(calc.rem(i + n - 1, n)), d2.at(calc.rem(i + 1, n))))
+      nb-huong-khe(ctx, d2.at(i), (d2.at(calc.rem(i + n - 1, n)), d2.at(calc.rem(i + 1, n))))
     } else { huong.at(i, default: "above") }
     if hien-dinh {
       diem(ctx, d2.at(i), ten: t, huong: hg, bk: bk, cach: cach, mau: mau, mau-ten: if mau-ten == auto { mau } else { mau-ten })
@@ -863,8 +863,8 @@
   td: (:),          // tuỳ chọn riêng cho thiết diện (mau, to, ten, …)
   them: none,
 ) = {
-  let cm = _cam(cam)
-  let cs = _cs2((dinh + _diem-phu(diem, duong)).map(cm.p), mg: le)
+  let cm = nb-cam(cam)
+  let cs = nb-cs2((dinh + nb-diem-phu(diem, duong)).map(cm.p), mg: le)
   hinh(
     w: w, xmin: cs.xmin, xmax: cs.xmax, ymin: cs.ymin, ymax: cs.ymax,
     co-chu: co-chu,
