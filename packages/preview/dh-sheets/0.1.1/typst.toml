@@ -8,7 +8,7 @@ description = "Create exams and answer sheets for a variety of scenarios."
 repository = "https://github.com/Maimas2/answering-sheets"
 keywords = ["typst", "exam"]
 disciplines = ["education"]
-exclude = ["example.typ"]
+exclude = ["example-docs.typ", "example-assignment.typ", "example-exam.typ", "dh-sheets-docs.pdf"]
 categories = ["layout", "components"]
 
 [template]
