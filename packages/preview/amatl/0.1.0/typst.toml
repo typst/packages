@@ -1,0 +1,17 @@
+[package]
+name = "amatl"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Alejandro Bernal Estrada <https://github.com/Richard7987>"]
+license = "MIT-0"
+repository = "https://github.com/Richard7987/amatl"
+description = "Academic poster with numbered section bars, callouts and a color palette."
+keywords = ["poster", "academic", "conference", "scientific", "research", "A0"]
+categories = ["poster"]
+compiler = "0.15.0"
+exclude = ["docs"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

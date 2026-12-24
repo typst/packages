@@ -1,0 +1,12 @@
+[package]
+name = "minilamb"
+version = "0.2.2"
+entrypoint = "lib.typ"
+authors = ["Nan Huang <teddyhuangnan@gmail.com>"]
+license = "MIT OR Apache-2.0"
+description = "Minimal normal-order lambda calculus interpreter powered by WASM"
+repository = "https://github.com/TeddyHuang-00/minilamb"
+keywords = ["lambda-calculus", "functional", "interpreter", "reduction"]
+categories = ["scripting", "components"]
+compiler = "0.13.0"
+exclude = ["example.typ", "*.pdf", "*.png"]
