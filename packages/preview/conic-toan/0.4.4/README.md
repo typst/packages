@@ -100,7 +100,7 @@ Mã nguồn và các file mẫu: https://github.com/Thutran1891/conic-toan
 
 Thêm đúng một công tắc vào `#bai-giang` hoặc `#de-toan`:
 
-```typst
+```typst no-run
 #let tieng-anh = true
 #show: de-toan.with(
   ho-so: ho-so,
@@ -135,7 +135,7 @@ Tạo bài giảng mới: copy `main.typ` thành `bai-1.typ` rồi sửa nội d
 
 ## 1. Trình chiếu
 
-```typst
+```typst no-run
 #import "@preview/conic-toan:0.4.4": *
 #show math.equation.where(block: false): it => math.display(it)
 
@@ -201,7 +201,7 @@ Khung nội dung (tự đánh số ví dụ/luyện tập/phương pháp):
 `#phuong-phap` nêu **phương pháp giải một dạng toán** — cùng họ `#dinh-nghia`
 nhưng nhãn cam đất và **có bộ đếm riêng**, không dính số của Ví dụ / Luyện tập:
 
-```typst
+```typst no-run
 #phuong-phap(ten: [Tìm số hạng tổng quát])[
   - *Bước 1:* Xác định $u_1$ và công sai $d$.
   - *Bước 2:* Áp dụng $u_n = u_1 + (n - 1) d$.
@@ -233,7 +233,7 @@ sang `beamer` hoặc khi đặt `co-chu:` riêng cho `#slide`. Các hàm có tha
 đo phạm vi hình rồi chọn cửa sổ vừa khít — vẽ tới đâu hiện tới đó, kể cả điểm
 phụ (giao hai đường, hình chiếu…) và **bề rộng chữ của nhãn**:
 
-```typst
+```typst no-run
 #hinh(w: 5cm, ctx => {           // không khai xmin/xmax/ymin/ymax
   let A = (0, 0); let B = (4, 0); let C = (1.2, 3)
   tam-giac(ctx, A, B, C)
@@ -256,7 +256,7 @@ Hai lưu ý:
   khai đủ cửa sổ thì KHÔNG tốn gì thêm — file nào nhiều hình mà thấy chậm thì
   khai cửa sổ như cũ.
 
-```typst
+```typst no-run
 #hinh(w: 7cm, xmin: -1, xmax: 6, ymin: -1, ymax: 5, ctx => {
   doan(ctx, (0, 0), (5, 0))                       // đoạn thẳng
   doan(ctx, (1, 1), (4, 3), dut: true, mau: red)  // nét đứt
@@ -329,7 +329,7 @@ tràn nên bù 0 — bố cục các hình cũ giữ nguyên.
 vòng**; `goc-luong-giac` là lối gọi tắt cho hình góc lượng giác $(OA, OM)$ của
 SGK 11 — tự tính chiều quay và số vòng.
 
-```typst
+```typst no-run
 #hinh(xmin: -3, xmax: 3, ymin: -3, ymax: 3, w: 6cm, ctx => {
   let O = (0, 0)
   let A = (2.2, 0)
@@ -607,7 +607,7 @@ vẫn gọi thẳng như cũ.
 
 ## 3. Hình phẳng (hinh-phang.typ)
 
-```typst
+```typst no-run
 #hinh(w: 7cm, xmin: -1, xmax: 6, ymin: -1, ymax: 5, ctx => {
   let (A, B, C) = ((0.5, 0), (5.5, 0), (3.5, 4))
   tam-giac(ctx, A, B, C)                          // nhãn đỉnh tự đặt
@@ -626,7 +626,7 @@ vẫn gọi thẳng như cũ.
 đỉnh, không chỉ tam giác. Từ 4 đỉnh trở lên, tâm và bán kính khớp theo bình
 phương bé nhất (đa giác nội tiếp được vẫn cho ĐÚNG đường tròn của nó).
 
-```typst
+```typst no-run
 #let P = range(5).map(i => toa-cuc((0, 0), 1, 90 + i * 72))    // ngũ giác đều
 #duong-tron-ngoai-tiep(P, canh: true, ban-kinh: true, ten-r: $R$)
 #let (O, R) = tron-qua-diem(P)    // TRẢ VỀ (tâm, bán kính), không vẽ
@@ -642,7 +642,7 @@ ngoài đa giác nên rất dễ tràn khỏi `#hinh`. Cách gọn nhất nay l�
 sổ để gói tự dò (xem mục 2). `khung-vua` vẫn dùng được khi muốn tự tay quyết
 định phạm vi: nó trả về cửa sổ toạ độ vừa khít, rải thẳng vào `#hinh`:
 
-```typst
+```typst no-run
 #let (O, R) = tron-qua-diem((A, B, C))
 #hinh(w: 5cm, ..khung-vua((A, B, C), (O, R)), ctx => {
   tam-giac(ctx, A, B, C)
@@ -697,7 +697,7 @@ tam-giac-vuong-can(ctx, A, canh)        // vuông cân tại A
 
 Các hình hoàn chỉnh, nét khuất tự vẽ đứt theo quy ước SGK:
 
-```typst
+```typst no-run
 #hinh-chop-tam-giac()                        // S.ABC
 #hinh-chop-tu-giac(duong-cao: "tam", duong-cheo: true)   // chóp đều S.ABCD
 #hinh-chop-tu-giac-thuong(duong-cheo: true)  // chóp tứ giác thường (góc nhìn khác)
@@ -721,7 +721,7 @@ Các hình hoàn chỉnh, nét khuất tự vẽ đứt theo quy ước SGK:
 **Vẽ thêm lên hình có sẵn** bằng `them` — nhận `ctx` và từ điển đỉnh `d`
 (`d.S`, `d.A`, `d.B`, `d.C`, `d.D`, hình hộp/lăng trụ có `d.A1` = A′…):
 
-```typst
+```typst no-run
 #hinh-chop-tu-giac(them: (ctx, d) => {
   let M = trung-diem(d.S, d.C)
   diem(ctx, M, ten: $M$, huong: "phai", mau: blue)
@@ -734,7 +734,7 @@ Các hình hoàn chỉnh, nét khuất tự vẽ đứt theo quy ước SGK:
 
 **Vẽ nhanh nhất** — chỉ cần công thức và màu, cửa sổ tự chọn:
 
-```typst
+```typst no-run
 #ve-do-thi(x => x*x*x - 3*x, mau: red)
 #ve-do-thi(x => calc.sin(2*x) + x/2, mau: purple, ten: $y = sin 2x + x/2$)
 #ve-do-thi(x => calc.exp(x) - 2, mau: blue, xmin: -3, xmax: 2)
@@ -744,7 +744,7 @@ Các hình hoàn chỉnh, nét khuất tự vẽ đứt theo quy ước SGK:
 
 Đồ thị dựng sẵn (tự chọn cửa sổ đẹp, gióng điểm đặc biệt):
 
-```typst
+```typst no-run
 #do-thi-bac-nhat(2, -1)                      // y = 2x − 1
 #do-thi-bac-hai(1, -2, -1)                   // parabol, gióng đỉnh
 #do-thi-bac-ba(1, -3, 0, 2)                  // gióng 2 cực trị
@@ -779,7 +779,7 @@ buoc-y: 50`; đặt `buoc-x: 1, buoc-y: 1` để giữ đúng bước đơn vị
 
 Vẽ tay trong `#hinh`: `he-truc(ctx)` gộp lưới + trục + vạch chia + số một lệnh:
 
-```typst
+```typst no-run
 #hinh(xmin: -4, xmax: 4, ymin: -3, ymax: 3, ctx => {
   he-truc(ctx)               // tuỳ chọn: luoi-o, vach, so, buoc-x, buoc-y, ten-x...
   ve-ham(ctx, x => x*x - 2, mau: blue)
@@ -790,7 +790,7 @@ Với đồ thị tự do có cửa sổ rất cao/rộng, dùng `toa-do-chu-nha
 `hinh` tự chặn `h/w` trong `0.55..0.82`. Công tắc này không bật mặc định cho
 mọi `hinh`, vì hình tròn và hình học cần giữ đơn vị hai trục bằng nhau:
 
-```typst
+```typst no-run
 #hinh(w: 5cm, xmin: -4, xmax: 4, ymin: -1, ymax: 20,
   toa-do-chu-nhat: true, ctx => {
     truc()
@@ -810,7 +810,7 @@ trục đó, không còn vẽ một trục rời ở xa hình. Truyền số và
 
 Hàm bất kỳ + vẽ chồng qua `them`:
 
-```typst
+```typst no-run
 #do-thi-ham(x => calc.abs(x*x - 2*x), xmin: -2, xmax: 4, ymin: -1, ymax: 4,
   ten: $y = |x^2 - 2x|$, luoi-o: true, vach: true,
   them: ctx => {
@@ -828,7 +828,7 @@ ghi đè bằng `huong-x:` và `huong-y:` như trước.
 
 Mỗi hàm gói bằng `ham(...)`; `giao-diem: auto` chấm đỏ giao điểm từng cặp:
 
-```typst
+```typst no-run
 #do-thi-nhieu-ham(
   ham(x => x*x - 2, mau: blue, ten: $y = x^2 - 2$),
   ham(x => x, mau: red, ten: $y = x$, dut: true, tai: -2),  // tai: hoành độ đặt nhãn
@@ -869,7 +869,7 @@ phần loại bỏ nữa (`gach: auto`); muốn vừa tô vừa gạch như trư
 trái Oy (âm → phải). `giong-giao: "mien"` chỉ gióng các ĐỈNH của miền nghiệm,
 `giong-giao: false` tắt; `mau-giong:`, `diem-giao: false` (bỏ chấm đỏ).
 
-```typst
+```typst no-run
 #mien-nghiem(bpt(4, 5, -8, dau: "<"), giao-truc: auto)   // 4x + 5y < −8
 #mien-nghiem(bpt(1, 20, 120), xmin: -100, xmax: 300, ymin: -10, ymax: 20,
   vach: true, luoi-o: true)                              // tự chọn bước 100 và 10
@@ -889,7 +889,7 @@ trái Oy (âm → phải). `giong-giao: "mien"` chỉ gióng các ĐỈNH của 
 `g` mặc định là trục hoành; `a, b: auto` = tự lấy giao điểm ngoài cùng
 (trong phạm vi `tu..den`); miền tô tự tách tại giao điểm ở giữa:
 
-```typst
+```typst no-run
 #dien-tich-2-ham(x => x*x, g: x => x + 2)              // tự tìm giao điểm
 #dien-tich-2-ham(x => calc.sin(x), a: 0.5, b: 2.6)     // trên đoạn [a, b]
 #dien-tich-2-ham(x => x*x - 1, g: x => -x - 1, a: -2, b: 1.5,
@@ -906,7 +906,7 @@ Cần vẽ tay trong `them` của đồ thị khác: `to-vung-2-ham(ctx, f, g, a
 màu (giới hạn bởi `y = f(x)`, trục hoành, `x = a`, `x = b`), phải là khối tròn
 xoay sinh ra khi quay miền đó quanh `Ox` — nét khuất tự vẽ đứt.
 
-```typst
+```typst no-run
 #khoi-tron-xoay(x => calc.sqrt(x), 0, 4, ten-ham: $y = sqrt(x)$, the-tich: true)
 #khoi-tron-xoay(x => 0.35*x*x + 0.5, 0, 3, mat-cat: 2)   // thiết diện tại x = 2
 #khoi-tron-xoay(x => 1.6, 0, 3, g: x => 0.7)             // khối rỗng (vành khăn)
@@ -931,7 +931,7 @@ Gạch chéo **miền bất kì** (biên cong, hợp/giao/hiệu tuỳ ý): khai
 `ve-mien(ctx, m)`, gạch bằng `gach-vung` + phép tập hợp `giao`/`hop`/`bu` —
 đổi tâm/bán kính một chỗ là vẽ và gạch tự khớp. Ví dụ Ven $(A sect B) without C$:
 
-```typst
+```typst no-run
 #hinh(w: 4.5cm, xmin: -2, xmax: 2, ymin: -2, ymax: 2, ctx => {
   let A = mien-tron((-0.5, 0.3), 0.9)
   let B = mien-tron((0.5, 0.3), 0.9)
@@ -962,7 +962,7 @@ mũi tên đúng tiếp tuyến, dùng `mui-ten-dau: 6pt` và/hoặc
 Quay/tịnh tiến **cả cụm hình** — mọi hàm vẽ theo điểm (doan, da-giac, tam-giac,
 duong-tron, diem, nhan, vecto...) đều tự biến đổi khi vẽ bằng ctx đã bọc:
 
-```typst
+```typst no-run
 #hinh(w: 7cm, xmin: -1, xmax: 8, ymin: -1, ymax: 4, ctx => {
   let ve-hinh = c => {
     tam-giac(c, (0, 0), (2, 0), (0.6, 1.6))
@@ -996,7 +996,7 @@ Toạ độ CỰC kiểu TikZ — `toa-cuc(tam, bk, goc)` trả về điểm cá
 khoảng `bk`, quay góc `goc` (số trần = ĐỘ, nhận cả `30deg`; dương = ngược
 kim đồng hồ). TikZ `(30:2)` ⇔ `toa-cuc((0,0), 2, 30)`. Ví dụ lục giác đều:
 
-```typst
+```typst no-run
 #let dinh = range(6).map(k => toa-cuc((0, 0), 2.6, 60 * k))
 #duong-gap-khuc(ctx, dinh, dong: true)
 ```
@@ -1008,7 +1008,7 @@ riêng elip xoay đã có `trong-elip(..., quay:)` tương ứng.
 
 Cây sâu tuỳ ý; nút lá có ô kết quả bên phải; màu ô tự đổi theo cấp:
 
-```typst
+```typst no-run
 #so-do-cay(
   goc: $1$,
   nhanh: (
@@ -1030,7 +1030,7 @@ Cây sâu tuỳ ý; nút lá có ô kết quả bên phải; màu ô tự đổi
 nhận `(ctx, t3)` với `t3` đổi toạ độ $(x, y, z)$ thành điểm 2D — dùng
 được với mọi hàm vẽ phẳng:
 
-```typst
+```typst no-run
 #oxyz(x: 5, y: 8, z: 8, them: (ctx, t3) => {
   giong-oxyz(ctx, t3, (5, 8, 8))                       // hộp gióng nét đứt
   vecto-oxyz(ctx, t3, (0, 0, 0), (5, 8, 8), mau: red)
@@ -1045,7 +1045,7 @@ Mới (07/2026): `vach: true` vạch chia đơn vị trên 3 trục, `so: true` 
 tại các vạch, `buoc:` bước chia, `luoi:` lưới trên mặt phẳng toạ độ —
 `"xy"` | tuple `("xy", "xz", "yz")` | `true` (cả 3), màu chỉnh bằng `mau-luoi`:
 
-```typst
+```typst no-run
 #oxyz(x: 3, y: 4, z: 3, vach: true, so: true, luoi: "xy")
 ```
 
@@ -1062,7 +1062,7 @@ với chữ 19pt. Khối không vượt bề rộng vùng chứa (cột hình `f
 quá 60% thân slide. Bản in A4 giữ nguyên từng điểm ảnh. `co-chu:` truyền tay
 nay tính theo khổ A4 rồi phóng cùng khối.
 
-```typ
+```typ no-run
 #phong-hinh(false)   // tắt phóng từ đây trở xuống
 #phong-hinh(1.3)     // ép hệ số (áp cả bản A4)
 #phong-hinh(auto)    // trở lại mặc định
@@ -1077,7 +1077,7 @@ bảng dựng sẵn (`bbt-bac-hai`, `bbt-bac-ba`, `bbt-trung-phuong`, `bbt-phan-
 nét, mũi tên, chữ cùng tỉ lệ) nên giữ nguyên dáng — khác `rong-cot:` chỉ nới
 cột mà không đổi cỡ chữ.
 
-```typ
+```typ no-run
 #bbt-bac-ba(1, 0, -3, 1, w: 9cm)     // rộng đúng 9cm ở bản A4
 #bbt-trung-phuong(1, -2, 0, w: 80%)  // 80% bề rộng vùng chứa
 #bang-xet-dau(x: ($-oo$, 1, $+oo$),
@@ -1092,7 +1092,7 @@ phần slide thì dùng `%`. Khai `w:` thì bỏ qua chốt chặn 60% chiều c
 tự tìm cực trị/tiệm cận/chiều biến thiên, phủ mọi trường hợp, nhãn số đẹp
 (phân số, căn, `(m ± k√n)/q`):
 
-```typst
+```typst no-run
 #bbt-bac-hai(1, -3, 1)          // y = x² − 3x + 1
 #bbt-bac-ba(1, 0, -3, 1)        // y = x³ − 3x + 1: 2 cực trị / Δ'=0 / đơn điệu
 #bbt-trung-phuong(1, -2, 0)     // y = x⁴ − 2x²: 3 hoặc 1 cực trị
@@ -1122,7 +1122,7 @@ số.
 xổ ra TRỌN lời giải (tập xác định, đạo hàm, giới hạn, chiều biến thiên, cực trị
 / tiệm cận, bảng biến thiên) **kèm đồ thị**, phủ mọi trường hợp của mỗi hàm:
 
-```typst
+```typst no-run
 #khao-sat-ve-do-thi-ham-bac-hai(1, -2, -3)        // y = x² − 2x − 3 (a>0/a<0, Δ mọi dấu)
 #khao-sat-ve-do-thi-ham-bac-ba(1, 0, -3, 1)       // y = x³ − 3x + 1 (2 cực trị / Δ'=0 / đơn điệu)
 #khao-sat-ve-do-thi-ham-trung-phuong(1, -2, 0)    // y = x⁴ − 2x²    (3 hoặc 1 cực trị)
@@ -1137,7 +1137,7 @@ BBT + đồ thị. Đặt thẳng trong thân câu hoặc trong `loi-giai:` củ
 Bảng tuỳ ý — quy ước: `dau` dài `2n−1` xen kẽ *[tại mốc, trên khoảng, …]*;
 tại điểm gián đoạn thêm chỉ số vào `kep` và cho `gia-tri` một **cặp** (trái, phải):
 
-```typst
+```typst no-run
 // y = x³ − 3x² + 2
 #bbt(
   x: ($-oo$, $0$, $2$, $+oo$),
@@ -1178,7 +1178,7 @@ Kèm theo: `dau` nhận cả số trần (`0` thay vì `"0"`), còn `x` và `gia
 chuỗi `"-oo"`/`"+oo"` và số trần (`-5/3`) rồi tự quy về nội dung toán. Nghĩa là
 đoạn dưới đây chạy đúng y như bản viết đủ:
 
-```typst
+```typst no-run
 #bbt(                                  // thiếu 2 ô trống + "-oo" dạng chuỗi
   x: ("-oo", -3, -1, "+oo"),
   dau: ("+", 0, "-", 0, "+"),
@@ -1195,7 +1195,7 @@ File thử: `thu-bbt-bu-dau.typ`.
 `"xuong-tren"` (đỉnh→giữa) rồi `"xuong-duoi"` (giữa→đáy). Giá trị tại mốc kề
 đầu mút "giữa" tự đặt chính giữa ô — không cần box thủ công:
 
-```typst
+```typst no-run
 // y = x³ − 3x² + 3x: y' = 0 kép tại x = 1, vẫn đồng biến
 #bbt(
   x: ($-oo$, $1$, $+oo$),
@@ -1224,7 +1224,7 @@ ghi **"Gợi ý"** chứ không phải "Hướng dẫn giải" — đó là đi�
 với các dạng còn lại. Nhãn thẻ đổi bằng `nhan:`, chữ khối gợi ý đổi bằng
 `nhan-giai:`:
 
-```typst
+```typst no-run
 #hdkp([Hoàn thành bảng giá trị lượng giác sau: ...])          // chỉ gợi mở
 #hdkp([Với mỗi số thực $x$, có bao nhiêu điểm $M$ ... ?],
   loi-giai: [Đúng một điểm.])                                 // khối "Gợi ý"
@@ -1246,7 +1246,7 @@ pháp (khung `#phuong-phap`); `#dat-lai-cau-tat-ca()` đặt
 lại cả 6 nhóm cùng lúc (hành vi cũ). Không tham số hoặc `(0)` → về 1;
 `(3)` → đánh tiếp từ 4 (tổng quát `n` → từ n + 1).
 
-```typst
+```typst no-run
 // MC — 4 phương án, cot: 1 | 2 | 4
 #cau-mc([Câu hỏi...?], ($1$, $2$, $3$, $4$), dap-an: "B", cot: 4,
   loi-giai: [Hướng dẫn giải...])
@@ -1288,7 +1288,7 @@ Nguyên lý như Beamer: slide có `so-buoc: n` được in thành `n` trang PDF
 khi trình chiếu, bấm phím chuyển trang là nội dung "hiện dần".
 Chân trang đánh số theo slide (không tăng theo bước).
 
-```typst
+```typst no-run
 #slide(tieu-de: [Ví dụ], so-buoc: 3)[
   Nội dung luôn hiển thị.
   #lo(2)[Hiện từ bước 2 — khi chưa hiện KHÔNG chiếm chỗ (như \pause của LaTeX
@@ -1308,7 +1308,7 @@ Chân trang đánh số theo slide (không tăng theo bước).
 cho nội dung **biến mất**. Ghép hai lệnh để **thay thế** phần tử tại chỗ — hiện
 nội dung tạm rồi xoá đi, cho nội dung mới hiện lên cùng bước:
 
-```typst
+```typst no-run
 #slide(tieu-de: [Thay thế], so-buoc: 3)[
   #an(3)[$x = 1$ (giá trị tạm)]     // biến mất ở bước 3
   #lo(3)[$x = 2$ (giá trị đúng)]    // hiện lên ở bước 3
@@ -1320,7 +1320,7 @@ cuối thì đặt phần biến mất trong `#chi`.
 
 Với câu hỏi, dùng `lo-da` để **đề hiện trước, đáp án lộ sau**:
 
-```typst
+```typst no-run
 #slide(tieu-de: [Kiểm tra], so-buoc: 2)[
   #cau-mc([Đề...?], ($1$, $2$, $3$, $4$), dap-an: "B", lo-da: 2)
 ]
@@ -1331,7 +1331,7 @@ Bước 1 chiếu đề cho học sinh làm, bấm một cái → phương án �
 
 `#lo` dùng được với MỌI nội dung — ví dụ hiện dần lời giải khảo sát:
 
-```typst
+```typst no-run
 #slide(tieu-de: [Khảo sát hàm số], so-buoc: 4)[
   #vi-du[Khảo sát $y = -x^3 + 3x$.]        // bước 1: đề
   #lo(2)[#loi-giai[$y' = -3x^2 + 3$]]       // bước 2: đạo hàm
@@ -1353,7 +1353,7 @@ Trong `loi-giai:` của 8 dạng câu hỏi, đặt `#sang-man` trên **một d�
 để đẩy phần sau đó sang một slide mới mang nhãn "Hướng dẫn giải (tiếp)".
 Nhớ dấu `\` ở **cuối dòng chữ ngay trước** dấu này. Bản in A4 bỏ qua nó.
 
-```typst
+```typst no-run
 loi-giai: [
   a) Hàm số đồng biến trên $(0; 2)$. \
   Cực đại tại $x = 2$. \
@@ -1368,7 +1368,7 @@ còn bị in lại xen giữa các trang lời giải — mỗi bước hoạt h
 lại từ đầu, nên một slide tràn trang sẽ đẻ ra trang "đề" lặp. Đề dài tới mức
 không dòng lời giải nào lọt thì slide đầu chỉ hiện đề.
 
-```typst
+```typst no-run
 #tu-ngat-man(false)
 ```
 
@@ -1382,11 +1382,11 @@ không bị tràn.
 
 Tắt cho cả tài liệu, hoặc tắt riêng một câu:
 
-```typst
+```typst no-run
 #hinh-moi-man(false)
 ```
 
-```typst
+```typst no-run
 #tl([Đề bài...], fig-giai: hinh-tam-giac, fig-giai-moi-man: false,
   loi-giai: [...])
 ```
@@ -1397,7 +1397,7 @@ Câu nhiều ý mà mỗi ý một hình thì truyền cả **mảng** hình: h�
 màn thứ i, hết mảng thì các màn sau giữ hình **cuối**. Đặt `#sang-man` ở ranh
 giới giữa các ý là mỗi màn hiện đúng hình của ý đang giải.
 
-```typst
+```typst no-run
 #tl([Biểu diễn miền nghiệm của mỗi hệ sau...],
   fig-giai: (hinh-y-a, hinh-y-b),
   fig-giai-width: 36%,
@@ -1507,7 +1507,7 @@ dính — thậm chí chồng — vào dòng trên. `gian-dong` là **hệ số 
 khoảng cách dòng: `1.0` = mốc mặc định, `1.3` = giãn thêm 30%, `0.9` = thu
 lại 10%. Bốn cách dùng, phạm vi từ rộng đến hẹp:
 
-```typst
+```typst no-run
 // 1) TOÀN TÀI LIỆU — khai ở dòng #show
 #show: bai-giang.with(tieu-de: [CHƯƠNG I], gian-dong: 1.25)
 #show: de-toan.with(ho-so: ho-so, ma-de: "0101", gian-dong: 1.25)
@@ -1570,7 +1570,7 @@ trong `bai-giang` và `de-toan`, và đúng cả khi tài liệu bật kiểu La
 `#show math.equation.where(block: false): it => math.display(it)` (phân số to
 đẹp — cũng chính là cách viết làm dính chữ nặng nhất).
 
-```typst
+```typst no-run
 #cao-that(false)          // tắt từ đây trở đi
 #cao-that()               // bật lại
 #cao-that(them: 1pt)      // nới thêm 1pt mỗi phía cho công thức có tràn
@@ -1594,7 +1594,7 @@ File thử: `thu-cao-that.typ`; bảng số đo đối chiếu: `thu-cao-that-ch
 cho cả A4 lẫn `beamer`; ở `beamer` nó tự tạo slide đáp án riêng và tự ngắt
 nếu nội dung dài. Đặt ở CUỐI file, sau câu cuối cùng:
 
-```
+``` no-run
 #het()                       // dòng "––––– HẾT –––––" + 2 dòng ghi chú (căn giữa)
 #het(chu: [THE END],         // tuỳ chỉnh chữ giữa
   ghi-chu: [Không được dùng tài liệu.])   // ghi-chu: none = ẩn 2 dòng dưới
@@ -1618,7 +1618,7 @@ mỗi loại đánh số `1..n` độc lập theo thứ tự xuất hiện. Tham
   nhãn `sau` và **trước** nhãn `truoc` (mặc định `none` = không giới hạn). Dùng
   khi một file chứa NHIỀU đề và mỗi đề cần bảng đáp án riêng:
 
-```typ
+```typ no-run
 #metadata(none) <de-1101-dau>
 // ... các câu của đề 1101 ...
 #het()
@@ -1636,7 +1636,7 @@ nguyên nội dung vào một ô. Để in bảng có điều kiện, bọc tron
 Hai lệnh bố cục dùng như **show-rule**: *đặt ở đâu thì áp dụng từ dòng đó trở
 xuống*, đúng lối `#show: de-toan.with(...)` đã quen.
 
-```
+``` no-run
 #show: de-toan.with(ho-so: ho-so, tieu-de: [ĐỀ KIỂM TRA])
 
 #show: chia-2-cot            // từ đây trở xuống: câu hỏi xếp 2 cột ĐỀU nhau
@@ -1668,7 +1668,7 @@ giấy. **Bắt buộc** đặt `#thoi-cot()` trước `#het()`/`#bang-dap-an()`
 `#bang-dap-an` có `#pagebreak` mà lệnh ngắt trang không chạy được bên trong
 cột.
 
-```typst
+```typst no-run
 #show: chia-2-cot-lech.with(rong-trai: 65%, tieu-de-phai: [Bài làm])
 #tl([Giải phương trình $x^2 - 5x + 6 = 0$.])
 #tl([Tính đạo hàm của hàm số $y = x^3 - 3x + 1$.])
@@ -1696,7 +1696,7 @@ bị chèn ngắt cột sai chỗ, để lại một cột trắng giữa đề.
 Đặt ở đâu thì kẻ dòng từ chỗ đó xuống **hết trang đó** — số dòng tự tính theo
 chỗ trống còn lại, không phải đếm tay.
 
-```
+``` no-run
 #ke-het-trang()                              // nét chấm, cách 9mm
 #ke-het-trang(cao-dong: 7mm, kieu: none)     // nét liền, dòng dày hơn
 #ke-het-trang(chua: 3cm)                     // chừa 3cm cuối trang
@@ -1721,7 +1721,7 @@ Chỉ dựng ở bản in A4 (`dethi`/`loigiai`); bản `beamer` tự bỏ qua. 
 Hai lệnh tự phủ hàng kẻ từ vị trí đặt lệnh xuống hết vùng in còn lại. Cả hai
 mặc định có tiêu đề **BÀI LÀM** in đậm, gạch chân và căn giữa:
 
-```typst
+```typst no-run
 #vung-bai-lam()                         // một cột toàn bề ngang, nét chấm
 #vung-bai-lam(kieu: "lien")             // một cột, nét liền
 #vung-bai-lam-2-cot()                   // hai cột + vạch dọc giữa, nét chấm
@@ -1740,7 +1740,7 @@ qua. File thử: `thu-vung-bai-lam.typ`.
 Bật **một công tắc ở đầu file** là trộn được đề: thứ tự câu và thứ tự phương
 án tự đảo, đáp án + bảng đáp án tự chạy theo.
 
-```typst
+```typst no-run
 #let ho-so = sys.inputs.at("ho-so", default: "dethi")
 #let hoan-vi = false        // <- ĐỔI THÀNH true LÀ TRỘN (mặc định false)
 
@@ -1777,7 +1777,7 @@ typst compile --input ho-so=loigiai de-mau.typ dapan-0101.pdf   # cùng thứ t�
 
 Muốn ra nhiều mã đề từ MỘT file: đọc mã đề qua `sys.inputs` rồi đổi lúc biên dịch.
 
-```typst
+```typst no-run
 #let ma = sys.inputs.at("ma", default: "0101")
 #show: de-toan.with(ho-so: ho-so, ma-de: ma, hoan-vi: true)
 ```
@@ -1802,7 +1802,7 @@ nên **hoán vị phương án không bao giờ lệch đáp án** — nền t�
 xáo trộn tạo mã đề. Form cũ (`dap-an:`, `hinh:`, `loi-giai:`, `cot:`)
 vẫn dùng được song song.
 
-```typst
+```typst no-run
 #tn(
   [Nội dung đề bài],
   ( [$A$], True([$B$]), [$C$], [$D$] ),   // đáp án đúng bọc True(...)
@@ -1848,7 +1848,7 @@ Khối `loigiai:` viết cứng "a) … b) … c) … d) …" sẽ **sai** nếu
 xáo thứ tự các ý. Đặt lời giải ngay cạnh ý bằng `giai:` thì lời giải đi theo
 ý, và nhãn a) b) c) d) được đánh lại theo thứ tự **sau** hoán vị:
 
-```typst
+```typst no-run
 #ds([Cho hàm số $y = x^3 - 3x$.],
   (
     True([$y' = 3x^2 - 3$], giai: [Đạo hàm của $x^n$ là $n x^(n-1)$.]),
@@ -1890,7 +1890,7 @@ lời giải. Màn `#sang-man` sau muốn có hình thì chèn thẳng trong n�
 Hình trong PHƯƠNG ÁN (tn) hoặc Ý (ds): phương án là content nên nhúng trực
 tiếp, thường kèm `cols:` cố định:
 
-```typst
+```typst no-run
 #tn([Đồ thị nào là của $y = x^2$?], (
   [#do-thi-ham(x => x*x*x, w: 3.2cm)],
   True([#do-thi-ham(x => x*x, w: 3.2cm)]),
@@ -1905,7 +1905,7 @@ tiếp, thường kèm `cols:` cố định:
   hình dáng**; đổi một lệnh là đồng bộ toàn bài (đặt đầu file, hoặc giữa
   chừng để đổi từ vị trí đó):
 
-```typst
+```typst no-run
 #kieu-cau-hoi(
   mau: rgb("#e67e22"), hinh: "luc-giac", hien-o: true,
   cho-trong: true,
@@ -1989,7 +1989,7 @@ Phương án của `#tn` và ý của `#ds` là một CÂU nên phải kết b�
 Thư viện tự dò và **thêm `.` khi còn thiếu** (bật sẵn), gõ nhanh không cần
 nhớ:
 
-```typst
+```typst no-run
 #tn([...], ([$(-oo; 0)$], True([$(-oo; -2)$]), [$(-2; 0)$], [$(-2; +oo)$]))
 // in ra:  A (−∞; 0).   B (−∞; −2).   C (−2; 0).   D (−2; +∞).
 ```
@@ -2004,7 +2004,7 @@ Quy tắc dò (duyệt ngược nội dung, tìm ký tự có nghĩa cuối cùn
 
 Tắt/bật:
 
-```typst
+```typst no-run
 #kieu-cau-hoi(cham-cuoi: false)          // tắt toàn bài (từ vị trí này)
 #tn([Đề bài], ([A], True([B]), [C], [D]), cham: false)   // tắt riêng một câu
 #ds([Đề bài], ([ý a], True([ý b])), cham: true)          // ép bật riêng một câu
@@ -2019,7 +2019,7 @@ nội dung đã có sẵn nhãn (thường gặp khi chép từ SGK hoặc để
 viện tự nhận ra và **bỏ nhãn tự động ở đúng item đó** — hết cảnh `a) a) Phải
 quay kim phút…`.
 
-```typst
+```typst no-run
 #cot-item([Phải quay…], [Có bao nhiêu…])          // in: a) Phải quay…  b) Có bao nhiêu…
 #cot-item([a) Phải quay…], [b) Có bao nhiêu…])    // in: a) Phải quay…  b) Có bao nhiêu…
 ```
@@ -2090,7 +2090,7 @@ một tuple `(a, b, kieu)` (hoặc thêm màu: `(a, b, kieu, mau)`):
 Mặc định GẠCH CHÉO phần loại bỏ (bù của hợp các khoảng) đúng kiểu SGK, kèm
 ngoặc tại đầu mút.
 
-```typ
+```typ no-run
 #truc-so((-2, 3, "[)"))                      // [−2; 3)
 #truc-so((-2, 1, "()"), (3, "+oo", "[)"))    // hai khoảng, +∞
 #truc-so(("-oo", 0, "(]"), (2, 5, "[]"), dau: "cham")  // chấm đặc/rỗng
@@ -2116,7 +2116,7 @@ tự theo cỡ chữ hồ sơ — cỡ chữ số tại mốc).
   b > a: `F(0; ±c)`, `c = √|a²−b²|`); `a = b` cho đường tròn. Tên là
   `duong-elip` (không phải `elip` — `elip` là hàm vẽ elip cơ bản trong `ve.typ`).
 
-```typ
+```typ no-run
 #duong-elip(4, 2.5)   // elip nằm ngang, tiêu điểm trên Ox
 #duong-elip(2, 3.2)   // elip đứng, tiêu điểm trên Oy
 ```
@@ -2125,7 +2125,7 @@ Nhãn tên hàm nay có **nền trắng** nên đường cong không xuyên qua;
 (`goc-ten: auto`) tự né đồ thị. Cơ số mũ/lôgarit hiển thị **số đẹp** (phân số,
 căn): `#do-thi-mu(1/3)` → `y = (1/3)^x`, `#do-thi-log(1/3)` → `y = log_(1/3) x`.
 
-```typ
+```typ no-run
 #hyperbol(3, 2)     // x²/9 − y²/4 = 1
 #parabol(2)         // y² = 4x
 #parabol(-1.5)      // y² = −3x (mở trái)
@@ -2152,7 +2152,7 @@ Nét khuất (đáy sau, cạnh bên/đứng tới đỉnh sau) TỰ vẽ đứt
   `hinh-chop-cut-tu-giac-deu()` (ABCD.A'B'C'D'),
   `hinh-chop-cut-luc-giac-deu()` (tên gốc, `n: 6` mặc định).
 
-```typ
+```typ no-run
 #hinh-chop-luc-giac-deu(w: 6.5cm)
 #hinh-lang-tru-luc-giac-deu(w: 6.5cm)
 #hinh-chop-cut-tam-giac-deu()
@@ -2172,7 +2172,7 @@ Cỡ chữ mặc định dùng đơn vị tương đối nên tự đi theo hồ
 Ở `beamer` cả bảng/biểu đồ còn được PHÓNG ĐỀU cho cân với chữ slide — xem
 `#phong-hinh` ở mục 6.
 
-```typ
+```typ no-run
 // 4 bảng tần số bố cục NGANG đúng SGK (don-vi: hiện «tên (đơn vị)» ô góc)
 #bang-tan-so(gia-tri: (0, 1, 2, 3), tan-so: (4, 3, 4, 7), ten-gia-tri: [Số con])
 #bang-ghep-nhom(moc: (150, 155, 160, 165, 170, 175), tan-so: (5, 12, 18, 9, 4),
@@ -2218,7 +2218,7 @@ Tất cả TRẢ GIÁ TRỊ (không vẽ) — dùng thẳng trong lời giải, 
 `so-toan`/`so-dep`. KHÔNG ghép nhóm nhận mảng thô HOẶC `gia-tri + tan-so:`
 (bảng tần số); GHÉP NHÓM nhận `(moc, tan-so)` như biểu đồ.
 
-```typ
+```typ no-run
 // KHÔNG ghép nhóm — thô hoặc bảng tần số (thêm tan-so:)
 #so-trung-binh((1, 2, 2, 3))            // 2
 #so-trung-binh((0, 1, 2), tan-so: (4, 3, 4))
@@ -2242,7 +2242,7 @@ Tất cả TRẢ GIÁ TRỊ (không vẽ) — dùng thẳng trong lời giải, 
 nhất cho cả hai việc — bắn tia từ điểm đang xét về phía người nhìn, tia gặp lòng
 bất kì khối nào (kể cả chính nó) thì đoạn đó vẽ NÉT ĐỨT.
 
-```typ
+```typ no-run
 // nón có trục là một đường sinh của trụ — đường sinh nón chui vào lòng trụ
 // TỰ chuyển sang nét đứt, không phải cắt tay
 #mat-cong(
@@ -2271,7 +2271,7 @@ Tiện ích: `dinh-non(k)`, `tron-ngang(tam, r, truc:)`.
 `khoi-cau(tam:, r:, xich-dao: true, kinh-tuyen: 0, nghieng:, huong:, truc:,
 mau:, to:)` — ở đây `tam` là TÂM cầu (không phải tâm đáy) và không có `cao`.
 
-```typ
+```typ no-run
 #mat-cong(khoi-cau(r: 2))                    // cầu + xích đạo, nửa sau tự đứt
 #mat-cong(khoi-cau(r: 2, xich-dao: false))   // chỉ đường bao
 #mat-cong(khoi-cau(r: 2, kinh-tuyen: 4))     // dáng quả địa cầu
@@ -2286,7 +2286,7 @@ elip (với `chieu-truc-giao` thì đúng là đường tròn). `nghieng`/`huong
 Vĩ tuyến hay đường tròn lớn bất kì thì vẽ thêm qua `duong:` với `tron-ngang` —
 cũng được tự chia liền/đứt:
 
-```typ
+```typ no-run
 #mat-cong(
   khoi-cau(r: 2.2, kinh-tuyen: 4),
   duong: ((pts: tron-ngang((0, 0, 1.2), 1.84), mau: red),),
@@ -2299,7 +2299,7 @@ Vẽ chung một hình được. Khối nào LỚN hơn thì để khối đó d
 vẽ kèm qua callback (`them:` vẽ sau, `truoc:` vẽ trước) — khỏi phải tự tính
 `xmin/xmax`:
 
-```typ
+```typ no-run
 // cầu NỘI tiếp lập phương cạnh 3 (r = 1.5) — đa diện lớn hơn nên nó dựng khung
 #let cm = chieu-truc-giao(ngang: 20deg, cao: 20deg)
 #da-dien(
@@ -2333,7 +2333,7 @@ làm đứt và ngược lại. Với bài nội/ngoại tiếp thì đó lại 
 mô tả một khối đa diện LỒI cho `mat-cong`. Nhận thẳng các khối dựng sẵn của
 `da-dien.typ` qua `..` vì chúng trả đúng ba khoá `(dinh:, mat:, ten:)`:
 
-```typ
+```typ no-run
 // mặt cầu ĐÂM XUYÊN lập phương — cạnh hộp sau cầu ĐỨT, và đoạn biên cầu nằm
 // trong lòng hộp cũng ĐỨT. Một lời gọi, che khuất chéo đầy đủ.
 #mat-cong(
@@ -2368,7 +2368,7 @@ chồng lên, hoặc đặt `hien-khuat: false` cho khối bao ngoài.
 `truc: (a, b, c)`. Mặt đáy LUÔN vuông góc với trục, nên trục nghiêng thì mặt
 đáy và đường sinh nghiêng cùng — toàn thân khối nghiêng:
 
-```typ
+```typ no-run
 #mat-cong(mat-tru(r: 1.2, cao: 5, nghieng: 55deg, huong: 200deg))  // trụ nằm nghiêng
 #mat-cong(mat-non(r: 1.6, cao: 4.5, nghieng: 90deg))               // nón nằm ngang
 ```
@@ -2383,7 +2383,7 @@ tuỳ chọn khác chảy thẳng xuống `ve-mat-cong`.
 
 Đường vẽ thêm cũng được tự chia liền/đứt — mỗi mục của `duong:` là một dict:
 
-```typ
+```typ no-run
 #mat-cong(
   mat-non(r: 2, cao: 4), mat-tru(tam: (0, 2, 0), r: 2, cao: 4),
   duong: ((pts: tron-ngang((0, 0, 1.6), 1.2), mau: green, day: 0.9pt),),
@@ -2397,7 +2397,7 @@ xiên, đường tròn nằm ngang chiếu ra elip NGHIÊNG trong khi `Oz` vẫn
 đáy nghiêng mà trục đứng, nhìn vô lý. Muốn cả khung hình chung MỘT góc nghiêng
 thì dùng camera TRỰC GIAO thật và vẽ hệ trục bằng chính camera đó:
 
-```typ
+```typ no-run
 #let nghieng = 22deg    // góc nhìn từ trên xuống — MỘT biến cho cả khung hình
 #let quay = 15deg       // xoay quanh trục đứng, chỉnh cho hai khối tách nhau
 
@@ -2422,7 +2422,7 @@ song song với `them:` (vẽ sau khối).
 Nếu vẫn muốn dùng `oxyz` sẵn có thì `k` và `goc` của `oxyz` PHẢI trùng với
 `chieu-oxyz(k:, goc:)`, nếu không khối sẽ lệch khỏi hệ trục:
 
-```typ
+```typ no-run
 #oxyz(x: 2.6, y: 4.4, z: 4.6, k: 0.7, goc: 30deg, them: (ctx, t3) => {
   ve-mat-cong(ctx, mat-non(r: 2, cao: 4), mat-tru(tam: (0, 2, 0), r: 2, cao: 4),
     cam: chieu-oxyz(k: 0.7, goc: 30deg))
@@ -2445,7 +2445,7 @@ khối đa diện LỒI: tự chiếu, tự phân biệt mặt trước / mặt 
 nét khuất, tự tô mặt theo độ sâu. Thứ tự đỉnh trong mỗi mặt KHÔNG cần theo
 chiều nào (pháp tuyến được lật ra ngoài theo tâm khối).
 
-```typ
+```typ no-run
 // khối dựng sẵn — bung bằng toán tử `..` (trả (dinh:, mat:, ten:))
 #da-dien(..khoi-chop-deu(n: 4, R: 1.9, cao: 3.6), to: blue.lighten(86%))
 #da-dien(..khoi-lang-tru-deu(n: 6, R: 1.8, cao: 3.4))
@@ -2489,7 +2489,7 @@ lên nhau trên trang, một mặt co lại chỉ còn một nét. Nhìn đẹp 
 
 Tứ diện đều theo lối SGK (trung tuyến của đáy + đường cao xuống trọng tâm):
 
-```typ
+```typ no-run
 #{
   let td = khoi-tu-dien-deu(a: 3.4)
   let (A, B, C, D) = td.dinh
@@ -2518,7 +2518,7 @@ hàm chiếu tuỳ ý cũng phân biệt nét khuất đúng.
 **Mặt phẳng trong Oxyz** — gọi trong `oxyz(them: (ctx, t3) => ...)`; phần trục
 toạ độ nằm SAU mặt phẳng TỰ vẽ đứt:
 
-```typ
+```typ no-run
 #oxyz(x: 5, y: 6, z: 5, them: (ctx, t3) => {
   // x/4 + y/5 + z/3.5 = 1, cắt ba trục tại A(4,0,0), B(0,5,0), C(0,0,3.5)
   mat-phang-oxyz(ctx, t3, 4, 5, 3.5, ten-dinh: true, ten: $(P)$)
@@ -2533,7 +2533,7 @@ từ gốc tới mốc cắt trục; `none` = không xử lí).
 
 **Thiết diện khối lồi**:
 
-```typ
+```typ no-run
 #let ch = khoi-chop-deu(n: 4, R: 1.9, cao: 3.6)
 #da-dien-thiet-dien(..ch, mp: mp-qua-3-diem(A, M, N), td: (mau: red))
 // mặt phẳng: mp-qua-3-diem(A, B, C) · mp-qua-phap(P, n) · mp-cat-truc(a, b, c)
@@ -2552,7 +2552,7 @@ Vectơ 3D để dựng điểm: `v3-cong`, `v3-tru`, `v3-nhan`, `v3-vo-huong`,
 **Điểm phụ và đoạn phụ trong khối** — `diem:` và `duong:` (có ở cả `da-dien`,
 `ve-da-dien` và `da-dien-thiet-dien`):
 
-```typ
+```typ no-run
 #let cd = khoi-chop-deu(n: 4, R: 1.9, cao: 3.6)
 #let (A, B, C, D, S) = cd.dinh
 #let O = tam-3d((A, B, C, D))              // tâm đáy
@@ -2653,7 +2653,7 @@ bon-diem-dong-phang(A, B, C, D)
 
 ### Mặt phẳng
 
-```typst
+```typst no-run
 mat-phang-qua-phap(A, (2, -3, 1))      // qua 1 điểm + 1 vectơ pháp tuyến
 mat-phang-qua-3-diem(A, B, C)
 mat-phang-doan-chan(p, q, r)           // x/p + y/q + z/r = 1
@@ -2677,7 +2677,7 @@ vi-tri-2-mp(P, Q)                 // "trùng nhau" | "song song" | "cắt nhau"
 
 ### Đường thẳng
 
-```typst
+```typst no-run
 #let d1 = duong-thang-qua-2-diem(A, B)
 #let d2 = duong-thang-qua-vtcp((1, 2, 3), (2, 0, -1))
 duong-thang-vuong-goc-mp(A, P)
@@ -2697,7 +2697,7 @@ vtcp-dep(u)              // rút gọn vectơ chỉ phương về nguyên, dấu
 
 ### Mặt cầu
 
-```typst
+```typst no-run
 #let S = mat-cau((1, -2, 3), 5)
 mat-cau-duong-kinh(A, B)      mat-cau-tam-tiep-xuc-mp(I, P)
 mat-cau-qua-4-diem(A, B, C, D)          // đồng phẳng → none
@@ -2711,7 +2711,7 @@ duong-tron-giao(P, S)          // (I: tâm, R: bán kính) đường tròn giao 
 
 ### Hiển thị — chính xác hay gần đúng
 
-```typst
+```typst no-run
 #hien-diem(A, ten: "A")            // $A(1; 2; −1)$
 #hien-vecto(u, ten: "AB")          // $arrow(A B) = (1; −3; 4)$
 #hien-so(v)                        // nguyên / phân số CHÍNH XÁC, nếu không thì thập phân
@@ -2732,7 +2732,7 @@ Các đại lượng chứa căn có bản **chính xác** riêng (không làm t
 
 ### Tính xong thì vẽ
 
-```typst
+```typst no-run
 #oxyz(w: 8cm, x: 4.4, y: 5.4, z: 4.4, them: (ctx, t3) => {
   let Q = mat-phang-qua-phap((1, 1.2, 1.4), (1, 1, 1))
   let (T, u, v) = khung-mp(Q, tam: (1, 1.2, 1.4), r: 2.5)  // khung để vẽ

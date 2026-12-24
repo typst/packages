@@ -11,3 +11,8 @@ categories = ["visualization", "presentation", "components"]
 disciplines = ["mathematics", "education"]
 compiler = "0.13.0"
 exclude = ["/assets/"]
+
+# Allowed names: private helpers (leading underscore), mathematical symbols such
+# as points A, B1 or screen coordinates Xc, and the public answer markers.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*", "[A-Z][a-z]?[0-9]*", "nXc", "True", "False", "Dung"] }
