@@ -1,0 +1,13 @@
+[package]
+name = "anthorum"
+version = "0.4.0"
+entrypoint = "lib.typ"
+authors = ["BerlogaBob <@berlogabob>"]
+license = "MIT"
+description = "Write notes, links and tasks you can query as data."
+homepage = "https://anthorum.org"
+repository = "https://github.com/anthorum/anthorum"
+keywords = ["notes", "journal", "tasks", "links", "metadata", "knowledge"]
+compiler = "0.15.0"
+exclude = ["/examples/"]
+categories = ["utility", "model"]
