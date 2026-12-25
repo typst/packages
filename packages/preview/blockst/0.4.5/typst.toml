@@ -18,3 +18,7 @@ exclude = [
 
 description = "Render Scratch, Blockly, MakeCode and Open Roberta blocks for educational documents."
 license = "MIT"
+
+[tool.package-check.lints]
+# Internal helpers are written with a leading underscore on purpose.
+"src/kebab-case" = { allow.matches = ["_.*"] }

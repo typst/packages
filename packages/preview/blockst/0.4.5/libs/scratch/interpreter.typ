@@ -492,7 +492,7 @@
         size: start-thickness,
       )
 
-      let execute_commands(cmds, state, vars, draw-commands) = {
+      let execute-commands(cmds, state, vars, draw-commands) = {
         for cmd in cmds {
           if type(cmd) != dictionary or "type" not in cmd { continue }
           let cmd-type = cmd.type
@@ -501,12 +501,12 @@
           if cmd-type == "if" {
             let cond = eval-value(cmd.condition, state, vars)
             if cond {
-              let nested = execute_commands(cmd.at("then_body", default: ()), state, vars, draw-commands)
+              let nested = execute-commands(cmd.at("then_body", default: ()), state, vars, draw-commands)
               state = nested.state
               vars = nested.vars
               draw-commands = nested.draw-commands
             } else {
-              let nested = execute_commands(cmd.at("else_body", default: ()), state, vars, draw-commands)
+              let nested = execute-commands(cmd.at("else_body", default: ()), state, vars, draw-commands)
               state = nested.state
               vars = nested.vars
               draw-commands = nested.draw-commands
@@ -514,7 +514,7 @@
           } else if cmd-type == "repeat" {
             let count = int(calc.max(0, eval-value(cmd.count, state, vars)))
             for _i in range(count) {
-              let nested = execute_commands(cmd.at("body", default: ()), state, vars, draw-commands)
+              let nested = execute-commands(cmd.at("body", default: ()), state, vars, draw-commands)
               state = nested.state
               vars = nested.vars
               draw-commands = nested.draw-commands
@@ -523,7 +523,7 @@
             let limit = int(cmd.at("limit", default: 1000))
             for _i in range(limit) {
               if eval-value(cmd.condition, state, vars) { break }
-              let nested = execute_commands(cmd.at("body", default: ()), state, vars, draw-commands)
+              let nested = execute-commands(cmd.at("body", default: ()), state, vars, draw-commands)
               state = nested.state
               vars = nested.vars
               draw-commands = nested.draw-commands
@@ -531,7 +531,7 @@
           } else if cmd-type == "forever" {
             let limit = int(cmd.at("limit", default: 20))
             for _i in range(limit) {
-              let nested = execute_commands(cmd.at("body", default: ()), state, vars, draw-commands)
+              let nested = execute-commands(cmd.at("body", default: ()), state, vars, draw-commands)
               state = nested.state
               vars = nested.vars
               draw-commands = nested.draw-commands
@@ -660,7 +660,7 @@
       let state = initial-state
       let vars = (:)
       let draw-commands = ()
-      let result = execute_commands(commands, state, vars, draw-commands)
+      let result = execute-commands(commands, state, vars, draw-commands)
       state = result.state
       vars = result.vars
       draw-commands = result.draw-commands

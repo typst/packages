@@ -162,7 +162,7 @@ fences, `sb3` and `scratch-run` the project import and the execution engine.
 
 ![Quick Start example](examples/example-quickstart.svg)
 
-```typst
+```typst no-run
 #scratch("
 when green flag clicked
 move (10) steps
@@ -172,7 +172,7 @@ turn cw (15) degrees
 
 The other editors read the same way — a jwinf task and a micro:bit program:
 
-```typst
+```typst no-run
 #blockly("
 Roboter-Programm
 wiederhole (4) mal:
@@ -216,7 +216,7 @@ All long snippets below use the same pattern: result first, code in a collapsibl
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #set-blockst(scale: 67.5%)
 
 #scratch("Wenn die grüne Flagge angeklickt
@@ -237,7 +237,7 @@ Source: [examples/example-de.typ](examples/example-de.typ)
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #grid(
   columns: (1fr, auto),
   gutter: 6mm,
@@ -261,7 +261,7 @@ Source: [examples/example-inline.typ](examples/example-inline.typ)
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #let gcd-script = "when green flag clicked #start
 set [a v] to (48)
 set [b v] to (18)
@@ -304,7 +304,7 @@ Source: [examples/example-labels.typ](examples/example-labels.typ)
 <details>
 <summary><strong>Show code</strong></summary>
 
-````typst
+````typst no-run
 #show: raw-scratch()
 
 ```scratch
@@ -327,7 +327,7 @@ Source: [examples/example-raw-scratch.typ](examples/example-raw-scratch.typ)
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #let script = "when green flag clicked
 go to (random position v)
 turn cw (30) degrees"
@@ -367,7 +367,7 @@ Examples:
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #let square-program = "
 go to x: (-45) y: (45)
 pen down
@@ -538,7 +538,7 @@ Recommended workflow:
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #let project = read("../examples/Mampf-Matze Lösung.sb3", encoding: none)
 
 #blockst[
@@ -567,7 +567,7 @@ Source: [examples/example-sb3-import.typ](examples/example-sb3-import.typ)
 <details>
 <summary><strong>Show code</strong></summary>
 
-```typst
+```typst no-run
 #let project = read("Mampf-Matze Lösung.sb3", encoding: none)
 
 #stack(
@@ -595,7 +595,7 @@ Source: [examples/example-monitors.typ](examples/example-monitors.typ)
 Arabic, Hebrew and Persian render right-to-left. Nothing extra is required:
 pass the language and the renderer mirrors the layout.
 
-```typ
+```typ no-run
 #scratch("
 عند نقر @greenFlag
 تحرك (10) خطوة
@@ -644,7 +644,7 @@ variants before comparing.
 | `"jwinf"` | jwinf.de — classic geometry, the palette of the robot training tasks | robot and turtle world blocks, plus the standard blocks in the old wording |
 | `"jwinf-turtle"` | the same, with the colours of the Freie Turtle-Umgebung | same |
 
-```typst
+```typst no-run
 #blockly("
 Roboter-Programm
 wiederhole (4) mal:
@@ -693,7 +693,7 @@ maths. A task that deviates from both is covered by `colors`, which lays the
 document's own category colours over any profile's palette — globally, per
 group, or per call:
 
-```typst
+```typst no-run
 #set-blockst(profile: "jwinf", colors: (logik: "#73cc47"))
 #blockly("falls <auf Kiste>\nende", colors: (logik: rgb("#5ba55b")))
 ```
@@ -721,7 +721,7 @@ geklickt`) have no hat and no notch, exactly as in the editor.
 | `"makecode"` (default) | makecode.microbit.org | the micro:bit palette |
 | `"makecode-calliope"` | makecode.calliope.cc | the Calliope mini palette, plus its motor and RGB-LED blocks |
 
-```typst
+```typst no-run
 #makecode("
 beim Start
   zeige Symbol [Herz v]
@@ -781,7 +781,7 @@ micro:bit — a renderer of its own, contributed by
 German wording; `platform` picks the robot: `calliope` (default),
 `calliopev3` or `microbit`.
 
-```typst
+```typst no-run
 #nepo("
 Start
   Zeige Text \"Hallo\"
