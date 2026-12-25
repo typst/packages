@@ -5,15 +5,15 @@
 // Exam:  #show: sortes.with(bank: include "bank.typ", lock: json("sortes.lock"))
 //        #draw(<section>, 5)   #pick(<id>, ...)
 
-#let _letters = "ABCDEFGHIJ"
-#let _qcounter = counter("sortes-q")
-#let _reqcounter = counter("sortes-request")
-#let _bank = state("sortes-bank", (:))
-#let _lock = state("sortes-lock", none)
-#let _choices = state("sortes-choices", "lettered")
+#let sortes-letters = "ABCDEFGHIJ"
+#let sortes-question-counter = counter("sortes-q")
+#let sortes-request-counter = counter("sortes-request")
+#let sortes-bank = state("sortes-bank", (:))
+#let sortes-lock = state("sortes-lock", none)
+#let sortes-choices = state("sortes-choices", "lettered")
 
-#let _space = [ ].func()
-#let _blue = rgb("#2a40e2")
+#let sortes-space = [ ].func()
+#let sortes-blue = rgb("#2a40e2")
 
 /// The version being rendered ("A", "B", ...). Set by `sortes build`.
 #let version() = sys.inputs.at("sortes-version", default: "A")
@@ -23,9 +23,9 @@
 #let solution() = sys.inputs.at("sortes-mode", default: sys.inputs.at("mode", default: "sol")) == "sol"
 
 // Markers. Each is invisible metadata carrying its body, so `q` can find it.
-#let _tag(name, body) = metadata(("sortes-tag": name, body: body))
-#let correct(body) = _tag("correct", body)
-#let why(body) = _tag("why", body)
+#let sortes-tag(name, body) = metadata(("sortes-tag": name, body: body))
+#let correct(body) = sortes-tag("correct", body)
+#let why(body) = sortes-tag("why", body)
 
 /// The model answer of a question answered on one line. `expect` says what
 /// to write, e.g. `expect: [a *number*]`, and shows next to the line.
@@ -35,41 +35,41 @@
 /// `height: none` prints no box, for answers written on separate paper.
 #let answer(height: 4cm, body) = metadata(("sortes-tag": "answer", body: body, height: height))
 
-#let _tagged(c) = {
+#let sortes-tagged(c) = {
   if type(c) != content { return none }
   if c.func() == metadata and type(c.value) == dictionary and "sortes-tag" in c.value {
     return c.value
   }
   if c.has("children") {
-    let real = c.children.filter(x => x.func() not in (_space, parbreak))
-    if real.len() == 1 { return _tagged(real.first()) }
+    let real = c.children.filter(x => x.func() not in (sortes-space, parbreak))
+    if real.len() == 1 { return sortes-tagged(real.first()) }
   }
   none
 }
 
-#let _trim(xs) = {
-  let empty(x) = x.func() in (_space, parbreak, linebreak)
+#let sortes-trim(xs) = {
+  let empty(x) = x.func() in (sortes-space, parbreak, linebreak)
   while xs.len() > 0 and empty(xs.first()) { xs = xs.slice(1) }
   while xs.len() > 0 and empty(xs.last()) { xs = xs.slice(0, -1) }
   xs
 }
 
 // The words in some content, for recognizing a question after edits.
-#let _plain(c) = {
+#let sortes-plain(c) = {
   if c == none { return "" }
   if type(c) == str { return c }
   if type(c) != content { return "" }
   if c.has("text") and type(c.text) == str { return c.text }
-  if c.has("children") { return c.children.map(_plain).join(" ", default: "") }
-  if c.has("body") { return _plain(c.body) }
-  if c.has("child") { return _plain(c.child) }
+  if c.has("children") { return c.children.map(sortes-plain).join(" ", default: "") }
+  if c.has("body") { return sortes-plain(c.body) }
+  if c.has("child") { return sortes-plain(c.child) }
   ""
 }
 
-#let _fmt(p) = if p == calc.floor(p) { str(int(p)) } else { str(p) }
+#let sortes-format-points(p) = if p == calc.floor(p) { str(int(p)) } else { str(p) }
 
-#let _bubble(letter, filled, square: false) = {
-  let paint = if filled { _blue } else { black }
+#let sortes-bubble(letter, filled, square: false) = {
+  let paint = if filled { sortes-blue } else { black }
   let mark = if letter == none { none } else {
     text(size: 0.68em, fill: if filled { white } else { black }, weight: 600, letter)
   }
@@ -87,8 +87,8 @@
 
 // Render one question. `perm.at(i)` is the original index of the choice shown
 // at position i.
-#let _render(d, perm: none, points: none, show-id: false) = {
-  _qcounter.step()
+#let sortes-render(d, perm: none, points: none, show-id: false) = {
+  sortes-question-counter.step()
   context {
     let sol = solution()
     let n = d.choices.len()
@@ -97,7 +97,7 @@
     let multi = d.correct.len() > 1
     let head = {
       if points != none {
-        text(weight: 500)[[#_fmt(points) #if points == 1 [pt] else [pts]]]
+        text(weight: 500)[[#sortes-format-points(points) #if points == 1 [pt] else [pts]]]
         h(0.4em)
       }
       d.stem
@@ -121,8 +121,8 @@
           ..perm.enumerate().map(((i, j)) => grid(
             columns: (auto, 1fr),
             column-gutter: 0.55em,
-            _bubble(
-              if _choices.get() == "lettered" { _letters.at(i) },
+            sortes-bubble(
+              if sortes-choices.get() == "lettered" { sortes-letters.at(i) },
               sol and j in d.correct,
               square: multi,
             ),
@@ -140,14 +140,14 @@
             width: 100%,
             height: 2em,
             inset: (x: 6pt),
-            stroke: 0.5pt + if sol { _blue } else { black },
-            align(left + horizon, if sol and d.answer != none { text(fill: _blue, d.answer) }),
+            stroke: 0.5pt + if sol { sortes-blue } else { black },
+            align(left + horizon, if sol and d.answer != none { text(fill: sortes-blue, d.answer) }),
           ),
         )
       } else if d.height == none {
         if sol and d.answer not in (none, []) {
           v(0.2em)
-          text(fill: _blue, d.answer)
+          text(fill: sortes-blue, d.answer)
         }
       } else {
         v(0.2em)
@@ -155,8 +155,8 @@
           width: 100%,
           height: if sol { auto } else { d.height },
           inset: 8pt,
-          stroke: 0.5pt + if sol { _blue } else { black },
-          if sol and d.answer != none { text(fill: _blue, d.answer) },
+          stroke: 0.5pt + if sol { sortes-blue } else { black },
+          if sol and d.answer != none { text(fill: sortes-blue, d.answer) },
         )
       }
       if sol and d.why != none {
@@ -166,13 +166,13 @@
     }
     block(width: 100%, breakable: false, above: 1.4em, grid(
       columns: (1.6em, 1fr),
-      [*#_qcounter.display()*.],
+      [*#sortes-question-counter.display()*.],
       body,
     ))
   }
 }
 
-#let _same-id(id) = "sortes: <" + id + "> is the ID of two questions; give one of them a new ID"
+#let sortes-same-id(id) = "sortes: <" + id + "> is the ID of two questions; give one of them a new ID"
 
 /// A question. Its first argument is its ID, written as a label.
 ///
@@ -197,12 +197,12 @@
   // The #blank or #answer, if any.
   let written = ()
   for c in children {
-    let t = _tagged(c)
+    let t = sortes-tagged(c)
     if t != none and t.at("sortes-tag") == "why" {
       why-text = t.body
     } else if t != none and t.at("sortes-tag") in ("blank", "answer") {
       written.push(t)
-    } else if c.func() == list.item or (run.len() > 0 and c.func() in (_space, parbreak)) {
+    } else if c.func() == list.item or (run.len() > 0 and c.func() in (sortes-space, parbreak)) {
       run.push(c)
     } else {
       stem += run
@@ -213,7 +213,7 @@
   let choices = ()
   let right = ()
   for c in run.filter(c => c.func() == list.item) {
-    let t = _tagged(c.body)
+    let t = sortes-tagged(c.body)
     if t != none and t.at("sortes-tag") == "correct" {
       right.push(choices.len())
       choices.push(t.body)
@@ -264,47 +264,47 @@
     expect: written.at("expect", default: none),
     shuffle: shuffle,
     cols: cols,
-    stem: _trim(stem).join(),
+    stem: sortes-trim(stem).join(),
     choices: choices,
     correct: right,
     why: why-text,
     answer: written.at("body", default: none),
   )
   metadata(d)
-  // Exams catch this in _collect; the bank preview is where a TA sees it.
+  // Exams catch this in sortes-collect; the bank preview is where a TA sees it.
   context {
     let same = query(selector(metadata).before(here())).filter(m => (
       type(m.value) == dictionary and m.value.at("sortes-tag", default: none) == "q" and m.value.id == name
     ))
-    assert(same.len() < 2, message: _same-id(name))
+    assert(same.len() < 2, message: sortes-same-id(name))
   }
-  _render(d, points: points, show-id: true)
+  sortes-render(d, points: points, show-id: true)
 }
 
 // Walk included bank content and return its questions, each tagged with the
 // label of the heading above it.
-#let _flatten(c) = {
+#let sortes-flatten(c) = {
   if type(c) != content { return () }
   if c.func() == heading { return (c,) }
   if c.func() == metadata {
     let v = c.value
     return if type(v) == dictionary and v.at("sortes-tag", default: none) == "q" { (c,) } else { () }
   }
-  if c.has("children") { return c.children.map(_flatten).flatten() }
-  if c.has("child") { return _flatten(c.child) }
-  if c.has("body") and type(c.body) == content { return _flatten(c.body) }
+  if c.has("children") { return c.children.map(sortes-flatten).flatten() }
+  if c.has("child") { return sortes-flatten(c.child) }
+  if c.has("body") and type(c.body) == content { return sortes-flatten(c.body) }
   ()
 }
 
-#let _collect(bank) = {
+#let sortes-collect(bank) = {
   let section = none
   let qs = (:)
-  for e in _flatten(bank) {
+  for e in sortes-flatten(bank) {
     if e.func() == heading {
       section = if e.has("label") { str(e.label) } else { none }
     } else {
       let d = e.value
-      assert(d.id not in qs, message: _same-id(d.id))
+      assert(d.id not in qs, message: sortes-same-id(d.id))
       qs.insert(d.id, d + (section: section))
     }
   }
@@ -312,7 +312,7 @@
 }
 
 // True for a "YYYY-MM-DD" string naming a real day.
-#let _is-day(s) = {
+#let sortes-is-day(s) = {
   if type(s) != str { return false }
   let m = s.match(regex("^(\d{4})-(\d{2})-(\d{2})$"))
   if m == none { return false }
@@ -348,7 +348,7 @@
 ) = {
   let date = if type(date) == datetime { date.display("[year]-[month]-[day]") } else { date }
   assert(
-    date == none or _is-day(date),
+    date == none or sortes-is-day(date),
     message: "sortes: date is the day of the exam, like date: \"2027-02-26\" or date: datetime(year: 2027, month: 2, day: 26)",
   )
   assert(type(repeats) == ratio, message: "sortes: repeats is a percentage, like repeats: 10%")
@@ -365,7 +365,7 @@
     message: "sortes: pass your bank: #show: sortes.with(bank: include \"bank.typ\", lock: json(\"sortes.lock\"))",
   )
   assert(versions >= 1 and versions <= 26, message: "sortes: versions must be between 1 and 26")
-  let qs = _collect(bank)
+  let qs = sortes-collect(bank)
   let summary = qs
     .values()
     .map(d => (
@@ -379,7 +379,7 @@
       // Text of the stem and each choice, so sortes can follow edits.
       stem: repr(d.stem),
       texts: d.choices.map(repr),
-      plains: d.choices.map(_plain),
+      plains: d.choices.map(sortes-plain),
     ))
   [#metadata((
       "sortes-tag": "exam",
@@ -393,13 +393,13 @@
       date: date,
       questions: summary,
     )) <sortes>]
-  _bank.update(qs)
-  _lock.update(lock)
-  _choices.update(choices)
+  sortes-bank.update(qs)
+  sortes-lock.update(lock)
+  sortes-choices.update(choices)
   body
 }
 
-#let _note(body) = block(
+#let sortes-note(body) = block(
   width: 100%,
   inset: 10pt,
   radius: 4pt,
@@ -407,17 +407,17 @@
   text(fill: luma(90), body),
 )
 
-#let _requests() = query(<sortes>).filter(m => m.value.at("sortes-tag", default: none) in ("draw", "pick"))
+#let sortes-requests() = query(<sortes>).filter(m => m.value.at("sortes-tag", default: none) in ("draw", "pick"))
 
 // This exam's entry in the lock. `sortes build` names it; a preview finds the
 // entry whose draws, picks, title and number of versions match this file.
 // Returns "ambiguous" when several entries match.
-#let _entry() = {
-  let lock = _lock.final()
+#let sortes-entry() = {
+  let lock = sortes-lock.final()
   if type(lock) != dictionary or type(lock.at("exams", default: none)) != dictionary { return none }
   let name = sys.inputs.at("sortes-exam", default: none)
   if name != none { return lock.exams.at(name, default: none) }
-  let reqs = _requests().map(m => m.value)
+  let reqs = sortes-requests().map(m => m.value)
   let exam = query(<sortes>).map(m => m.value).find(v => v.at("sortes-tag", default: none) == "exam")
   let found = lock
     .exams
@@ -437,14 +437,14 @@
 /// Returns `(title: "Midterm", date: "2027-02-26", versions: 4, questions: 40, points: 100,
 /// sections: ((heading: [..], label: .., questions: 8, points: 20), ..))`.
 #let summary() = {
-  let entry = _entry()
+  let entry = sortes-entry()
   if type(entry) == str { entry = none }
   let sections = ()
   let total = 0
   let has-points = entry != none and entry.points.len() > 0
   let total-points = if has-points { 0 } else { none }
   let last = none
-  for (i, m) in _requests().enumerate() {
+  for (i, m) in sortes-requests().enumerate() {
     let v = m.value
     let ids = if entry == none { none } else { entry.draws.at(i, default: none) }
     let n = if ids != none { ids.len() } else if v.at("sortes-tag") == "pick" { v.ids.len() } else { v.n }
@@ -480,15 +480,15 @@
   )
 }
 
-#let _request(req) = {
+#let sortes-request(req) = {
   [#metadata(req) <sortes>]
-  _reqcounter.step()
+  sortes-request-counter.step()
   context {
-    let i = _reqcounter.get().first() - 1
-    let entry = _entry()
+    let i = sortes-request-counter.get().first() - 1
+    let entry = sortes-entry()
     let ambiguous = type(entry) == str
     if ambiguous { entry = none }
-    let qs = _bank.get()
+    let qs = sortes-bank.get()
     let items = if entry == none { none } else {
       entry.versions.at(version(), default: ()).at(i, default: none)
     }
@@ -503,21 +503,21 @@
     }
     if items == none {
       if req.at("sortes-tag") == "pick" {
-        for id in req.ids { _render(qs.at(id)) }
+        for id in req.ids { sortes-render(qs.at(id)) }
       } else {
         if ambiguous {
-          _note[Other exams in `sortes.lock` have the same draws, title and versions as this one, so the preview can't tell which is this. Give this exam its own `title:` in `sortes.with` (it isn't printed).]
+          sortes-note[Other exams in `sortes.lock` have the same draws, title and versions as this one, so the preview can't tell which is this. Give this exam its own `title:` in `sortes.with` (it isn't printed).]
         } else {
-          _note[#req.n #if req.n == 1 [question] else [questions] from #raw("<" + req.section + ">") will appear here after `sortes build`.]
+          sortes-note[#req.n #if req.n == 1 [question] else [questions] from #raw("<" + req.section + ">") will appear here after `sortes build`.]
         }
       }
     } else {
       for it in items {
         if it.id in qs {
-          _render(qs.at(it.id), perm: it.perm, points: entry.points.at(it.id, default: none))
+          sortes-render(qs.at(it.id), perm: it.perm, points: entry.points.at(it.id, default: none))
         } else {
-          _qcounter.step()
-          _note[#context _qcounter.display(). #raw("<" + it.id + ">") is no longer in the bank.]
+          sortes-question-counter.step()
+          sortes-note[#context sortes-question-counter.display(). #raw("<" + it.id + ">") is no longer in the bank.]
         }
       }
     }
@@ -528,7 +528,7 @@
 /// `min: (compute: 2)` asks for at least that many of a kind.
 #let draw(section, n, min: (:)) = {
   assert(type(section) == label, message: "sortes: draw from a section label: #draw(<regression>, 5)")
-  _request(("sortes-tag": "draw", section: str(section), n: n, min: min))
+  sortes-request(("sortes-tag": "draw", section: str(section), n: n, min: min))
 }
 
 /// Put these questions in the exam, in this order.
@@ -536,5 +536,5 @@
   for id in ids.pos() {
     assert(type(id) == label, message: "sortes: pick questions by ID: #pick(<my-question>)")
   }
-  _request(("sortes-tag": "pick", ids: ids.pos().map(str)))
+  sortes-request(("sortes-tag": "pick", ids: ids.pos().map(str)))
 }

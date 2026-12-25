@@ -39,7 +39,10 @@ The preview shows every question with its ID and the right answers marked.
 
 ## Exam
 
-```typst
+Save the bank above as `bank.typ` in the course directory.
+Put `midterm.typ` in the term directory alongside the `sortes.lock` file created by `sortes term`.
+
+```typst no-run
 #import "@preview/sortes:0.2.0": *
 
 #show: sortes.with(
