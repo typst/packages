@@ -1,0 +1,20 @@
+[package]
+name = "jilid-artikel"
+version = "0.1.1"
+entrypoint = "lib.typ"
+authors = ["Tri Rianto Utomo <@shuretokki>"]
+license = "MIT AND MIT-0 AND CC-BY-SA-3.0"
+description = "Unofficial article layouts for Indonesian university journals."
+repository = "https://github.com/shuretokki/jilid-artikel"
+keywords = ["Indonesia", "jurnal", "artikel", "JNTETI", "JSINBIS", "Khazanah Informatika", "Cakrawala Pendidikan"]
+categories = ["paper"]
+disciplines = ["engineering", "computer-science"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
+
+[tool.tytanic]
+default.ppi = 50
