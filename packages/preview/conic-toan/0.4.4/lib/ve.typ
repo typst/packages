@@ -157,6 +157,15 @@
   }
   (x1: -x1 / k, x2: x2 / k, y1: -y2 / k, y2: y1 / k)
 }
+// Hình có vật của `vat-the` không? (vật là một `box` mang nhãn <bg-vat>)
+#let nb-kv-co-vat(ve, w, co-chu) = measure({
+  set text(size: co-chu)
+  show place: it => if it.body.at("label", default: none) == <bg-vat> {
+    block(width: 1pt, height: 0pt, above: 0pt, below: 0pt)
+  }
+  let c = nb-kv-ctx(w, w / 10)
+  nb-mo-ctx(c, ve(c))
+}).width > 0pt
 // Chốt cửa sổ. Bề rộng chữ / đầu mũi tên đo bằng pt nên KHÔNG co giãn theo
 // hình: dò ở tỉ lệ nào thì nhãn "to" theo tỉ lệ đó. Vì thế: dò THÔ ở HAI cửa
 // sổ rất khác nhau để tách `bề rộng(s) = G + C/s` (G = phần toạ độ toán, C =
@@ -171,7 +180,9 @@
 // chứa trọn nét vẽ dù mô hình có lệch.
 #let nb-kv-chot(ve, w, co-chu, h, le, cua) = {
   // Khai sẵn cả xmin lẫn xmax ⇒ BIẾT LUÔN tỉ lệ cuối, bỏ hẳn phần dò thô.
-  let s = if cua.xmin != auto and cua.xmax != auto {
+  let san = cua.xmin != auto and cua.xmax != auto
+  let nho = false      // phần toạ độ toán không lộ ra ở hai phép dò thô
+  let s = if san {
     w / calc.max(cua.xmax - cua.xmin, 0.000001)
   } else {
     let ea = nb-kv-rong(ve, w, co-chu, w / 10)     // cửa sổ rộng 10 đơn vị
@@ -189,12 +200,46 @@
     // rõ: nới cửa sổ dò từ 10 lên 40 thì bề rộng đo được cũng nhảy 10 → 40.
     // ⚠ ĐỪNG thay bằng phép thử "nét vẽ chiếm > 90% cửa sổ dò" — hình ĐÃ khít
     // thì bao giờ cũng chiếm ~94% (chỉ chừa lề), sẽ bắt nhầm sạch (đã vấp).
-    if G <= 0 or pt-c * (1 + 2 * le) >= 0.9 * w.pt() { return none }
-    w / (G / (1 - pt-c * (1 + 2 * le) / w.pt()) * (1 + 2 * le))
+    if pt-c * (1 + 2 * le) >= 0.9 * w.pt() { return none }
+    if G <= 0 {
+      if not nb-kv-co-vat(ve, w, co-chu) { return none }
+      nho = true
+      w / calc.max((ea.x2 - ea.x1) * (1 + 2 * le), 0.000001)
+    } else { w / (G / (1 - pt-c * (1 + 2 * le) / w.pt()) * (1 + 2 * le)) }
   }
   // Vòng CUỐI: đo NGAY TẠI tỉ lệ sắp dùng (cạnh nào cô khai rồi thì bỏ qua).
   let e = nb-kv-do(ve, w, co-chu, s, cua)
   if e == none { return none }
+  // Vật to cỡ cm (`vat-the(…, rong: 2cm)`) át phần toạ độ toán ở CẢ HAI phép dò
+  // thô, tỉ lệ suy ra lớn hơn tỉ lệ thật nên khung hụt, cắt mất vật. Lệch quá
+  // 5% thì đo lại ở đúng tỉ lệ của khung vừa tìm. CHỈ làm với hình có `vat-the`:
+  // hình cũ có nhãn dài cũng lệch như thế, sửa là xáo bố cục tài liệu đã soạn.
+  if not san {
+    let ke(e) = {
+      let a = if cua.xmin == auto { e.x1 } else { cua.xmin }
+      let b = if cua.xmax == auto { e.x2 } else { cua.xmax }
+      w / calc.max(b - a + le * calc.max(b - a, e.y2 - e.y1) * 2, 0.000001)
+    }
+    let lan = 0
+    let s2 = ke(e)
+    if nho or (s2 / s < 0.95 and nb-kv-co-vat(ve, w, co-chu)) {
+      while lan < 6 and calc.abs(s2 / s - 1) > 0.02 {
+        s = s2
+        e = nb-kv-do(ve, w, co-chu, s, cua)
+        if e == none { return none }
+        s2 = ke(e)
+        lan += 1
+      }
+      // chỉ có chữ/vật cỡ cm, không có toạ độ nào để định tỉ lệ
+      if nho and calc.abs(s2 / s - 1) > 0.02 {
+        // khung mặc định -5..5/-4..4 là đủ, trừ khi vật cao hơn khung ấy
+        e = nb-kv-do(ve, w, co-chu, w / 10, cua)
+        if e == none or (e.y1 >= -4 and e.y2 <= 4) { return none }
+        let d = calc.max(e.y2 - e.y1, 10) * le
+        return (xmin: -5, xmax: 5, ymin: e.y1 - d, ymax: e.y2 + d) + cua.pairs().filter(q => q.at(1) != auto).to-dict()
+      }
+    }
+  }
   let d = calc.max(e.x2 - e.x1, e.y2 - e.y1, 0.000001) * le
   let kq = (
     xmin: if cua.xmin == auto { e.x1 - d } else { cua.xmin },

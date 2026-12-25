@@ -4,6 +4,7 @@
 // =====================================================================
 #import "lib/ve.typ": *
 #import "lib/hinh-phang.typ": *
+#import "lib/vat-the.typ": vat-the, diem-vat, ten-vat-the, bang-vat-the
 #import "lib/hinh-khong-gian.typ": *
 #import "lib/da-dien.typ": *
 #import "lib/mat-cong.typ": *
@@ -114,6 +115,8 @@
   ve-truc-tam: (..a) => ve-truc-tam(ctx, ..a),
   tiep-tuyen-tu-diem: (..a) => tiep-tuyen-tu-diem(ctx, ..a),
   tiep-tuyen-tai-diem: (..a) => tiep-tuyen-tai-diem(ctx, ..a),
+  // vat-the.typ — hình tượng trưng vật thể
+  vat-the: (..a) => vat-the(ctx, ..a),
   // tron-xoay.typ
   ve-khoi-xoay: (..a) => ve-khoi-xoay(ctx, ..a),
   ve-mien-xoay: (..a) => ve-mien-xoay(ctx, ..a),
@@ -611,3 +614,13 @@
 /// Vẽ hệ trục Oxyz bằng CHÍNH camera của khối ⇒ cả khung hình chung một góc
 /// nghiêng (khác `oxyz`, vốn tự dựng phép chiếu xiên riêng).
 #let ve-truc-3d = _voi-ctx(ve-truc-3d)
+
+// ---------------------------------------------------------------------
+// vat-the.typ — hình tượng trưng cho vật thể (bài toán thực tế)
+/// `vat-the(ten, ..diem, rong: auto, cao: auto, goc: 0deg, lat: false, mau: auto, kieu: "mau", ngang: auto, dx: 0, dy: 0, xien: false, day: 1)`
+///
+/// Vẽ hình tượng trưng cho vật thể trong bài toán thực tế.
+/// vat-the("hai-dang", C, D) — vật ĐỨNG từ chân C đến đỉnh D (người: mắt ở điểm thứ hai).
+/// vat-the("may-bay", B, rong: 1.3cm, goc: 30deg) — đặt TẠI một điểm.
+/// Danh sách tên: `ten-vat-the`, bảng ảnh: `bang-vat-the()`.
+#let vat-the = _voi-ctx(vat-the)

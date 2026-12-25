@@ -34,9 +34,12 @@ by the library itself and compiles offline.
   and grouped data.
 - **Solids of revolution.** A plane region, the rotation arrow, the resulting
   solid and its volume integral, side by side.
+- **Pictograms for word problems.** `vat-the("hai-dang", C, D)` places one of 85
+  drawings (people, trees, animals, vehicles, buildings, everyday objects) between
+  two constructed points, or at a single point; `bang-vat-the()` prints the catalogue.
 - **One source, three PDFs.** The same question file renders as a printable exam,
-  a solution key, or 16:9 lecture slides. Eight question types, automatic answer
-  keys and answer tables.
+  a solution key, or 16:9 lecture slides. Nine question types, including matching
+  columns (`nc`), automatic answer keys and answer tables.
 
 Function and parameter names are in unaccented Vietnamese (`doan`, `duong-tron`,
 `bbt-bac-ba`), and the documentation below is in Vietnamese.
@@ -125,6 +128,7 @@ lib/
   slide.typ             ← engine trình chiếu 16:9
   ve.typ                ← engine vẽ hình lõi (hệ toạ độ, điểm, đoạn, cung, góc…)
   hinh-phang.typ        ← hình học phẳng
+  vat-the.typ           ← hình vật thể cho bài toán thực tế
   hinh-khong-gian.typ   ← hình học không gian
   do-thi.typ            ← đồ thị hàm số
   oxyz-toan.typ         ← TÍNH TOÁN trong Oxyz (vectơ, mặt phẳng, đường, mặt cầu)
@@ -604,6 +608,52 @@ vẫn gọi thẳng như cũ.
 >   for P in giao-ham(f, g, -3, 2) { diem(P, mau: red, bk: 2.2pt) }
 > }
 > ```
+
+### `vat-the` — hình tượng trưng cho vật thật (0.4.4)
+
+Người, cây, con vật, xe, nhà, tháp, núi, đồ dùng… cho bài toán thực tế: gọi MỘT
+lệnh theo tên, vật tự co giãn theo điểm đã dựng. Hai lối đặt:
+
+```typst no-run
+#hinh(w: 7cm, ctx => {
+  let C = (0, 0)
+  let D = (0, 30)                       // hải đăng cao 30 m
+  let T = (30 / calc.tan(35deg), 0)     // nhìn tàu với góc hạ 35 độ
+  vat-the("hai-dang", C, D)             // HAI điểm: chân, đỉnh
+  vat-the("tau", T, rong: 1.4cm)        // MỘT điểm: chỗ đặt
+  doan(C, T); doan(T, D, dut: true)
+})
+```
+
+- **Hai điểm** `(chân, đỉnh)`: vật cao đúng bằng khoảng cách hai điểm, nghiêng theo
+  hai điểm. Với người, điểm thứ hai là **mắt**.
+- **Một điểm**: cỡ lấy từ `rong:` hoặc `cao:` (cm, hoặc số trần = đơn vị của hình);
+  bỏ trống thì dùng cỡ sẵn của vật.
+- Chung: `goc:` (quay), `lat: true` (lật trái phải), `mau:` (màu chính), `dx:`, `dy:`
+  (dời), `day:` (hệ số nét), `kieu: "net"` (chỉ nét đen, để in trắng đen), `ngang:`
+  (bề ngang nhà, tường, vách đá, thang, sông), `xien: true` (tháp nghiêng).
+- Riêng vài vật: `gio: (8, 30)` cho `dong-ho`, `muc: 0.7` cho `nhiet-ke`,
+  `cot:`/`hang:` (số ô cửa) cho `toa-nha`. Xúc xắc: `so: 6` là số chấm mặt trước, hai mặt
+  kia tự chọn cho đúng xúc xắc thật; `so: (5, 1, 4)` đặt cả ba mặt (trước, trên, phải);
+  `mau-cham: red` đổi màu chấm. `dong-xu-sap` ghi chữ S, `dong-xu-ngua` ghi chữ N.
+- `diem-vat("nguoi", chan, dinh, "tay")` **trả về toạ độ** một điểm trên vật (`"mat"`,
+  `"tay"`, `"den"`, `"ong-ngam"`, `"dia-trai"`…) để nối dây diều, tia nhìn.
+- `ten-vat-the` là mảng mọi tên; `#bang-vat-the()` in bảng ảnh kèm tên;
+  `#bang-vat-the(ten: ("nguoi", "cay"), cot: 2)` in vài vật. Gõ sai tên thì báo lỗi kèm
+  danh sách tên đúng.
+
+| Nhóm | Tên |
+| --- | --- |
+| Con người | `nguoi` `nguoi-gio-tay` `nguoi-di-bo` `nguoi-ngoi` `nguoi-xe-dap` `nguoi-mo-to` `hoc-sinh` |
+| Cây cối | `cay` `cay-phuong` `cay-thong` `cay-dua` `cay-bui` `khom-co` `bong-hoa` `chau-cay` `hoa-sen` |
+| Con vật | `chim` `kien` `buom` `ca` `meo` `cho` `ga` `oc-sen` `ech` |
+| Phương tiện | `may-bay` `truc-thang` `drone` `khinh-khi-cau` `ten-lua` `o-to` `xe-may` `xe-dap` `xe-buyt` `xe-tai` `tau-hoa` `tau` `thuyen` `con-do` `tau-ngam` |
+| Công trình | `toa-nha` `nha-ngoi` `truong-hoc` `thap` `lau-dai` `hai-dang` `cot-co` `cot-den` `cot-dien` `ang-ten` `tuong-dai` `tuong-gach` `cau` `hang-rao` `leu` |
+| Thiên nhiên | `nui` `vach-da` `tang-da` `ho` `rung` `song` `song-bien` `may` `mat-troi` `mat-trang` |
+| Đồ vật | `coc` `cot` `thang` `guong` `giac-ke` `qua-bong` `dieu` `khung-thanh` `co-cam-tay` `vien-gach` `can` `dong-ho` `nhiet-ke` `dong-xu` `dong-xu-sap` `dong-xu-ngua` `xuc-xac` `hop-qua` `ban-ghe` `ti-vi` |
+
+Tên gọi khác cũng nhận: `flycam`, `nguoi-xe-may`, `toa-thap`, `nha`, `tau-thuy`,
+`xe-hoi`, `gach`, `da`, `bong`, `con-kien`. File thử: `thu-vat-the.typ`.
 
 ## 3. Hình phẳng (hinh-phang.typ)
 
@@ -1210,7 +1260,7 @@ File thử: `thu-bbt-bu-dau.typ`.
 
 ## 7. Câu hỏi định dạng đề thi 2025 (cau-hoi.typ)
 
-Bảy dạng: MC/TF/SA/TL đánh số "Câu N" liên tục chung; **HĐ** (hoạt động)
+Các dạng MC/TF/SA/TL và nối cột (`#nc`, xem mục 10) đánh số "Câu N" liên tục chung; **HĐ** (hoạt động)
 đánh "HĐ1, HĐ2...", **Luyện tập** đánh "Luyện tập 1, 2..." (chung bộ đếm
 với khung `#luyen-tap`) và **Vận dụng** đánh "Vận dụng 1, 2..." — mỗi loại
 bộ đếm riêng. Ngoài ra có 3 hình thức hoạt động SGK **KHÔNG đánh số**:
@@ -1599,11 +1649,11 @@ nếu nội dung dài. Đặt ở CUỐI file, sau câu cuối cùng:
 #het(chu: [THE END],         // tuỳ chỉnh chữ giữa
   ghi-chu: [Không được dùng tài liệu.])   // ghi-chu: none = ẩn 2 dòng dưới
 
-#bang-dap-an()               // 3 bảng đáp án: tn (1.C 2.A…), ds (Đ/S vòng tròn),
-                             //   tln (mỗi ký tự một ô, như phiếu TLN)
+#bang-dap-an()               // các bảng đáp án: tn (1.C 2.A…), ds (Đ/S vòng tròn),
+                             //   tln (mỗi ký tự một ô, như phiếu TLN), nc (1 – C…)
 ```
 
-`#bang-dap-an` **tự thu thập đáp án MỌI câu `tn`/`ds`/`tln`** trong tài liệu
+`#bang-dap-an` **tự thu thập đáp án MỌI câu `tn`/`ds`/`tln`/`nc`** trong tài liệu
 (kể cả form cũ `dap-an:` lẫn form mới `True(...)`) — không cần khai báo lại;
 mỗi loại đánh số `1..n` độc lập theo thứ tự xuất hiện. Tham số:
 
@@ -1750,12 +1800,13 @@ Bật **một công tắc ở đầu file** là trộn được đề: thứ t�
 Nguyên tắc:
 
 - Hoán vị các **câu** trong cùng một **nhóm thể loại**: nhóm `tn` xáo với nhau,
-  nhóm `ds` xáo với nhau, nhóm `tln` xáo với nhau. Câu `tl` **giữ nguyên** thứ tự.
+  nhóm `ds`, nhóm `tln`, nhóm `nc` cũng vậy. Câu `tl` **giữ nguyên** thứ tự.
 - "Nhóm" = dãy câu **cùng loại đứng liền nhau** (chỉ cách nhau bằng dòng trống).
   Gặp `#phan`, một đoạn văn xen giữa hay một câu khác loại là hết nhóm ⇒ câu
   **không bao giờ nhảy qua tiêu đề phần**.
 - Hoán vị **4 phương án A/B/C/D** của câu `tn`. Các **ý a/b/c/d của câu `ds`
-  giữ nguyên**, không hoán vị (ý sau thường dựa vào ý trước).
+  giữ nguyên**, không hoán vị (ý sau thường dựa vào ý trước). Câu `nc` thì trộn
+  cột phải, giữ nguyên cột trái.
 - Chỉ chạy ở bản in A4 (`dethi` / `loigiai`); trình chiếu `beamer` không trộn.
 
 | Tham số của `de-toan` | Ý nghĩa |
@@ -1839,8 +1890,44 @@ vẫn dùng được song song.
 ```
 
 `loigiai:`/`fig:` cũng dùng được cho `#vd/#tl/#hd/#lt/#vdtt` (bí danh của
-`loi-giai:`/`hinh:`), kèm cả `fig-pos:`/`fig-width:` — tám dạng câu nhận cùng
+`loi-giai:`/`hinh:`), kèm cả `fig-pos:`/`fig-width:` — mọi dạng câu nhận cùng
 một bộ tham số hình.
+
+### `#nc` — nối cột (0.4.4)
+
+Cột trái là các ý, cột phải là các kết quả, thường 4 ý và 6 kết quả (hai kết quả
+nhiễu). Số ý và số kết quả tuỳ ý, tối đa 26 kết quả. Đánh số chung "Câu N" với
+tn/ds/tln/tl. Bí danh: `#noi-cot`.
+
+```typst no-run
+// FORM 1 (khuyên dùng): viết kết quả đúng ngay cạnh ý, gói tự xáo cột phải
+#nc(
+  [Cho hàm số $y = x^3 - 3x$.],
+  (
+    ([Hàm số đạt cực đại tại $x =$], [$-1$]),
+    ([Hàm số đạt cực tiểu tại $x =$], [$1$]),
+    ([Giá trị cực đại của hàm số là], [$2$]),
+    ([Giá trị cực tiểu của hàm số là], [$-2$]),
+  ),
+  nhieu: ([$0$], [$3$]),
+  loigiai: [$y' = 3x^2 - 3 = 0 <=> x = plus.minus 1$.],
+)
+
+// FORM 2: chép nguyên đề có sẵn, đáp án là chữ cái của ý 1, 2, 3, 4
+#nc([Đề bài], ([ý 1], [ý 2], [ý 3], [ý 4]),
+  ([kq A], [kq B], [kq C], [kq D], [kq E], [kq F]), dap-an: "CAEB")
+```
+
+- Khi hiện đáp án: sau mỗi ý có nhãn `→ C`, ô kết quả đúng được tô xanh.
+  `#bang-dap-an()` có thêm bảng "nối cột" (`1 – C`, `2 – A`…).
+- `hoan-vi` trộn thứ tự câu và cột phải, đáp án đổi theo (cả hai form); các ý cột
+  trái giữ nguyên thứ tự. `khoa-pa: true` giữ nguyên cột phải của riêng câu đó.
+- Form 1 xáo cột phải tất định: cùng đề luôn ra cùng thứ tự. Muốn tự xếp:
+  `thu-tu: (3, 0, 5, 1, 4, 2)`, chỉ số đếm từ 0 qua các kết quả đúng rồi đến kết quả nhiễu.
+- `dau-cot: ([Cột I], [Cột II])` thêm hàng tiêu đề; `o-dien: true` thêm dòng ô trống
+  "Trả lời" ở bản đề; `rong-phai: 5cm` ấn định bề rộng cột phải (mặc định tự ôm nội dung).
+- Các tham số `fig:`, `fig-pos:`, `lines:`, `fig-giai:`, `tieu-de:`… như `#tn`. Bản nội
+  dòng để đặt trong `#slide`: `cau-nc`. File thử: `thu-noi-cot.typ`.
 
 ### Lời giải gắn từng ý của `#ds` — an toàn khi trộn đề hoán vị ý
 

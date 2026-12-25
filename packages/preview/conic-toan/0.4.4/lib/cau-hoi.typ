@@ -3,6 +3,7 @@
 //   #cau-mc(...)    Trắc nghiệm nhiều phương án (tự chia cột theo độ dài)
 //   #cau-tf(...)    Đúng — Sai 4 ý (tuỳ chọn ô tick sát lề phải)
 //   #cau-sa(...)    Trả lời ngắn
+//   #cau-nc(...)    Nối cột (ghép ý với kết quả)
 //   #cau-tl(...)    Tự luận
 //   #cau-hd(...)    Hoạt động (thẻ "HĐN", bộ đếm riêng, hình thức như TL)
 //   #cau-lt(...)    Luyện tập (thẻ "Luyện tập N", chung bộ đếm với khung
@@ -22,7 +23,7 @@
 // CHỪA CHỖ TL (bản in): #trong-tl(cao: 5cm) / #khong-trong-tl()
 // =====================================================================
 #import "ve.typ": nb-ti-le-hinh
-#import "slide.typ": _buoc-ht, _bd-cau, _bd-vd, _bd-hd, _bd-lt, _bd-vdtt, _bd-pp, _bd-tat-ca, _so-moi, _ho-so, nb-he-so-gian, nb-cao-that, nb-nhan
+#import "slide.typ": _buoc-ht, _bd-cau, _bd-vd, _bd-hd, _bd-lt, _bd-vdtt, _bd-pp, _bd-tat-ca, _so-moi, _ho-so, nb-la-sach, nb-he-so-gian, nb-cao-that, nb-nhan
 
 #let nb-hien-da = state("ch-hien-da", false)
 
@@ -195,10 +196,11 @@
 
 // ---------- THU THẬP ĐÁP ÁN CHO BẢNG ĐÁP ÁN ----------
 // Mỗi câu tn/ds/tln phát một metadata vô hình (nhãn <bg-da>). Hàm bang-dap-an
-// (che-do.typ) query theo document-order rồi dựng 3 bảng. loai ∈ "tn"/"ds"/"tln":
+// (che-do.typ) query theo document-order rồi dựng bảng. loai ∈ "tn"/"ds"/"tln"/"nc":
 //   tn  -> da = chữ cái đáp án đúng ("A".."F") hoặc none.
 //   ds  -> da = mảng bool 4 ý (true = Đ, false = S).
 //   tln -> da = đáp án (chuỗi/số/nội dung).
+//   nc  -> da = mảng chữ cái theo thứ tự các ý cột trái.
 // khoa: true -> câu này KHÔNG được hoán vị phương án/ý (công cụ trộn đọc cờ này).
 #let nb-ghi-da(loai, da, khoa: false) = context {
   // Ở beamer, thân một slide được dựng lại ở từng bước hoạt hình. Ghi kèm
@@ -1071,6 +1073,90 @@
           dir: ltr, spacing: 4pt,
           ..range(so-o).map(k => rect(width: 21pt, height: 21pt, stroke: 0.8pt + nb-xanh, radius: 2pt)),
         ))
+      }
+    }
+    })
+    nb-chua-dong(lines, lo-da)
+    context if nb-cho-trong-bat() and cho-trong > 0pt and not nb-da-hien(lo-da) {
+      nb-cho-trong-ke(cho-trong)
+    }
+    nb-hien-giai(loi-giai, if lo-giai == auto { lo-da } else { lo-giai },
+      hinh: hinh-giai, vi-tri: fig-giai-pos, be-rong: fig-giai-width)
+  },
+  )
+}
+
+// ---------- NC: nối cột (ghép mỗi ý bên trái với một kết quả bên phải) ----------
+// cot-trai : mảng ý (1., 2., 3., …); cot-phai: mảng kết quả (A., B., C., …),
+//            thường NHIỀU hơn số ý để có kết quả nhiễu.
+// dap-an   : chữ cái của từng ý theo thứ tự — chuỗi "CAEB" hoặc mảng ("C", …).
+// Bảng có số hàng = cột dài hơn, ô thiếu để trống (mẫu đề đánh giá năng lực).
+// Lối viết gắn kết quả đúng ngay cạnh ý (khỏi gõ chữ cái) nằm ở #nc (che-do.typ).
+#let nb-chu-nc = "ABCDEFGHIJKLMNOP".clusters()
+#let nb-da-nc(dap-an) = {
+  if dap-an == none { () } else if type(dap-an) == str {
+    upper(dap-an).clusters().filter(c => c in nb-chu-nc)
+  } else { dap-an.map(c => if type(c) == str { upper(c) } else { c }) }
+}
+#let cau-nc(
+  cau, cot-trai, cot-phai, dap-an: none, diem: none, hinh: none,
+  lo-da: none, loi-giai: none, lo-giai: auto, cham: auto, trong-dong: auto,
+  dau-cot: none, rong-phai: auto, o-dien: false, khoa-pa: false,
+  fig-pos: "right", fig-width: auto, lines: 0, cho-trong: 0pt,
+  num: auto, prefix: auto, boxed: false,
+  fig-giai: none, hinh-giai: none, fig-giai-pos: "right", fig-giai-width: auto,
+) = {
+  let da = nb-da-nc(dap-an)
+  assert(da.len() == 0 or da.len() == cot-trai.len(),
+    message: "nc: dap-an có " + str(da.len()) + " chữ cái nhưng cột trái có " + str(cot-trai.len()) + " ý")
+  assert(cot-phai.len() <= nb-chu-nc.len(), message: "nc: cột phải tối đa " + str(nb-chu-nc.len()) + " kết quả")
+  for c in da {
+    assert(c in nb-chu-nc.slice(0, cot-phai.len()), message: "nc: đáp án \"" + c + "\" không có trong cột phải")
+  }
+  nb-ghi-da("nc", da, khoa: khoa-pa)
+  nb-khung-cau(boxed, {
+    let hinh-giai = if hinh-giai != none { hinh-giai } else { fig-giai }
+    voi-hinh({ nb-dau-cau(diem: diem, prefix: prefix, num: num); cau }, hinh,
+      vi-tri: fig-pos, be-rong: fig-width, duoi: {
+    context {
+      let k = nb-he-so-gian()
+      let hien = nb-da-hien(lo-da) and da.len() > 0
+      let trai = nb-ep-ds(cot-trai, trong-dong)
+      let phai = nb-cham-ds(nb-ep-ds(cot-phai, trong-dong), cham)
+      let net = 0.5pt + luma(35%)
+      let o-trai(i) = if i < trai.len() {
+        [#nb-the([#(i + 1)]) #trai.at(i)]
+        if hien {
+          h(6pt)
+          // outset: nền không làm hàng cao thêm khi đáp án hiện ra
+          box(fill: nb-luc.lighten(86%), radius: 3pt, inset: (x: 6pt), outset: (y: 2.5pt),
+            text(size: 0.84em, weight: "bold", fill: nb-luc)[→ #da.at(i)])
+        }
+      }
+      let o-phai(i) = if i < phai.len() {
+        let dung = hien and nb-chu-nc.at(i) in da
+        table.cell(fill: if dung { nb-luc.lighten(87%) } else { none })[#nb-the(nb-chu-nc.at(i), mau: if dung { nb-luc } else { auto }) #phai.at(i)]
+      }
+      layout(kich => {
+        // cột phải vừa đủ kết quả dài nhất, trong khoảng 24% .. 50% bề rộng
+        let w = if rong-phai != auto { rong-phai } else {
+          let r = calc.max(0pt, ..phai.enumerate().map(((i, x)) => measure([#nb-the(nb-chu-nc.at(i)) #x]).width)) + 14pt
+          calc.min(calc.max(r, kich.width * 24%), kich.width * 50%)
+        }
+        // bản in: cả bảng nằm trọn một trang; trình chiếu: được ngắt màn, hàng sát hơn
+        let sach = nb-la-sach(_ho-so.get())
+        block(width: 100%, above: 8pt * k, below: 8pt * k, breakable: not sach, {
+          set par(justify: false, first-line-indent: 0pt)
+          table(
+            columns: (1fr, w), align: left + horizon, stroke: net, inset: (x: 6pt, y: if sach { 5pt * k } else { 4pt }),
+            ..if dau-cot != none { dau-cot.map(c => align(center, strong(c))) } else { () },
+            ..range(calc.max(trai.len(), phai.len())).map(i => (o-trai(i), o-phai(i))).flatten().map(o => if o == none { [] } else { o }),
+          )
+        })
+      })
+      if o-dien and nb-hien-o() and not hien {
+        [#nb-nhan([Trả lời], [Answer]): ]
+        range(trai.len()).map(i => [#(i + 1) – #box(width: 19pt, height: 17pt, stroke: 0.8pt + nb-xanh, radius: 2pt, baseline: 25%)]).join(h(12pt))
       }
     }
     })
