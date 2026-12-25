@@ -1,0 +1,923 @@
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f1116;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+/* `manipulation` nimmt dem Tippen die Wartezeit: ohne das hält ein Browser
+   auf dem Telefon jeden Tipp etwa eine drittel Sekunde zurück, weil daraus
+   noch ein Doppeltipp zum Zoomen werden könnte. Zwei Finger zum Zoomen
+   bleiben erlaubt. */
+#ts-stage{position:absolute;inset:0;margin:auto;overflow:hidden;background:#fafafa;
+  touch-action:manipulation}
+.ts-slide{position:absolute;inset:0;visibility:hidden;opacity:0}
+.ts-slide[data-on]{visibility:visible;opacity:1}
+/* The outgoing slide stays visible only for as long as it fades out.
+   `data-on` already carries the new one in the meantime, and it alone. */
+/* Opacity too: a transition like `push` only moves without fading, so
+   without this line the outgoing slide would simply be invisible. Where an
+   animation does set the opacity, it wins anyway. */
+.ts-slide[data-off]{visibility:visible;opacity:1}
+.ts-bg{position:absolute;inset:0}
+/* Die Kamera faehrt auf diesen beiden Ebenen, und sie faehrt in Prozent
+   der eigenen Kastenbreite. Der Ursprung muss dafuer in der linken oberen
+   Ecke liegen und nicht in der Mitte, sonst rechnet die Verschiebung gegen
+   einen anderen Nullpunkt als die Marken, die sie gelesen hat. Ohne
+   Kamera steht hier keine Verschiebung, und die Zeile kostet nichts. */
+.ts-bg,.ts-ov,.ts-mini svg{transform-origin:0 0}
+.ts-bg svg{width:100%!important;height:100%!important;display:block}
+/* Das Standbild unter einem `model()`. Auf der Folie ist es vom Rahmen
+   verdeckt, Safari malte es bei jedem Wechsel trotzdem neu: gemessen 70 bis
+   180 ms Stillstand allein dafuer. Uebersicht und Vorschau stehen nicht in
+   `.ts-slide` und zeigen es weiter, der Druck ebenso. */
+@media screen{.ts-slide [data-typst-label="ts-model-still"]{display:none}}
+.ts-ov{position:absolute;inset:0;pointer-events:none}
+/* Der Kopf einer gewachsenen Folie. Er liegt ueber allem, was schwenkt, und
+   schwenkt selbst nicht mit: Eine Rechnung, die nach unten weiterlaeuft,
+   naehme den Titel sonst mit aus dem Bild. Nur eine Folie, deren Leinwand
+   groesser ist als der Ausschnitt, traegt diese Schicht ueberhaupt. */
+.ts-kopf{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:2}
+.ts-kopf svg{width:100%!important;height:auto!important;display:block;
+  overflow:visible!important}
+.ts-el{position:absolute;opacity:0;transform-origin:50% 50%;pointer-events:none}
+.ts-el[data-hold]{visibility:hidden}
+.ts-el svg{width:100%!important;height:100%!important;display:block;
+  overflow:visible!important}
+.ts-el audio{width:100%;height:100%;display:block}
+.ts-el video{width:100%;height:100%;display:block;object-fit:cover}
+.ts-el iframe{width:100%;height:100%;display:block;border:0}
+.ts-embed{pointer-events:auto}
+.ts-bridged{pointer-events:auto}
+.ts-bridged iframe{opacity:0;transition:opacity .3s}
+.ts-bridged[data-bereit="1"] iframe{opacity:1}
+.ts-video[data-controls="1"],.ts-audio[data-controls="1"]{pointer-events:auto}
+.ts-frame{position:absolute;inset:0;visibility:hidden}
+.ts-frame[data-on]{visibility:visible}
+/* Above both slides: the transition gives one of them a z-index, and
+   without its own the flight layer would sit underneath, and the ghosts
+   would vanish behind the outgoing slide mid-motion. */
+/* Footer and progress sit above the stage, not in the slide: on a slide
+   change they are supposed to switch, not travel along. */
+#ts-chrome{position:absolute;inset:0;pointer-events:none;z-index:4}
+.ts-chrome{position:absolute;inset:0;opacity:0;transition:opacity .22s ease-out}
+/* As with the slide image: the SVG arrives at its point size and has to be
+   fitted onto the stage, otherwise the foot sticks out below it. */
+.ts-chrome svg{width:100%!important;height:100%!important;display:block}
+/* The progress bar, drawn by the runtime and not by the theme.
+   It is one element for the whole deck, and its width changes: a bar that
+   grows says "you have got further", one that cross-fades says "here is a
+   new number". Scaled rather than resized, so the browser animates it on the
+   compositor and not in layout. Colour, height and edge come from the theme
+   as an inline style. */
+#ts-fortschritt{position:absolute;left:0;width:100%;z-index:4;
+  transform:scaleX(0);transform-origin:0 50%;pointer-events:none;opacity:0;
+  transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .22s ease-out}
+/* Wer weniger Bewegung will, bekommt den Stand ohne die Fahrt dorthin. */
+@media (prefers-reduced-motion: reduce){#ts-fortschritt{transition:none}}
+
+/* The second chrome per slide exists only for the print view. */
+.ts-chromep{display:none}
+.ts-chromep svg{width:100%!important;height:100%!important;display:block}
+.ts-chrome[data-on]{opacity:1}
+#ts-fly{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+.ts-ghost{position:absolute;transform-origin:0 0;pointer-events:none;
+  overflow:visible}
+.ts-ghost svg{width:100%!important;height:100%!important;display:block;
+  overflow:visible!important}
+/* The drawing layer. Like #ts-chrome, a layer of its own above the stage,
+   so it stays put on a slide change instead of travelling along, only it
+   sits above everything that belongs to the slide, because whatever is
+   drawn onto it does not belong to the slide. Empty and click-through as
+   long as no one is drawing into it. */
+#ts-marker,#ts-ink{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+/* Der Textmarker liegt unter dem Stift und mischt sich mit der Folie: Schrift
+   bleibt lesbar, als laege er dahinter. Leer kostet die Ebene nichts. */
+#ts-marker:not(:empty),svg[data-marker]{mix-blend-mode:multiply}
+#ts-marker[data-dunkel],svg[data-dunkel]{mix-blend-mode:screen}
+#ts-marker svg{mix-blend-mode:normal}
+#ts-marker svg,#ts-ink svg,#ts-ink canvas{position:absolute;inset:0;width:100%;height:100%;
+  display:block}
+
+/* ── Der Zeigepunkt ────────────────────────────────────────────────────
+   Eine eigene Ebene, keine Tinte: was der Stift zeichnet, bleibt stehen,
+   der Punkt vergeht. Dieselbe z-Stufe wie #ts-ink (6) und im Baum
+   dahinter -- damit liegt er ueber jedem Strich (ein Punkt, den ein
+   Strich verdeckt, zeigt auf nichts) und weiter unter der Vollbilduhr (7),
+   die die Folie nicht bedeckt, sondern ersetzt.
+
+   Groesse und Ort stehen in Prozent der Buehne, nicht in Pixeln: gemessen
+   ist die Buehne in einem Sprecherfenster von 1120x760 nur 622x350 gross
+   und im Saal 1600x900, und derselbe Punkt soll auf der Folie dieselbe
+   Stelle und dieselbe Groesse haben -- 13,7 gegen 35,2 Bildpunkte, beide
+   Male 2,2 %. `aspect-ratio:1` macht aus der Breite die Hoehe, sonst
+   waere der Kreis so breit wie die Folie und so hoch wie nichts. */
+#ts-punkt{position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  z-index:6;opacity:0;transition:opacity .12s linear}
+#ts-punkt[data-an="1"]{opacity:1}
+/* Kern und zwei Ringe in einem einzigen Verlauf: aussen dunkel, innen
+   hell. Welchen Grund der Punkt auch trifft -- einer der beiden Ringe
+   trennt ihn davon ab. Striche haben keinen solchen Rand, sie sind aus ihrer
+   Farbe zu lesen. Ein Verlauf, weil er mit der Kastenbreite mitwaechst -- ein `box-shadow` koennte das nicht, seine
+   Breite ist immer absolut.
+   `closest-side` haelt den Verlauf an der Kante des Kastens an; ohne ihn
+   rechnete er bis zur Ecke und alle drei Zonen waeren um Wurzel 2 zu
+   klein. */
+.ts-punkt-kern{position:absolute;width:var(--ts-zeiger-gr,2.2%);
+  aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle closest-side,
+    var(--ts-zeiger,#eb5e28) 0 50%,
+    #ffffffe8 50% 64%,
+    #000000c4 64% 78%,
+    #00000000 78% 100%)}
+@media (prefers-reduced-motion: reduce){#ts-punkt{transition:none}}
+
+/* Die Einladung an die Schuelergeraete, ueber der ganzen Folie: schwarz auf weiss
+   in jedem Theme, sonst liest es die Kamera nicht. Ein Kind der Buehne auf der
+   Stufe der Uhr und im Baum vor ihr: Laeuft die Uhr, deckt sie die Karte. */
+#ts-einladung{position:absolute;inset:0;z-index:7;background:#fff;color:#000;container-type:size;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#ts-einladung{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start}
+/* Mit seinem weissen Rand. */
+#ts-einladung svg{width:min(50cqw,96cqh);height:min(50cqw,96cqh);display:block}
+#ts-einladung .ts-sl-text{display:grid;gap:.6cqh;padding-right:3cqw;font-size:min(3cqw,5.4cqh);line-height:1.3}
+#ts-einladung b{font-size:min(5cqw,9cqh);font-weight:600;line-height:1.15;display:-webkit-box;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#ts-einladung small{font-size:min(2.4cqw,4.3cqh);margin-top:1.6cqh}
+#ts-einladung .ts-sl-adresse{font-weight:600;overflow-wrap:anywhere}
+#ts-einladung .ts-sl-code{font-size:min(6cqw,10.6cqh);font-weight:600;line-height:1.1;letter-spacing:.06em;white-space:nowrap}
+#ts-einladung .ts-sl-da{margin-top:2cqh;font-variant-numeric:tabular-nums}
+
+/* Die Vollbilduhr. Kein Aufsatz ueber der Folie, sondern an ihrer Stelle:
+   schwarz von Rand zu Rand, wie `b schwarz`, nur dass hier Ziffern stehen.
+
+   z-index 7, also genau eine Stufe ueber #ts-ink (6). Damit liegt sie ueber
+   allem, was zur Folie gehoert, und unter allem, was zur Bedienung gehoert --
+   die Uebersicht (50) und der Hinweis (60) decken sie von selbst zu. Auf 60
+   gesetzt lag sie ueber der Uebersicht: gemessen, und `o` war damit blind. */
+#ts-clock{position:fixed;inset:0;z-index:7;display:none;background:#000;
+  color:#fff;align-items:center;justify-content:center;flex-direction:column;
+  pointer-events:none;--ts-clock-over:#eb5e28}
+html[data-ts-clock] #ts-clock{display:flex}
+/* Die angeheftete Uhr. Sie deckt den Saal nicht zu, sondern steht *auf* der
+   Folie: die Klasse arbeitet an der Aufgabe, die darunter stehen bleibt, und
+   am Pult sieht man schon einmal nach, was danach kommt. Ort und Breite
+   rechnet `uhrOrt` in Bruchteilen der Buehne aus -- in beiden Fenstern ist
+   die Buehne verschieden gross, die Stelle auf der Folie aber dieselbe. */
+#ts-clock[data-art="fest"]{position:absolute;inset:auto;background:#000c;
+  border-radius:1.2cqw;padding:1cqw 1.2cqw;align-items:center;justify-content:center}
+#ts-clock[data-art="fest"] .ts-clock-num{letter-spacing:-.01em}
+/* An empty overtime label must not push the digits below the center. */
+#ts-clock[data-art="fest"] .ts-clock-word:empty{display:none}
+#ts-clock[data-art="fest"] .ts-clock-word{letter-spacing:.14em;
+  margin-bottom:.25em;min-height:0}
+/* Am Pult ist sie das, was man anfasst: sie liegt ueber der Folie und
+   nimmt den Zeiger an, waehrend daneben weiter gezeichnet wird. */
+html[data-ts-rolle="speaker"] #ts-clock[data-art="fest"]{z-index:75;
+  pointer-events:auto;cursor:grab;touch-action:none}
+html[data-ts-rolle="speaker"] #ts-clock[data-art="fest"]:active{cursor:grabbing}
+html[data-ts-rolle="speaker"] #ts-clock[data-art="fest"]::after{
+  content:"";position:absolute;inset:-3px;border-radius:15px;
+  box-shadow:0 0 0 2px var(--sp-marke);opacity:0;transition:opacity .15s}
+html[data-ts-rolle="speaker"] #ts-clock[data-art="fest"]:hover::after{opacity:1}
+/* Monospace mit gleichbreiten Ziffern. Ohne `tabular-nums` wandert die Zeile
+   bei jedem Sekundenschlag um Bruchteile, und aus der letzten Reihe sieht das
+   aus, als zappele die Uhr. Die Ziffern sind Absicht so gross: der Kasten
+   nimmt gut 46 % der Buehnenhoehe ein, die Versalhoehe rund 32 % -- siebenmal
+   die groesste Glyphe, die eine Folienueberschrift traegt.
+
+   `min(46vh,26vw)`, nicht 46vh allein: auf 16:9 sind die beiden dasselbe, auf
+   einem schmaleren Fenster gewinnt die Breite, und `m:ss` samt freigehaltener
+   Vorzeichenspalte laeuft nicht ueber den Rand hinaus. */
+.ts-clock-num{font:700 min(46vh,26vw)/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:pre}
+/* Das Wort steht erst in der Ueberzeit da. Sein Erscheinen ist das Ereignis,
+   deshalb haelt die Zeile ihre Hoehe auch vorher frei: die Ziffern duerfen
+   beim Umschlag nicht nach unten rutschen. */
+.ts-clock-word{font:600 min(6vh,3.4vw)/1 system-ui,-apple-system,sans-serif;
+  letter-spacing:.18em;text-transform:uppercase;margin-bottom:.7em;
+  min-height:1em;color:var(--ts-clock-over)}
+html[data-ts-clock-over] .ts-clock-num{color:var(--ts-clock-over)}
+/* 300 statt 200: bei 200 passten auf einen Bildschirm sechs Kacheln je Reihe,
+   und eine Folie, die 840 Punkte breit gesetzt ist, war darin so klein, dass
+   man sie ahnte statt sie zu lesen. Drei bis vier je Reihe sind der Punkt, an
+   dem eine Ueberschrift wieder Ueberschrift ist. */
+#ts-overview{position:absolute;inset:0;background:#0f1116;display:none;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px 14px;
+  padding:20px;overflow:auto;z-index:50;align-content:start}
+#ts-overview[data-on]{display:grid}
+.ts-ov-zu{position:fixed;top:12px;right:12px;width:52px;height:52px;padding:0;border:0;border-radius:6px;display:grid;
+  place-items:center;background:var(--sp-tafel);color:var(--sp-satz);box-shadow:0 0 0 1px var(--sp-marke);cursor:pointer}
+.ts-ov-zu span{display:none}
+.ts-mini [data-platz]{background:#80808038 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M3 2v5l4-2.5z' fill='%23808080'/%3E%3C/svg%3E") center/auto min(60%,50%) no-repeat}
+.ts-mini-fach{margin:0;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.ts-mini-schild{display:flex;align-items:baseline;gap:8px;min-width:0;
+  font-size:12px;line-height:1.3;color:#9aa3ae}
+.ts-mini-schild b{flex:0 0 auto;font-weight:600;font-variant-numeric:tabular-nums;
+  color:#e6e9ee}
+.ts-mini-schild span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-mini-fach:hover .ts-mini-schild{color:#e6e9ee}
+html[data-ts-licht] .ts-mini-schild{color:var(--sp-leise)}
+html[data-ts-licht] .ts-mini-schild b{color:var(--sp-satz)}
+html[data-ts-licht] .ts-mini-fach:hover .ts-mini-schild{color:var(--sp-satz)}
+.ts-mini{position:relative;background:#fafafa;border-radius:4px;overflow:hidden;
+  cursor:pointer;outline:2px solid transparent;height:0;padding-bottom:var(--ts-ratio,56.25%)}
+.ts-mini[data-hier]{outline-color:#eb5e28}
+/* Die Schrittzone im unteren Drittel der Kachel. Ein Feld je Schritt, dessen
+   Trefferflaeche die ganze Drittelhoehe ist -- die Marke unten sagt nur, wo
+   man steht. Die oberen zwei Drittel gehoeren der Folie: ein Klick dort geht
+   an ihren Anfang.
+
+   Die Marke ist immer zu sehen und nicht erst beim Ueberfahren. Wer die Zone
+   auf dem Weg zur Kachel streift, hat sie sonst schon ausgeloest, bevor er
+   wusste, dass es sie gibt. */
+.ts-mini-huelle{position:relative}
+.ts-mini-schritte{position:absolute;left:0;right:0;bottom:0;height:33%;
+  display:flex;gap:2px;align-items:flex-end;padding:0 3px 3px}
+.ts-mini-schritte[data-leer]{display:none}
+.ts-mini-schritt{flex:1 1 0;min-width:0;height:100%;padding:0;border:0;
+  background:none;cursor:pointer;appearance:none;position:relative}
+/* Die sichtbare Marke: ein Balken am unteren Rand des Feldes. */
+.ts-mini-schritt::after{content:"";position:absolute;left:0;right:0;bottom:0;
+  height:5px;border-radius:2.5px;background:#2a3038;opacity:.55;
+  transition:opacity .12s ease-out,height .12s ease-out}
+.ts-mini-schritt:hover::after{height:9px;opacity:1;background:#eb5e28}
+.ts-mini-schritt[data-jetzt]::after{background:#eb5e28;opacity:1}
+.ts-mini-schritt:focus-visible::after{outline:2px solid #eb5e28;outline-offset:1px}
+/* Solange der Zeiger in der Zone steht, faerbt sie sich schwach ein: dann ist
+   zu sehen, dass hier nicht die Folie gemeint ist, sondern ein Schritt. */
+.ts-mini-schritte:hover{background:linear-gradient(to top,
+  rgba(0,0,0,.28),rgba(0,0,0,0))}
+html[data-ts-licht] .ts-mini-schritt::after{background:var(--sp-marke)}
+html[data-ts-licht] .ts-mini-schritt:hover::after{background:var(--sp-satz)}
+html[data-ts-licht] .ts-mini-schritt[data-jetzt]::after{background:var(--sp-satz)}
+.ts-mini svg{position:absolute;inset:0;width:100%!important;height:100%!important;
+  display:block}
+/* The preview takes the overlay layer along, so it can show a *step* and
+   not just the bare slide. Its sprites sit in their own box and must not
+   be stretched beyond it by the rule above. */
+.ts-mini :is(.ts-ov,.ts-minizier){position:absolute;inset:0;pointer-events:none}
+.ts-mini .ts-tinte{pointer-events:none}
+.ts-mini .ts-el svg{position:static;inset:auto}
+#ts-hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+  color:#fff;font-size:13px;background:#000b;padding:8px 16px;border-radius:20px;
+  opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:70vw}
+#ts-hint[data-on]{opacity:1}
+/* Der Balken und die Uebersicht gehoeren *beiden* Fenstern. Im Saal gibt es
+   kein `data-ts-licht` -- dort bleibt es beim Schwarz oben, denn eine
+   Projektion richtet sich nicht danach, wie hell es die Lehrkraft am Pult
+   haben will. Am Pult dagegen sprang bisher ein schwarzer Balken auf, auch
+   im hellen Bild: das einzige Stueck der Ansicht, das die zwei Paletten
+   nicht mitmachte. Jetzt sieht es aus wie eine Kachel, in beiden Bildern.
+   Der Rand ist `--sp-marke` und nicht `--sp-rand`: ein Ding, das ueber
+   allem schwebt, braucht eine Kante, die man sieht (6,44 dunkel, 5,00 hell
+   gegen den Grund), und nicht die 1,70/1,15 einer ruhenden Kachel. */
+html[data-ts-licht] #ts-hint{
+  background:var(--sp-kachel);color:var(--sp-satz);
+  border:1px solid var(--sp-marke)}
+html[data-ts-licht] #ts-overview{background:var(--sp-grund)}
+html[data-ts-licht] .ts-mini{box-shadow:0 0 0 1px var(--sp-marke)}
+/* ── Speaker view ───────────────────────────────────────────────────────
+   It sits in the same file; which role applies is hung onto the root
+   element at runtime as `data-ts-rolle`. The container covers the stage
+   instead of hiding it: `display:none` would take away all its dimensions,
+   and the morphs measure themselves with getBoundingClientRect, so they
+   would then measure zero. Covered up, everything stays intact, and yet
+   only the view is visible. */
+#ts-speaker{display:none}
+/* ── Textfelder ──────────────────────────────────────────────────────────
+   Den Kasten setzt Typst; darueber liegt die Schreibflaeche. Alle Masse
+   haengen an der Breite des Kastens (`cqw` gegen `--tb-breite`, seine
+   Breite in Folienpunkt): so steht der Text auf der Buehne, in der
+   Uebersicht und in der Vorschau des Pults in demselben Verhaeltnis. */
+.ts-textbox{container-type:size;outline:none}
+.ts-textbox[data-bedienbar]{pointer-events:auto;cursor:text}
+.ts-tb{position:absolute;inset:0;line-height:1.35;text-align:left;
+  font-size:calc(100cqw * var(--tb-groesse,17) / var(--tb-breite,800) * var(--tb-zoom,1))}
+.ts-textbox[data-bedienbar]:hover .ts-tb,
+.ts-textbox[data-bedienbar]:focus-visible .ts-tb,.ts-textbox[data-offen] .ts-tb{
+  box-shadow:0 0 0 2px var(--ts-tb-akzent,#2563eb);
+  border-radius:calc(100cqw * var(--tb-ecke,6) / var(--tb-breite,800))}
+.ts-tb-ansicht,.ts-tb-feld{position:absolute;inset:0;overflow:auto;
+  padding:calc(100cqw * var(--tb-rand,10) / var(--tb-breite,800))}
+.ts-tb-ansicht div{white-space:pre-wrap;overflow-wrap:break-word}
+.ts-tb-ansicht strong{font-weight:700}
+.ts-tb-ansicht .ts-tb-h1,.ts-tb-ansicht .ts-tb-h2,.ts-tb-ansicht .ts-tb-h3{
+  font-weight:700;margin:.4em 0 .2em}
+.ts-tb-ansicht>div:first-child{margin-top:0}
+.ts-tb-h1{font-size:1.4em}
+.ts-tb-h2{font-size:1.2em}
+.ts-tb-h3{font-size:1.05em}
+/* Ab „10.“ waechst die Spalte mit, dieselbe Regel wie auf Papier. */
+.ts-tb-li{display:grid;grid-template-columns:minmax(1.3em,max-content) minmax(0,1fr)}
+.ts-tb-li>:first-child{white-space:nowrap;padding-right:.25em}
+.ts-tb-leer{height:.5em}
+.ts-textbox[data-offen] .ts-tb-ansicht{visibility:hidden}
+.ts-tb-feld{width:100%;height:100%;margin:0;border:0;outline:0;resize:none;
+  background:transparent;color:inherit;font:inherit;caret-color:currentColor;
+  tab-size:4}
+/* Die Leiste steht ueber dem Kasten und verdeckt so nichts Geschriebenes. */
+.ts-tb-leiste{position:absolute;right:0;bottom:100%;margin-bottom:6px;z-index:3;
+  display:flex;gap:4px;padding:4px;border-radius:8px;background:#1d2128;
+  box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;cursor:default}
+.ts-tb-leiste button{font:500 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:#f2f4f8;background:transparent;border:0;border-radius:5px;
+  padding:7px 10px;min-width:34px;cursor:pointer}
+.ts-tb-leiste button:hover{background:#363c47}
+/* ── Schreibflaeche, Luecke, Tafel ───────────────────────────────────────────
+   Typst setzt Rahmen und Loesung, `.ts-fl` deckt beide und nimmt auf, was dazu
+   geschrieben wird. Ein Strich darf ueber den Rand. `inherit` und nicht
+   `visible`: Sonst stuende die Loesung auch da, waehrend die Luecke selbst
+   verborgen ist. */
+.ts-fl{position:absolute;inset:0}
+/* Nur hier: `container-type` macht einen eigenen Stapel, und in dem mischte der
+   Marker auf einer Flaeche nicht mit ihrem Raster. */
+.ts-gap .ts-fl{container-type:size}
+.ts-fl svg{position:absolute!important;inset:0!important;pointer-events:none}
+.ts-gap-loesung{position:absolute;inset:0;visibility:hidden;opacity:0}
+.ts-gap[data-auf] .ts-gap-loesung{visibility:inherit;opacity:1}
+/* Nur im laufenden Vortrag: Die unsichtbare Druckansicht der App beginnt keine
+   Einblendung, dort bliebe die Loesung bei 0 stehen. `@media print` kaeme zu spaet. */
+html:not([data-ts-druck]) .ts-gap[data-auf] .ts-gap-loesung{transition:opacity .18s ease-out}
+.ts-gap{outline:none}
+.ts-da{position:absolute;inset:0;pointer-events:none}
+.ts-da svg{overflow:visible}
+.ts-nurlaut{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ts-gap[data-bedienbar]{pointer-events:auto;cursor:pointer}
+html[data-ts-rolle="speaker"] .ts-gap{pointer-events:none}
+.ts-gap:focus-visible,.ts-gap[data-offen]{box-shadow:0 0 0 2px var(--ts-tb-akzent,#2563eb);border-radius:3px}
+.ts-gap[data-offen] .ts-gap-text{visibility:hidden}
+.ts-gap-feld{padding:0;text-align:center;pointer-events:auto}
+/* Die Nummer steht nur in einer leeren Luecke und deckt darum nichts zu. Als
+   Schildchen: Eine blosse Ziffer auf der Linie laese sich wie eine Antwort. */
+.ts-gap-nr{position:absolute;left:0;bottom:3px;padding:0 4px;border-radius:3px;font:600 14px/16px system-ui,sans-serif}
+.ts-gap-nr::before{content:"";position:absolute;inset:0;border-radius:3px;background:currentColor;opacity:.16}
+.ts-gap[data-voll] .ts-gap-nr,.ts-gap[data-offen] .ts-gap-nr{display:none}
+#ts-tafel{position:absolute;inset:0;z-index:6;overflow:hidden;display:none}
+#ts-tafel[data-on]{display:block}
+#ts-tafel svg,.ts-drucktafel>svg{width:100%!important;height:100%!important;display:block}
+.ts-mini-tafeln{margin-left:8px;border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline}
+span.ts-mini-tafeln{text-decoration:none}
+button.ts-mini-tafeln{padding:12px 8px;margin:-12px 0 -12px 0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){html .ts-gap[data-auf] .ts-gap-loesung{transition:none!important}}
+html[data-ts-rolle="speaker"] #ts-speaker{display:block;position:fixed;inset:0;
+  z-index:70;background:var(--sp-grund);color:var(--sp-satz);overflow:hidden;
+  font:16px/1.3 -apple-system,system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif}
+/* The hint bar would otherwise sit below the container and would not be
+   visible, the overview likewise. */
+/* Ueber der Leiste, nicht auf ihr. */
+html[data-ts-rolle="speaker"] #ts-hint{z-index:80;border-radius:6px;font-size:16px;
+  bottom:148px}
+html[data-ts-rolle="speaker"]:has(#ts-speaker[data-form="handy"]) #ts-hint{bottom:180px}
+html[data-ts-rolle="speaker"]:has(#ts-speaker[data-form="lang"]) #ts-hint{bottom:92px}
+html[data-ts-rolle="speaker"] #ts-overview{z-index:90}
+/* The running slide is not rebuilt: it is this window's real stage, only
+   moved to its place in the frame instead of being covered up. That way it
+   shows the running step along with transitions, and the drawing layer
+   already sits above it without any extra work. `fit` sets its size and
+   position. Only visible once the place is set, otherwise it would sit at
+   the top left for the blink of an eye. */
+html[data-ts-rolle="speaker"] #ts-stage{position:fixed;inset:auto;margin:0;
+  z-index:71;opacity:0;cursor:crosshair;touch-action:none;
+  box-shadow:0 0 0 1px var(--sp-folienrand)}
+html[data-ts-rolle="speaker"][data-ts-fertig="1"] #ts-stage{opacity:1}
+/* The pointer says which of the two modes is on, and it says it where the
+   eye already is. A cross hair is a pen about to draw; a hand is a hand
+   about to operate something. */
+html[data-ts-rolle="speaker"][data-ts-modus="zeiger"] #ts-stage{cursor:pointer}
+html[data-ts-rolle="speaker"][data-ts-modus="zeiger"] #ts-stage:active{cursor:grabbing}
+/* In the speaker view the slide is a drawing surface, entirely so. An
+   embedded document would otherwise intercept the pointer: a stroke
+   beginning on it would not come into being at all, while one beginning
+   beside it would drag unhindered across it. Two rules for the same
+   surface are one too many. Such a document is operated in the talk
+   window, where it keeps listening to the pointer. */
+html[data-ts-rolle="speaker"] .ts-embed,
+html[data-ts-rolle="speaker"] .ts-bridged,
+html[data-ts-rolle="speaker"] .ts-video[data-controls="1"],
+html[data-ts-rolle="speaker"] .ts-audio[data-controls="1"]{pointer-events:none}
+/* Except in pointer mode, and there only for an embed that says of itself
+   that it mirrors its state to the talk window. Then it is operated here,
+   locally and directly, and it passes on what came of it. Everything else
+   stays switched off in pointer mode as well: for those the runtime takes
+   the position and dispatches the event over there, and a frame that also
+   caught it here would take the gesture away from that route. */
+html[data-ts-rolle="speaker"][data-ts-modus="zeiger"]
+  .ts-bridged[data-spiegel="1"]{pointer-events:auto}
+/* Hell und dunkel haengen an `data-ts-licht` am Wurzelelement; die Laufzeit
+   schreibt es. Alle Farben sind deckend: `contrast()` im Paket rechnet ohne Alpha. */
+/* `color-scheme` gehoert dazu und ist keine Zier: ohne sie zeichnet Chrome
+   das Drehrad eines Zahlenfeldes hellgrau mit schwarzen Pfeilen -- auf der
+   fast schwarzen Uhrkachel der hellste Gegenstand der ganzen Ansicht, und
+   er gehoert zu keiner Gestaltungssprache. Sie faerbt ausserdem
+   Auswahlrahmen, Rollbalken und die Sicht auf ein leeres Feld mit. */
+/* Eine Bedeutung je Farbe, und nur eine Farbe: Ocker heisst "steht durch mich am
+   Beamer" oder "der Beamer weicht ab". Alles andere sind Graustufen, und was
+   gewaehlt ist, sagen Flaeche und Schriftstaerke.
+
+     grund  Grund                       satz   Schrift: jetzt, Knoepfe
+     kachel Notiz, Karte, Leisten       leise  Schrift: kommt noch, Symbole
+     jetzt  der Notizteil zum Schritt   marke  Nebentext, Vergangenes, Fokus
+     ruhig  Knopf, gewaehltes Werkzeug  rand   Haarlinie
+     privat was nur die Lehrkraft sieht tafel  was ueber anderem liegt */
+html[data-ts-licht="dunkel"]{
+  color-scheme:dark;
+  --sp-grund:#0f0f10; --sp-kachel:#1d1d1f; --sp-jetzt:#313134;
+  --sp-ruhig:#38383b; --sp-privat:#29292b;
+  --sp-tafel:#29292b;
+  --sp-satz:#f5f5f7; --sp-leise:#d1d1d6; --sp-marke:#aeaeb2;
+  --sp-rand:#48484b; --sp-weiter:#4c4c50;
+  --sp-ocker:#deb067; --sp-ocker-satz:#1c1508;
+  /* Nicht `--sp-rand`: Eine dunkle Folie verlor darin auf dem dunklen Grund ihre
+     Kante. Sie steht jetzt, gleich was sie umgibt. */
+  --sp-folienrand:#6f6f74;
+  /* Helligkeit von Vorschau und Abbildung: Nur was die Klasse sieht, steht im
+     dunklen Pult in vollem Weiss. */
+  --sp-dimm:.93;
+}
+html[data-ts-licht="hell"]{
+  color-scheme:light;
+  --sp-grund:#ececee; --sp-kachel:#fbfbfc; --sp-jetzt:#e4e4e6;
+  --sp-ruhig:#e4e4e6; --sp-privat:#dfdfe2;
+  --sp-tafel:#fbfbfc;
+  --sp-satz:#17171a; --sp-leise:#38383b; --sp-marke:#535357;
+  --sp-rand:#c4c4c8; --sp-weiter:#cacacd;
+  --sp-ocker:#7d4b00; --sp-ocker-satz:#ffffff;
+  --sp-folienrand:#8b8b90;
+  --sp-dimm:1;
+}
+/* ── Das Pult ────────────────────────────────────────────────────────────
+   Alles liegt absolut; wo es liegt, rechnet `plan` in der Laufzeit allein aus
+   der Fenstergroesse. Hier steht nur, wie es aussieht. Kein Zustand aendert
+   hier eine Breite, eine Hoehe oder eine Schriftstaerke. */
+.ts-sp-platz,.ts-sp-leib,.ts-sp-leib > *,.ts-sp-kopf,.ts-sp-kopf > *,.ts-sp-fk,.ts-sp-haar{position:absolute;box-sizing:border-box}
+.ts-sp-leib,.ts-sp-platz{inset:0}
+#ts-speaker [hidden],.ts-sp-blatt [hidden],.ts-sp-blatt[hidden]{display:none!important}
+.ts-sp-zeichen{width:22px;height:22px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+:where(#ts-speaker,.ts-sp-blatt,.ts-kl-saal) button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:where(#ts-speaker,.ts-sp-blatt,.ts-kl-saal) button:active{opacity:.55}
+:where(#ts-speaker,.ts-sp-blatt,.ts-kl-saal) :is(button,input,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--sp-satz);outline-offset:-2px}
+:where(#ts-speaker,.ts-sp-blatt,.ts-kl-saal) button:disabled{opacity:.36;cursor:default}
+/* Ein fester Knopf: Zeichen ueber dem Wort. */
+.ts-sp-wfuss .ts-sp-fk,#ts-speaker .ts-sp-fk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:0 0 5px;border:0 solid transparent;border-width:0 1px;background-clip:padding-box;border-radius:6px;
+  color:var(--sp-leise);font-size:14px;line-height:17px;white-space:nowrap;overflow:hidden}
+.ts-sp-o{display:flex;align-items:center;gap:4px;height:22px;font-size:16px}
+.ts-sp-o b{font-weight:600}
+.ts-sp-o b:empty{display:none}
+/* Gewaehlt sieht ueberall gleich aus: ruhige Flaeche und ein Strich darunter. */
+:is(.ts-sp-fk,.ts-sp-taste,.ts-sp-zl,.ts-sp-tupf,.ts-sp-tafelbild,.ts-sp-kn)[aria-pressed="true"]{position:relative;
+  isolation:isolate;color:var(--sp-satz)}
+#ts-speaker .ts-sp-fk[aria-pressed="true"]{position:absolute;color:var(--sp-satz)}
+:is(.ts-sp-fk,.ts-sp-taste,.ts-sp-zl,.ts-sp-tupf,.ts-sp-tafelbild,.ts-sp-kn)[aria-pressed="true"]::before{content:"";position:absolute;
+  inset:0 1px;border-radius:6px;background:var(--sp-ruhig);z-index:-1}
+:is(.ts-sp-fk,.ts-sp-taste,.ts-sp-zl,.ts-sp-tupf,.ts-sp-tafelbild,.ts-sp-kn)[aria-pressed="true"]::after{content:"";position:absolute;
+  left:50%;bottom:1px;width:20px;height:2px;margin-left:-10px;background:currentColor}
+/* Ocker heisst: Das sieht gerade die Klasse. */
+.ts-sp-wfuss .ts-sp-fk[data-saal],#ts-speaker .ts-sp-fk[data-saal]{color:var(--sp-ocker)}
+#ts-speaker .ts-sp-fk[data-ueber]{background-color:var(--sp-ocker);color:var(--sp-ocker-satz)}
+/* Laeuft die Klassenuhr, steht die Restzeit statt des Zeichens. */
+.ts-sp-fk[data-k="uhr"] .ts-sp-o:has(b:not(:empty)) .ts-sp-zeichen{display:none}
+/* Der naechste Schritt, hoechstens einer auf dem Schirm. */
+:is(#ts-speaker,.ts-sp-blatt) [data-rahmen]{box-shadow:inset 0 0 0 1.5px var(--sp-marke);color:var(--sp-satz)}
+#ts-speaker .ts-sp-weiter{background-color:var(--sp-weiter);color:var(--sp-satz)}
+.ts-sp-bl .ts-sp-zeichen{stroke-width:2.8}
+#ts-speaker .ts-sp-bl{padding:0}
+#ts-speaker[data-app] .ts-sp-bl{display:none}
+.ts-sp-leiste{background:var(--sp-kachel)}
+#ts-speaker:is([data-form="lang"],[data-form="quer"],[data-form="hoch"]) .ts-sp-leiste{border-radius:8px}
+.ts-sp-haar{background:var(--sp-rand)}
+.ts-sp-tupf i{display:block;width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid var(--sp-marke)}
+.ts-sp-tupf[data-eckig] i{border-radius:4px}
+#ts-speaker .ts-sp-tupf .ts-sp-o{display:none}
+/* Kopf */
+.ts-sp-kopf{color:var(--sp-marke);font-size:16px;font-variant-numeric:tabular-nums}
+#ts-speaker .ts-sp-saal{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;
+  border-radius:6px;white-space:nowrap;opacity:1}
+.ts-sp-saal span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ts-speaker .ts-sp-saal[data-an]{background:var(--sp-ocker);color:var(--sp-ocker-satz);font-weight:600}
+.ts-sp-kopfzeit{display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+:is([data-form="handy"],[data-form="flach"]) .ts-sp-saal{font-size:14px;line-height:17px;gap:6px!important;padding:0 2px!important}
+:is([data-form="handy"],[data-form="flach"]) .ts-sp-saal span{white-space:normal}
+/* Bildzeile */
+.ts-sp-ort{display:block;text-align:left;white-space:nowrap}
+.ts-sp-ort b{color:var(--sp-satz);font-weight:600}
+#ts-speaker .ts-sp-fk[data-k="folien"]{flex-direction:row;justify-content:flex-start;gap:6px;padding:0 4px;font-size:16px}
+:is([data-form="handy"],[data-form="flach"]) .ts-sp-fk[data-k="folien"] .ts-sp-ort{white-space:pre;font-size:14px;line-height:17px}
+#ts-speaker .ts-sp-fk[data-k="tname"]{font-size:14px;color:var(--sp-marke);padding:0}
+.ts-sp-fk[data-k="tname"] b{font-size:16px;line-height:20px;font-weight:600;color:var(--sp-satz)}
+:is([data-form="handy"],[data-form="flach"]) .ts-sp-fk[data-k="tname"] b{font-size:14px}
+#ts-speaker .ts-sp-fk:is([data-k="fleeren"],[data-k="ffertig"]){font-size:16px;padding:0;background-color:var(--sp-ruhig);color:var(--sp-satz)}
+.ts-sp-fk:is([data-k="fleeren"],[data-k="ffertig"]) .ts-sp-o{display:none}
+/* Als Naechstes */
+.ts-sp-vormarke{font-size:14px;line-height:20px;color:var(--sp-marke)}
+.ts-sp-vorbild{overflow:hidden;border-radius:2px;filter:brightness(var(--sp-dimm));outline:1px solid var(--sp-rand)}
+.ts-sp-vorbild .ts-mini{cursor:default;height:100%;padding-bottom:0}
+.ts-sp-ende{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:var(--sp-marke);font-size:14px;line-height:17px;padding:4px}
+.ts-sp-vorbild[data-klein] .ts-sp-ende{padding:0}
+.ts-sp-info{font-size:16px;line-height:21px;color:var(--sp-leise);white-space:nowrap;overflow:hidden;
+  font-variant-numeric:tabular-nums}
+.ts-sp-vorbild[data-klein] ~ .ts-sp-info{font-size:14px;line-height:18px;color:var(--sp-marke)}
+.ts-sp-info[data-ueber] div:last-child{font-weight:600;color:var(--sp-satz)}
+/* Notiz und Loesung */
+.ts-sp-notizkasten{background:var(--sp-kachel);border-radius:8px;overflow:hidden}
+.ts-sp-notizkasten[data-ohne]{background:none}
+.ts-sp-notizkasten[data-gross]{z-index:3}
+.ts-sp-notizkasten[data-ohne] :is(.ts-sp-marke,.ts-sp-notiz,[data-k="kleiner"],[data-k="groesser"]){display:none!important}
+.ts-sp-marke{position:absolute;left:14px;top:0;font-size:16px;line-height:50px;font-weight:600}
+.ts-sp-notiz{position:absolute;left:0;right:0;top:50px;box-sizing:border-box;padding:0 14px 10px;overflow:auto;
+  overscroll-behavior:contain;line-height:1.28;overflow-wrap:break-word;unicode-bidi:plaintext}
+.ts-sp-notiz[data-leer]{color:var(--sp-marke);font-size:18px}
+.ts-sp-notizkasten[data-lang] .ts-sp-notiz{padding-right:36px}
+.ts-sp-notiz .ts-nz-zeile{cursor:pointer}
+.ts-sp-notiz .ts-nz-jetzt{margin:4px -8px}
+.ts-sp-notiz[data-eng]{line-height:1.18}
+:is(.ts-sp-notizkasten,.ts-sp-loesung,.ts-sp-material)[data-mehr]::after{content:attr(data-mehr);position:absolute;
+  right:6px;bottom:4px;width:24px;height:24px;pointer-events:none;
+  text-align:center;color:var(--sp-satz);font-size:16px;line-height:24px;
+  border-radius:6px;background:var(--sp-ruhig)}
+.ts-sp-decke{display:none;position:absolute;inset:50px 0 0;flex-wrap:wrap;align-content:center;align-items:center;
+  justify-content:center;gap:10px 14px;padding:0 14px;font-size:18px}
+.ts-sp-notizkasten[data-zu] .ts-sp-decke{display:flex}
+.ts-sp-notizkasten[data-zu] .ts-sp-notiz,.ts-sp-notizkasten[data-zu]::after{display:none}
+.ts-sp-decke b{font-weight:600}
+.ts-sp-decke span{flex-basis:100%;font-size:16px;line-height:1.35;text-align:center}
+.ts-sp-decke span:empty{display:none}
+.ts-sp-loesung{z-index:4;display:flex;flex-direction:column;overflow:hidden;background:var(--sp-privat);
+  border-radius:0 0 8px 8px}
+.ts-sp-loesung > .ts-sp-zusatz{flex:none;padding:6px 14px 2px}
+.ts-sp-lsgleib{flex:1;min-height:0;overflow:auto;padding:4px 14px 12px;line-height:1.35;
+  overflow-wrap:break-word;overscroll-behavior:contain;unicode-bidi:plaintext}
+.ts-sp-loesung[data-lang] .ts-sp-lsgleib{padding-right:36px}
+.ts-sp-lsgteil{padding:.22em 8px;margin:0 -6px;border-radius:6px;color:var(--sp-leise)}
+.ts-sp-lsgteil[data-lage="jetzt"]{background:var(--sp-ruhig);color:var(--sp-satz)}
+html[data-ts-licht="hell"] .ts-sp-lsgteil[data-lage="jetzt"]{background:var(--sp-kachel)}
+.ts-sp-material{padding:4px 12px 8px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;
+  overflow:hidden;cursor:zoom-in}
+.ts-sp-material:not([data-gross]){padding-top:24px}
+.ts-sp-material:not([data-gross])::before{content:attr(data-wort);position:absolute;left:0;top:0;font-size:14px;line-height:20px;color:var(--sp-marke)}
+.ts-sp-material[data-neben]{flex-direction:row;gap:8px}
+.ts-sp-material[data-gross]{z-index:5;background:var(--sp-kachel);border-radius:8px;padding:20px;cursor:zoom-out}
+/* Der Teiler. Vor dem Notiztitel, wo die Naht fuer einen Finger zu schmal ist. */
+.ts-sp-teiler{z-index:2;cursor:row-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.ts-sp-teiler::before{content:"";position:absolute;left:50%;top:0;width:40px;height:3px;margin-left:-20px;border-radius:2px;
+  background:var(--sp-rand)}
+.ts-sp-teiler[aria-orientation="vertical"]{cursor:col-resize}
+.ts-sp-teiler[aria-orientation="vertical"]::before{top:50%;width:3px;height:40px;margin:-20px 0 0 -1px}
+.ts-sp-teiler:hover::before,.ts-sp-teiler[data-zieht]::before{background:var(--sp-marke)}
+@media screen{html[data-ts-saal="schwarz"][data-ts-rolle="speaker"] #ts-stage::after{content:"";
+  position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.65);pointer-events:none;
+  box-shadow:inset 0 0 0 2px var(--sp-ocker)}}
+html[data-ts-rolle="speaker"][data-ts-modus="radier"] #ts-stage{cursor:cell}
+/* ── Das Blatt: ein Ort, Kopf 44, der Inhalt rollt ─────────────────────── */
+.ts-sp-blatt{position:fixed;z-index:78;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;
+  outline:1px solid var(--sp-rand);border-radius:8px;background:var(--sp-kachel);color:var(--sp-satz);
+  font:16px/1.3 -apple-system,system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+html:not([data-ts-rolle="speaker"]) .ts-sp-blatt{display:none}
+.ts-sp-blattkopf{display:flex;align-items:center;flex:none;height:44px;padding-left:12px}
+.ts-sp-blattkopf :is(h2,b){flex:1;min-width:0;margin:0;font-size:16px;line-height:20px;font-weight:600;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.ts-sp-blattzu{width:48px;height:44px;padding:0;display:grid;place-items:center}
+.ts-sp-blattzu span:empty,.ts-sp-taste span:empty,.ts-sp-tupf span:empty{display:none}
+.ts-sp-blattleib{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 12px 12px}
+.ts-sp-blattleib p{margin:0}
+.ts-sp-blattleib h4{margin:0;padding:6px 0 2px;font-size:14px;font-weight:400;color:var(--sp-marke)}
+.ts-sp-nachfrage{flex:1;overflow:auto;padding:8px 12px 12px;font-size:17px;line-height:23px}
+.ts-sp-nachfrage p{margin:0 0 16px;min-height:69px}
+.ts-sp-nachfrage div,.ts-sp-zweier{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ts-sp-dreier{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.ts-sp-blatt[data-zwei] .ts-sp-spalten{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+.ts-sp-blatt .ts-sp-zl{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;padding:0 10px;
+  text-align:left;border-bottom:1px solid var(--sp-rand)}
+.ts-sp-zl > .ts-sp-zeichen:first-child{color:var(--sp-marke)}
+.ts-sp-zl > span{flex:1;min-width:0}
+.ts-sp-zl :is(kbd,small){font:inherit;font-size:14px;color:var(--sp-marke)}
+/* Ohne Maus auch keine Tastatur: Handy, iPad allein. */
+@media not all and (any-hover:hover){.ts-sp-zl kbd{display:none}}
+.ts-sp-blatt[data-name="ansicht"] .ts-sp-zl{min-height:44px}
+.ts-sp-hk{visibility:hidden}
+.ts-sp-zl[aria-pressed="true"] .ts-sp-hk{visibility:visible}
+.ts-sp-zl > i{width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:1px solid var(--sp-marke);flex:none}
+.ts-sp-zl input[type="color"]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.ts-sp-zl:has(input:focus-visible){outline:2px solid var(--sp-satz);outline-offset:-2px}
+.ts-sp-blatt .ts-sp-taste{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:48px;
+  padding:0 6px;border-radius:6px;background:var(--sp-ruhig);text-align:center;line-height:18px;overflow:hidden}
+.ts-sp-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;margin:4px 0;border-radius:6px;overflow:hidden;
+  background:var(--sp-rand);flex:none}
+.ts-sp-seg :is(.ts-sp-taste,.ts-sp-kn){border-radius:0;background:var(--sp-privat)!important}
+.ts-sp-seg[data-hoch] .ts-sp-taste{flex-direction:column;gap:2px;min-height:56px;font-size:14px;padding-bottom:4px}
+.ts-sp-blattreset{width:100%;margin-top:8px}
+.ts-sp-werkreihe{display:grid;grid-template-columns:92px 1fr;align-items:center;min-height:52px;color:var(--sp-marke)}
+.ts-sp-werkreihe i{width:44px;border-radius:16px;background:currentColor}
+.ts-sp-farbreihe{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 6px}
+.ts-sp-farbreihe .ts-sp-tupf{position:relative;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:6px}
+.ts-sp-zusatz{font-size:14px;line-height:18px;font-weight:400;color:var(--sp-marke)}
+/* Uhr */
+.ts-sp-uhrzahl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px}
+.ts-sp-uhrzahl > .ts-sp-taste{width:56px;font-size:24px}
+.ts-sp-uhrzahl b{font-size:44px;line-height:52px;font-weight:400}
+.ts-sp-uhrzahl b[data-saal]{color:var(--sp-ocker)}
+.ts-sp-uhrzahl label,.ts-sp-wert label{display:flex;align-items:baseline;gap:6px;color:var(--sp-marke)}
+.ts-sp-blatt input:is(.ts-sp-uhrfeld,.ts-sp-ziel){width:3ch;min-width:44px;height:48px;padding:0;border:0;border-bottom:1px solid var(--sp-rand);
+  border-radius:0;background:none;color:var(--sp-satz);font:inherit;font-size:20px;text-align:center}
+.ts-sp-blatt input.ts-sp-uhrfeld{height:56px;font-size:44px}
+.ts-sp-wert{display:flex;align-items:center;gap:8px;min-height:52px}
+.ts-sp-wert > span{flex:1;min-width:0}
+.ts-sp-wert b{font-weight:600;font-size:20px}
+.ts-sp-uhr{margin-bottom:12px}
+/* Tasten */
+.ts-sp-tafelzeile{display:grid;grid-template-columns:6.5em 1fr;gap:10px;align-items:center;min-height:32px;
+  border-bottom:1px solid var(--sp-rand);font-size:15px}
+.ts-sp-tafelzeile > :first-child{display:flex;gap:4px}
+.ts-sp-kappe{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.5em;padding:0 .34em;
+  border-radius:4px;border:1px solid var(--sp-rand);background:var(--sp-privat);font-family:inherit;font-size:14px;line-height:1}
+/* Tafeln */
+.ts-sp-tafeln{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.ts-sp-tafelbild{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 6px 8px;border-radius:6px;font-size:14px;line-height:18px}
+.ts-sp-tafelbild > span{position:relative;display:block;width:100%;overflow:hidden;border-radius:2px;outline:1px solid var(--sp-rand)}
+.ts-sp-tafelbild svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+.ts-sp-tafelbild b{margin-top:4px;font-weight:600}
+.ts-sp-tafelbild small{font-size:14px;color:var(--sp-marke)}
+/* Medien */
+.ts-sp-medium{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:0 10px;padding:4px 0;
+  border-bottom:1px solid var(--sp-rand)}
+.ts-sp-medium > span{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--sp-marke)}
+.ts-sp-medium output{font-size:14px;color:var(--sp-leise)}
+.ts-sp-medium input[type="range"]{appearance:none;-webkit-appearance:none;
+  width:100%;height:44px;margin:0;padding:0;cursor:pointer;
+  touch-action:none;user-select:none;
+  background:transparent;border:0;border-radius:3px;color:var(--sp-satz)}
+.ts-sp-medium input[type="range"]::-webkit-slider-runnable-track{
+  height:4px;border-radius:2px;background:linear-gradient(to right,
+  var(--sp-marke) var(--media-progress,0%),var(--sp-rand) var(--media-progress,0%))}
+.ts-sp-medium input[type="range"]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;width:10px;height:10px;
+  margin-top:-3px;border-radius:50%;border:0;background:var(--sp-satz)}
+.ts-sp-medium input[type="range"]::-moz-range-track{
+  height:4px;border-radius:2px;background:var(--sp-rand)}
+.ts-sp-medium input[type="range"]::-moz-range-progress{
+  height:4px;border-radius:2px;background:var(--sp-marke)}
+.ts-sp-medium input[type="range"]::-moz-range-thumb{
+  width:10px;height:10px;border-radius:50%;border:0;background:var(--sp-satz)}
+.ts-sp-medium input:disabled{opacity:.36;cursor:default}
+
+/* Blacking out: the hall goes dark, in the talk window. The counterpart to
+   freezing, which does not sit here but in `fernGoto`, where the step
+   arrives that the talk then does not show. Without the attribute this
+   block costs nothing. */
+html[data-ts-schwarz="1"],html[data-ts-schwarz="1"] body{background:#000}
+html[data-ts-schwarz="1"] #ts-stage > :not(#ts-clock),html[data-ts-schwarz="1"] #ts-chrome,
+html[data-ts-schwarz="1"] #ts-fly,html[data-ts-schwarz="1"] #ts-ink,html[data-ts-schwarz="1"] #ts-marker,
+html[data-ts-schwarz="1"] #ts-punkt,
+/* Und die Vollbilduhr dazu. Ohne diese Nennung blieb sie bei `b` voll
+   stehen -- gemessen: die Buehne war weg, die Ziffern nicht. Wer schwarz
+   drueckt, will die Folie nicht sehen. Schwarz gewinnt.
+
+   Die ANGEHEFTETE Uhr ist davon ausgenommen, und das ist eine Umkehr der
+   Regel von damals. Sie ist keine Folie, sondern das Instrument der Klasse,
+   die gerade arbeitet: wer waehrend einer Gruppenarbeit `b` drueckt, nimmt
+   der Klasse die Ablenkung und nicht ihre Zeit. Mit den Zifferntasten ist
+   genau das der haeufige Fall geworden -- vorher verschwand die Uhr
+   lautlos und kam beim Aufhellen mit veraenderter Zahl zurueck. */
+html[data-ts-schwarz="1"] #ts-clock:not([data-art="fest"]){opacity:0}
+/* Was nur auf Papier steht (`druckVor`): die Striche einer Folie und am Ende
+   die Seiten fuer das, was im Deck keinen Platz hat. Am Schirm bleibt es
+   unsichtbar, die Seiten aber messbar: dort wird umbrochen. */
+.ts-drucktinte{display:none}
+.ts-druckrest{width:var(--ts-druck-b);height:calc(var(--ts-druck-h) - .5pt);right:auto;bottom:auto;
+  overflow:hidden;padding:30pt 36pt;background:#fff;color:#16181d;font-size:13pt;line-height:1.4}
+.ts-druckrest h2{margin:0 0 14pt;font-size:11pt;font-weight:600;color:#5b6270}
+.ts-druckrest p{margin:0;min-height:.7em;white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto;margin:0;width:var(--ts-druck-b)}
+  /* Nichts als die Folien, was immer sonst im Dokument liegt: ein einziger
+     Kasten dahinter ergab eine Leerseite. */
+  body>*:not(#ts-stage),#ts-stage>*:not(.ts-slide){display:none!important}
+  #ts-stage{position:static;width:var(--ts-druck-b)!important;height:auto!important}
+  /* Ein halber Punkt Luft: auf den Punkt genau rundet der Browser manchmal
+     auf und schiebt den Rest auf ein Blatt fuer sich. */
+  .ts-slide{position:relative;visibility:visible!important;opacity:1!important;overflow:hidden;
+    break-after:page;break-inside:avoid;width:var(--ts-druck-b)!important;
+    height:calc(var(--ts-druck-h) - .5pt)!important}
+  .ts-slide:last-of-type,.ts-slide[data-druck="letzte"]{break-after:auto}
+  .ts-el{opacity:1!important;visibility:visible!important}
+  /* Was im letzten Schritt nicht dasteht, etwa die frueheren Fassungen von
+     `alternatives`, die sonst uebereinander laegen. */
+  .ts-el[data-druck="aus"],.ts-el[data-druck="aus"] *{visibility:hidden!important}
+  .ts-slide[data-druck="aus"]{display:none!important}
+  .ts-drucktinte{display:block;position:absolute;left:0;top:0;z-index:50;
+    width:var(--ts-druck-b);height:var(--ts-druck-h)}
+  /* Im Textfeld der gesetzte Text, nicht das offene Feld. */
+  .ts-tb-feld,.ts-tb-leiste,.ts-ad-nr,.ts-gap-nr{display:none!important}
+  .ts-textbox[data-offen] .ts-tb-ansicht{visibility:visible!important}
+  /* Ein Schatten macht aus dem Strich auf Papier ein Bild. */
+  .ts-fltinte{filter:none!important}
+  .ts-tb-ansicht{overflow:hidden}
+  /* Auf Papier gibt es keine Kamera. Die Druckansicht setzt jede Folie auf
+     ihr eigenes Blatt, und eine Folie, die der Vortrag zuletzt herangefahren
+     hatte, traegt ihre Verschiebung sonst mit aufs Blatt -- die haelfte des
+     Bildes waere weg. Sie steht vollstaendig da, wie im Handout. */
+  .ts-bg,.ts-ov{transform:none!important}
+  /* `#ts-clock` steht mit in dieser Liste, sonst laege eine schwarze
+     Countdown-Seite im Handout -- gemessen. Auf Papier gibt es keine
+     Pause, die zu Ende geht. `#ts-fortschritt` ebenso: jedes Blatt traegt
+     seine Leiste im Druck-Chrome, und die der Buehne lag sonst mit dem
+     Stand der Folie, auf der der Vortrag gerade war, ueber Blatt eins. */
+  #ts-overview,#ts-hint,#ts-fly,#ts-einladung,#ts-chrome,#ts-fortschritt,#ts-ink,#ts-marker,#ts-punkt,
+  #ts-clock,#ts-speaker,.ts-sp-blatt{display:none!important}
+  /* Printing produces the same thing from both windows. The speaker
+     view's rules are more specific than the print rule above and would
+     otherwise override it: the stage would stay small, nailed to its
+     place, and invisible while blacked out. */
+  html[data-ts-rolle="speaker"] #ts-stage,html[data-ts-schwarz="1"] #ts-stage{
+    position:static;inset:auto;margin:0;width:var(--ts-druck-b)!important;
+    height:auto!important;opacity:1;z-index:auto;box-shadow:none}
+  .ts-chromep{display:block;position:absolute;inset:0;z-index:4}
+}
+
+/* User-controlled presenter layout. */
+html[data-ts-schwarz="1"] #ts-stage{background:#000}
+html[data-ts-schwarz="1"] #ts-stage > :not(#ts-clock){opacity:0!important}
+
+/* ── Die Notiz, ihre Karte und das Material ────────────────────────────────
+   Die Regeln fuer beide Anordnungen; was nur rechts gilt, steht darunter. */
+.ts-nz-leit{font-weight:600}
+.ts-sp-loesung .ts-nz-leit{font-weight:400}
+/* Typst gibt eingebettetem Satz eine Hoehe, aber keine Grundlinie. */
+.ts-zeichen svg{display:inline-block!important;vertical-align:middle}
+.ts-nz-zeile{position:relative;padding:.2em 0;color:var(--sp-satz)}
+.ts-nz-zeile p,.ts-sp-lsgteil p{margin:0}
+.ts-nz-zeile[data-lage="spaeter"]{color:var(--sp-leise)}
+/* Vorbei: Nebentext, und auch das Anfangswort tritt zurueck. */
+.ts-nz-zeile[data-lage="vorbei"]{color:var(--sp-marke)}
+.ts-nz-zeile[data-lage="vorbei"] .ts-nz-leit{font-weight:400}
+.ts-sp-notiz[data-schritte] .ts-nz-zeile{padding-left:38px}
+.ts-nz-schritt{position:absolute;left:0;top:.2em;width:27px;color:var(--sp-marke)}
+/* Der Teil zum Schritt: eine Flaeche, kein Rahmen. Sie reicht 8 px ueber den
+   Satzspiegel, damit der Text darin nicht einrueckt. */
+.ts-nz-jetzt{background:var(--sp-jetzt);border-radius:6px;margin:4px 0;padding:4px 8px}
+.ts-nz-jetzt .ts-nz-schritt{color:var(--sp-satz);font-weight:600}
+.ts-nz-zeile[data-kurz]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.ts-nz-zeile[data-kurz="2"]{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.ts-nz-zeile[data-kurz] p{display:inline}
+.ts-nz-zeile[data-kurz] mfrac{font-size:.75em}
+.ts-nz-zeile math,.ts-sp-lsgleib math{font-size:1.05em}
+
+.ts-sp-tabelle{overflow:auto;flex:0 0 auto}
+.ts-sp-tabelle table{border-collapse:collapse;width:auto;font-variant-numeric:tabular-nums}
+.ts-sp-tabelle :is(td,th){border:0;padding:.16em .5em;text-align:center;font-weight:400}
+.ts-sp-tabelle :is(td,th) p{margin:0}
+.ts-sp-tabelle tr:first-child>*{border-bottom:1px solid var(--sp-rand)}
+.ts-sp-tabelle tr>:first-child{color:var(--sp-marke);border-right:1px solid var(--sp-rand)}
+/* Eine Abbildung ist fuer weisses Papier gezeichnet. */
+.ts-sp-stapel{display:flex;flex-direction:column;align-items:safe center;gap:12px;
+  flex:0 1 auto;min-width:0;overflow:auto;overscroll-behavior:contain}
+.ts-sp-stapel .ts-sp-tabelle{overflow:visible}
+.ts-sp-papier{background:#fff;color:#17171a;border-radius:2px;padding:8px;width:fit-content;
+  filter:brightness(var(--sp-dimm));flex:0 0 auto}
+.ts-sp-papier :is(svg,img){display:block;max-width:none}
+.ts-sp-papier :is(p,figure){margin:0}
+/* Knopf der Klasse. */
+.ts-sp-kn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;min-width:48px;padding:0 14px;
+  border-radius:6px;white-space:nowrap;flex:none}
+:where(#ts-speaker,.ts-sp-blatt,.ts-kl-saal) .ts-sp-kn{background:var(--sp-ruhig);color:var(--sp-satz)}
+.ts-sp-kn .ts-sp-zeichen{width:20px;height:20px}
+.ts-sp-notiz[data-eng] .ts-nz-zeile{padding-top:.05em;padding-bottom:.05em}
+.ts-sp-notiz[data-eng] .ts-nz-zeile[data-kurz]{line-height:1.3}
+.ts-sp-notiz[data-eng] .ts-nz-schritt{top:.05em}
+/* ── Die Klasse ──────────────────────────────────────────────────────── */
+#ts-speaker .ts-kl-schild{display:flex;align-items:center;gap:3px;padding:0 4px;border-radius:6px;color:var(--sp-satz);overflow:hidden}
+.ts-kl-karte{z-index:3;padding-bottom:12px;overflow:auto;background:var(--sp-kachel);border-radius:8px}
+.ts-kl-karte .ts-sp-lsgkopf{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;padding:8px 14px 4px}
+.ts-sp-lsgkopf b{font-weight:600}
+.ts-kl-raster [aria-current]::after{content:"";position:absolute;left:50%;bottom:4px;width:20px;height:2px;margin-left:-10px;background:currentColor}
+:is(.ts-kl-oben,.ts-kl-wahl,.ts-kl-neu,.ts-kl-frage,.ts-kl-pdf,.ts-kl-mehr):not(:empty){margin-bottom:12px}
+[data-ruht]{cursor:progress}
+[data-ruht] .ts-sp-kn{opacity:.4}
+:is(.ts-sp-blatt,.ts-kl-saal) .ts-kl-raster{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+:is(.ts-sp-blatt,.ts-kl-saal) .ts-kl-raster .ts-sp-kn{height:48px;font-size:17px}
+.ts-kl-schild[data-frage]{box-shadow:inset 0 0 0 1.5px var(--sp-marke);padding:0 10px 0 14px}
+.ts-kl-wort{display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap}
+.ts-kl-wort b{max-width:14ch;overflow:hidden;text-overflow:ellipsis;font-size:17px;line-height:22px;font-weight:600}
+.ts-kl-wort small{font-size:14px;line-height:17px;color:var(--sp-marke)}
+.ts-kl-wort small:empty,.ts-kl-schild:not([data-warn]) .ts-sp-zeichen:first-child{display:none}
+.ts-kl-schild .ts-sp-zeichen{width:16px;height:16px;stroke-width:2;color:var(--sp-marke)}
+.ts-kl-schild .ts-sp-zeichen:first-child{width:20px;height:20px;margin-right:5px;color:var(--sp-satz)}
+.ts-kl-schild[data-warn] small{color:var(--sp-satz);font-weight:600}
+.ts-kl-sag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.ts-kl-karte[data-weiter]{padding:0}
+.ts-kl-karte[data-weiter] .ts-sp-kn{width:100%;height:60px;font-size:17px}
+.ts-kl-karte .ts-sp-zusatz{margin:0;white-space:nowrap}
+.ts-kl-karte .ts-kl-raster{padding:4px 14px 0}
+.ts-kl-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ts-kl-raster[data-spalten="3"]{grid-template-columns:repeat(3,1fr)}
+.ts-kl-raster .ts-sp-kn{min-width:0;height:60px;padding:0 6px;font-size:20px;overflow:hidden}
+.ts-kl-raster .ts-sp-kn span{max-height:2.5em;overflow:hidden;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.ts-kl-raster .ts-sp-kn[data-klein]{font-size:16px}
+.ts-kl-karte[data-eng]{padding-bottom:6px}
+.ts-kl-karte[data-eng] .ts-sp-kn{height:46px}
+.ts-kl-raster small{font-size:14px;color:var(--sp-marke)}
+
+:is(.ts-kl-oben,.ts-kl-frage,.ts-kl-pdf,.ts-kl-mehr){display:flex;flex-direction:column;gap:8px}
+.ts-kl-stand b,.ts-kl-titel{font-weight:600}
+.ts-kl-neu{display:flex;gap:6px}
+.ts-kl-neu input{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 12px;border:1px solid var(--sp-marke);
+  border-radius:6px;background:var(--sp-kachel);color:var(--sp-satz);font:inherit;font-size:16px}
+.ts-kl-neu input::placeholder{color:var(--sp-marke);opacity:1}
+.ts-kl-neu input:focus-visible{outline:2px solid var(--sp-satz);outline-offset:-1px}
+.ts-kl-satz{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ts-kl-satz p{flex:1 1 60%;white-space:pre-line;overflow-wrap:anywhere}
+.ts-kl-satz .ts-sp-zeichen + p{font-weight:600}
+.ts-kl-satz .ts-sp-zeichen{width:20px;height:20px;stroke-width:1.8}
+.ts-kl-meld{font-weight:600;overflow-wrap:anywhere}
+.ts-kl-reihe{display:flex;flex-wrap:wrap;gap:6px}
+.ts-kl-reihe .ts-sp-kn{flex:1}
+.ts-kl-zeile{display:flex;align-items:center;gap:6px;min-height:48px;padding:0;border:0;background:none;
+  color:var(--sp-satz);font:inherit;font-size:16px;text-align:left;cursor:pointer;touch-action:manipulation}
+.ts-kl-karte .ts-kl-zeile{padding:0 14px;font-size:14px;margin-bottom:-12px}
+.ts-kl-pdf summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--sp-leise)}
+.ts-kl-pdf pre{margin:0;max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;
+  -webkit-user-select:text;user-select:text}
+/* Auf der Buehne ohne Pult: nur die Wahl, dunkel ueber jeder Folie. */
+.ts-kl-saal{--sp-ruhig:#38383b;--sp-tafel:#29292b;--sp-kachel:#1d1d1f;--sp-satz:#f5f5f7;--sp-leise:#d1d1d6;
+  --sp-marke:#aeaeb2;--sp-rand:#48484b;color-scheme:dark;position:fixed;z-index:78;left:50%;top:50%;
+  transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-sizing:border-box;
+  padding:16px;overflow:auto;display:flex;flex-direction:column;border-radius:8px;border:1px solid var(--sp-rand);
+  background:var(--sp-tafel);color:var(--sp-satz);
+  font:16px/1.35 -apple-system,system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif}
+/* ── Werte: Tabelle, Zahlenfeld, Fuss ────────────────────────────────────
+   Hoch: Satz, Tabelle, Zahlenfeld, Fuss. Mit `data-zwei`: Fuss links, Tabelle,
+   rechts Zahlenfeld oder Bild, und der Satz steht im Kopf. */
+.ts-sp-blatt[data-name="werte"] .ts-sp-blattleib{padding:0 8px 8px 12px;overflow:hidden}
+.ts-sp-blatt[data-name="werte"][data-flach] .ts-sp-blattleib{padding-bottom:0}
+.ts-sp-blatt[data-name="werte"] h2{flex:0 1 auto}
+.ts-sp-wkopf{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding-left:8px}
+.ts-sp-wstand{font-size:14px;color:var(--sp-marke);white-space:nowrap;flex:none}
+.ts-sp-wkopf .ts-sp-seg{margin:0 0 0 -8px;flex:0 1 auto;min-width:0;overflow-x:auto}
+.ts-sp-blatt .ts-sp-wkopf .ts-sp-taste{min-height:44px;padding:0 8px;white-space:nowrap}
+.ts-sp-werte{display:flex;flex-direction:column;gap:4px;height:100%;overflow:hidden;outline:none!important}
+.ts-sp-werte > *{flex:none}
+.ts-sp-wsatz{display:flex;align-items:center;height:34px;font-size:14px;line-height:17px;color:var(--sp-leise);overflow:hidden}
+.ts-sp-wkopf .ts-sp-wsatz{flex:1;min-width:0;margin:0}
+.ts-sp-werte > :is(.ts-sp-wliste,.ts-sp-wdet){flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;position:relative}
+.ts-sp-wreihe{display:grid;grid-template-columns:var(--wn,24px) repeat(var(--wf),minmax(var(--wm,0px),1fr)) 52px;
+  align-items:stretch;height:18px;font-size:14px;line-height:18px;color:var(--sp-marke);text-align:center}
+.ts-sp-wliste:has(.ts-sp-wreihe > :nth-child(9)){--wm:48px}
+.ts-sp-wliste:has(.ts-sp-wreihe > :nth-child(9)) .ts-sp-wreihe{width:max-content;min-width:100%}
+.ts-sp-werte[data-eng] .ts-sp-wreihe{grid-template-columns:var(--wn,20px) repeat(var(--wf),minmax(var(--wm,0px),1fr)) 42px}
+.ts-sp-wreihe:first-child:not(.ts-sp-wzeile){position:sticky;top:0;z-index:2;background:var(--sp-kachel);
+  box-shadow:0 -2px 0 var(--sp-kachel)}
+.ts-sp-wreihe > *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-sp-wliste .ts-sp-wzeile{height:44px;color:var(--sp-satz);cursor:pointer}
+.ts-sp-wzeile,.ts-sp-wzeile > *{box-shadow:inset 0 -1px 0 var(--sp-rand)}
+/* Nummer und Zustand bleiben stehen, wenn viele Felder waagerecht rollen. */
+.ts-sp-wreihe > :is(:first-child,:last-child):not(.ts-sp-wfeld){position:sticky;left:0;right:0;z-index:1;background:var(--sp-kachel)}
+.ts-sp-wzeile > b{line-height:44px;padding-left:4px;text-align:left;font-weight:600}
+.ts-sp-wzeile > small{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding-right:4px;font-size:14px;font-weight:600}
+.ts-sp-wzeile > small .ts-sp-zeichen{width:18px;height:18px;color:var(--sp-marke)}
+.ts-sp-wfeld{min-width:0;padding:0 2px;font-variant-numeric:tabular-nums}
+.ts-sp-wfeld:is([data-leer],[data-offen]){color:var(--sp-marke)}
+.ts-sp-wzeile[data-jetzt],.ts-sp-wliste .ts-sp-wzeile[data-jetzt] > :is(b,small){background-color:var(--sp-jetzt)}
+.ts-sp-wzeile[data-marke]{outline:2px solid var(--sp-satz);outline-offset:-2px}
+.ts-sp-wzeile[data-aus] > :is(b,.ts-sp-wfeld){text-decoration:line-through;color:var(--sp-marke)}
+.ts-sp-wfeld[data-an]{outline:2px solid var(--sp-satz);outline-offset:-2px;border-radius:4px;background:var(--sp-grund);color:var(--sp-satz)}
+.ts-sp-wfeld[data-fehler]{text-decoration:underline wavy 1px;text-underline-offset:4px}
+.ts-sp-blatt .ts-sp-wliste > .ts-sp-taste{position:sticky;left:0;width:100%;min-height:44px;margin-top:4px}
+/* Handzeichen: eine Zeile je Antwort, eine Spalte. */
+.ts-sp-wliste > div:only-child > .ts-sp-wzeile{grid-template-columns:minmax(0,1fr) 96px}
+.ts-sp-wliste > div:only-child > .ts-sp-wzeile > b{font-weight:400}
+.ts-sp-wpad{display:grid;gap:4px}
+.ts-sp-wgr{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.ts-sp-wgr .ts-sp-taste{flex:1 0 44px}
+.ts-sp-woben{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:4px;align-items:center;height:44px}
+.ts-sp-woben > span{font-size:14px;line-height:18px;color:var(--sp-marke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-sp-woben b{font-weight:600;color:var(--sp-satz)}
+.ts-sp-blatt .ts-sp-wpad .ts-sp-taste{min-height:44px;font-size:14px;line-height:17px}
+.ts-sp-wzahlen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:var(--wh);gap:4px}
+.ts-sp-blatt .ts-sp-wzahlen .ts-sp-taste{padding:0;font-size:22px;font-variant-numeric:tabular-nums}
+.ts-sp-blatt .ts-sp-wzahlen .ts-sp-taste[data-t="z:ok"]{grid-column:span 2;font-size:16px;font-weight:600}
+.ts-sp-wbild{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:2px}
+.ts-sp-wbild .ts-data > svg{position:absolute;inset:0}
+.ts-sp-wbild svg{width:100%!important;height:100%!important;display:block}
+.ts-sp-wstufe{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 44px;align-items:center;min-height:52px;text-align:center;
+  border-bottom:1px solid var(--sp-rand)}
+.ts-sp-wstufe > span{text-align:left}
+.ts-sp-wstufe b{font-weight:600}
+.ts-sp-blatt .ts-sp-wstufe .ts-sp-taste{min-height:44px;font-size:20px}
+.ts-sp-wdatei{display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--sp-rand)}
+.ts-sp-zl[data-liest]{opacity:1}
+.ts-sp-wdet .ts-sp-zl small{max-width:50%;line-height:17px;text-align:right}
+.ts-sp-wfuss{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;box-sizing:border-box;height:53px;padding-top:4px;
+  border-top:1px solid var(--sp-rand)}
+.ts-sp-blatt .ts-sp-wfuss .ts-sp-fk{position:relative;min-width:0;height:48px}
+.ts-sp-blatt[data-zwei] .ts-sp-werte{display:grid;grid-template-columns:112px minmax(0,1fr) 240px;grid-template-rows:minmax(0,1fr);gap:0 10px}
+.ts-sp-blatt[data-zwei] .ts-sp-werte[data-breit]{grid-template-columns:112px minmax(0,1fr) 264px}
+.ts-sp-blatt[data-zwei] .ts-sp-wfuss{order:-1;height:auto;padding:0;border:0;grid-template-columns:1fr;align-content:start;gap:4px}
+.ts-sp-blatt[data-flach] .ts-sp-wfuss{gap:0}
+.ts-sp-blatt[data-zwei]:not([data-flach]) .ts-sp-wfuss .ts-sp-fk{height:52px}
+.ts-sp-blatt[data-zwei] .ts-sp-wdet{grid-column:span 2}
+.ts-sp-blatt[data-zwei] .ts-sp-woben{grid-template-columns:minmax(0,1fr) 80px 80px}
+.ts-sp-blatt[data-zwei] .ts-sp-wzahlen{grid-auto-rows:48px}
+.ts-sp-blatt[data-flach] .ts-sp-wzahlen{grid-auto-rows:44px}
