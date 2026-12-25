@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only">
+  <info>
+    <title>Numeric style in citation order, last name first</title>
+    <id>unofficial-uni-weimar-numeric</id>
+    <category citation-format="numeric"/>
+    <updated>2026-12-20T00:00:00+00:00</updated>
+  </info>
+  <macro name="names-style">
+    <names variable="author">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize-with=". " name-as-sort-order="all" sort-separator=", "/>
+      <substitute>
+        <names variable="editor"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+  <macro name="publisher">
+    <group delimiter=", ">
+      <text variable="publisher"/>
+      <text variable="publisher-place"/>
+    </group>
+  </macro>
+  <macro name="access">
+    <group delimiter=". " prefix=" " suffix=".">
+      <text variable="DOI" prefix="doi: "/>
+      <text variable="URL" prefix="URL "/>
+    </group>
+  </macro>
+  <macro name="source">
+    <choose>
+      <if type="article-journal article-magazine article-newspaper" match="any">
+        <group delimiter=". ">
+          <text variable="title"/>
+          <group delimiter=", ">
+            <text variable="container-title" font-style="italic"/>
+            <group delimiter=":">
+              <group>
+                <text variable="volume"/>
+                <text variable="issue" prefix="(" suffix=")"/>
+              </group>
+              <text variable="page"/>
+            </group>
+            <text macro="year"/>
+          </group>
+        </group>
+      </if>
+      <else-if type="paper-conference chapter" match="any">
+        <group delimiter=". ">
+          <text variable="title"/>
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text term="in" text-case="capitalize-first"/>
+              <text variable="container-title" font-style="italic"/>
+            </group>
+            <group delimiter=" ">
+              <text term="volume"/>
+              <text variable="volume"/>
+            </group>
+            <group delimiter=" ">
+              <label variable="page"/>
+              <text variable="page"/>
+            </group>
+            <text macro="publisher"/>
+            <text macro="year"/>
+          </group>
+        </group>
+      </else-if>
+      <else-if type="thesis">
+        <group delimiter=". ">
+          <text variable="title" font-style="italic"/>
+          <group delimiter=", ">
+            <text variable="genre"/>
+            <text variable="authority"/>
+            <text macro="publisher"/>
+            <text macro="year"/>
+          </group>
+        </group>
+      </else-if>
+      <else>
+        <group delimiter=". ">
+          <text variable="title" font-style="italic"/>
+          <group delimiter=", ">
+            <text variable="container-title"/>
+            <group delimiter=" ">
+              <text variable="number"/>
+            </group>
+            <text macro="publisher"/>
+            <group delimiter=" ">
+              <number variable="edition" form="ordinal"/>
+              <text term="edition"/>
+            </group>
+            <text macro="year"/>
+          </group>
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <text variable="citation-number"/>
+    </layout>
+  </citation>
+  <bibliography second-field-align="flush" entry-spacing="1">
+    <layout>
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <group delimiter=" ">
+        <text macro="names-style" suffix="."/>
+        <text macro="source" suffix="."/>
+      </group>
+      <text macro="access"/>
+    </layout>
+  </bibliography>
+</style>
