@@ -1,0 +1,65 @@
+# Fictional example data — Max Muster does not exist.
+name: Max Muster
+role: Interaction Designer
+photo: photo.svg
+
+contact:
+  Email: max.muster@example.ch
+  Phone: +41 79 000 00 00
+  City: 8000 Zurich
+  Web: https://example.ch
+  Born: 1 April 1994
+  Languages: German, English, French
+
+profile: >-
+  Designer focused on information design and interfaces.
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+  eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+sections:
+  - title: Experience
+    entries:
+      - date: 2021–present
+        title: Senior Interaction Designer
+        org: Muster AG
+        location: Zurich
+        text: >-
+          Leads the design system for three product lines. Lorem ipsum
+          dolor sit amet, consectetur adipiscing elit.
+        bullets:
+          - Built a component library with *40+* building blocks
+          - Introduced fortnightly usability testing
+          - Ut enim ad minim veniam, quis nostrud exercitation
+      - date: 2018–2021
+        title: Interaction Designer
+        org: Beispiel GmbH
+        location: Basel
+        text: >-
+          Duis aute irure dolor in reprehenderit in voluptate velit esse
+          cillum dolore eu fugiat nulla pariatur.
+      - date: 2016–2018
+        title: Graphic Design Intern
+        org: Studio Lorem
+        location: Bern
+        tags: [Editorial, Typography, Posters]
+
+  - title: Education
+    entries:
+      - date: 2013–2016
+        title: Bachelor of Arts in Visual Communication
+        org: Muster University of Applied Sciences
+        location: Lucerne
+        text: Thesis on grid systems in information design.
+      - date: 2009–2013
+        title: Swiss Matura
+        org: Kantonsschule Beispiel
+        location: Winterthur
+
+  - title: Skills
+    entries:
+      - label: Design
+        text: Figma, Adobe InDesign, Illustrator, Prototyping
+      - label: Code
+        text: HTML, CSS, TypeScript, Typst
+      - label: Methods
+        text: User research, usability testing, design sprints
