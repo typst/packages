@@ -1,0 +1,13 @@
+[package]
+name = "syllogize"
+version = "0.0.1"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["MaxChang3"]
+license = "MIT"
+description = "Easily draw Venn diagrams for categorical propositions and syllogisms."
+repository = "https://github.com/maxchang3/syllogize"
+keywords = ["logic", "syllogism", "venn", "diagram", "categorical"]
+categories = ["visualization"]
+disciplines = ["mathematics", "philosophy"]
+exclude = [".github/**", "assets/**", "examples/**", "tests/**", "scripts/**"]
