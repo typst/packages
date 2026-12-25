@@ -55,7 +55,9 @@ disciplines = ["education", "mathematics"]
 exclude = ["app", "example.typ", "examples", "docs", ".github", ".gitignore",
            ".vscode",
            "CONTRIBUTING.md", "RUECKMELDUNG.md", "RUECKMELDUNG-adpfeil.md",
-           "assets/handout.png", "assets/slide.png", "assets/themes.png",
+           "assets/deck.gif", "assets/handout.png", "assets/model.gif",
+           "assets/speaker.png", "assets/themes.png",
+           "assets/themes-classroom.png", "assets/values.png",
            "assets/logo.typ", "assets/logo.svg", "assets/logo.png",
            "assets/themes.typ"]
 

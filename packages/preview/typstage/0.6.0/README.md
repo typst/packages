@@ -16,7 +16,11 @@ typst compile deck.typ deck.pdf                                  # slides and ha
 typst watch   deck.typ deck.html --format html --features html   # live on :3000
 ```
 
-![A slide of a typstage deck in the browser, halfway through its reveals](assets/slide.png)
+![A crank generator turns on the slide and lights a bulb. On the next slide the camera moves in, the housing turns transparent, labels appear and the energy chain builds up below](assets/model.gif)
+
+A `model` on three slides of [Energy converters](https://loewe1000.github.io/typstage/beispiele/energy-converters.html),
+recorded in the browser: Typst draws the parts, a short script turns them, and the
+machine keeps running while the slides change. In the PDF it is a still picture.
 
 **Try it without installing anything:** [example decks and handouts](https://loewe1000.github.io/typstage/beispiele/en.html), as browser presentations and printable PDFs. They are written as talks somebody might actually give rather than as feature demos — a school lesson, a night of rolling deployments, John Snow's cholera map, a Fermi question worked through in four bursts. Each one links its source.
 
@@ -53,32 +57,51 @@ This file compiles, as it stands, with both commands above.
 #show: presentation.with(
   title: [The Pythagorean Theorem],
   author: [A. Schulz],
-  transition: "slide",
+  transition: "fade",
+  transition-duration: 900,
 )
+
+// Four copies of one triangle in a square of side a + b.
+#let (a, b) = (112pt, 192pt)
+#let triangle(name, at, ..corners) = place(dx: at.first(), dy: at.last(),
+  morph(name, polygon(fill: rgb("#2d7dd2"), stroke: white, ..corners)))
+#let area(x, y, body) = place(center + horizon, dx: x, dy: y, text(1.6em, body))
+#let figure-of(one, two, three, areas) = block(
+  width: a + b, height: a + b, fill: rgb("#ffd166"), {
+    triangle("one", one, (0pt, 0pt), (b, 0pt), (0pt, a))
+    triangle("two", two, (0pt, 0pt), (a, 0pt), (a, b))
+    triangle("three", three, (b, 0pt), (b, a), (0pt, a))
+    triangle("four", (0pt, a), (0pt, 0pt), (a, b), (0pt, b))
+    areas
+  })
 
 = Proof by rearrangement
 
 == Four triangles in a square
 
-#side-by-side(
-  card(title: [The setup])[
-    Four copies of the triangle fit into a square of side $a + b$.
-  ],
+#side-by-side(split: (auto, 1fr),
+  figure-of((0pt, 0pt), (b, 0pt), (a, b), area(0pt, 0pt, $c^2$)),
   stagger[
-    - The inner square has side $c$
-    - Rearranged, the same four copies leave $a^2 + b^2$
+    - All four triangles are the same.
+    - The yellow square between them has side $c$.
   ],
 )
+#speaker-note[Ask first: how do we know that the yellow shape is a square?]
 
-#v(1fr)
+== Now three of them move
 
-#callout(title: [Remember])[
-  The leftover area cannot change. Only its shape does.
-]
+#side-by-side(split: (auto, 1fr),
+  figure-of((a, 0pt), (0pt, a), (a, 0pt), {
+    area(-b / 2, -b / 2, $a^2$)
+    area(a / 2, a / 2, $b^2$)
+  }),
+  [
+    Nothing was added and nothing taken away. So the yellow areas are equal:
 
-== The claim
-
-#align(center, morph(<pythagoras>, $a^2 + b^2$))
+    #morph(<pythagoras>, $a^2 + b^2 = c^2$)
+  ],
+)
+#speaker-note[Go back and forth a few times before you say anything.]
 
 ==
 
@@ -86,10 +109,13 @@ This file compiles, as it stands, with both commands above.
        morph(<pythagoras>, text(size: 2.6em)[$a^2 + b^2 = c^2$]))
 ```
 
+![Three of the four blue triangles slide across the yellow square; what was c² becomes a² and b²](assets/deck.gif)
+
 `=` opens a section slide and `==` a slide; a bare `==` with nothing after it
 is a slide without a title band and without a running header. `stagger` reveals
-a list point by point, and the same `morph(<pythagoras>)` on two slides makes
-the formula fly from the one place to the other, growing on the way. Nothing
+a list point by point. The same `morph` on two slides makes a thing travel from the
+one place to the other: the triangles slide across the square, and the formula flies
+to the middle of the last slide, growing on the way. Nothing
 carries a step number: `at` is `auto` by default and means *the next free
 step*, so consecutive reveals number themselves. Names are labels or strings:
 `morph(<pythagoras>, …)` and `morph("pythagoras", …)` are the same thing.
@@ -239,6 +265,8 @@ variations of one another.
 
 ### Classroom themes
 
+![The same slide in the nine classroom themes: klar, atlas, skizze, labor, kontur, leiste, riso, bauhaus, siegel](assets/themes-classroom.png)
+
 Nine more themes are made for the classroom: `klar`, `atlas`, `skizze`,
 `labor`, `kontur`, `leiste`, `riso`, `bauhaus` and `siegel`. They share one set of
 building blocks and draw each of them in their own way: a subject colour, the
@@ -345,6 +373,8 @@ second window. Put that one on your laptop and the first one on the projector.
 The two talk to each other with `postMessage`, which works between two local
 files as well, so this needs no server either.
 
+![The speaker view: the running slide with a pen stroke on it, the notes with the current step standing large, the next step, and the bar with all tools](assets/speaker.png)
+
 The running slide stands on the left, and you draw on it. Beside it, over the full
 height, the note; under it which step is running, the next **step** — not the next
 slide, because a deck that counts in steps has to answer what the next keypress
@@ -352,7 +382,8 @@ does — and the tables and figures from the note. In an upright window the slid
 on top and the rest below it. The header says what the projector shows. In the bar at
 the bottom every button has its fixed place: Back, Pen, Board, Black and More, the
 drawing tools, Gap, Values, Result, Clock and Next. What does not work on a slide is
-pale; Values and Result are there only if the deck has a `collection`. Everything else opens as a sheet in place of the note, one at a time.
+pale; Values and Result are there only if the deck has a `collection`. Everything else
+opens as a sheet in place of the note, one at a time.
 
 The part of the note that belongs to the current step stands large, the rest
 smaller. A slide with a model solution has a button above the note that opens it,
@@ -378,8 +409,10 @@ On a slide with a `data-table` or a chart, "Values" opens a sheet with a table a
 number pad beside the slide. Until you press "Result", the class sees who has finished
 and no number.
 
+![Entering the values: numbers in the sheet on the right, ticks on the slide the class sees](assets/values.png)
+
 ```typ no-run
-#let dice = collection("Dice", fields: range(1, 7), groups: 7, total: 80)
+#let dice = collection("Dice", fields: range(1, 7), groups: 6, total: 80)
 
 == Is the die fair?
 #side-by-side(
@@ -613,7 +646,7 @@ One argument turns the slide set into a handout:
 #show: presentation.with(handout: 3)   // three slides per A4 page
 ```
 
-![A handout page: three slides down the left, notes and ruled lines beside them](assets/handout.png)
+![Two handout pages: three slides down the left of each, notes and ruled lines beside them](assets/handout.png)
 
 `handout` takes `true` (two per page) or a number from 1 to 6, and only affects
 the PDF; the HTML ignores it. The slides are not re-set, only shrunk, so the
