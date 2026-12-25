@@ -1,0 +1,15 @@
+[package]
+name = "blue-notes"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["PabloSanchezIngles <https://github.com/pablosaning>"]
+license = "MIT-0"
+description = "Plain lecture notes in blue ink on white paper: one size, one colour, nothing to fiddle with."
+keywords = ["notes", "lecture notes", "apuntes", "minimal", "blue"]
+categories = ["report"]
+compiler = "0.13.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
