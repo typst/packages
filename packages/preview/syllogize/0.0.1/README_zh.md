@@ -35,7 +35,7 @@
 
 | 类型 | 读法 | 图示 |
 | --- | --- | --- |
-| `A` | 所有的 S 是 P | 涂黑 S 在 P 外的区域 |
+| `A` | 所有 S 都是 P | 涂黑 S 在 P 外的区域 |
 | `E` | 没有 S 是 P | 涂黑 S 与 P 的交集区域 |
 | `I` | 有的 S 是 P | 标记 S 与 P 的交集区域 |
 | `O` | 有的 S 不是 P | 标记 S 在 P 外的区域 |
@@ -98,7 +98,7 @@
 
 ### 存在预设
 
-默认情况下，我们采取布尔观点（即全称前提不预设词项类非空），因此像 *Darapti* 这样的三段论会被判定为无效。传入 `existential-import: true` 可按亚里士多德观点检验 `valid`（假定每个词项类均非空；文氏图本身不变）：
+默认情况下，我们采取布尔观点（即全称前提不预设词项类非空），因此像 *Darapti* 这样的三段论会被判定为无效。传入 `existential-import: true` 可切换为亚里士多德观点，假定每个词项类均非空，并在只剩唯一无阴影区域的圆中绘制存在标记（默认 `$times.o$`，可通过 `import-mark` 覆盖）：
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -270,10 +270,11 @@
 | `label-style` | `(:)` | 通用 | 词项标签的文本样式属性。 |
 | `mark-style` | `(:)` | 通用 | `mark` 的文本样式属性。 |
 | `stars` | `false` | `syllogism` | 按 Gensler 标星测试为词项标注 `*`。 |
-| `existential-import` | `false` | `syllogism` | 检验 `valid` 时假定所有词项类均非空。 |
-| `middle` | `bottom` | `syllogism` | 中项圆的位置（`bottom` 或 `top`）。 |
+| `existential-import` | `false` | `syllogism` | 按亚里士多德观点假定所有词项类非空，并在唯一剩余的无阴影区域补绘 `import-mark`。 |
+| `import-mark` | `$times.o$` | `syllogism` | 开启 `existential-import: true` 时在唯一无阴影区域绘制的标记（`none` 表示不绘制）。 |
+| `layout` | `bottom` | `syllogism` | 自定义三圆的布局：仅传递 `bottom` / `top` 时控制中项位置；传位置字典可以自定义各词项位置，如 `(top: "H", left: "D", right: "F")`（可省略一项）。 |
 
-> `draw-proposition` 与 `draw-syllogism` 接收相同的绘图参数（`step`、`shade`、`mark`、`mark-bg`、`label-offset`、`frame`、`venn-style`、`label-style`、`mark-style`，以及 `draw-syllogism` 专属的 `middle`）与可选的 `name`（`str` 或 `none`）。
+> `draw-proposition` 与 `draw-syllogism` 支持上述全部绘图参数（不含 `labels`、`lang`、`length`、`stars`），并接受 `name`（`str` 或 `none`）用于引用区域锚点。
 
 ### 内置语言
 

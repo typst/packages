@@ -1,4 +1,6 @@
-#import "logic.typ": check-validity, eval-premises, parse-prop, regions3, validate-step, validate-syllogism
+#import "logic.typ": (
+  check-validity, eval-import-marks, eval-premises, parse-prop, regions3, validate-step, validate-syllogism,
+)
 #import "render.typ": (
   build-label, build-mark, cetz, fmt-prop, maybe-hide, maybe-hide-draw, render-canvas, resolve-shade, venn-args,
   venn3, with-locale,
@@ -25,24 +27,101 @@
   }
 }
 
-#let validate-middle(middle) = {
+// Resolves circle term assignment and triangle orientation from `layout`.
+// - `bottom` (default) / `top`: conclusion subject on the left, conclusion
+//   predicate on the right, and middle term at the bottom or top.
+// - `dictionary`: 2 or 3 keys from `(left, right, top)` or `(left, right, bottom)`
+//   mapped to distinct terms of the syllogism (a missing 3rd slot is inferred).
+#let resolve-layout(default-terms, layout) = {
+  if layout in (bottom, top) {
+    return (
+      term-a: default-terms.term-a,
+      term-b: default-terms.term-b,
+      term-c: default-terms.term-c,
+      flip: layout == top,
+    )
+  }
   assert(
-    middle in (bottom, top),
-    message: "Unsupported middle position " + repr(middle) + ": expected bottom or top.",
+    type(layout) == dictionary,
+    message: "Unsupported layout "
+      + repr(layout)
+      + ": expected bottom, top, or a dictionary mapping (left, right, top/bottom) to terms.",
+  )
+  let keys = layout.keys()
+  let allowed = ("left", "right", "top", "bottom")
+  assert(
+    keys.all(k => k in allowed) and not ("top" in layout and "bottom" in layout) and keys.len() in (2, 3),
+    message: "Invalid layout keys "
+      + repr(keys)
+      + ": expected 2 or 3 keys from (left, right, top) or (left, right, bottom).",
+  )
+  let expected = (default-terms.term-a, default-terms.term-b, default-terms.term-c)
+  let values = layout.values()
+  assert(
+    values.all(v => type(v) == str and v in expected) and values.dedup().len() == values.len(),
+    message: "Invalid layout terms "
+      + repr(values)
+      + ": expected distinct terms from "
+      + expected.sorted().join(", ")
+      + ".",
+  )
+  let is-top = "top" in layout
+  let apex = if is-top { "top" } else { "bottom" }
+  let resolved = layout
+  if resolved.len() == 2 {
+    let missing-key = ("left", "right", apex).find(k => k not in resolved)
+    let missing-term = expected.find(t => t not in values)
+    resolved.insert(missing-key, missing-term)
+  }
+  (
+    term-a: resolved.left,
+    term-b: resolved.right,
+    term-c: resolved.at(apex),
+    flip: is-top,
+  )
+}
+
+#let prepare-syllogism(major, minor, conclusion, step, layout, existential-import, import-mark) = {
+  validate-step(step)
+  let hidden(min-step) = step != none and step < min-step
+
+  let p1 = parse-prop(major)
+  let p2 = parse-prop(minor)
+  let conc = parse-prop(conclusion)
+  let (term-a, term-b, term-c, flip) = resolve-layout(validate-syllogism(p1, p2, conc), layout)
+  let slots = ((term-a): "a", (term-b): "b", (term-c): "c")
+
+  let active = active-premises(p1, p2, step)
+  let (shaded, marks) = eval-premises(active, regions3, slots)
+  let import-regions = if existential-import and import-mark != none {
+    eval-import-marks(shaded, marks)
+  } else {
+    ()
+  }
+
+  (
+    p1: p1,
+    p2: p2,
+    conc: conc,
+    term-a: term-a,
+    term-b: term-b,
+    term-c: term-c,
+    flip: flip,
+    slots: slots,
+    active: active,
+    shaded: shaded,
+    marks: marks,
+    import-regions: import-regions,
+    hidden: hidden,
   )
 }
 
 #let render-syllogism(
-  term-a,
-  term-b,
-  term-c,
-  shaded,
-  marks,
+  state,
   name: none,
-  hidden: false,
-  middle: bottom,
   shade: auto,
   mark: $crossmark$,
+  import-mark: $times.o$,
   mark-bg: none,
   label-offset: 0.8,
   frame: auto,
@@ -54,16 +133,18 @@
   get-ctx(ctx => {
     let unit = ctx.length
     let shade-paint = resolve-shade(shade, ctx)
-    let fills = shaded.map(k => (k + "-fill", shade-paint)).to-dict()
+    let fills = state.shaded.map(k => (k + "-fill", shade-paint)).to-dict()
     let args = venn-args(venn-style, fills, frame: frame, frame-key: "not-abc-stroke")
     let mark-body = build-mark(mark, unit, mark-style, mark-bg)
-    let flip = middle == top
-    let c-offset = if flip { (0, label-offset) } else { (0, -label-offset) }
-    let c-anchor = if flip { "south" } else { "north" }
+    let import-body = if state.import-regions.len() > 0 and import-mark != none {
+      build-mark(import-mark, unit, mark-style, mark-bg)
+    }
+    let c-offset = if state.flip { (0, label-offset) } else { (0, -label-offset) }
+    let c-anchor = if state.flip { "south" } else { "north" }
 
     group(name: name, {
-      maybe-hide-draw(hidden, {
-        if flip {
+      maybe-hide-draw((state.hidden)(0), {
+        if state.flip {
           group(name: "venn", {
             scale(y: -1)
             venn3(name: "inner", ..args)
@@ -72,12 +153,17 @@
         } else {
           venn3(name: "venn", ..args)
         }
-        content((rel: (-label-offset, 0), to: "venn.a"), anchor: "east", build-label(term-a, unit, label-style))
-        content((rel: (label-offset, 0), to: "venn.b"), anchor: "west", build-label(term-b, unit, label-style))
-        content((rel: c-offset, to: "venn.c"), anchor: c-anchor, build-label(term-c, unit, label-style))
+        content((rel: (-label-offset, 0), to: "venn.a"), anchor: "east", build-label(state.term-a, unit, label-style))
+        content((rel: (label-offset, 0), to: "venn.b"), anchor: "west", build-label(state.term-b, unit, label-style))
+        content((rel: c-offset, to: "venn.c"), anchor: c-anchor, build-label(state.term-c, unit, label-style))
 
-        for m in marks {
+        for m in state.marks {
           content(mark-position(m), mark-body)
+        }
+        if import-body != none {
+          for r in state.import-regions {
+            content("venn." + r, import-body)
+          }
         }
       })
       copy-anchors("venn")
@@ -104,10 +190,12 @@
 /// - minor (str): Minor premise, e.g. `"SIM"`.
 /// - conclusion (str): Conclusion, e.g. `"SIP"`.
 /// - name (str, none): Optional CeTZ element name exposing `venn3` anchors.
+/// - existential-import (bool): Whether to assume every term denotes something (the Aristotelian standpoint), placing `import-mark` in any circle left with a single unshaded region.
 /// - step (int, none): Animation step (`none` for complete, `0` for empty circles, `1` for major premise, `2+` for both, `< 0` hidden with preserved bounds).
-/// - middle (alignment): Position of the middle-term circle (`bottom` by default, or `top`).
+/// - layout (alignment, dictionary): Circle layout: `bottom` (default) or `top` places the conclusion subject on the left, conclusion predicate on the right, and middle term at the bottom or top; or pass a dictionary with 2 or 3 keys from `(left, right, top)` or `(left, right, bottom)`, e.g. `(top: "H", left: "D", right: "F")`.
 /// - shade (auto, color, gradient, tiling, none): Fill for regions asserted to be empty. `auto` inherits the active CeTZ stroke paint.
 /// - mark (content): Content marking a non-empty region or boundary.
+/// - import-mark (content, none): Content marking a region inferred to be non-empty under `existential-import: true` (default `$times.o$`, a circled ×). Pass `$crossmark$` for Gensler's style or `none` to omit.
 /// - mark-bg (color, gradient, tiling, none): Optional background behind `mark`.
 /// - label-offset (number): Offset of term labels from their region anchors, in canvas units.
 /// - frame (auto, bool, stroke, none): Outer rectangle border.
@@ -119,10 +207,12 @@
   minor,
   conclusion,
   name: none,
+  existential-import: false,
   step: none,
-  middle: bottom,
+  layout: bottom,
   shade: auto,
   mark: $crossmark$,
+  import-mark: $times.o$,
   mark-bg: none,
   label-offset: 0.8,
   frame: auto,
@@ -130,30 +220,12 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  validate-step(step)
-  validate-middle(middle)
-  let hidden(min-step) = step != none and step < min-step
-
-  let p1 = parse-prop(major)
-  let p2 = parse-prop(minor)
-  let conc = parse-prop(conclusion)
-  let (term-a, term-b, term-c) = validate-syllogism(p1, p2, conc)
-  let slot-of(term) = if term == term-a { "a" } else if term == term-b { "b" } else { "c" }
-
-  let active = active-premises(p1, p2, step)
-  let (shaded, marks) = eval-premises(active, regions3, slot-of)
-
   render-syllogism(
-    term-a,
-    term-b,
-    term-c,
-    shaded,
-    marks,
+    prepare-syllogism(major, minor, conclusion, step, layout, existential-import, import-mark),
     name: name,
-    hidden: hidden(0),
-    middle: middle,
     shade: shade,
     mark: mark,
+    import-mark: import-mark,
     mark-bg: mark-bg,
     label-offset: label-offset,
     frame: frame,
@@ -192,12 +264,13 @@
 /// - labels (dictionary): Content replacing term letters in the formula, e.g. `(M: [mammals])`. Only affects the formula, not the diagram.
 /// - lang (str, dictionary, auto): Formula language: any built-in language tag (e.g. `"en"`, `"zh"`, `"zh-TW"`, `"ja"`, `"de"`, `"fr"`, …), a custom locale dictionary (keys `A`, `E`, `I`, `O`), or `auto` to follow `text.lang` and `text.region`.
 /// - stars (bool): Off by default. Whether to mark terms with `*` following the star test from Harry J. Gensler's "Introduction to Logic" (premises star distributed terms, the conclusion stars terms that are not distributed). Purely notational: the stars are drawn but never counted, so `valid` does not depend on them.
-/// - existential-import (bool): Whether to assume every term denotes something when checking validity (the Aristotelian standpoint). Affects `valid` for particular conclusions, never the drawing.
+/// - existential-import (bool): Whether to assume every term denotes something (the Aristotelian standpoint). Affects `valid` for particular conclusions and places `import-mark` in any circle left with a single unshaded region.
 /// - step (int, none): Animation step. `none` shows the complete syllogism; `0` shows empty circles; `1` adds the major premise; `2` adds the minor premise; `3` adds the conclusion. Negative values hide content while keeping its space. `valid` is independent of `step`.
-/// - middle (alignment): Position of the middle-term circle (`bottom` by default, or `top`).
+/// - layout (alignment, dictionary): Circle layout: `bottom` (default) or `top` places the conclusion subject on the left, conclusion predicate on the right, and middle term at the bottom or top; or pass a dictionary with 2 or 3 keys from `(left, right, top)` or `(left, right, bottom)`, e.g. `(top: "H", left: "D", right: "F")`.
 /// - length (length): Base canvas unit. Circle geometry, label offset, and internal font sizes all scale with it.
 /// - shade (auto, color, gradient, tiling, none): Fill for regions asserted to be empty. `auto` (default) follows `text.fill`.
 /// - mark (content): Content marking a region (or a border between two regions) asserted to be non-empty.
+/// - import-mark (content, none): Content marking a region inferred to be non-empty under `existential-import: true` (default `$times.o$`, a circled ×). Pass `$crossmark$` for Gensler's style or `none` to omit.
 /// - mark-bg (color, gradient, tiling, none): Optional background behind `mark`.
 /// - label-offset (number): Offset of term labels from their region anchors, in canvas units.
 /// - frame (auto, bool, stroke, none): Outer rectangle border. `auto` (default) or `true` follows `venn-style.stroke`; `none` or `false` hides the border; a stroke customizes it directly.
@@ -214,10 +287,11 @@
   stars: false,
   existential-import: false,
   step: none,
-  middle: bottom,
+  layout: bottom,
   length: 1cm,
   shade: auto,
   mark: $crossmark$,
+  import-mark: $times.o$,
   mark-bg: none,
   label-offset: 0.8,
   frame: auto,
@@ -225,41 +299,26 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  validate-step(step)
-  validate-middle(middle)
-  let hidden(min-step) = step != none and step < min-step
-
-  let p1 = parse-prop(major)
-  let p2 = parse-prop(minor)
-  let conc = parse-prop(conclusion)
-  let (term-a, term-b, term-c) = validate-syllogism(p1, p2, conc)
-  let slot-of(term) = if term == term-a { "a" } else if term == term-b { "b" } else { "c" }
-
-  let active = active-premises(p1, p2, step)
-  let (shaded, marks) = eval-premises(active, regions3, slot-of)
+  let state = prepare-syllogism(major, minor, conclusion, step, layout, existential-import, import-mark)
   // Once both premises are visible, the drawing already reflects them; before
   // that, the verdict is still computed from the full set of premises so that
   // `valid` does not depend on the animation step.
-  let full = if active.len() == 2 {
-    (shaded: shaded, marks: marks)
+  let full = if state.active.len() == 2 {
+    (shaded: state.shaded, marks: state.marks)
   } else {
-    eval-premises((p1, p2), regions3, slot-of)
+    eval-premises((state.p1, state.p2), regions3, state.slots)
   }
 
-  let valid = check-validity(full, conc, slot-of, existential-import: existential-import)
+  let valid = check-validity(full, state.conc, state.slots, existential-import: existential-import)
 
   let diagram = render-canvas(
     length,
-    hidden(0),
+    (state.hidden)(0),
     render-syllogism(
-      term-a,
-      term-b,
-      term-c,
-      shaded,
-      marks,
-      middle: middle,
+      state,
       shade: shade,
       mark: mark,
+      import-mark: import-mark,
       mark-bg: mark-bg,
       label-offset: label-offset,
       frame: frame,
@@ -275,10 +334,10 @@
       column-gutter: 0.35em,
       row-gutter: 0.45em,
       align: (end + horizon, start + horizon),
-      [], maybe-hide(hidden(1), fmt-prop(p1, locale, labels: labels, stars: stars)),
-      [], maybe-hide(hidden(2), fmt-prop(p2, locale, labels: labels, stars: stars)),
-      maybe-hide(hidden(3), $therefore$),
-      maybe-hide(hidden(3), fmt-prop(conc, locale, labels: labels, stars: stars, is-conc: true)),
+      [], maybe-hide((state.hidden)(1), fmt-prop(state.p1, locale, labels: labels, stars: stars)),
+      [], maybe-hide((state.hidden)(2), fmt-prop(state.p2, locale, labels: labels, stars: stars)),
+      maybe-hide((state.hidden)(3), $therefore$),
+      maybe-hide((state.hidden)(3), fmt-prop(state.conc, locale, labels: labels, stars: stars, is-conc: true)),
     )
   })
 

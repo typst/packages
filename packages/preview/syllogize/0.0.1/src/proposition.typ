@@ -4,12 +4,19 @@
   venn2, with-locale,
 )
 
+#let prepare-proposition(prop, step) = {
+  validate-step(step)
+  let hidden(min-step) = step != none and step < min-step
+  let parsed = parse-prop(prop)
+  let slots = ((parsed.subj): "a", (parsed.pred): "b")
+  let active = if not hidden(1) { (parsed,) } else { () }
+  let (shaded, marks) = eval-premises(active, regions2, slots)
+  (parsed: parsed, shaded: shaded, marks: marks, hidden: hidden)
+}
+
 #let render-proposition(
-  parsed,
-  shaded,
-  marks,
+  state,
   name: none,
-  hidden: false,
   shade: auto,
   mark: $crossmark$,
   mark-bg: none,
@@ -23,16 +30,24 @@
   get-ctx(ctx => {
     let unit = ctx.length
     let shade-paint = resolve-shade(shade, ctx)
-    let fills = shaded.map(k => (k + "-fill", shade-paint)).to-dict()
+    let fills = state.shaded.map(k => (k + "-fill", shade-paint)).to-dict()
     let args = venn-args(venn-style, fills, frame: frame, frame-key: "not-ab-stroke")
     let mark-body = build-mark(mark, unit, mark-style, mark-bg)
 
     group(name: name, {
-      maybe-hide-draw(hidden, {
+      maybe-hide-draw((state.hidden)(0), {
         venn2(name: "venn", ..args)
-        content((rel: (-label-offset, 0), to: "venn.a"), anchor: "east", build-label(parsed.subj, unit, label-style))
-        content((rel: (label-offset, 0), to: "venn.b"), anchor: "west", build-label(parsed.pred, unit, label-style))
-        for m in marks { content("venn." + m.at(0), mark-body) }
+        content(
+          (rel: (-label-offset, 0), to: "venn.a"),
+          anchor: "east",
+          build-label(state.parsed.subj, unit, label-style),
+        )
+        content(
+          (rel: (label-offset, 0), to: "venn.b"),
+          anchor: "west",
+          build-label(state.parsed.pred, unit, label-style),
+        )
+        for m in state.marks { content("venn." + m.at(0), mark-body) }
       })
       copy-anchors("venn")
     })
@@ -78,20 +93,9 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  validate-step(step)
-  let hidden(min-step) = step != none and step < min-step
-  let parsed = parse-prop(prop)
-  let slot-of(term) = if term == parsed.subj { "a" } else { "b" }
-
-  let active-premises = if not hidden(1) { (parsed,) } else { () }
-  let (shaded, marks) = eval-premises(active-premises, regions2, slot-of)
-
   render-proposition(
-    parsed,
-    shaded,
-    marks,
+    prepare-proposition(prop, step),
     name: name,
-    hidden: hidden(0),
     shade: shade,
     mark: mark,
     mark-bg: mark-bg,
@@ -148,22 +152,13 @@
   label-style: (:),
   mark-style: (:),
 ) = {
-  validate-step(step)
-  let hidden(min-step) = step != none and step < min-step
-  let parsed = parse-prop(prop)
-  let slot-of(term) = if term == parsed.subj { "a" } else { "b" }
-
-  // Step 0 shows empty circles; step 1 reveals the shading or marks.
-  let active-premises = if not hidden(1) { (parsed,) } else { () }
-  let (shaded, marks) = eval-premises(active-premises, regions2, slot-of)
+  let state = prepare-proposition(prop, step)
 
   let diagram = render-canvas(
     length,
-    hidden(0),
+    (state.hidden)(0),
     render-proposition(
-      parsed,
-      shaded,
-      marks,
+      state,
       shade: shade,
       mark: mark,
       mark-bg: mark-bg,
@@ -176,7 +171,7 @@
   )
 
   let formula = with-locale(lang, locale => {
-    maybe-hide(hidden(1), fmt-prop(parsed, locale, labels: labels))
+    maybe-hide((state.hidden)(1), fmt-prop(state.parsed, locale, labels: labels))
   })
 
   (diagram: diagram, formula: formula)

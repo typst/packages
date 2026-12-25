@@ -98,7 +98,7 @@ Both `proposition` and `syllogism` take 3-letter uppercase codes (such as `SAP`)
 
 ### Existential Import
 
-By default, validity is checked under the Boolean standpoint (universal premises do not assume that any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` to check `valid` under the Aristotelian standpoint (assuming every term class is non-empty; the diagram itself is unchanged):
+By default, validity is checked under the Boolean standpoint (universal premises do not assume that any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` to use the Aristotelian standpoint: every term class is assumed non-empty, and any circle with only one unshaded region gets an existential mark (default `$times.o$`; override via `import-mark`):
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -270,10 +270,11 @@ All optional parameters for `proposition` and `syllogism`:
 | `label-style` | `(:)` | Both | Text attributes for term labels. |
 | `mark-style` | `(:)` | Both | Text attributes for `mark`. |
 | `stars` | `false` | `syllogism` | Annotate terms with Gensler's star test. |
-| `existential-import` | `false` | `syllogism` | Assume all term classes are non-empty when checking `valid`. |
-| `middle` | `bottom` | `syllogism` | Position of the middle-term circle (`bottom` or `top`). |
+| `existential-import` | `false` | `syllogism` | Assume all term classes are non-empty (Aristotelian standpoint), marking single remaining unshaded regions with `import-mark`. |
+| `import-mark` | `$times.o$` | `syllogism` | Mark placed in a circle's sole unshaded region under `existential-import: true` (`none` to omit). |
+| `layout` | `bottom` | `syllogism` | Custom three-circle layout: pass `bottom` / `top` to place the middle term, or a position dictionary such as `(top: "H", left: "D", right: "F")` (one slot may be omitted). |
 
-> `draw-proposition` and `draw-syllogism` accept the same drawing parameters (`step`, `shade`, `mark`, `mark-bg`, `label-offset`, `frame`, `venn-style`, `label-style`, `mark-style`, plus `middle` for `draw-syllogism`) and `name` (`str` or `none`).
+> `draw-proposition` and `draw-syllogism` accept all drawing parameters above (everything except `labels`, `lang`, `length`, and `stars`), plus an optional `name` (`str` or `none`) to expose region anchors.
 
 ### Built-in Languages
 

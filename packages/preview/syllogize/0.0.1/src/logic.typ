@@ -97,9 +97,9 @@
 // - for E and I, the regions where both terms hold.
 // For universal propositions (A, E) these are the regions to shade; for
 // particular ones (I, O) they are the possible witness regions.
-#let match-regions(regions, prop, slot-of) = {
-  let subj = slot-of(prop.subj)
-  let pred = slot-of(prop.pred)
+#let match-regions(regions, prop, slots) = {
+  let subj = slots.at(prop.subj)
+  let pred = slots.at(prop.pred)
   regions
     .filter(r => {
       if prop.kind in ("A", "O") { r.at(subj) and not r.at(pred) } else { r.at(subj) and r.at(pred) }
@@ -110,23 +110,36 @@
 // Applies premises to a region table. Universal premises shade the regions
 // they rule out; particular premises are then evaluated against the shaded
 // result, so a witness only covers regions that are still open.
-#let eval-premises(premises, regions, slot-of) = {
+#let eval-premises(premises, regions, slots) = {
   let shaded = premises
     .filter(p => p.kind in ("A", "E"))
-    .map(p => match-regions(regions, p, slot-of))
+    .map(p => match-regions(regions, p, slots))
     .flatten()
     .dedup()
   let marks = premises
     .filter(p => p.kind in ("I", "O"))
-    .map(p => match-regions(regions, p, slot-of).filter(k => k not in shaded))
+    .map(p => match-regions(regions, p, slots).filter(k => k not in shaded))
     .filter(w => w.len() > 0)
   (shaded: shaded, marks: marks)
 }
 
+// Under the Aristotelian standpoint (existential import), if a circle has only
+// one unshaded region left, that region must contain at least one member.
+// Returns the deduplicated list of such region keys, skipping any region that
+// already holds a single-region premise mark.
+#let eval-import-marks(shaded, marks) = {
+  ("a", "b", "c")
+    .map(slot => regions3.filter(r => r.at(slot) and r.key not in shaded).map(r => r.key))
+    .filter(open => open.len() == 1)
+    .map(open => open.at(0))
+    .dedup()
+    .filter(k => (k,) not in marks)
+}
+
 // Checks whether `conc` follows from the evaluated premises `eval-result` on a
 // three-circle diagram.
-#let check-validity(eval-result, conc, slot-of, existential-import: false) = {
-  let conc-target = match-regions(regions3, conc, slot-of)
+#let check-validity(eval-result, conc, slots, existential-import: false) = {
+  let conc-target = match-regions(regions3, conc, slots)
   if conc.kind in ("A", "E") {
     // Universals must already shade every target region.
     conc-target.all(k => k in eval-result.shaded)
@@ -167,7 +180,7 @@
   let p2 = parse-prop(minor)
   let conc = parse-prop(conclusion)
   let (term-a, term-b, term-c) = validate-syllogism(p1, p2, conc)
-  let slot-of(term) = if term == term-a { "a" } else if term == term-b { "b" } else { "c" }
-  let evaluated = eval-premises((p1, p2), regions3, slot-of)
-  check-validity(evaluated, conc, slot-of, existential-import: existential-import)
+  let slots = ((term-a): "a", (term-b): "b", (term-c): "c")
+  let evaluated = eval-premises((p1, p2), regions3, slots)
+  check-validity(evaluated, conc, slots, existential-import: existential-import)
 }

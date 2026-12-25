@@ -2,7 +2,7 @@
 // and CeTZ drawing utilities.
 
 #import "@preview/cetz:0.5.3"
-#import "@preview/cetz-venn:0.2.0": venn2, venn3
+#import "compat.typ": venn2, venn3
 
 /* Localization */
 
@@ -99,13 +99,13 @@
     O: (s, p) => [Некоторые #s не являются #p],
   ),
   zh: (
-    A: (s, p) => [所有的 #(s) 是 #(p)],
+    A: (s, p) => [所有 #(s) 都是 #(p)],
     E: (s, p) => [没有 #(s) 是 #(p)],
     I: (s, p) => [有的 #(s) 是 #(p)],
     O: (s, p) => [有的 #(s) 不是 #(p)],
   ),
   zh-tw: (
-    A: (s, p) => [所有的 #(s) 是 #(p)],
+    A: (s, p) => [所有 #(s) 都是 #(p)],
     E: (s, p) => [沒有 #(s) 是 #(p)],
     I: (s, p) => [有的 #(s) 是 #(p)],
     O: (s, p) => [有的 #(s) 不是 #(p)],
@@ -208,15 +208,7 @@
 #let resolve-shade(shade, ctx) = {
   if shade != auto { return shade }
   let st = ctx.style.stroke
-  let paint = if type(st) == dictionary {
-    st.at("paint", default: auto)
-  } else if type(st) == stroke {
-    st.paint
-  } else if type(st) in (color, gradient, tiling) {
-    st
-  } else {
-    auto
-  }
+  let paint = if st in (none, auto) { auto } else { stroke(st).paint }
   if paint == auto { black } else { paint }
 }
 
@@ -227,9 +219,9 @@
 // (`auto`/`true` inherits stroke, `none`/`false` hides it, or pass a custom
 // stroke). Fills for shaded regions always take precedence.
 #let venn-args(venn-style, fills, frame: auto, frame-key: "not-abc-stroke") = {
-  let frame-override = if frame == auto or frame == true {
+  let frame-override = if frame in (auto, true) {
     (:)
-  } else if frame == false or frame == none {
+  } else if frame in (false, none) {
     ((frame-key): none)
   } else {
     ((frame-key): frame)
