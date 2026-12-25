@@ -1,0 +1,12 @@
+[package]
+name = "semestra"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Knwdle <https://knwdle.com>"]
+license = "MIT"
+description = "Typeset grade tables with weighted GPA and CGPA."
+keywords = ["gpa", "cgpa", "sgpa", "transcript", "marksheet", "grades", "credits"]
+categories = ["components", "scripting"]
+disciplines = ["education"]
+compiler = "0.12.0"
+exclude = ["example.png"]
