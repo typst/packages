@@ -8,10 +8,10 @@
   quickstart: {
     let (diagram, formula, valid) = syllogism("MAP", "SIM", "SIP")
     grid(
+      formula, diagram,
       columns: 2,
       align: center + horizon,
       column-gutter: 1.5em,
-      formula, diagram,
     )
   },
   propositions: grid(
@@ -23,16 +23,6 @@
       stack(spacing: 0.5em, formula, diagram)
     }),
   ),
-  invalid: {
-    let (diagram, formula, valid) = syllogism("MIP", "MAS", "SAP")
-    grid(
-      columns: 2,
-      align: center + horizon,
-      column-gutter: 1.5em,
-      stack(spacing: 0.5em, formula, if valid [Valid] else [Invalid]),
-      diagram,
-    )
-  },
   existential-import: {
     let show-darapti(title, existential-import: false) = {
       let (diagram, formula, valid) = syllogism(
