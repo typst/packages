@@ -6,14 +6,23 @@
   venn3, with-locale,
 )
 
-// Draw position of a mark covering one or two regions: the region's anchor,
-// or the midpoint between two anchors (on the border between the regions).
-#let mark-position(regions) = {
+#let circle-angles = (a: 150deg, b: 30deg, c: 270deg)
+
+// Draw position of a mark covering one or two regions. For a single region, use
+// its anchor directly; for two adjacent regions, project their midpoint onto
+// the dividing circle's arc so the mark sits squarely on the boundary line.
+#let mark-position(regions, ctx, args, flip) = {
   if regions.len() == 1 {
-    "venn." + regions.at(0)
-  } else {
-    ("venn." + regions.at(0), 50%, "venn." + regions.at(1))
+    return "venn." + regions.at(0)
   }
+  let (r1, r2) = regions
+  let mid = ("venn." + r1, 50%, "venn." + r2)
+  let k = ("a", "b", "c").find(c => (c in r1) != (c in r2))
+  let style = cetz.styles.resolve(ctx.style, base: (distance: 0.75, radius: 1), root: "venn", merge: args)
+  let dist = cetz.util.resolve-number(ctx, args.at(k + "-distance", default: style.distance))
+  let radius = cetz.util.resolve-number(ctx, args.at(k + "-radius", default: style.radius))
+  let angle = if flip { -circle-angles.at(k) } else { circle-angles.at(k) }
+  ((rel: (angle, dist), to: "venn.abc"), radius, mid)
 }
 
 #let active-premises(p1, p2, step) = {
@@ -158,7 +167,7 @@
         content((rel: c-offset, to: "venn.c"), anchor: c-anchor, build-label(state.term-c, unit, label-style))
 
         for m in state.marks {
-          content(mark-position(m), mark-body)
+          content(mark-position(m, ctx, args, state.flip), mark-body)
         }
         if import-body != none {
           for r in state.import-regions {
