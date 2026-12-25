@@ -3,12 +3,13 @@
 //
 //   #import "bieu-do-thong-ke.typ": *
 //
-// 5 biểu đồ dựng sẵn (KHÔNG nhận ctx — tự dựng khung như truc-so;
+// 6 biểu đồ dựng sẵn (KHÔNG nhận ctx — tự dựng khung như truc-so;
 // vẽ chồng qua `them: ctx => ...` như mọi hình khác):
 //   bieu-do-tan-so   : HISTOGRAM tần số ghép nhóm — cột DÍNH SÁT nhau
 //                      (kèm `gap-khuc: true` vẽ chồng đường gấp khúc tần số)
 //   da-giac-tan-so   : đường gấp khúc tần số (ogive) đứng riêng
 //   bieu-do-cot      : biểu đồ cột RỜI cho giá trị rời rạc (số hoặc chữ)
+//   bieu-do-cot-kep  : biểu đồ cột KÉP — nhiều dãy số liệu đứng cạnh nhau
 //   bieu-do-hop      : biểu đồ hộp (box plot) — tứ phân vị Toán 10
 //   bieu-do-quat     : biểu đồ quạt tròn (pie chart) — chia góc theo %
 //
@@ -291,6 +292,125 @@
       if them != none { them(ctx) }
     },
   )
+  })
+}
+
+// =====================================================================
+// BIỂU ĐỒ CỘT KÉP — hai (hay nhiều) dãy số liệu đứng cạnh nhau ở mỗi mục.
+// Mỗi dãy positional: (tên, số-liệu) hoặc (tên, số-liệu, màu).
+//   gia-tri  : tên các mục trên trục hoành (chữ hoặc số), đặt cách đều;
+//              tên dài tự xuống dòng trong phạm vi mục của nó
+//   rong     : bề rộng CẢ NHÓM cột theo khoảng cách giữa hai mục (0..1)
+//   chu-thich: "duoi" | "tren" | none — chú giải màu các dãy
+//   số liệu `none` = mục đó không có số liệu, bỏ trống chỗ cột
+// =====================================================================
+// Đậm nhạt xen kẽ để in đen trắng vẫn phân biệt được hai cột cạnh nhau.
+#let nb-mau-cot-kep = (rgb("#1f5fa8"), rgb("#f09c38"), rgb("#a8326e"), rgb("#3fb8a0"))
+
+/// bieu-do-cot-kep(([Nam], (18, 20)), ([Nữ], (22, 19)), gia-tri: ([8A], [8B]))
+/// Biểu đồ cột kép: mỗi dãy là (tên, số liệu) hoặc (tên, số liệu, màu).
+#let bieu-do-cot-kep(
+  ..day-so,
+  gia-tri: (),
+  w: 11cm, h: 5.5cm,
+  ten-x: none,
+  ten-y: [Tần số],
+  rong: 0.7,
+  so-dinh: true,                 // ghi số liệu trên đỉnh mỗi cột
+  so-truc: true,
+  buoc-y: auto,
+  luoi-ngang: false,
+  chu-thich: "duoi",
+  co-chu: 10em / 11,
+  them: none,
+) = {
+  assert(day-so.named().len() == 0,
+    message: "bieu-do-cot-kep: không có tham số " + day-so.named().keys().join(", "))
+  let ds = day-so.pos()
+  let n = gia-tri.len()
+  let sd = ds.len()
+  assert(sd > 0 and n > 0,
+    message: "bieu-do-cot-kep: cần `gia-tri:` và ít nhất một dãy (tên, số liệu)")
+  for (i, d) in ds.enumerate() {
+    assert(type(d) == array and d.len() >= 2 and type(d.at(1)) == array,
+      message: "bieu-do-cot-kep: dãy thứ " + str(i + 1) + " phải viết ([tên], (số, số, ...))")
+    assert(d.at(1).len() == n,
+      message: "bieu-do-cot-kep: dãy thứ " + str(i + 1) + " có " + str(d.at(1).len())
+        + " số liệu nhưng `gia-tri` có " + str(n) + " mục")
+  }
+  assert(chu-thich in ("duoi", "tren", none),
+    message: "bieu-do-cot-kep: `chu-thich` là \"duoi\", \"tren\" hoặc none")
+  let mau-cua(i) = if ds.at(i).len() >= 3 { ds.at(i).at(2) }
+    else { nb-mau-cot-kep.at(calc.rem(i, nb-mau-cot-kep.len())) }
+  let tat-ca = ds.map(d => d.at(1)).flatten().filter(f => f != none)
+  let fmax = calc.max(0, ..tat-ca)
+  let by = if buoc-y == auto { nb-buoc-dep(fmax) } else { buoc-y }
+  let x0 = 0.4
+  let xb = n + 0.65
+  let xa = x0 - (xb - x0) * 0.02
+  let rc = rong / sd             // bề rộng một cột
+  _phong-to(context {
+    let xmax = xb + nb-cho-ten-x(ten-x, w, xb - xa, co-chu: co-chu)
+    let mot = w / (xmax - xa)    // một mục trên trục hoành dài bao nhiêu
+    let ytop = nb-dinh-bd(fmax, by, h, co-chu)
+    let huong-y = if (measure(text(size: co-chu)[MMMM]).width
+        > measure(text(size: 12pt)[MMMM]).width) { "above-right" } else { "right" }
+    // tên mục: rộng quá thì xuống dòng, phần dưới trục nới theo tên cao nhất
+    let ten-muc = gia-tri.map(v => {
+      let nd = if type(v) in (int, float) { [#so-dep(v)] } else { [#v] }
+      box(width: mot - 5pt, align(center, par(justify: false, nd)))
+    })
+    let cao-ten = if so-truc {
+      calc.max(..ten-muc.map(t => measure(text(size: co-chu, t)).height))
+    } else { 0pt }
+    let r-duoi = calc.max(0.16 / 1.22, calc.min(0.5, (cao-ten + 9pt) / h))
+    // số trên đỉnh: thu nhỏ vừa đủ để số của hai cột kề nhau không chạm nhau
+    let rong-so = calc.max(0pt, ..tat-ca.map(f => measure(text(size: co-chu, so-dep(f))).width))
+    let co-so = if sd > 1 and rong-so > 0pt {
+      calc.max(0.6, calc.min(1.0, (mot * rc - 3pt) / rong-so))
+    } else { 1.0 }
+    let bd = hinh(
+      w: w, h: h,
+      xmin: xa, xmax: xmax,
+      ymin: -ytop * 1.06 * r-duoi / (1 - r-duoi), ymax: ytop * 1.06,
+      co-chu: co-chu,
+      ctx => {
+        if luoi-ngang { nb-vach-tung(ctx, x0, xb, by, fmax, so: false, luoi: true) }
+        for i in range(sd) {
+          let mc = mau-cua(i)
+          for j in range(n) {
+            let f = ds.at(i).at(1).at(j)
+            if f == none { continue }
+            let a = j + 1 - rong / 2 + i * rc
+            da-giac(ctx, ((a, 0), (a + rc, 0), (a + rc, f), (a, f)),
+              to: mc, mau: white, day: 0.8pt)
+            if so-dinh {
+              nhan(ctx, (a + rc / 2, f), text(size: co-so * 1em, so-dep(f)),
+                huong: "above", cach: 3pt)
+            }
+          }
+        }
+        nb-truc-bd(ctx, x0, xb, ytop, ten-x, ten-y, huong-y: huong-y)
+        nb-vach-tung(ctx, x0, xb, by, fmax, so: so-truc)
+        if so-truc {
+          for (j, t) in ten-muc.enumerate() {
+            nhan(ctx, (j + 1, 0), t, huong: "below", cach: 5pt)
+          }
+        }
+        if them != none { them(ctx) }
+      },
+    )
+    if chu-thich == none { return bd }
+    let chu-giai = block(width: w, above: 0pt, below: 0pt, align(center, {
+      set text(size: co-chu)
+      set par(justify: false)
+      ds.enumerate().map(((i, d)) => box(inset: (x: 0.7em), {
+        box(width: 0.75em, height: 0.75em, fill: mau-cua(i))
+        [~#d.at(0)]
+      })).join(sym.zws)
+    }))
+    box(stack(dir: ttb, spacing: 5pt,
+      ..if chu-thich == "tren" { (chu-giai, bd) } else { (bd, chu-giai) }))
   })
 }
 

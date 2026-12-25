@@ -2280,6 +2280,14 @@ Cỡ chữ mặc định dùng đơn vị tương đối nên tự đi theo hồ
 #bieu-do-cot(gia-tri: (0, 1, 2, 3, 4), tan-so: (4, 9, 13, 6, 2), ten-x: [Số con])
 #bieu-do-cot(gia-tri: ([Đỏ], [Xanh], [Vàng]), tan-so: (10, 7, 5))
 
+// BIỂU ĐỒ CỘT KÉP — mỗi dãy là (tên, số liệu) hoặc (tên, số liệu, màu)
+#bieu-do-cot-kep(
+  ([Nam], (18, 20, 17, 21)),
+  ([Nữ], (22, 19, 24, 18)),
+  gia-tri: ([8A], [8B], [8C], [8D]),
+  ten-x: [Lớp], ten-y: [Số học sinh],
+)
+
 // BIỂU ĐỒ HỘP (box plot) — tứ phân vị Toán 10, gióng nét đứt xuống trục số
 #bieu-do-hop(du-lieu: (3, 4, 4, 5, 6, 7, 8, 9, 10), ten: [Điểm])  // tự tính
 #bieu-do-hop(tom-tat: (150, 158, 163, 168, 175))  // (min, Q1, Q2, Q3, max)
@@ -2292,6 +2300,10 @@ Tham số chung biểu đồ cột/gấp khúc: `w`, `h`, `mau`, `vien`, `ten-x`
 `so-dinh` (số trên đỉnh cột), `so-truc`, `buoc-y` (auto = bước đẹp 1/2/5·10ᵏ),
 `luoi-ngang` (lưới ngang mờ), `co-chu`, `them`. Quạt: mỗi mục `(tên, số)` hoặc
 `(tên, số, màu)`; `phan-tram: true` ghi % trong quạt (quạt < 8% ghi gộp bên ngoài).
+Cột kép: nhận hai dãy trở lên, số liệu của mỗi dãy phải đủ bằng số mục của
+`gia-tri:` (mục thiếu số liệu ghi `none`); `chu-thich:` đặt chú giải màu ở `"duoi"`
+(mặc định), `"tren"` hoặc `none`; `rong:` là bề rộng cả nhóm cột (mặc định 0.7).
+Tên mục dài tự xuống dòng.
 
 Hai hàm TRẢ GIÁ TRỊ (không vẽ, dùng thẳng trong lời giải):
 
