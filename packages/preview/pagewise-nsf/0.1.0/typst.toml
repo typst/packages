@@ -1,0 +1,18 @@
+[package]
+name = "pagewise-nsf"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Top Focus Labs"]
+license = "MIT AND MIT-0"
+description = "NSF Project Descriptions with page, font and heading checks."
+repository = "https://github.com/mlaass/pagewise-nsf"
+keywords = ["nsf", "national science foundation", "grant", "proposal", "research", "funding", "pappg"]
+categories = ["paper"]
+disciplines = []
+compiler = "0.13.0"
+exclude = ["docs/*"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
