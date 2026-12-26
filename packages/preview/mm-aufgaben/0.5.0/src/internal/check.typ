@@ -1,12 +1,7 @@
 // check.typ – gemeinsame Prüf- und Fehlermechanik der Familienpakete (ab 0.5.0)
 //
-// QUELLE: .github/namen/check.typ. Jedes Paket führt eine wortgleiche Kopie
-// unter <paket>/0.5.0/src/internal/check.typ. Nie die Kopie ändern, sondern die
-// Quelle, und danach neu kopieren; .github/scripts/check-sync.sh prüft die
-// Gleichheit. Die Datei hat keine Importe und keinen State.
-//
-// Regeln dazu: Fehlermeldungen nennen Paket, Funktion und Abhilfe.
-// (alte Namen). Jede Meldung hat die Form
+// Die Datei hat keine Importe und keinen State. Fehlermeldungen nennen Paket,
+// Funktion und Abhilfe. Jede Meldung hat die Form
 //
 //     <paket>.<funktion>: <was falsch ist> – <Abhilfe>
 //
@@ -18,7 +13,7 @@
 //
 //   check-named(package, function, named-args,
 //               renamed: (:), removed: (:), allowed: (), what: "Parameter")
-//       Für den Sink `..deprecated` und für Dictionaries. `named-args` ist ein
+//       Für den Sink `..unknown` und für Dictionaries. `named-args` ist ein
 //       Dictionary oder ein `arguments`-Wert. Jeder Name, der nicht in
 //       `allowed` steht, bricht ab:
 //         renamed: (alt: "neu")      -> "`alt` heißt jetzt `neu`"
@@ -56,10 +51,6 @@
 //       ein Array oder ein `arguments`-Wert.
 //         -> "2 Positionsargumente, erlaubt ist höchstens 1 – <hint>"
 //
-//   stub(package, old, new)
-//       Liefert eine Funktion für einen alten Funktionsnamen.
-//       Jeder Aufruf bricht ab: "<package>.<old>: `old` heißt jetzt `new`".
-//
 // Vollständiges Beispiel für eine Funktion mit Sink (Paket `aufgaben`):
 //
 //   #import "internal/check.typ": fail, check-named, check-value, check-type, check-positional
@@ -69,41 +60,31 @@
 //   /// - title (content, none): Titel der Aufgabe
 //   /// - method (str, none): Sozialform: `"individual"`, `"pair"`, `"group"`
 //   /// - large (bool): große Überschrift
-//   /// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+//   /// - ..unknown (arguments): fängt unbekannte Namen ab, nimmt nichts an
 //   /// - body (content): Aufgabentext
 //   /// -> content
-//   #let aufgabe(title: none, method: none, large: true, ..deprecated, body) = {
+//   #let aufgabe(title: none, method: none, large: true, ..unknown, body) = {
 //     // 1. Sink prüfen: zuerst Positionsargumente, dann Namen
-//     check-positional("mm-aufgaben", "aufgabe", deprecated,
+//     check-positional("mm-aufgaben", "aufgabe", unknown,
 //       hint: "Titel als zweites Inhaltsargument – `aufgabe(title: [...])[...]` schreiben")
-//     check-named("mm-aufgaben", "aufgabe", deprecated,
-//       renamed: (titel: "title", sozialform: "method"),
-//       removed: (farbe: "die Farbe bestimmt das Theme (`accent`)"),
+//     check-named("mm-aufgaben", "aufgabe", unknown,
 //       allowed: ("title", "method", "large"))
 //     // 2. Typen und Werte der deklarierten Parameter prüfen
 //     check-type("mm-aufgaben", "aufgabe", "title", title, (content, str, none))
 //     check-type("mm-aufgaben", "aufgabe", "large", large, bool)
 //     check-value("mm-aufgaben", "aufgabe", "method", method,
-//       (none, "individual", "pair", "group"),
-//       renamed: (EA: "individual", PA: "pair", GA: "group"))
+//       (none, "individual", "pair", "group"))
 //     // 3. Freie Meldungen über fail
 //     if title == [] { fail("mm-aufgaben", "aufgabe", "leerer Titel – `title` weglassen") }
 //     // … eigentlicher Rumpf …
 //     body
 //   }
 //
-//   // alter Funktionsname als abbrechender Stub
-//   #let lücke = stub("arbeitsblatt", "lücke", "luecke")
-//
 // So brechen dann ab:
-//   #aufgabe(titel: [A])[…]               mm-aufgaben.aufgabe: `titel` heißt jetzt `title`
-//   #show: aufgabe.with(titel: [A])       dieselbe Meldung (der Sink fängt auch `.with`)
 //   #aufgabe(titl: [A])[…]                mm-aufgaben.aufgabe: unbekannter Parameter `titl` – meintest du `title`?
-//   #aufgabe(method: "PA")[…]             mm-aufgaben.aufgabe: `method: "PA"` heißt jetzt `"pair"`
 //   #aufgabe[Titel][Rumpf]                mm-aufgaben.aufgabe: 1 Positionsargument, erlaubt ist keines – Titel als …
 
-// Parameterwörter der Bausteine (wortgleich mit
-// .github/namen/wortpaare.json). Für den Vorschlag bei deutschen Werten.
+// Parameterwörter der Bausteine, für den Vorschlag bei deutschen Werten.
 #let word-pairs = (
   "arbeitsblatt": ("worksheet",),
   "arbeitsblatt-einzeln": ("worksheet",),
@@ -426,11 +407,3 @@
     fail(package, function, counted + ", erwartet mindestens " + str(min) + " – " + help)
   }
 }
-
-/// Liefert den abbrechenden Stub für einen alten Funktionsnamen.
-///
-/// - package (str): Paketname
-/// - old (str): alter Funktionsname
-/// - new (str): neuer Name oder neue Schreibweise des Aufrufs
-/// -> function
-#let stub(package, old, new) = (..args) => fail(package, old, "`" + old + "` heißt jetzt `" + new + "`")

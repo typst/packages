@@ -5,7 +5,7 @@
 
 #aufgabe(title: [Prozentrechnung])[
   Ein Fahrrad kostet 240 €. Es wird um 15 % reduziert. Wie viel kostet es jetzt?
-  #loesung[$240 dot 0,85 = 204$ €]
+  #loesung[$240 dot "0,85" = 204$ €]
   #erwartung(3)[Rechnung und Ergebnis]
 ]
 

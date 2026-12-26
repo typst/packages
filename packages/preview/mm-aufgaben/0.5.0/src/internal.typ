@@ -42,6 +42,7 @@
 //   in-subtask-state            "schule/aufgaben/in-subtask@1"              bool, false: Rumpf einer `teilaufgabe` läuft
 //   material-count-before-state "schule/aufgaben/material-count-before@1"   int, 0: Anzahl der Materialien der Aufgabe
 //                                                                           vor der laufenden Teilaufgabe
+//   after-task-state            "schule/aufgaben/after-task@1"              bool, false: hinter einer fertigen `aufgabe`
 //   theme-state                 "schule/aufgaben/theme@1"                   dictionary oder none, none: Theme-Vertrag
 //                                                                           (Abschnitt 4)
 //   print-state                 "schule/aufgaben/print@1"                   bool, false: Druckfassung? Geschrieben von
@@ -57,6 +58,9 @@
 //
 //   Sperre: `pending-label` an `context show-solutions(select: "pending")` in fremden
 //   Bausteinen (Kästen aus arbeitsblatt); in ausgegebenen Lösungen wirkungslos.
+//
+//   Ausgabemarke: `solution-output-label` an jedem `show-solutions()`, das alle Aufgaben zeigt.
+//   Mit `solutions: "only"` gibt die letzte Aufgabe ihre Lösungen nur selbst aus, wenn keine folgt.
 //
 //   Reset-Marke: `reset-label` = <schule-aufgaben-reset> an `metadata("reset")`.
 //   `reset-tasks()` setzt sie vor dem Zurücksetzen; der Stand von `records-state`
@@ -115,7 +119,7 @@
 //   dort liest (options-state.get().shortcodes).
 //
 //   Prüfen und Setzen:
-//     check-options(package, function, options)
+//     check-options(package, function, options, renamed: true)
 //         Prüft Typen und Werte eines Dictionary Optionsname → Wert und bricht mit einer Meldung
 //         `<package>.<function>: …` ab (alte Werte: „heißt jetzt", falsches Aus, ungültiger Wert,
 //         unzulässige Kombination `solutions-pagebreak: "per-task"` ohne `solutions: "at-end"`).
@@ -324,12 +328,13 @@
 /// - package (str): Paketname für die Meldung
 /// - function (str): Funktionsname für die Meldung
 /// - options (dictionary): Optionsname → Wert
+/// - renamed (bool): auf frühere Werte der Vorlagen hinweisen (für arbeitsblatt und klassenarbeit)
 /// -> none
-#let check-options(package, function, options) = {
+#let check-options(package, function, options, renamed: true) = {
   for (name, value) in options {
     if value == unchanged or name not in option-schema { continue }
     let entry = option-schema.at(name)
-    if name == "points" and type(value) == dictionary {
+    if renamed and name == "points" and type(value) == dictionary {
       check-fail(
         package,
         function,
@@ -337,7 +342,7 @@
       )
     }
     if "values" in entry {
-      check-value(package, function, name, value, entry.values, renamed: entry.at("renamed", default: (:)))
+      check-value(package, function, name, value, entry.values, renamed: if renamed { entry.at("renamed", default: (:)) } else { (:) })
     } else if name == "points-format" {
       check-type(package, function, name, value, entry.types, example: "(task: p => [#p BE], subtask: p => [(#p)])")
       if type(value) == dictionary {
@@ -345,7 +350,7 @@
           package,
           function,
           value,
-          renamed: (aufgabe: "task", teilaufgabe: "subtask"),
+          renamed: if renamed { (aufgabe: "task", teilaufgabe: "subtask") } else { (:) },
           allowed: ("task", "subtask"),
           what: "Schlüssel",
         )
@@ -355,7 +360,7 @@
       }
     } else if name == "subtask-numbering" {
       check-type(package, function, name, value, entry.types, example: "\"a)\"")
-      if value == "1." {
+      if renamed and value == "1." {
         check-fail(package, function, "`subtask-numbering: \"1.\"` heißt jetzt `\"1.1\"`")
       }
       if counting-symbol-count(value) not in (1, 2) {
@@ -421,12 +426,16 @@
 // (Kästen aus arbeitsblatt); innerhalb ausgegebener Lösungen wirkungslos.
 #let pending-label = label("schule/aufgaben/pending")
 #let in-task-state = state("schule/aufgaben/in-task@1", false)
+// `true` erst hinter einer fertigen Aufgabe. Anders als `not in-task-state.get()`
+// ist das im ersten Durchlauf von Typst nirgends wahr (siehe `is-outside-task`).
+#let after-task-state = state("schule/aufgaben/after-task@1", false)
 #let in-subtask-state = state("schule/aufgaben/in-subtask@1", false)
 #let material-count-before-state = state("schule/aufgaben/material-count-before@1", 0)
 #let theme-state = state("schule/aufgaben/theme@1", none)
 #let print-state = state("schule/aufgaben/print@1", false)
 
 #let reset-label = <schule-aufgaben-reset>
+#let solution-output-label = <schule-aufgaben-solution-output>
 #let task-figure-kind = "task"
 #let subtask-figure-kind = "subtask"
 #let material-figure-kind = "material"
@@ -464,6 +473,69 @@
   if type(theme) == dictionary { theme.at(name, default: none) } else { none }
 }
 
+/// Kennt Typst die aktuelle Stelle schon aus dem vorigen Durchlauf (braucht
+/// `context`)? Sonst liefern Zustände den Startwert oder den Endstand des
+/// Dokuments statt des Werts an dieser Stelle.
+///
+/// -> bool
+#let is-known-location() = query(selector(here())).len() > 0
+
+/// Steht diese Stelle sicher hinter einer fertigen Aufgabe (braucht `context`)?
+///
+/// Nur dann darf Material mit eigener Seite an Ort und Stelle erscheinen: Im
+/// Rumpf einer Aufgabe steht es in einem Block, und Typst bricht bei einem
+/// Seitenumbruch im Block sofort ab, auch wenn der nächste Durchlauf ihn nicht
+/// mehr setzen würde.
+///
+/// -> bool
+#let is-outside-task() = after-task-state.get() and is-known-location()
+
+/// Inhalt, der nur erfasst und nicht gezeigt wird: ohne Umbrüche, denn in
+/// einem Block sind sie verboten.
+///
+/// - body (content): Inhalt
+/// -> content
+#let unseen(body) = {
+  show pagebreak: none
+  show colbreak: none
+  body
+}
+
+/// Ist der Inhalt höher als die Seite (braucht `context`)?
+///
+/// - size (dictionary): Größe aus `layout`; auf Seiten mit automatischer Höhe ist nichts zu hoch
+/// - body (content): Inhalt
+/// -> bool
+#let is-tall(size, body) = {
+  size.height.pt() != float.inf and measure(block(width: size.width, body)).height > size.height
+}
+
+/// Schätzt aus den Seitenmaßen, ob der Inhalt länger ist als eine Seite
+/// (braucht `context`). Ohne `layout`, damit das Ergebnis eine Einstellung
+/// steuern kann, die außerhalb davon gilt.
+///
+/// - body (content): Inhalt
+/// -> bool
+#let exceeds-page(body) = {
+  let (width, height) = (page.width, page.height)
+  if width == auto or height == auto { return false }
+  if page.flipped { (width, height) = (height, width) }
+  // Der Satzspiegel nimmt bei den üblichen Rändern gut drei Viertel ein.
+  measure(block(width: 0.76 * width, body)).height > 0.8 * height
+}
+
+/// Rumpf einer umbrechbaren Abbildung: bleibt zusammen, solange er auf eine
+/// Seite passt, und bricht nur um, wenn er höher ist als die Seite. (Eine
+/// Abbildung bräche sonst nie um, und der Rest fiele aus der Seite.)
+///
+/// - body (content): Inhalt
+/// -> content
+#let split-if-tall(body) = layout(size => {
+  // In beiden Fällen derselbe Aufbau: Sonst bekäme der Inhalt neue Stellen im
+  // Dokument, sobald sich die Höhe ändert, und verbrauchte weitere Durchläufe.
+  block(breakable: is-tall(size, body), body)
+})
+
 /// Mit Theme: kurze Blöcke (unter 9 cm) nicht über den Seitenwechsel reißen.
 ///
 /// - above (auto, length): Abstand davor
@@ -490,6 +562,33 @@
     if hook == none { goal(title: title, accent-color: gray, breakable: true, body) } else { hook(title: title, body) }
   }
   if theme == auto { context callout(theme-state.get()) } else { callout(theme) }
+}
+
+// ----------------------------------------------------------------------------
+// Symbole der Sozialformen
+// ----------------------------------------------------------------------------
+
+// Eine Person: Kopf und Schultern, auf der Grundlinie stehend. `size` ist die
+// Höhe; ohne eigene Höhe in der Zeile, damit sie den Zeilenabstand nicht ändert.
+#let person(size) = context {
+  let fill = text.fill
+  box(width: 0.8 * size, height: 0pt, {
+    place(bottom, rect(width: 0.8 * size, height: 0.46 * size, radius: (top: 0.3 * size), stroke: none, fill: fill))
+    place(bottom, dx: 0.17 * size, dy: -0.54 * size, circle(radius: 0.23 * size, stroke: none, fill: fill))
+  })
+}
+
+/// Symbol einer Sozialform in Textfarbe: eine, zwei oder drei Personen.
+///
+/// - method (str): `"individual"`, `"pair"` oder `"group"`
+/// -> content
+#let method-symbol(method) = {
+  let gap = h(0.07em)
+  if method == "individual" { person(0.76em) } else if method == "pair" {
+    box(person(0.76em) + gap + person(0.76em))
+  } else {
+    box(person(0.62em) + gap + person(0.76em) + gap + person(0.62em))
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -789,9 +888,7 @@
         title: [Lösung #{ record.task-number }#if (record.title != none and record.title != []) [: #{ record.title }]],
         theme: theme,
         {
-          for entry in solutions.filter(entry => entry.subtask-number == 0) {
-            entry.body
-          }
+          solutions.filter(entry => entry.subtask-number == 0).map(entry => entry.body).join(parbreak())
           if record.subtask-count > 0 {
             subtask-solution-list(record, options.subtask-numbering)
           }
@@ -849,9 +946,7 @@
     )
   }
 
-  for entry in record.solution-records.filter(entry => entry.subtask-number == 0) {
-    entry.body
-  }
+  record.solution-records.filter(entry => entry.subtask-number == 0).map(entry => entry.body).join(parbreak())
 
   if record.subtask-count > 0 and record.solution-records.filter(entry => entry.subtask-number > 0).len() > 0 {
     subtask-solution-list(record, options.subtask-numbering)

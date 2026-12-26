@@ -1,33 +1,19 @@
 // Öffentliche Funktionen von @preview/mm-aufgaben. States, Counter, Options-Schema,
 // Theme-Vertrag und alle Helfer stehen in internal.typ.
-#import "@preview/fontawesome:0.6.0": fa-user-group, fa-user-large, fa-users
 #import "internal/check.typ": check-named, check-not-empty, check-positional, check-type, check-value, fail
 #import "internal.typ": (
-  check-options, expectation-rows, final-records, fixed-flex-area, in-solution-state, in-subtask-state, in-task-state, pending-label,
-  is-flex-area, keep-together, material-count-before-state, material-figure-kind, material-number-state,
-  material-task-number-state, merge-options, option-names, option-removed, option-renames, options-state,
-  points-display, points-text, print-state, record-points, records-state, reset-label, right-text-edge,
-  shown-task-count-state, solution-callout, subtask-figure-kind, subtask-number-text, counting-symbol-count,
-  task-counter, task-figure-kind, task-index-state, task-materials, task-points, task-solution,
-  task-solution-inline, theme-hook, theme-state, unchanged,
+  check-options, expectation-rows, final-records, fixed-flex-area, in-solution-state, in-subtask-state, in-task-state,
+  after-task-state, is-flex-area, is-known-location, exceeds-page, is-outside-task, keep-together, material-count-before-state,
+  material-figure-kind, material-number-state, material-task-number-state, merge-options, method-symbol, option-names,
+  options-state, pending-label, points-display, points-text, print-state, records-state, reset-label, right-text-edge,
+  shown-task-count-state, solution-callout, solution-output-label, split-if-tall, subtask-figure-kind,
+  subtask-number-text, counting-symbol-count, task-counter, task-figure-kind, task-index-state, task-materials,
+  task-points, task-solution, task-solution-inline, theme-hook, theme-state, unchanged, unseen,
 )
 
-// Benannte Argumente für `check-named`: der Sink, ergänzt um die deklarierten
-// Parameter, die ausdrücklich gesetzt wurden. So entsteht die Meldung „alt und
-// neu zugleich" (Konvention 8.3); ohne das landete der neue Name nie bei der
-// Prüfung. `declared` ist Name → (Wert, Vorgabe); erkennbar ist ein Parameter
-// nur, wenn sein Wert von der Vorgabe abweicht.
-#let named-given(deprecated, declared) = {
-  let given = deprecated.named()
-  for (name, (value, default)) in declared {
-    if value != default { given.insert(name, value) }
-  }
-  given
-}
-
 // Erstes Positionsargument des Sinks mit einem der Typen, sonst `none`.
-// Für die Meldung „zweiter Weg" (Konvention 8.3), die ohne Zählbefund steht.
-#let stray-positional(deprecated, ..types) = deprecated.pos().find(value => type(value) in types.pos())
+// Für Meldungen, die sagen, wie der Wert benannt geschrieben wird.
+#let stray-positional(unknown, ..types) = unknown.pos().find(value => type(value) in types.pos())
 
 /// Ändert Optionen des Pakets ab dieser Stelle im Dokument.
 ///
@@ -68,9 +54,9 @@
 /// - shortcodes (str, none): Kurzschreibweise für Aufgaben und Teilaufgaben in `arbeitsblatt`: `none`,
 ///   `"tasks"`, `"subtasks"`, `"all"`. Dieses Paket speichert die Option nur. Start: `"subtasks"`
 /// - subtask-numbering (str): Typst-Muster für Teilaufgaben. Ein Zählzeichen bekommt die Teilnummer
-///   (`"a)"` ergibt „b)“), zwei bekommen Aufgabe und Teil (`"1.1"` ergibt „3.2“). Der frühere Wert `"1."`
-///   ist gesperrt und heißt jetzt `"1.1"`. Start: `"a)"`
-/// - ..deprecated (arguments): fängt alte Namen und das frühere Dictionary ab, nimmt nichts an
+///   (`"a)"` ergibt „b)“), zwei bekommen Aufgabe und Teil (`"1.1"` ergibt „3.2“).
+///   Start: `"a)"`
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
 #let set-options(
   solutions: unchanged,
@@ -84,16 +70,16 @@
   workspaces: unchanged,
   shortcodes: unchanged,
   subtask-numbering: unchanged,
-  ..deprecated,
+  ..unknown,
 ) = {
-  if stray-positional(deprecated, dictionary) != none {
+  if stray-positional(unknown, dictionary) != none {
     fail(
       "mm-aufgaben",
       "set-options",
       "Dictionary als Argument – Schlüssel benannt schreiben (`set-options(solutions: \"in-place\")`) oder ein Dictionary mit `..` entpacken",
     )
   }
-  check-positional("mm-aufgaben", "set-options", deprecated)
+  check-positional("mm-aufgaben", "set-options", unknown)
   let changes = (
     solutions: solutions,
     solutions-pagebreak: solutions-pagebreak,
@@ -110,12 +96,10 @@
   check-named(
     "mm-aufgaben",
     "set-options",
-    named-given(deprecated, changes.pairs().map(((name, value)) => (name, (value, unchanged))).to-dict()),
-    renamed: option-renames,
-    removed: option-removed,
+    unknown,
     allowed: option-names,
   )
-  check-options("mm-aufgaben", "set-options", changes)
+  check-options("mm-aufgaben", "set-options", changes, renamed: false)
   options-state.update(current => merge-options(current, changes))
 }
 
@@ -153,6 +137,7 @@
   in-solution-state.update(false)
   shown-task-count-state.update(0)
   in-task-state.update(false)
+  after-task-state.update(false)
   in-subtask-state.update(false)
   material-count-before-state.update(0)
 }
@@ -234,10 +219,45 @@
   }
 }
 
+// Alle noch nicht gezeigten Lösungen als Lösungsblatt.
+#let pending-solutions() = {
+  context {
+    // Steht in einer Lösung ein Kasten aus arbeitsblatt, darf er die Lösungen
+    // nicht noch einmal ausgeben. Ein Zustand kann das nicht verhindern: Für
+    // eben erst entstandene Stellen kennt ihn Typst noch nicht.
+    show pending-label: none
+    let records = records-state.get()
+    for index in range(shown-task-count-state.get(), records.len()) {
+      task-solution-inline(records.at(index))
+    }
+  }
+  context shown-task-count-state.update(records-state.get().len())
+}
+
+// Lösungsblatt (`solutions: "only"`): Die Lösungen einer Aufgabe erscheinen
+// beim Beginn der nächsten. Nach der letzten Aufgabe des Blocks kommt keine
+// mehr; dann erscheinen sie hier, sobald die letzte Lösung erfasst ist. Folgt
+// noch ein `show-solutions()` (im Dokument oder aus der Vorlage), gibt dieses
+// sie aus.
+#let last-solutions() = context {
+  if options-state.get().solutions != "only" { return }
+  let records = records-state.get()
+  if records.len() == 0 or records.last().solution-records.len() == 0 { return }
+  let end = final-records()
+  if end.len() != records.len() or end.last().solution-records.len() != records.last().solution-records.len() { return }
+  let output = selector(solution-output-label).after(here())
+  let following = query(selector(reset-label).after(here()))
+  if following.len() > 0 { output = output.before(following.first().location()) }
+  if query(output).len() == 0 { pending-solutions() }
+}
+
 /// Gibt Lösungen aus, die mit `loesung` erfasst wurden.
 ///
 /// Die Vorlagen rufen die Funktion selbst auf; im Dokument braucht man sie
 /// nur, wenn Lösungen an einer bestimmten Stelle stehen sollen.
+///
+/// Mit `solutions: "only"` erscheinen die Lösungen von selbst; der Aufruf gibt
+/// dann nur aus, was noch fehlt, und zeigt nichts doppelt.
 ///
 /// `select: "pending"` gibt alle Aufgaben aus, deren Lösungen dieser Aufruf
 /// noch nicht gezeigt hat, immer in der Form des Lösungsblatts (wie
@@ -255,15 +275,14 @@
 /// - subtask-number (int, none): nur die Lösung dieser Teilaufgabe (0 = Lösung zur Aufgabe selbst);
 ///   `none` zeigt die ganze Aufgabe
 /// - inline (bool): ohne Kasten, gesetzt wie eine Aufgabe (Lösungsblatt)
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
-#let show-solutions(select: "all", subtask-number: none, inline: false, ..deprecated) = {
-  check-positional("mm-aufgaben", "show-solutions", deprecated)
+#let show-solutions(select: "all", subtask-number: none, inline: false, ..unknown) = {
+  check-positional("mm-aufgaben", "show-solutions", unknown)
   check-named(
     "mm-aufgaben",
     "show-solutions",
-    named-given(deprecated, (select: (select, "all"), subtask-number: (subtask-number, none))),
-    renamed: (curr: "select", teil: "subtask-number"),
+    unknown,
     allowed: ("select", "subtask-number", "inline"),
   )
   check-value(
@@ -272,7 +291,6 @@
     "select",
     select,
     ("all", "current", "pending"),
-    renamed: ("true": "current", "false": "all"),
   )
   if subtask-number == false {
     fail("mm-aufgaben", "show-solutions", "`subtask-number: false` – das Aus ist `none`")
@@ -288,21 +306,17 @@
         "`subtask-number` wirkt nicht mit `select: \"pending\"` – eines von beiden weglassen",
       )
     }
-    context {
-      // Steht in einer Lösung ein Kasten aus arbeitsblatt, darf er die Lösungen
-      // nicht noch einmal ausgeben. Ein Zustand kann das nicht verhindern: Für
-      // eben erst entstandene Stellen kennt ihn Typst noch nicht.
-      show pending-label: none
-      let records = records-state.get()
-      for index in range(shown-task-count-state.get(), records.len()) {
-        task-solution-inline(records.at(index))
-      }
-    }
-    context shown-task-count-state.update(records-state.get().len())
+    [#metadata(none) #solution-output-label]
+    pending-solutions()
     return
   }
 
-  context solutions-here(select, subtask-number, inline)
+  if select == "all" and subtask-number == none { [#metadata(none) #solution-output-label] }
+  context if select == "all" and subtask-number == none and options-state.get().solutions == "only" {
+    pending-solutions()
+  } else {
+    solutions-here(select, subtask-number, inline)
+  }
 }
 
 // Rumpf von `show-materials` ohne eigenen `context` (braucht `context`).
@@ -341,15 +355,14 @@
 /// ```
 ///
 /// - select (str): `"all"` (alle Aufgaben) oder `"current"` (nur die zuletzt begonnene Aufgabe)
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
-#let show-materials(select: "all", ..deprecated) = {
-  check-positional("mm-aufgaben", "show-materials", deprecated)
+#let show-materials(select: "all", ..unknown) = {
+  check-positional("mm-aufgaben", "show-materials", unknown)
   check-named(
     "mm-aufgaben",
     "show-materials",
-    named-given(deprecated, (select: (select, "all"))),
-    renamed: (curr: "select"),
+    unknown,
     allowed: ("select",),
   )
   check-value(
@@ -358,7 +371,6 @@
     "select",
     select,
     ("all", "current"),
-    renamed: ("true": "current", "false": "all"),
   )
   context materials-here(select)
 }
@@ -378,15 +390,14 @@
 /// - subtask-number (int, none): nur diese Teilaufgabe (ab 1; 0 = Punkte direkt an der Aufgabe);
 ///   `none` ist die Summe der ganzen Aufgabe
 /// - index (int, none): Stelle der Aufgabe im Dokument, ab 0; hat Vorrang vor `task-number`
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> int, float
-#let get-points(task-number, subtask-number: none, index: none, ..deprecated) = {
-  check-positional("mm-aufgaben", "get-points", deprecated, hint: "nur die Aufgabennummer steht ohne Namen")
+#let get-points(task-number, subtask-number: none, index: none, ..unknown) = {
+  check-positional("mm-aufgaben", "get-points", unknown, hint: "nur die Aufgabennummer steht ohne Namen")
   check-named(
     "mm-aufgaben",
     "get-points",
-    named-given(deprecated, (subtask-number: (subtask-number, none), index: (index, none))),
-    renamed: (teil: "subtask-number", idx: "index"),
+    unknown,
     allowed: ("subtask-number", "index"),
   )
   check-type("mm-aufgaben", "get-points", "task-number", task-number, int, example: "1")
@@ -409,15 +420,14 @@
 ///
 /// - points (int, float): Punktzahl
 /// - target (str): Vorlage für `"task"` (Aufgabe) oder `"subtask"` (Teilaufgabe)
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
-#let format-points(points, target: "task", ..deprecated) = {
-  check-positional("mm-aufgaben", "format-points", deprecated, hint: "nur die Punktzahl steht ohne Namen")
+#let format-points(points, target: "task", ..unknown) = {
+  check-positional("mm-aufgaben", "format-points", unknown, hint: "nur die Punktzahl steht ohne Namen")
   check-named(
     "mm-aufgaben",
     "format-points",
-    named-given(deprecated, (target: (target, "task"))),
-    renamed: (teil: "target"),
+    unknown,
     allowed: ("target",),
   )
   check-type("mm-aufgaben", "format-points", "points", points, (int, float), example: "3")
@@ -427,7 +437,6 @@
     "target",
     target,
     ("task", "subtask"),
-    renamed: ("true": "subtask", "false": "task"),
   )
   points-display(points, target: target)
 }
@@ -452,16 +461,14 @@
 ///   „Teil B“ ergänzt
 /// - grouped (bool): alle Erwartungen einer Teilaufgabe in einer Zeile
 /// - achieved (bool): `__ / X` statt `X`, zum Eintragen der erreichten Punkte
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
-#let show-expectations(select: "current", blocks: (), grouped: false, achieved: false, ..deprecated) = {
-  check-positional("mm-aufgaben", "show-expectations", deprecated)
+#let show-expectations(select: "current", blocks: (), grouped: false, achieved: false, ..unknown) = {
+  check-positional("mm-aufgaben", "show-expectations", unknown)
   check-named(
     "mm-aufgaben",
     "show-expectations",
-    named-given(deprecated, (select: (select, "current"), blocks: (blocks, ()), achieved: (achieved, false))),
-    renamed: (erreicht: "achieved", alle: "select", teile: "blocks"),
-    removed: (new-page: "`#pagebreak(weak: true)` vor und nach dem Aufruf schreiben"),
+    unknown,
     allowed: ("select", "blocks", "grouped", "achieved"),
   )
   check-value(
@@ -470,7 +477,6 @@
     "select",
     select,
     ("current", "all"),
-    renamed: ("true": "all", "false": "current"),
   )
   check-type("mm-aufgaben", "show-expectations", "blocks", blocks, array, example: "([Teil A], [Teil B])")
   check-type("mm-aufgaben", "show-expectations", "grouped", grouped, bool)
@@ -490,6 +496,8 @@
     let stroke-sum = (left: 0.5pt, right: 0.5pt, top: 1pt, bottom: 0.5pt)
     let shown(points) = if achieved { [#h(1em) / #points-text(points)] } else { [#points-text(points)] }
     let shaded = gray.lighten(70%)
+    // Mit eigener Vorlage kennt das Paket die Bezeichnung nicht: neutral „Punkte“.
+    let points-heading = if options.points-format == auto [BE] else [Punkte]
 
     if all-blocks {
       // Endstand jedes Blocks: an jeder Reset-Marke steht der Stand des
@@ -524,7 +532,7 @@
           align: (center + horizon, left + horizon, center + horizon),
           inset: 8pt,
           stroke: 0.5pt,
-          table.header(strong[Nr.], strong[Inhalt], strong[BE]),
+          table.header(strong[Nr.], strong[Inhalt], strong(points-heading)),
           ..rows,
         )
       ]
@@ -535,6 +543,9 @@
 /// Zeigt die Punktetabelle: je Aufgabe und Teilaufgabe eine Spalte, darunter
 /// die möglichen und die erreichten Punkte.
 ///
+/// Passt die Tabelle nicht in die Breite, wird sie zwischen zwei Aufgaben in
+/// mehrere Tabellen geteilt; die Summe steht in der letzten.
+///
 /// ```typ
 /// #show-points-table()
 /// #show-points-table(possible: "fields", compact: true)
@@ -544,22 +555,21 @@
 ///   zum Eintragen), `none` (die Zeile entfällt)
 /// - compact (bool): kleinere Schrift und schmalere Zeilen
 /// - subtotals (bool): zusätzliche Spalte mit der Zwischensumme je Aufgabe mit Teilaufgaben
-/// - ..deprecated (arguments): fängt alte Namen und das frühere Positionsargument ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
-#let show-points-table(possible: "shown", compact: false, subtotals: false, ..deprecated) = {
-  if deprecated.pos().len() == 1 {
+#let show-points-table(possible: "shown", compact: false, subtotals: false, ..unknown) = {
+  if unknown.pos().len() == 1 {
     fail(
       "mm-aufgaben",
       "show-points-table",
       "Zeile „mögliche Punkte“ als Positionsargument – benannt schreiben: `possible: \"shown\"`, `possible: \"fields\"` oder `possible: none`",
     )
   }
-  check-positional("mm-aufgaben", "show-points-table", deprecated)
+  check-positional("mm-aufgaben", "show-points-table", unknown)
   check-named(
     "mm-aufgaben",
     "show-points-table",
-    named-given(deprecated, (subtotals: (subtotals, false))),
-    renamed: (full: "subtotals"),
+    unknown,
     allowed: ("possible", "compact", "subtotals"),
   )
   check-value(
@@ -568,7 +578,6 @@
     "possible",
     possible,
     (none, "shown", "fields"),
-    renamed: ("true": "shown", "false": "fields", blank: "fields"),
   )
   check-type("mm-aufgaben", "show-points-table", "compact", compact, bool)
   check-type("mm-aufgaben", "show-points-table", "subtotals", subtotals, bool)
@@ -584,183 +593,222 @@
 
     let text-size = if compact { 0.9em } else { 1em }
     let row-height = if compact { 0.9cm } else { 1cm }
-    let header-row-1 = (
-      table.cell(
-        rowspan: 2,
-        fill: shaded,
-        text(if compact { 0.8 * text-size } else { text-size }, strong[Aufgabe]),
-      ),
-    )
-    let header-row-2 = ()
-    let columns = (auto,)
 
-    let possible-row = (
-      table.cell(
-        fill: shaded,
-        text(if compact { 0.65em } else { 0.9em }, strong(if compact { "mögl. \nPunkte" } else { "mögliche Punkte" })),
-      ),
-    )
-    let achieved-row = (
-      table.cell(
-        fill: shaded,
-        text(if compact { 0.65em } else { 0.9em }, strong(if compact { "Punkte" } else { "erreichte Punkte" })),
-      ),
-    )
+    // Beschriftungen der ersten Spalte, je (Schriftgröße, Text)
+    let inset = if compact { 5pt } else { 8pt }
+    let label-size = if compact { 0.65em } else { 0.9em }
+    let task-label = (if compact { 0.8 * text-size } else { text-size }, "Aufgabe")
+    let possible-label = (label-size, if compact { "mögl. \nPunkte" } else { "mögliche Punkte" })
+    let achieved-label = (label-size, if compact { "Punkte" } else { "erreichte Punkte" })
+    let shown-label((size, label)) = text(size, hyphenate: false, strong(label))
+    let total = records.map(record => record.expectation-records.map(entry => entry.points).sum(default: 0)).sum()
 
-    let total = 0
-    let cell-width = auto
+    // Tabelle über einen Teil der Aufgaben, mit Summenspalte nur im letzten.
+    let points-table(records, with-sum) = {
+      let header-row-1 = (table.cell(rowspan: 2, fill: shaded, shown-label(task-label)),)
+      let header-row-2 = ()
+      let columns = (auto,)
 
-    for record in records {
-      let expectations = record.at("expectation-records", default: ())
-      let task-total = expectations.fold(0, (sum, entry) => sum + entry.points)
-      total += task-total
+      let possible-row = (
+        table.cell(fill: shaded, shown-label(possible-label)),
+      )
+      let achieved-row = (
+        table.cell(fill: shaded, shown-label(achieved-label)),
+      )
 
-      let by-subtask = (:)
-      for entry in expectations.sorted(key: entry => entry.subtask-number) {
-        let key = str(entry.subtask-number)
-        if key not in by-subtask.keys() {
-          by-subtask.insert(key, ())
-        }
-        by-subtask.at(key).push(entry)
-      }
+      let cell-width = auto
 
-      // Echte Teilaufgaben nur, wenn es auch Erwartungen an Teilaufgaben gibt.
-      let has-subtasks = record.subtask-count > 0
-      if has-subtasks and by-subtask.keys().filter(key => key != "0").len() == 0 {
-        has-subtasks = false
-      }
+      for record in records {
+        let expectations = record.at("expectation-records", default: ())
+        let task-total = expectations.fold(0, (sum, entry) => sum + entry.points)
 
-      if not has-subtasks {
-        // Keine Teilaufgaben: eine Spalte für die Aufgabe
-        let left-stroke = thick-stroke
-        header-row-1.push(table.cell(
-          rowspan: 2,
-          stroke: (left: left-stroke),
-          fill: tint,
-          inset: (x: 12pt, y: 8pt),
-          text(text-size, strong[#record.task-number]),
-        ))
-
-        let own-points = if "0" in by-subtask.keys() {
-          by-subtask.at("0").fold(0, (sum, entry) => sum + entry.points)
-        } else {
-          0
-        }
-
-        if possible == "shown" and own-points > 0 {
-          possible-row.push(table.cell(stroke: (left: left-stroke), fill: tint, text(text-size, if subtotals {
-            strong[#points-text(own-points)]
-          } else { [#points-text(own-points)] })))
-        } else if possible != none {
-          possible-row.push(table.cell(stroke: (left: left-stroke), fill: tint, []))
-        }
-        achieved-row.push(table.cell(stroke: (left: left-stroke), fill: tint, []))
-        columns.push(cell-width)
-        continue
-      } else {
-        // Mit Teilaufgaben: Spalten für alle Teilaufgaben. Punkte direkt an
-        // der Aufgabe bekommen eine eigene Spalte „–", damit die Spalten die
-        // Summe ergeben.
-        let own-points = if "0" in by-subtask.keys() {
-          by-subtask.at("0").fold(0, (sum, entry) => sum + entry.points)
-        } else { 0 }
-        let own-column = own-points > 0
-        let colspan = record.subtask-count + (if subtotals { 1 } else { 0 }) + (if own-column { 1 } else { 0 })
-        let left-stroke = thick-stroke
-        header-row-1.push(table.cell(
-          stroke: (bottom: none, left: left-stroke),
-          fill: tint,
-          colspan: colspan,
-          text(text-size, strong[#record.task-number]),
-        ))
-
-        // Zwischensumme vor den Teilaufgaben
-        if subtotals {
-          header-row-2.push(table.cell(stroke: (top: none, left: left-stroke), fill: shaded, text(text-size, [])))
-          if possible == "shown" {
-            possible-row.push(table.cell(stroke: (left: left-stroke), fill: shaded, text(
-              text-size,
-              strong[$#points-text(task-total)$],
-            )))
-          } else if possible == "fields" {
-            possible-row.push(table.cell(stroke: (left: left-stroke), fill: shaded, []))
+        let by-subtask = (:)
+        for entry in expectations.sorted(key: entry => entry.subtask-number) {
+          let key = str(entry.subtask-number)
+          if key not in by-subtask.keys() {
+            by-subtask.insert(key, ())
           }
-          achieved-row.push(table.cell(stroke: (left: left-stroke), fill: shaded, []))
-          columns.push(cell-width)
+          by-subtask.at(key).push(entry)
         }
 
-        if own-column {
-          let own-stroke = if subtotals { 0.5pt } else { left-stroke }
-          header-row-2.push(table.cell(stroke: (left: own-stroke), text(text-size, strong[–])))
-          if possible == "shown" {
-            possible-row.push(table.cell(stroke: (left: own-stroke), text(text-size, [$#points-text(own-points)$])))
-          } else if possible == "fields" {
-            possible-row.push(table.cell(stroke: (left: own-stroke), []))
-          }
-          achieved-row.push(table.cell(stroke: (left: own-stroke), []))
-          columns.push(cell-width)
+        // Echte Teilaufgaben nur, wenn es auch Erwartungen an Teilaufgaben gibt.
+        let has-subtasks = record.subtask-count > 0
+        if has-subtasks and by-subtask.keys().filter(key => key != "0").len() == 0 {
+          has-subtasks = false
         }
 
-        // alle Teilaufgaben, nicht nur die mit Erwartungen
-        for subtask-number in range(1, record.subtask-count + 1) {
-          let key = str(subtask-number)
-          let marker = subtask-number-text(record.task-number, subtask-number, pattern: options.subtask-numbering)
-          let subtask-points = if key in by-subtask.keys() {
-            by-subtask.at(key).fold(0, (sum, entry) => sum + entry.points)
+        if not has-subtasks {
+          // Keine Teilaufgaben: eine Spalte für die Aufgabe
+          let left-stroke = thick-stroke
+          header-row-1.push(table.cell(
+            rowspan: 2,
+            stroke: (left: left-stroke),
+            fill: tint,
+            inset: (x: 12pt, y: 8pt),
+            text(text-size, strong[#record.task-number]),
+          ))
+
+          let own-points = if "0" in by-subtask.keys() {
+            by-subtask.at("0").fold(0, (sum, entry) => sum + entry.points)
           } else {
             0
           }
 
-          // Dicker Strich links nur an der ersten Spalte der Aufgabe
-          let subtask-stroke = if subtask-number == 1 and not subtotals and not own-column { left-stroke } else { 0.5pt }
-          header-row-2.push(table.cell(stroke: (left: subtask-stroke), text(text-size, strong[#marker])))
-          if possible == "shown" and subtask-points > 0 {
-            possible-row.push(table.cell(stroke: (left: subtask-stroke), text(
-              text-size,
-              [$#points-text(subtask-points)$],
-            )))
+          if possible == "shown" and own-points != 0 {
+            possible-row.push(table.cell(stroke: (left: left-stroke), fill: tint, text(text-size, if subtotals {
+              strong[#points-text(own-points)]
+            } else { [#points-text(own-points)] })))
           } else if possible != none {
-            possible-row.push(table.cell(stroke: (left: subtask-stroke), []))
+            possible-row.push(table.cell(stroke: (left: left-stroke), fill: tint, []))
           }
-          achieved-row.push(table.cell(stroke: (left: subtask-stroke), []))
+          achieved-row.push(table.cell(stroke: (left: left-stroke), fill: tint, []))
           columns.push(cell-width)
+          continue
+        } else {
+          // Mit Teilaufgaben: Spalten für alle Teilaufgaben. Punkte direkt an
+          // der Aufgabe bekommen eine eigene Spalte „–", damit die Spalten die
+          // Summe ergeben.
+          let own-points = if "0" in by-subtask.keys() {
+            by-subtask.at("0").fold(0, (sum, entry) => sum + entry.points)
+          } else { 0 }
+          let own-column = own-points != 0
+          let colspan = record.subtask-count + (if subtotals { 1 } else { 0 }) + (if own-column { 1 } else { 0 })
+          let left-stroke = thick-stroke
+          header-row-1.push(table.cell(
+            stroke: (bottom: none, left: left-stroke),
+            fill: tint,
+            colspan: colspan,
+            text(text-size, strong[#record.task-number]),
+          ))
+
+          // Zwischensumme vor den Teilaufgaben
+          if subtotals {
+            header-row-2.push(table.cell(stroke: (top: none, left: left-stroke), fill: shaded, text(text-size, [])))
+            if possible == "shown" {
+              possible-row.push(table.cell(stroke: (left: left-stroke), fill: shaded, text(
+                text-size,
+                strong[$#points-text(task-total)$],
+              )))
+            } else if possible == "fields" {
+              possible-row.push(table.cell(stroke: (left: left-stroke), fill: shaded, []))
+            }
+            achieved-row.push(table.cell(stroke: (left: left-stroke), fill: shaded, []))
+            columns.push(cell-width)
+          }
+
+          if own-column {
+            let own-stroke = if subtotals { 0.5pt } else { left-stroke }
+            header-row-2.push(table.cell(stroke: (left: own-stroke), text(text-size, strong[–])))
+            if possible == "shown" {
+              possible-row.push(table.cell(stroke: (left: own-stroke), text(text-size, [$#points-text(own-points)$])))
+            } else if possible == "fields" {
+              possible-row.push(table.cell(stroke: (left: own-stroke), []))
+            }
+            achieved-row.push(table.cell(stroke: (left: own-stroke), []))
+            columns.push(cell-width)
+          }
+
+          // alle Teilaufgaben, nicht nur die mit Erwartungen
+          for subtask-number in range(1, record.subtask-count + 1) {
+            let key = str(subtask-number)
+            let marker = subtask-number-text(record.task-number, subtask-number, pattern: options.subtask-numbering)
+            let subtask-points = if key in by-subtask.keys() {
+              by-subtask.at(key).fold(0, (sum, entry) => sum + entry.points)
+            } else {
+              0
+            }
+
+            // Dicker Strich links nur an der ersten Spalte der Aufgabe
+            let subtask-stroke = if subtask-number == 1 and not subtotals and not own-column { left-stroke } else { 0.5pt }
+            header-row-2.push(table.cell(stroke: (left: subtask-stroke), text(text-size, strong[#marker])))
+            if possible == "shown" and subtask-points != 0 {
+              possible-row.push(table.cell(stroke: (left: subtask-stroke), text(
+                text-size,
+                [$#points-text(subtask-points)$],
+              )))
+            } else if possible != none {
+              possible-row.push(table.cell(stroke: (left: subtask-stroke), []))
+            }
+            achieved-row.push(table.cell(stroke: (left: subtask-stroke), []))
+            columns.push(cell-width)
+          }
         }
       }
+
+      // Summenspalte
+      if with-sum {
+        header-row-1.push(table.cell(
+          rowspan: 2,
+          stroke: (left: thick-stroke),
+          fill: shaded,
+          text(text-size, strong[$Sigma$]),
+        ))
+        columns.push(if cell-width == auto { auto } else { 1.25 * cell-width })
+        if possible == "shown" {
+          possible-row.push(table.cell(stroke: (left: thick-stroke), fill: shaded, text(
+            text-size,
+            strong[#if total != 0 [#points-text(total)]],
+          )))
+        } else if possible == "fields" {
+          possible-row.push(table.cell(stroke: (left: thick-stroke), fill: shaded, []))
+        }
+        achieved-row.push(table.cell(stroke: (left: thick-stroke), fill: shaded, []))
+      }
+
+      table(
+        columns: columns,
+        rows: (auto, auto, ..if possible != none { (row-height,) }, row-height),
+        align: center + horizon,
+        inset: inset,
+        stroke: 0.5pt,
+        ..header-row-1,
+        ..header-row-2,
+        ..if possible != none { possible-row },
+        ..achieved-row,
+      )
     }
 
-    // Summenspalte
-    header-row-1.push(table.cell(
-      rowspan: 2,
-      stroke: (left: thick-stroke),
-      fill: shaded,
-      text(text-size, strong[$Sigma$]),
-    ))
-    columns.push(if cell-width == auto { auto } else { 1.25 * cell-width })
-    if possible == "shown" {
-      possible-row.push(table.cell(stroke: (left: thick-stroke), fill: shaded, text(
-        text-size,
-        strong[#if total > 0 [#points-text(total)]],
-      )))
-    } else if possible == "fields" {
-      possible-row.push(table.cell(stroke: (left: thick-stroke), fill: shaded, []))
-    }
-    achieved-row.push(table.cell(stroke: (left: thick-stroke), fill: shaded, []))
+    layout(size => {
+      // Nötige Breite: Nur die erste Spalte darf umbrechen, bis auf ihr
+      // längstes Wort. Bei schmaleren Tabellen überdruckten sich die Spalten.
+      let labels = (task-label, achieved-label, ..if possible != none { (possible-label,) })
+      let natural = calc.max(..labels.map(label => measure(shown-label(label)).width))
+      let narrow = calc.max(..labels.map(((size, label)) => {
+        calc.max(..label.split().map(word => measure(shown-label((size, word))).width))
+      }))
+      // Das Wort darf dabei den größten Teil seines Innenabstands aufbrauchen.
+      let slack = natural - narrow + 1.5 * inset
+      let needed(records, with-sum) = measure(points-table(records, with-sum)).width - slack
+      if needed(records, true) <= size.width { return points-table(records, true) }
 
-    table(
-      columns: columns,
-      rows: (auto, auto, row-height, row-height),
-      align: center + horizon,
-      inset: if compact { 5pt } else { 8pt },
-      stroke: 0.5pt,
-      ..header-row-1,
-      ..header-row-2,
-      ..if possible != none { possible-row },
-      ..achieved-row,
-    )
+      // Zu breit: mehrere Tabellen untereinander, getrennt zwischen Aufgaben.
+      let parts = ((),)
+      for (index, record) in records.enumerate() {
+        let grown = (..parts.last(), record)
+        if parts.last().len() > 0 and needed(grown, index == records.len() - 1) > size.width {
+          parts.push((record,))
+        } else {
+          parts.last() = grown
+        }
+      }
+      for (index, part) in parts.enumerate() {
+        let shown = points-table(part, index == parts.len() - 1)
+        // Eine einzelne Aufgabe mit sehr vielen Teilaufgaben: verkleinern
+        let width = measure(shown).width
+        if needed(part, index == parts.len() - 1) > size.width {
+          shown = scale(size.width / width * 100%, reflow: true, shown)
+        }
+        block(breakable: false, shown)
+      }
+    })
   }
 }
 
+
 /// Erfasst ein Material und ordnet es der zuletzt begonnenen Aufgabe zu.
+///
+/// Steht das Material im Rumpf der Aufgabe, erscheint es nach ihr; steht es
+/// dahinter, erscheint es an Ort und Stelle.
 ///
 /// Wo das Material erscheint, bestimmen die Optionen `materials` und
 /// `materials-pagebreak`. Dieses Paket setzt das Material als Abbildung
@@ -774,25 +822,53 @@
 ///
 /// - caption (content, str, none): Beschriftung des Materials
 /// - label (label, str, none): Marke für Verweise mit `@`
-/// - ..deprecated (arguments): fängt unbekannte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// - body (content): Inhalt des Materials
 /// -> content
-#let material(caption: none, label: none, ..deprecated, body) = {
-  check-positional("mm-aufgaben", "material", deprecated, hint: "nur der Inhalt steht ohne Namen")
-  check-named("mm-aufgaben", "material", deprecated, allowed: ("caption", "label"))
+#let material(caption: none, label: none, ..unknown, body) = {
+  check-positional("mm-aufgaben", "material", unknown, hint: "nur der Inhalt steht ohne Namen")
+  check-named("mm-aufgaben", "material", unknown, allowed: ("caption", "label"))
   check-not-empty("mm-aufgaben", "material", "caption", caption, "keine Beschriftung")
   check-type("mm-aufgaben", "material", "caption", caption, (content, str, none))
   check-type("mm-aufgaben", "material", "label", label, (std.label, str, none), example: "<quelle>")
-  let entry = [#figure(
-      align(left, body),
+  let entry = [
+    // Bricht nur um, wenn es höher ist als die Seite; `sticky` hält Inhalt
+    // und Beschriftung zusammen.
+    #show figure.where(kind: material-figure-kind): set block(breakable: true)
+    #figure(
+      context {
+        // Überlanges Material beginnt direkt unter seiner Überschrift; mit
+        // `sticky` spränge es erst auf die nächste Seite.
+        set block(sticky: not exceeds-page(body))
+        align(left, split-if-tall({
+          set block(sticky: false)
+          body
+        }))
+      },
       caption: caption,
       kind: material-figure-kind,
       supplement: none,
+      placement: none,
     ) #if label != none { if type(label) == std.label { label } else { std.label(label) } }
     #v(-0.5em)
     #line(length: 100%, stroke: 0.5pt)
   ]
   context {
+    // Hinter der Aufgabe ist deren Material schon ausgegeben: hier zeigen.
+    let options = options-state.get()
+    let records = records-state.get()
+    if options.materials != none and options.solutions != "only" and is-known-location() {
+      if records.len() == 0 {
+        entry
+      } else if options.materials == "after-task" and is-outside-task() and not in-subtask-state.get() {
+        let record = records.last()
+        let shown = task-materials(
+          (..record, material-records: ((body: entry),)),
+          first-index: record.material-records.len(),
+        )
+        if options.materials-pagebreak == "before" { page(shown) } else { shown }
+      }
+    }
     records-state.update(records => {
       if records.len() > 0 {
         records.at(-1).material-records.push((body: entry))
@@ -822,8 +898,7 @@
 /// - workspace (content, none): Arbeitsfläche unter der Aufgabe, zum Beispiel `v(3cm)`; entfällt mit
 ///   `workspaces: false`
 /// - label (label, str, none): Marke für Verweise mit `@`
-/// - ..deprecated (arguments): fängt alte Namen und den früheren Titel als Positionsargument ab, nimmt
-///   nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// - body (content): Aufgabentext
 /// -> content
 #let aufgabe(
@@ -834,18 +909,17 @@
   number: true,
   workspace: none,
   label: none,
-  ..deprecated,
+  ..unknown,
   body,
 ) = {
-  if deprecated.pos().len() == 1 and stray-positional(deprecated, content, str) != none {
+  if unknown.pos().len() == 1 and stray-positional(unknown, content, str) != none {
     fail("mm-aufgaben", "aufgabe", "Titel als zweites Inhaltsargument – `aufgabe(title: [...])[...]` schreiben")
   }
-  check-positional("mm-aufgaben", "aufgabe", deprecated, hint: "nur der Aufgabentext steht ohne Namen")
+  check-positional("mm-aufgaben", "aufgabe", unknown, hint: "nur der Aufgabentext steht ohne Namen")
   check-named(
     "mm-aufgaben",
     "aufgabe",
-    named-given(deprecated, (title: (title, none))),
-    renamed: (titel: "title"),
+    unknown,
     allowed: ("title", "method", "icons", "large", "number", "workspace", "label"),
   )
   check-not-empty("mm-aufgaben", "aufgabe", "title", title, "kein Titel")
@@ -856,7 +930,6 @@
     "method",
     method,
     (none, "individual", "pair", "group"),
-    renamed: (EA: "individual", PA: "pair", GA: "group"),
   )
   check-type("mm-aufgaben", "aufgabe", "icons", icons, array, example: "(emoji.lightbulb,)")
   check-type("mm-aufgaben", "aufgabe", "large", large, bool)
@@ -875,20 +948,16 @@
 
   // "only": Lösungen der VORHERIGEN Aufgaben zeigen, bevor die neue beginnt.
   // So sind auch Lösungen erfasst, die nach dem aufgabe()-Aufruf kamen (z. B.
-  // von Shortcode-Teilaufgaben außerhalb des Rumpfs). Die letzte Aufgabe gibt
-  // die Vorlage am Dokumentende aus.
-  context if options-state.get().solutions == "only" {
-    show-solutions(select: "pending")
-  }
+  // von Shortcode-Teilaufgaben außerhalb des Rumpfs). Die der letzten Aufgabe
+  // gibt `last-solutions` aus.
+  context if options-state.get().solutions == "only" { pending-solutions() }
 
   task-counter.step()
   task-counter.update(n => (n, 0)) // Teilaufgaben wieder ab 0
   counter(figure.where(kind: subtask-figure-kind)).update(0)
 
   let symbols = ()
-  if method == "individual" { symbols.push(fa-user-large()) }
-  if method == "pair" { symbols.push(fa-user-group()) }
-  if method == "group" { symbols.push(fa-users()) }
+  if method != none { symbols.push(method-symbol(method)) }
   symbols += icons
 
   context {
@@ -907,6 +976,7 @@
     task-index-state.update(index => index + 1)
   }
   in-task-state.update(true)
+  after-task-state.update(false)
 
   // Hängende Marke: Ein Theme mit `task-marker` setzt bei Aufgaben ohne Titel
   // die Nummer neben die erste Textzeile statt in eine eigene Kopfzeile.
@@ -918,7 +988,7 @@
       if options.solutions == "only" {
         // Unsichtbarer Anker, damit `@label`-Verweise (z. B. in Lösungen) auch
         // im Lösungsdokument funktionieren und der Zähler weiterläuft.
-        place(hide(attach-label(figure(kind: task-figure-kind, supplement: none, []))))
+        place(hide(attach-label(figure(kind: task-figure-kind, supplement: [Aufgabe], placement: none, []))))
         return
       }
       if hanging() {
@@ -930,7 +1000,8 @@
       let with-points = options.points in ("tasks", "all") and options.points-total
       let head = figure(
         kind: task-figure-kind,
-        supplement: none,
+        supplement: [Aufgabe],
+        placement: none,
         gap: 0pt,
         if hook != none {
           let points = if with-points { task-points(task-index-state.get()) } else { 0 }
@@ -938,10 +1009,12 @@
             marker: if number { [#str(task-counter.get().first())] } else { none },
             title: title,
             icons: symbols,
-            points: if points > 0 { points-display(points, target: "task") } else { none },
+            points: if points != 0 { points-display(points, target: "task") } else { none },
             large: large,
           ))
         } else {
+          // Abbildungen sind zentriert; ein Titel über mehrere Zeilen steht links.
+          set align(left)
           text(
             weight: "bold",
             size: if large { 1.4em } else { 1.2em },
@@ -952,7 +1025,7 @@
               #h(1fr)
               #if with-points {
                 let points = task-points(task-index-state.get())
-                if points > 0 {
+                if points != 0 {
                   points-display(points, target: "task")
                 }
               }
@@ -990,7 +1063,7 @@
   // trotzdem erfasst werden.
   context {
     if options-state.get().solutions == "only" {
-      if body != none and body != [] { place(hide(body)) }
+      if body != none and body != [] { place(hide(unseen(body))) }
     } else if hanging() {
       let theme = theme-state.get()
       let width = theme.at("task-marker-width", default: 2.2em)
@@ -1037,27 +1110,44 @@
   context if options-state.get().solutions == "after-task" {
     solutions-here("current", none, false)
   }
-  // "only": Die Lösungen dieser Aufgabe erscheinen erst beim Beginn der
-  // nächsten Aufgabe bzw. am Dokumentende (siehe oben).
+  // "only": Die Lösungen dieser Aufgabe erscheinen beim Beginn der nächsten;
+  // nur die der letzten Aufgabe stehen hier.
+  last-solutions()
   // Ohne Summe im Kopf: Punkte nur bei Aufgaben ohne Teilaufgaben, nach der Aufgabe
   context {
     let options = options-state.get()
-    if options.points in ("tasks", "all") and not options.points-total {
+    if options.points in ("tasks", "all") and not options.points-total and options.solutions != "only" {
       let index = task-index-state.get()
       // Endstand des Blocks: Teilaufgaben, die erst nach dem Aufgabenrumpf
       // kommen (Shortcodes), sind sonst noch nicht gezählt.
       let record = final-records().at(index)
       if record.subtask-count == 0 {
         let points = task-points(index)
-        if points > 0 {
+        if points != 0 {
           block(text(weight: "bold", size: 1.4em, h(1fr) + points-display(points, target: "task")))
         }
       }
     }
   }
   in-task-state.update(false)
-  // Abstand nach der Aufgabe (nach allem: Arbeitsfläche, Material, Lösungen)
-  v(1cm, weak: true)
+  after-task-state.update(true)
+  // Abstand nach der Aufgabe (nach allem: Arbeitsfläche, Material, Lösungen).
+  // Direkt hinter Material auf eigener Seite entfällt er: Er stünde auf einer
+  // neuen Seite, die am Dokumentende leer bliebe.
+  context {
+    let options = options-state.get()
+    let record = records-state.get().at(-1, default: none)
+    let ends-with-own-page = (
+      record != none
+        and record.material-records.len() > 0
+        and options.materials == "after-task"
+        and options.materials-pagebreak == "before"
+        and options.solutions != "only"
+        and not (options.solutions == "after-task" and record.solution-records.len() > 0)
+        and not (options.solutions == "in-place" and record.solution-records.any(entry => entry.subtask-number == 0))
+    )
+    if not ends-with-own-page { v(1cm, weak: true) }
+  }
 }
 
 /// Setzt eine Teilaufgabe innerhalb einer `aufgabe`.
@@ -1075,16 +1165,15 @@
 /// - marker (content, str, none): eigene Beschriftung statt der Nummer; `none` setzt die gewöhnliche Nummer
 /// - workspace (content, none): Arbeitsfläche unter der Teilaufgabe; entfällt mit `workspaces: false`
 /// - label (label, str, none): Marke für Verweise mit `@`
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// - body (content): Text der Teilaufgabe
 /// -> content
-#let teilaufgabe(marker: none, workspace: none, label: none, ..deprecated, body) = {
-  check-positional("mm-aufgaben", "teilaufgabe", deprecated, hint: "nur der Text der Teilaufgabe steht ohne Namen")
+#let teilaufgabe(marker: none, workspace: none, label: none, ..unknown, body) = {
+  check-positional("mm-aufgaben", "teilaufgabe", unknown, hint: "nur der Text der Teilaufgabe steht ohne Namen")
   check-named(
     "mm-aufgaben",
     "teilaufgabe",
-    named-given(deprecated, (marker: (marker, none))),
-    renamed: (item-label: "marker"),
+    unknown,
     allowed: ("marker", "workspace", "label"),
   )
   // `marker: ""` bleibt erlaubt: eine Teilaufgabe ohne sichtbare Marke wie
@@ -1139,7 +1228,7 @@
               if with-points and at-margin {
                 context {
                   let points = task-points(index, subtask-number: task-counter.get().at(1))
-                  if points > 0 {
+                  if points != 0 {
                     // linksbündig am Seitenrand, auch wenn die Teilaufgabe in
                     // einem schmaleren Container (z. B. einer grid-Spalte) steht
                     let shown = align(left, text(fill: black, size: 0.88em, hyphenate: false)[#box(
@@ -1160,10 +1249,15 @@
               if with-points and not at-margin {
                 context {
                   let points = task-points(index, subtask-number: task-counter.get().at(1))
-                  if points > 0 {
+                  if points != 0 {
                     // Mindestabstand, damit die Punkte nicht am letzten Wort kleben
                     h(1.5em)
+                    // Rutschen die Punkte in eine neue Zeile, nimmt der leere
+                    // Kasten den Bruchteilabstand mit: Sie stehen auch dort rechts.
+                    box()
+                    sym.wj
                     h(1fr)
+                    sym.wj
                     box(
                       align(
                         top + right,
@@ -1186,15 +1280,18 @@
     let reference-numbering = if counting-symbol-count(options.subtask-numbering) >= 2 {
       (..n) => subtask-number-text(task-number, subtask-number, pattern: options.subtask-numbering)
     } else { options.subtask-numbering }
+    let item = split-if-tall(item)
     let shown = if label != none [
-      #figure(kind: subtask-figure-kind, supplement: "Teilaufgabe", item, numbering: reference-numbering) #if type(label) == std.label { label } else { std.label(label) }
+      #figure(kind: subtask-figure-kind, supplement: "Teilaufgabe", placement: none, item, numbering: reference-numbering) #if type(label) == std.label { label } else { std.label(label) }
     ] else [
-      #figure(kind: subtask-figure-kind, supplement: "Teilaufgabe", item, numbering: reference-numbering)
+      #figure(kind: subtask-figure-kind, supplement: "Teilaufgabe", placement: none, item, numbering: reference-numbering)
     ]
+    // Eine Teilaufgabe, die länger ist als die Seite, bricht um.
+    show figure.where(kind: subtask-figure-kind): set block(breakable: true)
     // "only": unsichtbar setzen, damit loesung() und erwartung() im Rumpf
     // trotzdem erfasst werden (wie in aufgabe()).
     if options.solutions == "only" {
-      place(hide(shown))
+      place(hide(unseen(shown)))
     } else {
       shown
       if is-flex-area(workspace) and options.workspaces and page.height != auto {
@@ -1214,7 +1311,7 @@
   context {
     let options = options-state.get()
     let records = records-state.get()
-    if not in-task-state.get() and options.solutions != "only" and records.len() > 0 {
+    if is-outside-task() and options.solutions != "only" and records.len() > 0 {
       let subtask-number = task-counter.get().at(1, default: 0)
       if options.solutions == "after-task" {
         solutions-here("current", subtask-number, false)
@@ -1228,7 +1325,7 @@
           if options.materials-pagebreak == "before" { page(shown) } else { shown }
         }
       }
-    }
+    } else if is-outside-task() { last-solutions() }
   }
 }
 
@@ -1278,10 +1375,15 @@
       }
       records
     })
+    // Hinter der letzten Aufgabe eines Lösungsblatts
+    if options.solutions == "only" and is-outside-task() and not in-subtask { last-solutions() }
   }
 }
 
 /// Erfasst eine Erwartung für die laufende Aufgabe oder Teilaufgabe.
+///
+/// Die Erwartung gehört wie eine Lösung zur zuletzt begonnenen Teilaufgabe.
+/// Punkte für die Aufgabe selbst stehen deshalb vor der ersten Teilaufgabe.
 ///
 /// Die Punkte stehen als Zahl vorn, die Beschreibung als Inhalt dahinter.
 /// Ohne Zahl zählt die Erwartung 0 Punkte. Aus den Erwartungen entstehen die
@@ -1295,14 +1397,8 @@
 /// - ..args (arguments): `[Beschreibung]` oder `(Punkte)[Beschreibung]`; Punkte als `int` oder `float`
 /// -> content
 #let erwartung(..args) = {
-  for name in args.named().keys() {
-    if name in ("punkte", "points") {
-      fail(
-        "mm-aufgaben",
-        "erwartung",
-        "Punkte als benanntes Argument `" + name + "` – als Zahl vorn schreiben: `erwartung(2)[...]`",
-      )
-    }
+  if "points" in args.named() {
+    fail("mm-aufgaben", "erwartung", "Punkte als benanntes Argument – als Zahl vorn schreiben: `erwartung(2)[...]`")
   }
   check-named("mm-aufgaben", "erwartung", args)
   check-positional(
@@ -1359,7 +1455,7 @@
 /// - align (auto, alignment, array, function): Ausrichtung in den Zellen wie bei `table`; `auto` übernimmt
 ///   die Umgebung
 /// - inset (length, relative, ratio, dictionary, array, function): Innenabstand der Zellen wie bei `table`
-/// - ..deprecated (arguments): fängt alte Namen und die frühere Aufzählung als Inhalt ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen für eine verständliche Meldung ab, nimmt nichts an
 /// -> content
 #let teilaufgaben(
   items: (),
@@ -1369,24 +1465,16 @@
   gutter: 1.25em,
   align: auto,
   inset: 0pt,
-  ..deprecated,
+  ..unknown,
 ) = {
-  if stray-positional(deprecated, content) != none {
+  if stray-positional(unknown, content) != none {
     fail("mm-aufgaben", "teilaufgaben", "Aufzählung als Inhalt – die Teilaufgaben als `items: ([...], [...])` schreiben")
   }
-  check-positional("mm-aufgaben", "teilaufgaben", deprecated)
+  check-positional("mm-aufgaben", "teilaufgaben", unknown)
   check-named(
     "mm-aufgaben",
     "teilaufgaben",
-    named-given(deprecated, (items: (items, ()), item-solutions: (item-solutions, ()))),
-    renamed: (tasks: "items", loesungen: "item-solutions"),
-    removed: (
-      row-gutter: "`gutter` gilt für Spalten und Zeilen",
-      column-gutter: "`gutter` gilt für Spalten und Zeilen",
-      stroke: "für ein eigenes Raster `table` oder `grid` mit `teilaufgabe` in den Zellen schreiben",
-      fill: "für ein eigenes Raster `table` oder `grid` mit `teilaufgabe` in den Zellen schreiben",
-      rows: "für ein eigenes Raster `table` oder `grid` mit `teilaufgabe` in den Zellen schreiben",
-    ),
+    unknown,
     allowed: ("items", "item-solutions", "columns", "numbering", "gutter", "align", "inset"),
   )
   check-type("mm-aufgaben", "teilaufgaben", "items", items, array, example: "([...], [...])")
@@ -1411,18 +1499,20 @@
 
   let cells = ()
   for (position, item) in items.enumerate() {
-    let solution = if item-solutions.len() > position [#loesung[#item-solutions.at(position)]]
+    let solution = item-solutions.at(position, default: none)
     if numbering == "a)" {
-      cells.push(teilaufgabe[#item #solution])
+      cells.push(teilaufgabe[#item #if solution != none { loesung(solution) }])
     } else {
       // Eigene Nummerierung (etwa "i)" für eine Liste innerhalb einer
       // Teilaufgabe): schlichte Einträge, die keine Teilaufgabe mitzählen.
-      cells.push(grid(
+      let numbered(body) = grid(
         columns: (auto, 1fr),
         column-gutter: 0.4em,
         std.numbering(numbering, position + 1),
-        [#item #solution],
-      ))
+        body,
+      )
+      // Die Lösung trägt ihre Nummer selbst, denn sie steht nicht beim Eintrag.
+      cells.push(numbered[#item #if solution != none { loesung(numbered(solution)) }])
     }
   }
   table(

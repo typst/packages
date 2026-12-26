@@ -23,14 +23,14 @@ Mit diesem Paket setzt du Aufgaben für Arbeitsblätter und Klassenarbeiten in T
 
 `aufgabe` setzt die nummerierte Überschrift, `method: "pair"` zeigt das Symbol für Partnerarbeit. Mit `loesung` hinterlegst du die Lösung, mit `erwartung(1)[…]` einen Bewertungspunkt samt Beschreibung. Wer die Lösungen nicht sehen soll, lässt `solutions: "in-place"` einfach weg.
 
-„BE“ steht für Bewertungseinheit, die an vielen Schulen übliche Bezeichnung für Punkte. Wenn du „P“ oder „Punkte“ möchtest, stellst du es mit `points-format` um:
+„BE“ steht für Bewertungseinheit, die an vielen Schulen übliche Bezeichnung für Punkte. Wenn du „P“ oder „Punkte“ möchtest, stellst du es mit `points-format` um; die Spalte im Erwartungshorizont heißt dann „Punkte“:
 
 ```typ
 #import "@preview/mm-aufgaben:0.5.0": *
 
 #set-options(
   points: "all",
-  points-format: (task: p => [*#p Punkte*], subtask: p => [*[#p P]*]),
+  points-format: (task: p => [*#p #if p == 1 [Punkt] else [Punkte]*], subtask: p => [*[#p P]*]),
 )
 
 #aufgabe(title: [Bruchrechnung])[
@@ -41,7 +41,9 @@ Mit diesem Paket setzt du Aufgaben für Arbeitsblätter und Klassenarbeiten in T
 
 ## Punktetabelle und Erwartungshorizont
 
-Aus den Erwartungen entstehen mit zwei Befehlen die Tabelle zum Eintragen der erreichten Punkte und der Erwartungshorizont für die Korrektur.
+Aus den Erwartungen entstehen mit zwei Befehlen die Tabelle zum Eintragen der erreichten Punkte und der Erwartungshorizont für die Korrektur. Passt die Punktetabelle nicht in die Breite, wird sie zwischen zwei Aufgaben geteilt.
+
+Eine Erwartung gehört zur zuletzt begonnenen Teilaufgabe. Punkte für die Aufgabe selbst schreibst du deshalb vor die erste Teilaufgabe.
 
 ```typ
 #import "@preview/mm-aufgaben:0.5.0": *
@@ -72,7 +74,7 @@ Mit `solutions: "at-end"` bleibt der Aufgabenteil sauber, die Lösungen kommen m
 
 #aufgabe(title: [Prozentrechnung])[
   Ein Fahrrad kostet 240 €. Es wird um 15 % reduziert. Wie viel kostet es jetzt?
-  #loesung[$240 dot 0,85 = 204$ €]
+  #loesung[$240 dot "0,85" = 204$ €]
   #erwartung(3)[Rechnung und Ergebnis]
 ]
 
@@ -108,7 +110,7 @@ Mit `solutions: "at-end"` bleibt der Aufgabenteil sauber, die Lösungen kommen m
 
 ![Aufgabe mit freier Arbeitsfläche und darunter dem Material „Meldung vom Schulfest“](assets/bild-4.png)
 
-Ohne `materials-pagebreak: none` setzt das Paket das Material auf eine eigene Seite.
+Steht `material` im Text der Aufgabe, erscheint es nach ihr; steht es hinter der Aufgabe, erscheint es an Ort und Stelle. Ohne `materials-pagebreak: none` bekommt es eine eigene Seite. In einem Kasten (`block`, `box`, `grid`) hinter der Aufgabe geht das nicht, dort brauchst du `materials-pagebreak: none`.
 
 ## Die wichtigsten Funktionen
 
@@ -124,13 +126,13 @@ Ohne `materials-pagebreak: none` setzt das Paket das Material auf eine eigene Se
 | `show-solutions()`, `show-materials()` | gesammelte Lösungen und Materialien ausgeben |
 | `show-expectations()` | Erwartungshorizont |
 | `show-points-table()` | Punktetabelle (`possible: "fields"` lässt Felder frei) |
-| `get-points`, `format-points`, `has-solutions`, `is-print`, `reset-tasks` | Abfragen und Zurücksetzen für eigene Vorlagen |
+| `get-points`, `format-points`, `has-solutions`, `is-print`, `reset-tasks` | Abfragen und Zurücksetzen für eigene Vorlagen; `is-print` ist ohne Vorlage immer `false` |
 
 Die wichtigsten Einstellungen für `set-options`:
 
 | Option | Werte |
 | --- | --- |
-| `solutions` | `none`, `"in-place"` (direkt nach jeder Teilaufgabe), `"after-task"`, `"at-end"`, `"only"` (nur Lösungen) |
+| `solutions` | `none`, `"in-place"` (direkt nach jeder Teilaufgabe), `"after-task"`, `"at-end"`, `"only"` (Lösungsblatt: nur Lösungen, ohne `show-solutions()`) |
 | `materials` | `none`, `"after-task"`, `"at-end"` |
 | `points` | `none`, `"tasks"`, `"subtasks"`, `"all"` |
 | `workspaces` | `true` oder `false`: Arbeitsflächen setzen oder auslassen |
@@ -140,7 +142,7 @@ Weitere Optionen (etwa `points-position`, `points-format`, `solutions-pagebreak`
 
 ## Schriften
 
-Das Paket bringt keine Schriften mit und legt keine fest; es nutzt die Schrift deines Dokuments, zum Beispiel mit `#set text(font: "…")`. Ist eine genannte Schrift nicht installiert, gibt Typst die Warnung „unknown font family" aus und nimmt eine Ersatzschrift. Das ist harmlos.
+Das Paket bringt keine Schriften mit und legt keine fest; es nutzt die Schrift deines Dokuments, die Symbole für die Sozialform sind gezeichnet. Die Schrift wählst du zum Beispiel mit `#set text(font: "…")`. Ist eine genannte Schrift nicht installiert, gibt Typst die Warnung „unknown font family“ aus und nimmt eine Ersatzschrift. Das ist harmlos.
 
 ## Lizenz
 
