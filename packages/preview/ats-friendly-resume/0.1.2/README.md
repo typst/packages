@@ -1,6 +1,6 @@
 # ats-friendly-resume v0.1.2
 
-ATS friendly resume designed for developers. This was for personal use, there are alternatives but I feel like building my own from scratch and make it more ats friendly.
+A simple ats friendly resume designed for poeple in tech industry.
 
 ## Quick Start
 
