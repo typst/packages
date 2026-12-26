@@ -105,10 +105,9 @@ CeTZ (`@preview/cetz`), das beim ersten Import automatisch geladen wird.
 
 Mit `margin: true` steht links eine senkrechte Randlinie (2 cm vom Rand; eine
 Länge wie `margin: 3cm` stellt den Abstand ein). Mit `numbered: true` stehen
-Zeilennummern am Rand, von oben gezählt. Mit `style: "schreiblinien"` entsteht
-die Lineatur für die Grundschule: Grundlinie, gestrichelte Mittellinie und
-helle Oberlinie. Ohne diese Optionen bleibt alles wie bisher
-(`style: "plain"`).
+Zeilennummern am Rand, von oben gezählt. Mit `style: "schreiblinien"` bekommt
+jede Zeile drei Hilfslinien zum Schreibenlernen: Grundlinie, gestrichelte
+Mittellinie und helle Oberlinie.
 
 ```typ
 #import "@preview/mm-raster:0.5.0": liniert
@@ -200,10 +199,26 @@ zum Beispiel Graphen für eine Musterlösung:
 
 ![Ein Koordinatensystem mit dem Graphen einer nach oben geöffneten Parabel, die die x-Achse bei etwa plus und minus 1,7 schneidet](assets/bild-9.png)
 
-Soll das Koordinatensystem den Platz bestimmen, schreibst du `auto` als
-größten Wert: `x-range: (0, auto)` füllt die Breite (oder `width`),
-`y-range: (0, auto)` die Höhe (oder `height`). Mit `height: 1fr` teilt sich
-das Koordinatensystem den freien Platz der Seite.
+Soll sich das Koordinatensystem nach dem Platz richten, schreibst du `auto` als
+größten Wert: `x-range: (0, auto)` füllt die Textbreite oder die Breite aus
+`width`. In der Höhe gehört zu `y-range: (0, auto)` immer eine Angabe in
+`height`, zum Beispiel `height: 8cm` oder `height: 1fr` für den freien Platz der
+Seite; ohne sie wird das Koordinatensystem rund 5 cm hoch. Lässt du bei `width`
+oder `height` den Bereich ganz weg, liegt die 0 möglichst in der Mitte.
+
+Stehen die Zahlen bei kleinem `unit-size` zu dicht, hilft ein größerer
+`tick-step`, zum Beispiel `tick-step: 2`.
+
+### Seitenumbruch und Breite
+
+Ein Feld bricht nicht um: Passt es nicht mehr auf die Seite, rückt es als Ganzes
+auf die nächste. Ein Feld, das höher ist als eine Seite, wird unten
+abgeschnitten, ohne dass Typst warnt. Für mehrere Seiten setzt du deshalb mehrere
+Felder oder füllst jede Seite mit `kariert(1fr)`.
+
+Ohne Angabe der Breite besteht ein Raster aus so vielen ganzen Kästchen, wie in
+die Textbreite passen. Auf Seiten mit `width: auto` gibt es keine Textbreite, dort
+brauchen die Felder `columns` oder `width`.
 
 ## Funktionen und Optionen
 
@@ -221,8 +236,8 @@ Die wichtigsten Optionen von `kariert`:
 
 | Option | Bedeutung | Vorgabe |
 | --- | --- | --- |
-| `columns` | Breite in Kästchen (nicht zusammen mit `width`) | verfügbare Breite |
-| `width` | Breite als Länge (nicht zusammen mit `columns`) | verfügbare Breite |
+| `columns` | Breite in Kästchen (nicht zusammen mit `width`) | ganze Kästchen in der verfügbaren Breite |
+| `width` | Breite als Länge (nicht zusammen mit `columns`) | wie bei `columns` |
 | `height` | feste Höhe statt der Zeilenzahl | aus der Zeilenzahl |
 | `grid-size` | Kantenlänge eines Kästchens | `0.5cm` |
 | `items`, `item-rows` | Beschriftungen im Raster und Kästchen je Beschriftung | keine, `2` |
@@ -237,7 +252,7 @@ Die wichtigsten Optionen von `liniert`:
 | --- | --- | --- |
 | `width` | Breite des Felds | verfügbare Breite |
 | `line-height` | Höhe einer Zeile | `1cm` |
-| `items`, `item-rows` | Beschriftungen auf den Linien und Zeilen je Beschriftung | keine, `1` |
+| `items`, `item-rows` | Beschriftungen auf den Linien und Zeilen je Beschriftung (nicht zusammen mit `1fr`) | keine, `1` |
 | `stroke` | Stil der Linien | helles Grau |
 | `style` | `"plain"` (einfache Linien) oder `"schreiblinien"` (Lineatur mit Mittellinie) | `"plain"` |
 | `margin` | senkrechte Randlinie: `true` (2 cm), eine Länge oder `false` | `false` |
@@ -250,7 +265,7 @@ Die wichtigsten Optionen von `punktiert` (zusätzlich zu den Optionen von
 | --- | --- | --- |
 | `grid-size` | Abstand der Punkte | `0.5cm` |
 | `dot-size` | Durchmesser eines Punkts | `1.2pt` |
-| `stroke` | Farbe der Punkte | helles Schwarz |
+| `stroke` | Farbe der Punkte | dunkles Grau |
 
 Die wichtigsten Optionen von `millimeter`:
 
@@ -265,9 +280,9 @@ Die wichtigsten Optionen von `koordinatensystem`:
 
 | Option | Bedeutung | Vorgabe |
 | --- | --- | --- |
-| `x-range`, `y-range` | Bereich der Achse als `(min, max)`; `max` darf `auto` sein | `(-5, 5)` |
+| `x-range`, `y-range` | Bereich der Achse als `(min, max)`; `max` darf `auto` sein | `(-5, 5)`, mit `width` oder `height` um 0 herum |
 | `unit-size` | Länge einer Einheit (ein Gitterkästchen) | `1cm` |
-| `width`, `height` | Breite und Höhe; bestimmen den größten Wert, `height: 1fr` macht das Feld flexibel | aus dem Bereich |
+| `width`, `height` | Breite und Höhe; bestimmen den Bereich, `height: 1fr` macht das Feld flexibel | aus dem Bereich |
 | `x-label`, `y-label` | Beschriftung der Achsen | `x`, `y` |
 | `ticks`, `tick-step` | Zahlen an den Achsen und ihr Abstand | an, `1` |
 | `grid`, `grid-step` | Gitter und sein Abstand | an, `1` |

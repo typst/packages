@@ -2,8 +2,8 @@
 
 #import "internal/check.typ": check-named, check-not-empty, check-positional, check-type, check-value, fail
 #import "internal.typ": (
-  check-range, draw-axes, draw-dots, draw-flex-lines, draw-lines, draw-millimeter, draw-squares, leading-rows,
-  named-except-rows, with-changed-names,
+  check-positive-count, check-positive-length, check-range, draw-axes, draw-dots, draw-flex-lines, draw-lines,
+  draw-millimeter, draw-squares, leading-rows, named-except-rows,
 )
 
 /// Ein Feld, das sich wie `v(1fr)` den freien Platz der Seite mit anderen
@@ -62,13 +62,13 @@
 /// - width (length, auto): Breite als Länge. `auto`: die verfügbare Breite. Nicht zusammen mit `columns`.
 /// - height (length, auto): Feste Höhe statt der Zeilenzahl; beides zugleich ist ein Fehler.
 /// - grid-size (length): Kantenlänge eines Kästchens.
-/// - items (array): Beschriftungen, die im Raster untereinander stehen. Bei einer Zeile (der Vorgabe) ergibt sich die Höhe des Felds aus ihnen.
+/// - items (array): Beschriftungen, die im Raster untereinander stehen. Ohne Zeilenzahl und ohne `height` ergibt sich die Höhe des Felds aus ihnen.
 /// - item-rows (int): Kästchen je Beschriftung.
 /// - annotations (array, none): CeTZ-Elemente, die über dem Raster gezeichnet werden; die Einheit ist ein Kästchen. Ein Zeichenblock ohne Elemente (`none`) zeichnet nichts.
 /// - overlay (content, str, none): Inhalt, der oben links über dem Raster steht. `none`: kein Inhalt.
 /// - stroke (stroke, auto): Stil der Gitterlinien. `auto`: die Vorgabe von CeTZ.
 /// - fill (color, gradient, tiling, none): Hintergrund des Felds.
-/// - ..args (arguments): Die Zeilenzahl als einziges Positionsargument: eine ganze Zahl oder ein Anteil wie `1fr`, Vorgabe `1`. Alte Namen werden hier abgefangen.
+/// - ..args (arguments): Die Zeilenzahl als einziges Positionsargument: eine ganze Zahl oder ein Anteil wie `1fr`, Vorgabe `1`.
 /// -> content
 #let kariert(
   columns: auto,
@@ -83,29 +83,11 @@
   fill: white,
   ..args,
 ) = {
-  // 1. Sink prüfen: alte und unbekannte Namen, dann die Zeilenzahl vorn
-  let renamed = (
-    "items-spacing": "item-rows",
-    "line-stroke": "stroke",
-    "fill-color": "fill",
-    "content": "overlay",
-  )
+  // 1. Unbekannte Namen, dann die Zeilenzahl vorn
   check-named(
     "mm-raster",
     "kariert",
-    with-changed-names(
-      named-except-rows(args),
-      renamed,
-      (item-rows: item-rows, stroke: stroke, fill: fill, overlay: overlay),
-      (
-        item-rows: 2,
-        stroke: (paint: rgb("#AAAAAA").lighten(10%), thickness: 0.5pt),
-        fill: white,
-        overlay: none,
-      ),
-    ),
-    renamed: renamed,
-    removed: (cnt: "hatte nie eine Wirkung, das Argument löschen"),
+    named-except-rows(args),
     allowed: (
       "columns",
       "width",
@@ -135,7 +117,7 @@
     )
   }
   if type(width) == float {
-    // Bisher zählte eine Kommazahl Kästchen; `columns` nimmt nur ganze Zahlen.
+    // Wohl eine Kästchenzahl; `columns` nimmt aber nur ganze Zahlen.
     fail(
       "mm-raster",
       "kariert",
@@ -183,6 +165,23 @@
   if leading.given and height != auto {
     fail("mm-raster", "kariert", "Zeilenzahl und `height` zugleich – nur eines von beiden schreiben")
   }
+  check-positive-count("kariert", "die Zeilenzahl vorn", leading.rows)
+  check-positive-count("kariert", "`columns`", columns)
+  check-positive-count("kariert", "`item-rows`", item-rows)
+  for (name, value) in ("grid-size": grid-size, "width": width, "height": height) {
+    check-positive-length("kariert", name, value)
+  }
+  // Die Mitte der letzten Beschriftung liegt sonst unter dem Feld.
+  let needed-rows = (items.len() - 1) * item-rows + 1
+  if type(leading.rows) == int and leading.rows > 1 and items.len() > 0 and needed-rows > leading.rows {
+    fail(
+      "mm-raster",
+      "kariert",
+      str(items.len()) + " Beschriftungen passen nicht in " + str(leading.rows)
+        + " Zeilen – die Zeilenzahl weglassen, mindestens " + str(items.len() * item-rows)
+        + " schreiben oder `item-rows` verkleinern",
+    )
+  }
 
   let rows = leading.rows
   let breadth = if columns != auto { columns } else { width }
@@ -221,13 +220,13 @@
 ///
 /// - width (length, auto): Breite des Felds. `auto`: die verfügbare Breite.
 /// - line-height (length): Höhe einer Zeile.
-/// - items (array): Beschriftungen auf den Linien. Mit Beschriftungen ergibt sich die Zeilenzahl aus ihnen, die Angabe vorn zählt dann nicht.
+/// - items (array): Beschriftungen auf den Linien. Mit Beschriftungen ergibt sich die Zeilenzahl aus ihnen, eine ganze Zahl vorn zählt dann nicht; ein Anteil wie `1fr` ist mit ihnen nicht erlaubt.
 /// - item-rows (int): Zeilen je Beschriftung.
 /// - stroke (stroke, auto): Stil der Linien (bei `"schreiblinien"` der Grundlinien). `auto`: die Vorgabe von CeTZ und Typst.
 /// - style (str): `"plain"` (einfache Linien) oder `"schreiblinien"` (Lineatur mit Grundlinie, gestrichelter Mittellinie und heller Oberlinie).
 /// - margin (bool, length): Senkrechte Randlinie links. `true`: 2 cm vom Rand, eine Länge setzt den Abstand, `false`: kein Rand.
 /// - numbered (bool): Zeilennummern am linken Rand (von oben gezählt).
-/// - ..args (arguments): Die Zeilenzahl als einziges Positionsargument: eine ganze Zahl oder ein Anteil wie `1fr`, Vorgabe `1`. Alte Namen werden hier abgefangen.
+/// - ..args (arguments): Die Zeilenzahl als einziges Positionsargument: eine ganze Zahl oder ein Anteil wie `1fr`, Vorgabe `1`.
 /// -> content
 #let liniert(
   width: auto,
@@ -240,22 +239,11 @@
   numbered: false,
   ..args,
 ) = {
-  // 1. Sink prüfen: alte und unbekannte Namen, dann die Zeilenzahl vorn
-  let renamed = (
-    "items-spacing": "item-rows",
-    "lineheight": "line-height",
-    "line-stroke": "stroke",
-  )
+  // 1. Unbekannte Namen, dann die Zeilenzahl vorn
   check-named(
     "mm-raster",
     "liniert",
-    with-changed-names(
-      named-except-rows(args),
-      renamed,
-      (item-rows: item-rows, line-height: line-height, stroke: stroke),
-      (item-rows: 1, line-height: 1cm, stroke: (paint: black.lighten(50%), thickness: 0.5pt)),
-    ),
-    renamed: renamed,
+    named-except-rows(args),
     allowed: ("width", "line-height", "items", "item-rows", "stroke", "style", "margin", "numbered"),
   )
   let leading = leading-rows("liniert", args, "die Breite steht in `width:` (Länge)")
@@ -288,11 +276,29 @@
   if numbered and type(margin) == length and margin < 0.7cm {
     fail("mm-raster", "liniert", "`margin: " + repr(margin) + "` ist zu schmal für Zeilennummern – mindestens `0.7cm` wählen")
   }
+  check-positive-count("liniert", "die Zeilenzahl vorn", leading.rows)
+  check-positive-count("liniert", "`item-rows`", item-rows)
+  check-positive-length("liniert", "line-height", line-height)
+  check-positive-length("liniert", "width", width)
+  if type(leading.rows) == fraction and items.len() > 0 {
+    fail(
+      "mm-raster",
+      "liniert",
+      "`items` und ein Anteil wie `1fr` zugleich – mit Beschriftungen ergibt sich die Höhe aus ihnen, den Anteil weglassen",
+    )
+  }
   let margin = if margin == true { 2cm } else if margin == false { none } else { margin }
+  if margin != none and width != auto and margin.em == 0 and width.em == 0 and margin >= width {
+    fail(
+      "mm-raster",
+      "liniert",
+      "der Rand (`" + repr(margin) + "`) ist so breit wie das Feld (`width: " + repr(width) + "`) – `margin` kleiner oder `width` größer wählen",
+    )
+  }
 
   let rows = leading.rows
 
-  if type(rows) == fraction and items.len() == 0 {
+  if type(rows) == fraction {
     return flex-area(rows, available => draw-flex-lines(
       available,
       width,
@@ -395,14 +401,28 @@
   check-type("mm-raster", "punktiert", "overlay", overlay, (content, str, none))
   check-type("mm-raster", "punktiert", "stroke", stroke, (color, std.stroke))
   check-type("mm-raster", "punktiert", "fill", fill, (color, gradient, tiling, none))
-  if grid-size <= 0pt or dot-size <= 0pt {
-    fail("mm-raster", "punktiert", "`grid-size` und `dot-size` müssen größer als 0 sein")
-  }
   if columns != auto and width != auto {
     fail("mm-raster", "punktiert", "`columns` und `width` zugleich – nur eines von beiden schreiben")
   }
   if leading.given and height != auto {
     fail("mm-raster", "punktiert", "Zeilenzahl und `height` zugleich – nur eines von beiden schreiben")
+  }
+  check-positive-count("punktiert", "die Zeilenzahl vorn", leading.rows)
+  check-positive-count("punktiert", "`columns`", columns)
+  check-positive-count("punktiert", "`item-rows`", item-rows)
+  for (name, value) in ("grid-size": grid-size, "dot-size": dot-size, "width": width, "height": height) {
+    check-positive-length("punktiert", name, value)
+  }
+  // Die Mitte der letzten Beschriftung liegt sonst unter dem Feld.
+  let needed-rows = (items.len() - 1) * item-rows + 1
+  if type(leading.rows) == int and leading.rows > 1 and items.len() > 0 and needed-rows > leading.rows {
+    fail(
+      "mm-raster",
+      "punktiert",
+      str(items.len()) + " Beschriftungen passen nicht in " + str(leading.rows)
+        + " Zeilen – die Zeilenzahl weglassen, mindestens " + str(items.len() * item-rows)
+        + " schreiben oder `item-rows` verkleinern",
+    )
   }
 
   let rows = leading.rows
@@ -489,6 +509,8 @@
   if leading.given and height != auto {
     fail("mm-raster", "millimeter", "Zentimeterzahl und `height` zugleich – nur eines von beiden schreiben")
   }
+  check-positive-length("millimeter", "width", width)
+  check-positive-length("millimeter", "height", height)
   if type(leading.rows) == int and leading.rows < 1 {
     fail("mm-raster", "millimeter", "die Höhe vorn erwartet mindestens 1 (cm), bekam `" + repr(leading.rows) + "`")
   }
@@ -505,10 +527,10 @@
 /// mit Pfeilen, Zahlen und Achsenbeschriftungen.
 ///
 /// Die Achsen kreuzen sich im Nullpunkt; liegt er nicht im Bereich, am Rand.
-/// Mit `width` oder einer flexiblen Höhe (`height: 1fr`) bestimmt der Platz
-/// die obere Grenze des Bereichs: Dann steht in `x-range` bzw. `y-range`
-/// `auto` als zweiter Wert (oder der Bereich fehlt ganz, dann beginnt er bei
-/// `-5`). Mit `annotations` zeichnest du in Einheiten der Achsen, zum Beispiel
+/// Mit `width` oder `height` bestimmt der Platz den Bereich: Fehlt der Bereich,
+/// liegt 0 möglichst in der Mitte; mit `auto` als zweitem Wert, zum Beispiel
+/// `x-range: (0, auto)`, reicht er vom kleinsten Wert so weit, wie Platz ist.
+/// Mit `annotations` zeichnest du in Einheiten der Achsen, zum Beispiel
 /// einen Funktionsgraphen.
 ///
 /// ```typ
@@ -517,11 +539,11 @@
 /// #koordinatensystem(x-range: (0, auto), y-range: (0, auto), height: 1fr)
 /// ```
 ///
-/// - x-range (array, auto): Bereich der x-Achse als `(min, max)`; `max` darf `auto` sein. `auto`: `(-5, 5)`.
-/// - y-range (array, auto): Bereich der y-Achse als `(min, max)`; `max` darf `auto` sein. `auto`: `(-5, 5)`.
+/// - x-range (array, auto): Bereich der x-Achse als `(min, max)`; `max` darf `auto` sein. `auto`: `(-5, 5)`, mit `width` so viele Einheiten um 0, wie passen.
+/// - y-range (array, auto): Bereich der y-Achse als `(min, max)`; `max` darf `auto` sein. `auto`: `(-5, 5)`, mit `height` so viele Einheiten um 0, wie passen.
 /// - unit-size (length): Länge einer Einheit, also eines Gitterkästchens.
-/// - width (length, auto): Breite des Felds; bestimmt die obere Grenze der x-Achse. `auto`: der Bereich steht in `x-range`.
-/// - height (length, fraction, auto): Höhe des Felds; bestimmt die obere Grenze der y-Achse. Ein Anteil wie `1fr` macht das Feld flexibel. `auto`: der Bereich steht in `y-range`.
+/// - width (length, auto): Breite des Felds; bestimmt den Bereich der x-Achse. `auto`: der Bereich steht in `x-range`.
+/// - height (length, fraction, auto): Höhe des Felds; bestimmt den Bereich der y-Achse. Ein Anteil wie `1fr` macht das Feld flexibel. `auto`: der Bereich steht in `y-range`.
 /// - x-label (content, str, none): Beschriftung am Ende der x-Achse.
 /// - y-label (content, str, none): Beschriftung am Ende der y-Achse.
 /// - ticks (bool): Zahlen und Teilstriche an den Achsen.
@@ -603,9 +625,9 @@
     (std.stroke, length, color, gradient, tiling, dictionary, auto),
   )
   check-type("mm-raster", function, "fill", fill, (color, gradient, tiling, none))
-  if unit-size <= 0pt {
-    fail("mm-raster", function, "`unit-size` muss größer als 0 sein, bekam `" + repr(unit-size) + "`")
-  }
+  check-positive-length(function, "unit-size", unit-size)
+  check-positive-length(function, "width", width)
+  if type(height) == length { check-positive-length(function, "height", height) }
   if tick-step <= 0 or grid-step <= 0 {
     fail("mm-raster", function, "`tick-step` und `grid-step` müssen größer als 0 sein")
   }

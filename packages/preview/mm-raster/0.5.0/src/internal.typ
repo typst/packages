@@ -1,8 +1,7 @@
-// Interne Helfer von mm-raster. Keine zugesicherte Schnittstelle: Namen und
-// Signaturen dürfen sich in jeder Version ändern.
+// Interne Helfer von mm-raster, nicht Teil der Schnittstelle.
 
-// CeTZ wird nur in den Funktionsrümpfen importiert: So landet kein Name aus
-// CeTZ in `mm-raster.internal`.
+// CeTZ wird nur in den Funktionsrümpfen importiert, damit seine Namen (`draw`,
+// `canvas`) hier nichts überdecken.
 #import "internal/check.typ": fail
 
 /// Die benannten Argumente des Sinks ohne `rows`: Die übrigen Namen prüft
@@ -13,25 +12,6 @@
 #let named-except-rows(args) = {
   let named = args.named()
   if "rows" in named { let _ = named.remove("rows") }
-  named
-}
-
-/// Ergänzt die Namen des Sinks um die neuen Namen, die der Aufruf sichtbar
-/// gesetzt hat (Wert weicht von der Vorgabe ab). So meldet `check-named`
-/// „alt und neu zugleich", obwohl der neue Name ein deklarierter Parameter
-/// ist und nicht im Sink landet.
-///
-/// - named (dictionary): die benannten Argumente des Sinks
-/// - renamed (dictionary): alter Name → neuer Name
-/// - values (dictionary): neuer Name → übergebener Wert
-/// - defaults (dictionary): neuer Name → Vorgabe
-/// -> dictionary
-#let with-changed-names(named, renamed, values, defaults) = {
-  for (old, new) in renamed {
-    if old in named and new in values and values.at(new) != defaults.at(new) {
-      named.insert(new, values.at(new))
-    }
-  }
   named
 }
 
@@ -69,6 +49,73 @@
   (rows: rows, given: given)
 }
 
+/// Lehnt Längen ab, die nicht größer als 0 sind. Anteile von `em` zählen mit;
+/// Typst kann `1em` und `0pt` sonst nicht vergleichen.
+///
+/// - function (str): Funktionsname für die Meldung
+/// - name (str): Name des Parameters
+/// - value (length, auto): die Länge; `auto` wird übersprungen
+/// -> none
+#let check-positive-length(function, name, value) = {
+  if value != auto and value.abs <= 0pt and value.em <= 0 {
+    fail("mm-raster", function, "`" + name + "` muss größer als 0 sein, bekam `" + repr(value) + "`")
+  }
+}
+
+/// Lehnt Anzahlen unter 1 ab (Zeilen, Kästchen, Zeilen je Beschriftung).
+///
+/// - function (str): Funktionsname für die Meldung
+/// - name (str): Beschreibung des Werts, zum Beispiel "`columns`"
+/// - value (int, any): die Anzahl; andere Typen werden übersprungen
+/// -> none
+#let check-positive-count(function, name, value) = {
+  if type(value) == int and value < 1 {
+    fail("mm-raster", function, name + " muss mindestens 1 sein, bekam `" + repr(value) + "`")
+  }
+}
+
+/// Prüft, ob die verfügbare Breite begrenzt ist. Auf einer Seite mit
+/// `width: auto` und in `measure` ohne Breite ist sie es nicht.
+///
+/// - function (str): Funktionsname für die Meldung
+/// - available (length): verfügbare Breite aus `layout`
+/// - remedy (str): Abhilfe
+/// -> none
+#let check-finite-width(function, available, remedy) = {
+  if available.pt() > 100000 {
+    fail(
+      "mm-raster",
+      function,
+      "die verfügbare Breite ist unbegrenzt, zum Beispiel bei `#set page(width: auto)` – " + remedy,
+    )
+  }
+}
+
+/// Zahl der ganzen Kästchen, die in die verfügbare Breite passen, mindestens
+/// eines. Die Toleranz fängt Rundungsreste ab (16 cm sind genau 32 Kästchen).
+///
+/// - available (length): verfügbare Breite
+/// - grid-size (length): Kantenlänge eines Kästchens
+/// -> int
+#let fitting-columns(available, grid-size) = calc.max(1, calc.floor(available / grid-size + 0.0001))
+
+/// Breite des Texts über dem Raster: links und rechts bleibt ein Kästchen frei.
+///
+/// - right (int, length): Breite des Felds in Kästchen oder als Länge
+/// - grid-size (length): Kantenlänge eines Kästchens
+/// -> length
+#let overlay-width(right, grid-size) = {
+  let total = if type(right) == length { right } else { right * grid-size }
+  calc.max(grid-size, total - 2 * grid-size)
+}
+
+/// Hintergrund der kleinen Kästen hinter Beschriftungen und Zahlen: die Farbe
+/// des Felds, sonst Weiß.
+///
+/// - fill (color, gradient, tiling, none): Hintergrund des Felds
+/// -> color
+#let label-fill(fill) = if type(fill) == color { fill } else { white }
+
 /// Zeichnet ein kariertes Feld mit fester Zeilenzahl oder fester Höhe.
 ///
 /// - rows (int): Zeilenzahl
@@ -84,14 +131,21 @@
 /// -> content
 #let draw-squares(rows, breadth, height, grid-size, items, item-rows, annotations, overlay, stroke, fill) = layout(size => {
   import "@preview/cetz:0.4.2": canvas, draw
-  let total-height = if items.len() != 0 and rows == 1 {
+  // `em` in feste Längen umrechnen, damit sich alle Längen teilen lassen
+  let grid-size = grid-size.to-absolute()
+  let height = if height != auto { height.to-absolute() } else { auto }
+  let breadth = if type(breadth) == length { breadth.to-absolute() } else { breadth }
+  let total-height = if items.len() != 0 and rows == 1 and height == auto {
     (items.len() * item-rows) * grid-size
   } else if height != auto {
     height
   } else {
     rows * grid-size
   }
-  let right = if breadth != auto { breadth } else { calc.round(size.width / grid-size) }
+  let right = if breadth != auto { breadth } else {
+    check-finite-width("kariert", size.width, "`columns` oder `width` angeben")
+    fitting-columns(size.width, grid-size)
+  }
   canvas(
     length: grid-size,
     {
@@ -103,21 +157,14 @@
       for (index, item) in items.enumerate() {
         draw.content(
           (0.75, total-height - (index * item-rows + 1) * grid-size),
-          [#box(fill: white, inset: 4pt)[#item]],
+          [#box(fill: label-fill(fill), inset: 4pt)[#item]],
           anchor: "west",
         )
       }
       if overlay != none {
-        let overlay-width = if type(breadth) == length {
-          breadth
-        } else if breadth != auto {
-          breadth * grid-size
-        } else {
-          right * grid-size - 2 * grid-size
-        }
         draw.content(
           (grid-size, total-height),
-          [#box(inset: (y: 2 / 3 * grid-size), width: overlay-width, overlay)],
+          [#box(inset: (y: 2 / 3 * grid-size), width: overlay-width(right, grid-size), overlay)],
           anchor: "north-west",
         )
       }
@@ -167,7 +214,10 @@
 
   move(dy: line-height * 0.5)[
     #layout(size => {
-      let right = if width != auto { width } else { size.width }
+      let right = if width != auto { width } else {
+        check-finite-width("liniert", size.width, "`width` angeben")
+        size.width
+      }
       canvas(
         length: line-height,
         {
@@ -205,8 +255,11 @@
     })
   ]
 
-  // Abstand unter den Zeilen
-  v(1em * (line-height / 1cm))
+  // Abstand unter den Zeilen. `move` schiebt das Feld um eine halbe Zeile nach
+  // unten; ab 1,5 cm Zeilenhöhe wächst der Abstand genau so mit, sonst liefe die
+  // letzte Linie in den folgenden Text.
+  let limit = 1.5cm
+  v(1em * (calc.min(line-height, limit) / 1cm) + 0.5 * calc.max(0cm, line-height - limit))
 }
 
 /// Zeichnet die Linien eines flexiblen linierten Felds: Sie verteilen sich
@@ -259,33 +312,26 @@
 ///
 /// - right (int, length): rechter Rand
 /// - total-height (length): Höhe des Felds
-/// - breadth (int, length, auto): Breite in Kästchen, als Länge oder die verfügbare Breite
 /// - grid-size (length): Kantenlänge eines Kästchens
 /// - items (array): Beschriftungen
 /// - item-rows (int): Kästchen je Beschriftung
 /// - overlay (content, str, none): Inhalt über dem Raster
+/// - fill (color, gradient, tiling, none): Hintergrund des Felds
 /// -> array
-#let draw-extras(right, total-height, breadth, grid-size, items, item-rows, overlay) = {
+#let draw-extras(right, total-height, grid-size, items, item-rows, overlay, fill) = {
   import "@preview/cetz:0.4.2": draw
   let elements = ()
   for (index, item) in items.enumerate() {
     elements += draw.content(
       (0.75, total-height - (index * item-rows + 1) * grid-size),
-      [#box(fill: white, inset: 4pt)[#item]],
+      [#box(fill: label-fill(fill), inset: 4pt)[#item]],
       anchor: "west",
     )
   }
   if overlay != none {
-    let overlay-width = if type(breadth) == length {
-      breadth
-    } else if breadth != auto {
-      breadth * grid-size
-    } else {
-      right * grid-size - 2 * grid-size
-    }
     elements += draw.content(
       (grid-size, total-height),
-      [#box(inset: (y: 2 / 3 * grid-size), width: overlay-width, overlay)],
+      [#box(inset: (y: 2 / 3 * grid-size), width: overlay-width(right, grid-size), overlay)],
       anchor: "north-west",
     )
   }
@@ -320,14 +366,21 @@
   fill,
 ) = layout(size => {
   import "@preview/cetz:0.4.2": canvas, draw
-  let total-height = if items.len() != 0 and rows == 1 {
+  // `em` in feste Längen umrechnen, damit sich alle Längen teilen lassen
+  let grid-size = grid-size.to-absolute()
+  let height = if height != auto { height.to-absolute() } else { auto }
+  let breadth = if type(breadth) == length { breadth.to-absolute() } else { breadth }
+  let total-height = if items.len() != 0 and rows == 1 and height == auto {
     (items.len() * item-rows) * grid-size
   } else if height != auto {
     height
   } else {
     rows * grid-size
   }
-  let right = if breadth != auto { breadth } else { calc.round(size.width / grid-size) }
+  let right = if breadth != auto { breadth } else {
+    check-finite-width("punktiert", size.width, "`columns` oder `width` angeben")
+    fitting-columns(size.width, grid-size)
+  }
   let across = calc.floor((if type(right) == length { right / grid-size } else { right }) + 0.000001)
   let down = calc.floor(total-height / grid-size + 0.000001)
   canvas(
@@ -341,7 +394,7 @@
           draw.circle((column * grid-size, row * grid-size), radius: dot-size / 2, fill: paint, stroke: none)
         }
       }
-      draw-extras(right, total-height, breadth, grid-size, items, item-rows, overlay)
+      draw-extras(right, total-height, grid-size, items, item-rows, overlay, fill)
       annotations
     },
   )
@@ -358,6 +411,7 @@
 /// -> content
 #let draw-millimeter(width, height, paint, annotations, overlay, fill) = layout(size => {
   import "@preview/cetz:0.4.2": canvas, draw
+  if width == auto { check-finite-width("millimeter", size.width, "`width` angeben") }
   let across = calc.floor((if width != auto { width } else { size.width }) / 1mm + 0.000001)
   let down = calc.floor(height / 1mm + 0.000001)
   let w = across / 10
@@ -473,19 +527,27 @@
   // Platz für Zahlen, Pfeile und Beschriftungen rund um das Gitter
   let pad-x = 1.7cm
   let pad-y = 1.6cm
-  let (x-min, x-top) = if x-range == auto { (-5, if width == auto { 5 } else { auto }) } else { x-range }
-  let (y-min, y-top) = if y-range == auto {
-    (-5, if height == auto and available == none { 5 } else { auto })
-  } else {
-    y-range
+  // Einheiten, die in einen Platz passen
+  let units(room, pad) = calc.max(1, calc.floor((room - pad) / unit-size))
+  // Ohne Bereich liegt 0 möglichst in der Mitte, bei ungerader Zahl ist die
+  // positive Seite um eins größer.
+  let around-zero(count) = {
+    let negative = calc.floor(count / 2)
+    (-negative, count - negative)
   }
-  let x-max = if x-top != auto { x-top } else {
-    let room = if width != auto { width } else { size.width }
-    x-min + calc.max(1, calc.floor((room - pad-x) / unit-size))
+  let (x-min, x-max) = if x-range == auto and width == auto { (-5, 5) } else if x-range == auto {
+    around-zero(units(width, pad-x))
+  } else if x-range.last() != auto { x-range } else {
+    if width == auto {
+      check-finite-width("koordinatensystem", size.width, "`width` oder einen festen größten Wert in `x-range` angeben")
+    }
+    (x-range.first(), x-range.first() + units(if width != auto { width } else { size.width }, pad-x))
   }
-  let y-max = if y-top != auto { y-top } else {
-    let room = if available != none { available } else if height != auto { height } else { 5cm }
-    y-min + calc.max(1, calc.floor((room - pad-y) / unit-size))
+  let room-y = if available != none { available } else { height }
+  let (y-min, y-max) = if y-range == auto and room-y == auto { (-5, 5) } else if y-range == auto {
+    around-zero(units(room-y, pad-y))
+  } else if y-range.last() != auto { y-range } else {
+    (y-range.first(), y-range.first() + units(if room-y != auto { room-y } else { 5cm }, pad-y))
   }
   let x0 = calc.min(calc.max(0, x-min), x-max)
   let y0 = calc.min(calc.max(0, y-min), y-max)
@@ -504,30 +566,55 @@
       }
       if grid {
         let style = if stroke == auto { (paint: rgb("#AAAAAA").lighten(10%), thickness: 0.5pt) } else { stroke }
+        // Unter den Achsen liegt keine Gitterlinie: Manche PDF-Betrachter lassen
+        // sie sonst neben der Achse grau durchscheinen.
+        let under-axis(value, crossing) = calc.abs(value - crossing) < eps
         for k in range(first(x-min, grid-step), last(x-max, grid-step) + 1) {
-          draw.line((k * grid-step, y-min), (k * grid-step, y-max), stroke: style)
+          if not under-axis(k * grid-step, x0) {
+            draw.line((k * grid-step, y-min), (k * grid-step, y-max), stroke: style)
+          }
         }
         for k in range(first(y-min, grid-step), last(y-max, grid-step) + 1) {
-          draw.line((x-min, k * grid-step), (x-max, k * grid-step), stroke: style)
+          if not under-axis(k * grid-step, y0) {
+            draw.line((x-min, k * grid-step), (x-max, k * grid-step), stroke: style)
+          }
         }
-        draw.rect((x-min, y-min), (x-max, y-max), stroke: style)
+        // Rahmen ohne die Seiten, auf denen eine Achse liegt. Die übrigen
+        // Seiten (links, oben, rechts, unten) hängen immer zusammen.
+        let corners = ((x-min, y-min), (x-min, y-max), (x-max, y-max), (x-max, y-min))
+        let on-axis = (x0 == x-min, y0 == y-max, x0 == x-max, y0 == y-min)
+        if true not in on-axis {
+          draw.rect((x-min, y-min), (x-max, y-max), stroke: style)
+        } else {
+          let start = range(4).find(side => not on-axis.at(side) and on-axis.at(side - 1))
+          let count = on-axis.filter(covered => not covered).len()
+          draw.line(..range(count + 1).map(step => corners.at(calc.rem(start + step, 4))), stroke: style)
+        }
       }
 
       let axis = if axis-stroke == auto { (paint: black, thickness: 0.8pt) } else { axis-stroke }
-      let mark = if arrows { (mark: (end: "stealth", fill: black, scale: 0.7)) } else { (:) }
-      draw.line((x-min, y0), (x-max + ext, y0), stroke: axis, ..mark)
-      draw.line((x0, y-min), (x0, y-max + ext), stroke: axis, ..mark)
-
+      let axis-paint = std.stroke(axis).paint
+      let tip-fill = if axis-paint == auto { black } else { axis-paint }
+      let mark = if arrows { (mark: (end: "stealth", fill: tip-fill, scale: 0.7)) } else { (:) }
       if ticks {
-        let cover = if grid { white } else { none }
+        // Hinter den Zahlen: die Farbe des Felds. Liegt die Achse am Rand,
+        // stehen ihre Zahlen außerhalb des Felds auf Weiß.
+        let cover(outside) = if not grid { none } else if outside { white } else { label-fill(fill) }
+        let below = y0 == y-min
+        let left-of = x0 == x-min
+        // Läuft die andere Achse durch die Zahl am Schnittpunkt, rückt die Zahl
+        // daneben: an der x-Achse nach links (am linken Rand nach rechts, dort
+        // stehen schon die Zahlen der y-Achse), an der y-Achse nach oben.
+        let at(value, crossing) = calc.abs(value - crossing) < eps
         for k in range(first(x-min, tick-step), last(x-max, tick-step) + 1) {
           let value = k * tick-step
           draw.line((value, y0 - tick-length), (value, y0 + tick-length), stroke: axis)
           if not (origin and k == 0) {
+            let aside = at(value, x0) and not below
             draw.content(
-              (value, y0 - tick-length),
-              box(fill: cover, inset: 1pt, text(size: 0.8em, tick-text(value))),
-              anchor: "north",
+              (value, if aside { y0 } else { y0 - tick-length }),
+              box(fill: cover(below), inset: 1pt, text(size: 0.8em, tick-text(value))),
+              anchor: if not aside { "north" } else if left-of { "north-west" } else { "north-east" },
               padding: 0.05cm,
             )
           }
@@ -536,10 +623,11 @@
           let value = k * tick-step
           draw.line((x0 - tick-length, value), (x0 + tick-length, value), stroke: axis)
           if not (origin and k == 0) {
+            let aside = at(value, y0) and not left-of
             draw.content(
-              (x0 - tick-length, value),
-              box(fill: cover, inset: 1pt, text(size: 0.8em, tick-text(value))),
-              anchor: "east",
+              (if aside { x0 } else { x0 - tick-length }, value),
+              box(fill: cover(left-of), inset: 1pt, text(size: 0.8em, tick-text(value))),
+              anchor: if aside { "south-east" } else { "east" },
               padding: 0.05cm,
             )
           }
@@ -547,12 +635,16 @@
         if origin {
           draw.content(
             (0, 0),
-            box(fill: cover, inset: 1pt, text(size: 0.8em)[0]),
+            box(fill: cover(below or left-of), inset: 1pt, text(size: 0.8em)[0]),
             anchor: "north-east",
             padding: 0.05cm,
           )
         }
       }
+      // Nach den Zahlen, damit deren Kästen keine Achse unterbrechen
+      draw.line((x-min, y0), (x-max + ext, y0), stroke: axis, ..mark)
+      draw.line((x0, y-min), (x0, y-max + ext), stroke: axis, ..mark)
+
       if x-label != none {
         draw.content((x-max + ext, y0), x-label, anchor: "west", padding: 0.12cm)
       }
