@@ -38,6 +38,53 @@
 #set text(lang: "de")
 
 // ============================================================================
+// FARBEN UND ZEICHENHILFEN
+// ============================================================================
+
+// Jede Farbe hat auf dem ganzen Bogen dieselbe Bedeutung:
+//   blau     Stütz- und Ortsvektoren
+//   rot      Richtungs- und Spannvektoren
+//   grün     Normalenvektoren
+//   violett  das Gesuchte: allgemeiner Punkt X, Schnittmenge, Winkel, Abstand
+//   gelb     Ebene E, hellblau: Ebene F, orange: zweite Gerade h
+#let green = green.darken(25%)
+#let zweite = orange.darken(12%)
+#let e-farbe = rgb("#FBBF24")
+#let f-farbe = rgb("#3B82F6")
+#let e-rand = rgb("#92600A")
+#let f-rand = rgb("#1D4ED8")
+// Ein leichter Verlauf gibt den Ebenen Tiefe (`monochrome` rechnet Verläufe nicht um)
+#let schimmer(farbe) = {
+  let f = if "sw" in sys.inputs { luma(150) } else { farbe }
+  gradient.linear(f.lighten(50%), f.lighten(85%), angle: 30deg)
+}
+
+#let klein(body) = text(8pt, body)
+#let pfeil = (end: "straight")
+#let punkt(ort, name, lage: "south-west", farbe: black) = {
+  draw.circle(ort, radius: 0.65, fill: if "sw" in sys.inputs { black } else { farbe }, stroke: none)
+  draw.content(ort, anchor: lage, padding: 0.9, klein(text(farbe, name)))
+}
+#let marke(ort, lage, body, farbe: black, abstand: 0.8, winkel: 0deg) = draw.content(ort, anchor: lage, padding: abstand, angle: winkel, klein(text(farbe, body)))
+#let vektor(von, bis, farbe) = draw.line(von, bis, mark: pfeil, stroke: 1.2pt + farbe)
+
+// Rechter Winkel bei `o` zwischen den Richtungen `a` und `b`, auch im Schrägbild
+#let rechter(o, a, b, l: 2.6, farbe: black) = {
+  let eins((x, y)) = { let n = calc.sqrt(x * x + y * y); (x / n, y / n) }
+  let (a, b) = (eins(a), eins(b))
+  let p(u, v) = (o.at(0) + l * (u * a.at(0) + v * b.at(0)), o.at(1) + l * (u * a.at(1) + v * b.at(1)))
+  draw.line(..range(13).map(i => p(calc.cos(i * 7.5deg), calc.sin(i * 7.5deg))), stroke: 0.7pt + farbe)
+  draw.circle(p(0.42, 0.42), radius: 0.22, fill: farbe, stroke: none)
+}
+
+// Waagerechte Ebene im Schrägbild: `s` läuft nach rechts, `t` nach hinten, `h` nach oben
+#let lage(w, tx, ty) = (s, t, h: 0) => (s * w + t * tx, t * ty + h)
+#let ebene(p, h: 0, farbe: e-farbe, rand: e-rand, name: none) = {
+  draw.line(p(0, 0, h: h), p(1, 0, h: h), p(1, 1, h: h), p(0, 1, h: h), close: true, fill: schimmer(farbe), stroke: 0.6pt + rand)
+  if name != none { marke(p(0.97, 0.03, h: h), "south-east", name, farbe: rand, abstand: 0.4) }
+}
+
+// ============================================================================
 // INHALTE
 // ============================================================================
 
@@ -50,25 +97,20 @@
     // Höhe, auch wenn die Grafik (0,7 Einheiten hoch) kleiner ausfällt
     layout(size => {
       let einheit = calc.min(1cm * gs, size.width / 4.45)
-      pad(y: 0.35 * (1cm * gs - einheit), canvas(
-        length: einheit,
-        {
+      pad(y: 0.35 * (1cm * gs - einheit), canvas(length: 1mm, {
           import draw: *
-          line((0, 0), (2, 0.25), mark: ("end": "straight"), name: "vector-a", stroke: red)
-          content("vector-a.mid", anchor: "south", padding: 0.1, text(red, $arrow(a)$))
-          line((4, 0), (2.6, 0.5), mark: ("end": "straight"), name: "vector-p", stroke: blue)
-          content("vector-p.mid", anchor: "south", padding: 0.1, text(blue, $arrow(p)$))
-          mark("vector-p.start", "vector-p.end", symbol: "x")
-          content("vector-p.start", anchor: "south-west", padding: 0.1, $upright(O)$)
-          content("vector-p.end", anchor: "south-west", padding: 0.1, $upright(P)$)
-          on-layer(
-            -1,
-            {
-              circle("vector-p.end", radius: 2pt, fill: white, stroke: black)
-            },
-          )
-        },
-      ))
+          // Zwei gleich lange, gleich gerichtete Pfeile: derselbe Vektor
+          vektor((0, 0), (13, 3), red)
+          vektor((2, 5), (15, 8), red)
+          marke((6.5, 1.5), "north", $arrow(a)$, farbe: red)
+          marke((8.5, 6.5), "south", $arrow(a)$, farbe: red)
+          vektor((25, 0), (39, 7), blue)
+          marke((32, 3.5), "south-east", $arrow(p)$, farbe: blue, abstand: 0.5)
+          line((24, 0), (26, 0), stroke: 0.8pt)
+          line((25, -1), (25, 1), stroke: 0.8pt)
+          marke((25, 0), "east", $upright(O)$, abstand: 1.6)
+          punkt((39, 7), $upright(P)$, lage: "west")
+        }))
     }),
   )
 ]
@@ -76,33 +118,24 @@
 #let vektoraddition-content = cell(title: "Vektoraddition")[
   #blank(block: true)[Ein Vektor $arrow(a)$ wird zu $arrow(b)$ addiert, indem man deren End- und Anfangspunkte verbindet. Das Ergebnis ist der Vektor $arrow(c)$, der vom Anfangspunkt von $arrow(a)$ zum Endpunkt von $arrow(b)$ zeigt.]
   #grid(
-    columns: (1fr, 1.2cm),
+    columns: (1fr, auto),
+    align: (left, center + horizon),
   )[
     #blank(block: true)[Man rechnet:]
 
     #blank(block: true)[$vec(a_1, a_2, a_3)#h(0mm)+#h(0mm)vec(b_1, b_2, b_3)#h(0mm)=#h(0mm)vec(a_1 + b_1, a_2 + b_2, a_3 + b_3)$]
   ][
-    // klein genug, um neben den Vektoren Platz zu haben
-    #pad(
-      left: -1.2mm,
-      y: 1.503mm, // gleicht die kleinere Skizze aus
-      canvas(
-        length: 0.58cm,
-        {
-          import draw: *
-          group({
-            rotate(40deg)
-            line((0, 0), (rel: (1, 2)), mark: (end: "straight"), stroke: red, name: "a")
-            line((), (rel: (1, -0.5)), mark: (end: "straight"), stroke: blue, name: "b")
-            line("a.start", "b.end", mark: (end: "straight"), stroke: black, name: "c")
-
-            content("a.mid", anchor: "east", padding: 0.1, text(red, $arrow(a)$))
-            content("b.mid", anchor: "south", padding: 0.1, text(blue, $arrow(b)$))
-            content("c.mid", anchor: "west", padding: 0.2, $arrow(a) + arrow(b)$)
-          })
-        },
-      ),
-    )
+    #canvas(length: 1mm, {
+      import draw: *
+      let (a, b) = ((4.5, 9), (18, 6))
+      let w = calc.atan2(18, 6)
+      vektor((0, 0), a, red)
+      vektor(a, b, blue)
+      vektor((0, 0), b, black)
+      marke((2.2, 4.5), "south-east", $arrow(a)$, farbe: red, abstand: 0.2)
+      marke((11.5, 7.6), "south", $arrow(b)$, farbe: blue, abstand: 0.6)
+      marke((9, 3), "north", $arrow(c) = arrow(a) + arrow(b)$, winkel: w, abstand: 0.6)
+    })
   ]
 ]
 
@@ -127,10 +160,10 @@
         {
           import draw: *
           group({
-            line((0, -0.25), (rel: (2 * 2, 0)), mark: (end: "straight"), stroke: (paint: blue, thickness: 1pt, dash: "solid"), name: "b")
-            line((0, 0.75), (rel: (2, 0)), mark: (end: "straight"), stroke: red, name: "a")
-            line((2.5, 0.5), (rel: (0.5 * 2, 0)), mark: (end: "straight"), stroke: (paint: black, thickness: 1pt, dash: "solid"), name: "c")
-            line((0, 0.5), (rel: (2, 0)), mark: (start: "straight"), stroke: green, name: "g-a")
+            line((0, -0.25), (rel: (2 * 2, 0)), mark: (end: "straight"), stroke: (paint: blue, thickness: 1.2pt), name: "b")
+            line((0, 0.75), (rel: (2, 0)), mark: (end: "straight"), stroke: 1.2pt + red, name: "a")
+            line((2.5, 0.5), (rel: (0.5 * 2, 0)), mark: (end: "straight"), stroke: (paint: black, thickness: 1.2pt), name: "c")
+            line((0, 0.5), (rel: (2, 0)), mark: (start: "straight"), stroke: 1.2pt + green, name: "g-a")
 
             content("a.mid", anchor: "south", padding: 0.15, text(red, $arrow(a)$))
             content("b.mid", anchor: "north", padding: 0.15, text(blue, $2 dot arrow(a)$))
@@ -162,47 +195,32 @@
 #let parametergleichung-gerade-content = cell(title: "Parametergleichung einer Geraden")[
   #align(
     center,
-    canvas(
-      length: 4mm,
-      {
-        import draw: *
-        line((0, 0, 0), (3, 0, 0), mark: (end: "straight"))
-        line((0, 0, 0), (0, 3, 0), mark: (end: "straight"))
-        line((0, 0, 0), (0, 0, 3), mark: (end: "straight"))
-
-        circle((-4, 4, 2), name: "a", radius: 2pt, fill: white, stroke: black)
-
-        content((0, 0, 0), anchor: "north-west", padding: 0.1, text($upright(O)$))
-        content("a.north-east", anchor: "south-east", padding: 0.3, text(black, $upright(A)$))
-
-        line((0, 0, 0), "a.center", mark: (end: (symbol: "straight")), stroke: red, name: "o-a")
-        content("o-a.mid", angle: (0, 0.8, 0), anchor: "north", padding: 0.3, text(9pt, red, [Stützvektor $arrow(a)$]))
-
-        line((rel: (0, -0.08, 0), to: "a"), (rel: (4, 1.5, -2)), mark: (end: (symbol: "straight")), stroke: blue, name: "v")
-        content("v.60%", angle: (0, 5.7, 0), anchor: "north", padding: 0.3, text(9pt, blue, par(leading: 0.5em, align(center, [Richtungs-\ vektor $arrow(v)$]))))
-
-        let scale = 1.75
-
-        line("a", (rel: (4 * scale, 1.5 * scale, -2 * scale)), mark: (end: (symbol: "straight")), stroke: green, name: "x")
-
-        circle("x.end", radius: 2pt, fill: white, stroke: black)
-        content("x.end", anchor: "south-east", padding: 0.3, text(black, $upright(X)$))
-
-        line((0, 0, 0), "x.end", mark: (end: (symbol: "straight")), stroke: green, name: "x2")
-        content("x.mid", angle: "x.end", anchor: "south", padding: 0.3, text(9pt, green, par(leading: 0.5em, align(center, [$r dot arrow(v)$]))))
-
-        content("x2.mid", anchor: "west", padding: 0.3, text(9pt, green, par(leading: 0.5em, align(center, [$arrow("x") = arrow("a") + r dot arrow(v)$]))))
-
-        on-layer(
-          -2,
-          {
-            line(("x2.end", -2, "a"), ("a", -2, "x2.end"), name: "g")
-          },
-        )
-
-        content("g.0.9", anchor: "north-west", padding: 0.2, $g$)
-      },
-    ),
+    canvas(length: 1mm, {
+      import draw: *
+      let o = (25, 5)
+      let p(r) = (6 + 15 * r, 17 + 5.2 * r)
+      let w = calc.atan2(15, 5.2)
+      for (d, name, wo) in (((-5.5, -4.5), $x_1$, "east"), ((13, 0), $x_2$, "west"), ((0, 11), $x_3$, "east")) {
+        let e = (o.at(0) + d.at(0), o.at(1) + d.at(1))
+        line(o, e, mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.5pt)
+        marke(e, wo, name)
+      }
+      line(p(-0.45), p(3), stroke: 0.9pt)
+      marke(p(3), "west", $g$)
+      vektor(o, p(0), blue)
+      marke((16.2, 11), "north", [Stützvektor $arrow(a)$], farbe: blue, winkel: calc.atan2(19, -12), abstand: 1)
+      // r·v als Maß über der Geraden, v auf der Geraden
+      let hoch(q) = (q.at(0) - 0.7, q.at(1) + 2)
+      line(hoch(p(0)), hoch(p(2.4)), mark: pfeil, stroke: 0.9pt + red.lighten(25%))
+      marke(hoch(p(1.2)), "south", $r dot arrow(v)$, farbe: red, winkel: w)
+      vektor(p(0), p(1), red)
+      marke(p(0.95), "north", [Richtungsvektor $arrow(v)$], farbe: red, winkel: w, abstand: 1)
+      vektor(o, p(2.4), purple)
+      marke((35.5, 19), "north-west", $arrow(x) = arrow(a) + r dot arrow(v)$, farbe: purple)
+      punkt(p(0), $upright(A)$, lage: "south-east", farbe: blue)
+      punkt(p(2.4), $upright(X)$, lage: "north-west", farbe: purple)
+      marke(o, "north-west", $upright(O)$, abstand: 0.6)
+    }),
   )
   #blank(block: true)[Durch einen Punkt $upright(A)$ und einen Vektor $arrow(v) eq.not arrow(0)$ (nicht der *Nullvektor*) ist eine Gerade bestimmt.
   Die Gerade $g$ kann wie folgt beschrieben werden:
@@ -211,7 +229,7 @@
 
   Diese Vektorgleichung bezeichnet man als *Parametergleichung* der Geraden $g$ mit dem Parameter $r$.
 
-  Den Vektor #text(red, $arrow(a)$) bezeichnet man als #hl(red)[Stützvektor] von $g$,\ den Vektor #text(blue, $arrow(v)$) als #hl(blue)[Richtungsvektor] von $g$.]
+  Den Vektor #text(blue, $arrow(a)$) bezeichnet man als #hl(blue)[Stützvektor] von $g$,\ den Vektor #text(red, $arrow(v)$) als #hl(red)[Richtungsvektor] von $g$.]
 ]
 
 #let zwei-punkte-gerade-content = cell[
@@ -240,19 +258,65 @@
         content((0.1, 4.4), anchor: "south-west", text(7pt, $y$))
         for i in (1, 2, 3) { content((i, 0), anchor: "north", padding: 0.12, text(7pt, str(i))) }
         for i in (1, 2, 3, 4) { content((0, i), anchor: "east", padding: 0.12, text(7pt, str(i))) }
-        line((-0.5, 1.75), (3, 3.5), stroke: red + 1pt)
-        line((0, 0), (0, 2), stroke: blue, fill: blue, mark: (end: "straight"), name: "u-line")
+        line((-0.5, 1.75), (3, 3.5), stroke: 0.9pt)
+        content((2.6, 3.3), anchor: "south-east", padding: 0.1, text(8pt, $g$))
+        line((0, 0), (0, 2), stroke: 1.2pt + blue, mark: (end: "straight"), name: "u-line")
         content("u-line.mid", anchor: "west", padding: 0.2, text(blue, $arrow(a)$))
-        line((0, 2), (2, 3), stroke: red, fill: red, mark: (end: "straight"), name: "v-line")
-        content("v-line.mid", anchor: "north-east", padding: 0.1, text(red, $arrow(v)$))
+        line((0, 2), (2, 3), stroke: 1.4pt + red, mark: (end: "straight"), name: "v-line")
+        content("v-line.mid", anchor: "north-west", padding: 0.1, text(red, $arrow(v)$))
       },
     )
   ][
     #blank(block: true)[Geraden im $bb(R)^2$ können entweder in *Parameterform* mit Stütz- und
-    Richtungsvektor (hier $arrow(upright(a))$ und $arrow(upright(v))$) $g: arrow(x) = arrow(a) + r dot arrow(v)$ oder
+    Richtungsvektor (hier $arrow(a)$ und $arrow(v)$) $g: arrow(x) = arrow(a) + r dot arrow(v)$ oder
     als *Koordinatenform*, die auch Funktionsgleichung genannt wird, mit $y eq m x plus b$ dargestellt werden.]
   ]
 ]
+
+// Zwei Geraden an einem Quader: Er zeigt, ob sie in einer Ebene liegen
+#let geraden-lage(art) = canvas(length: 1mm, {
+  import draw: *
+  let (b, h, tx, ty) = (16, 8.5, 5.5, 4)
+  let q(x, y, z) = (x * b + y * tx, z * h + y * ty)
+  let kante = 0.5pt + luma(150)
+  // gleiche Bildgröße für alle vier Fälle
+  rect((-2, -1.5), (23.5, 15.5), stroke: none)
+  line(q(0, 0, 0), q(1, 0, 0), q(1, 1, 0), q(1, 1, 1), q(0, 1, 1), q(0, 0, 1), close: true, stroke: kante, fill: luma(248))
+  line(q(0, 0, 1), q(1, 0, 1), q(1, 1, 1), stroke: kante)
+  line(q(1, 0, 0), q(1, 0, 1), stroke: kante)
+  for e in (q(0, 0, 0), q(1, 1, 0), q(0, 1, 1)) { line(q(0, 1, 0), e, stroke: (paint: luma(170), thickness: 0.4pt, dash: "dashed")) }
+  // Gerade durch zwei Punkte, an beiden Enden verlängert
+  let gerade(p, q, ..stil) = line(
+    (p.at(0) - 0.1 * (q.at(0) - p.at(0)), p.at(1) - 0.1 * (q.at(1) - p.at(1))),
+    (q.at(0) + 0.1 * (q.at(0) - p.at(0)), q.at(1) + 0.1 * (q.at(1) - p.at(1))),
+    ..stil,
+  )
+  let (g, h) = (1.3pt + black, 1.3pt + zweite)
+  if art == "identisch" {
+    gerade(q(0, 0, 1), q(1, 0, 1), stroke: g)
+    gerade(q(0, 0, 1), q(1, 0, 1), stroke: (paint: zweite, thickness: 1.3pt, dash: "dashed"))
+    marke(q(0.5, 0, 1), "north", [$g =$ #text(zweite, $h$)])
+  } else if art == "parallel" {
+    gerade(q(0, 1, 1), q(1, 1, 1), stroke: h)
+    gerade(q(0, 0, 0), q(1, 0, 0), stroke: g)
+    marke(q(0.5, 0, 0), "south", $g$)
+    marke(q(0.5, 1, 1), "south", $h$, farbe: zweite)
+  } else if art == "schnitt" {
+    gerade(q(0, 0, 1), q(1, 0, 0), stroke: h)
+    gerade(q(0, 0, 0), q(1, 0, 1), stroke: g)
+    marke(q(0.2, 0, 0.17), "north-west", $g$, abstand: 0.6)
+    marke(q(0.3, 0, 0.72), "south-west", $h$, farbe: zweite, abstand: 0.9)
+    circle(q(0.5, 0, 0.5), radius: 0.8, fill: purple, stroke: none)
+    marke(q(0.5, 0, 0.5), "north", $upright(S)$, farbe: purple, abstand: 1.2)
+  } else {
+    // h liegt hinten und wird von g verdeckt
+    gerade(q(0, 1, 1), q(1, 1, 0), stroke: h)
+    line(q(0.83, 0, 0.83), q(0.97, 0, 0.97), stroke: 4pt + luma(248))
+    gerade(q(0, 0, 0), q(1, 0, 1), stroke: g)
+    marke(q(0.3, 0, 0.25), "north-west", $g$, abstand: 0.4)
+    marke(q(0.35, 1, 0.68), "south-west", $h$, farbe: zweite, abstand: 0.9)
+  }
+})
 
 #let lagebeziehung-geraden-content = cell(title: "Lagebeziehung von Geraden")[
   #blank(block: true)[Die Lagebeziehung der Geraden $g: arrow(x) = arrow(a) + r dot arrow(v)$ und $h: arrow(x) = arrow(b) + s dot arrow(w)$ lässt sich wie folgt untersuchen:]
@@ -294,55 +358,13 @@
     columns: (1fr, 1fr, 1fr, 1fr),
     align: center + horizon,
   )[
-    #canvas(
-      length: 1.2cm,
-      {
-        import draw: *
-        line((0, 0), (2, 1), stroke: blue, name: "g")
-        content("g.mid", anchor: "north-west", padding: 0.1, [#text(blue, $g$) = #text(red, $h$)])
-      },
-    )
+    #geraden-lage("identisch")
   ][
-    #canvas(
-      length: 1.2cm,
-      {
-        import draw: *
-        line((0, 0), (2, 1), stroke: blue, name: "g")
-        line((0, 0.5), (2, 1.5), stroke: red, name: "h")
-        content("g.mid", anchor: "north-west", padding: 0.1, [#text(blue, $g$)])
-        content("h.mid", anchor: "south-east", padding: 0.1, [#text(red, $h$)])
-      },
-    )
+    #geraden-lage("parallel")
   ][
-    #canvas(
-      length: 1.2cm,
-      {
-        import draw: *
-
-        line((0, 0), (2, 1), stroke: blue, name: "g")
-        line((0, 1), (2, 0), stroke: red, name: "h")
-        circle((1, 0.5), radius: 0.05, fill: white, name: "S")
-        content("S", anchor: "north", padding: 0.2, $upright(S)$)
-
-        content("g.0.2", anchor: "north-west", padding: 0.1, [#text(blue, $g$)])
-        content("h.0.2", anchor: "south-west", padding: 0.1, [#text(red, $h$)])
-      },
-    )
+    #geraden-lage("schnitt")
   ][
-    #canvas(
-      length: 1.2cm,
-      {
-        import draw: *
-
-        line((0, 0), (2, 1), stroke: blue, name: "g")
-        line((0, 1), (a: (0, 1), number: 01, b: (2, 0)), stroke: red, name: "h")
-        line((2, 0), (a: (0, 1), number: 1.2, b: (2, 0)), stroke: red, name: "h")
-
-
-        content("g.0.2", anchor: "north-west", padding: 0.1, [#text(blue, $g$)])
-        content("h.0.2", anchor: "south-west", padding: 0.1, [#text(red, $h$)])
-      },
-    )
+    #geraden-lage("windschief")
   ]
 ]
 
@@ -350,16 +372,17 @@
 #let lagebeziehung-gerade-ebene-content = cell(title: "Lagebeziehung von Gerade und Ebene", spread: false)[
   #blank(block: true)[Gegeben sind die Gerade $g#h(0em): arrow(x_g) = arrow(a) + r dot arrow(v)$ und die Ebene $E#h(0em): arrow(x_E) = arrow(p) + s dot arrow(u) + t dot arrow(w)$ mit Normalenvektor $arrow(n)$.]
   #set par(leading: 0.75em)
-  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, auto, 1fr), align: (x, _) => (center, right, left).at(x) + horizon)[
-    #rotate(90deg, reflow: true)[$g parallel E$]
-  ][
-    #canvas(length: 1.15cm, {
+  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, 1fr), align: left + horizon)[
+    #canvas(length: 1mm, {
       import draw: *
-      line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-      line((0, 0.3, 0), (1, 0.3, 0), stroke: blue, name: "g")
-
-      content("g.mid", anchor: "south", padding: 0.05, text(blue, $g$))
-      content("E.90%", anchor: "east", padding: 0.2, $E$)
+      let p = lage(16, 6.5, 6)
+      content((-7.5, 3.6), anchor: "west", $g parallel E$)
+      ebene(p, name: $E$)
+      // Der Schatten auf E zeigt den gleichbleibenden Abstand
+      line(p(0.05, 0.5), p(0.95, 0.5), stroke: (paint: luma(120), thickness: 0.7pt, dash: "dashed"))
+      for s in (0.05, 0.95) { line(p(s, 0.5), p(s, 0.5, h: 5.5), stroke: (paint: luma(120), thickness: 0.5pt, dash: "dotted")) }
+      line(p(-0.05, 0.5, h: 5.5), p(1.05, 0.5, h: 5.5), stroke: 1.3pt)
+      marke(p(0.5, 0.5, h: 5.5), "south", $g$, abstand: 0.5)
     })
   ][
     #blank(block: true)[//*Gerade parallel zur Ebene*\
@@ -367,15 +390,13 @@
     *Koordinatenform*: Koordinaten von $g$ in $E$ einsetzen, hat keine Lösung für $r$\
     *Normalenform*: $arrow(v) dot arrow(n) = 0$ _und_ Punkt $upright(A)$ liegt nicht in $E$]
   ][
-    #rotate(90deg, reflow: true)[$g "in" E$]
-  ][
-    #canvas(length: 1.15cm, {
+    #canvas(length: 1mm, {
       import draw: *
-      line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-      line((0, 0, 0.8), (1, 0, 0.3), stroke: blue, name: "g")
-
-      content("g.40%", anchor: "south", padding: 0.05, text(blue, $g$))
-      content("E.90%", anchor: "east", padding: 0.2, $E$)
+      let p = lage(16, 6.5, 6)
+      content((-7.5, 3.6), anchor: "west", $g subset E$)
+      ebene(p, name: $E$)
+      line(p(0.06, 0.8), p(0.98, 0.55), stroke: 1.3pt + purple)
+      marke(p(0.3, 0.72), "north", $g$, farbe: purple, abstand: 0.5)
     })
   ][
     #blank(block: true)[//*Gerade liegt in der Ebene*\
@@ -383,18 +404,20 @@
     *Koordinatenform*: Koordinaten von $g$ in $E$ eingesetzt ist für alle $r in RR$ erfüllt\
     *Normalenform*: $arrow(v) dot arrow(n) = 0$ _und_ Punkt $upright(A)$ liegt in $E$]
   ][
-    #rotate(90deg, reflow: true)[$g inter E$]
-  ][
-    #canvas(length: 1.15cm, {
+    #canvas(length: 1mm, {
       import draw: *
-      line((0.5, 0, 0.5), (rel: (0.36, -0.216, 0.36)), stroke: (paint: blue, thickness: 1pt, dash: "dashed"), name: "g")
-      line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-      circle((0.5, 0, 0.5), radius: 0.05, fill: white, name: "S")
-      line((0, 0.3, 0), (0.5, 0, 0.5), stroke: blue, name: "g")
-
-      content("g.start", anchor: "west", padding: 0.1, text(blue, $g$))
-      content("E.90%", anchor: "east", padding: 0.2, $E$)
-      content("S", anchor: "west", padding: 0.1, $upright(S)$)
+      let p = lage(16, 6.5, 6)
+      content((-7.5, 3.6), anchor: "west", $g parallel.not E$)
+      // unter E: verdeckt bis zur Vorderkante
+      let s = p(0.5, 0.5)
+      let auf(k) = (s.at(0) + 0.55 * k, s.at(1) + k)
+      line(auf(-3), auf(-6), stroke: 1.3pt)
+      ebene(p, name: $E$)
+      line(s, auf(-3), stroke: (paint: luma(110), thickness: 1pt, dash: "dashed"))
+      line(s, auf(6.8), stroke: 1.3pt)
+      circle(s, radius: 0.8, fill: purple, stroke: none)
+      marke(s, "east", $upright(S)$, farbe: purple, abstand: 1.3)
+      marke(auf(6), "west", $g$, abstand: 1)
     })
   ][
     #blank(block: true)[//*Gerade schneidet die Ebene*\
@@ -407,58 +430,93 @@
 #let lagebeziehung-ebenen-content = cell(title: "Lagebeziehung von Ebenen", spread: false)[
   #blank(block: true)[Gegeben sind die Ebenen $E$ und $F$ mit Normalenvektoren $arrow(n_E)$ und $arrow(n_F)$.]
   #set par(leading: 0.75em)
-  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, auto, 1fr), align: (x, _) => (center, right, left).at(x) + horizon)[
-    #rotate(90deg, reflow: true)[$E parallel F$]
-  ][
-    #canvas(length: 1.15cm, {
+  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, 1fr), align: left + horizon)[
+    #canvas(length: 1mm, {
       import draw: *
-      line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-      line((0, 0.3, 0), (1, 0.3, 0), (1, 0.3, 1), (0, 0.3, 1), close: true, stroke: black + 0.5pt, fill: rgb("#3B82F6").lighten(70%).transparentize(30%), name: "F")
-
-      content("E.70%", anchor: "north", padding: 0.05, $E$)
-      content("F.90%", anchor: "east", padding: 0.25, text(blue, $F$))
+      let p = lage(16, 6.5, 6)
+      content((-7.5, 3.6), anchor: "west", $E parallel F$)
+      ebene(p, name: $E$)
+      ebene(p, h: 6.8, farbe: f-farbe, rand: f-rand, name: $F$)
     })
   ][
     #blank(block: true)[*Parameterform*: Gleichsetzen $arrow(x_E) = arrow(x_F)$ hat keine Lösung\
     *Koordinatenform*: Normalenvektoren kollinear ($arrow(n_F) = k dot arrow(n_E)$), aber $c_F eq.not k dot c_E$\
     *Normalenform*: $arrow(n_E) parallel arrow(n_F)$ _und_ Punkt von $E$ liegt nicht in $F$]
   ][
-    #rotate(90deg, reflow: true)[$E eq F$]
-  ][
-    #canvas(length: 1.15cm, {
+    #canvas(length: 1mm, {
       import draw: *
-      line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-
-      content("E.10%", anchor: "south", padding: 0.1, $E eq F$)
+      let p = lage(16, 6.5, 6)
+      content((-7.5, 3.6), anchor: "west", $E = F$)
+      ebene(p)
+      line(p(0, 0), p(1, 0), p(1, 1), p(0, 1), close: true, stroke: (paint: f-rand, thickness: 1pt, dash: "dashed"))
+      marke(p(0.5, 0.5), "center", [#text(e-rand, $E$) $=$ #text(f-rand, $F$)], abstand: 0)
     })
   ][
     #blank(block: true)[*Parameterform*: Gleichsetzen $arrow(x_E) = arrow(x_F)$ hat unendlich viele Lösungen\
     *Koordinatenform*: Gleichungen sind Vielfache voneinander\
     *Normalenform*: $arrow(n_E) parallel arrow(n_F)$ _und_ Punkt von $E$ liegt in $F$]
   ][
-    #rotate(90deg, reflow: true)[$E inter F$]
-  ][
-    #canvas(length: 1.15cm, {
+    #canvas(length: 1mm, {
       import draw: *
-      // Ebene F Teil unterhalb von E (rechts) - wird von E überdeckt, daher zuerst
-      line((0.75, 0, 0), (1, -0.1, 0), (1, -0.1, 1), (0.75, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#3B82F6").lighten(70%).transparentize(30%), name: "F2")
-      // Ebene E (horizontal)
-      line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-      // Ebene F Teil oberhalb von E (links) - überdeckt E, daher danach
-      line((0, 0.3, 0), (0.75, 0, 0), (0.75, 0, 1), (0, 0.3, 1), close: true, stroke: black + 0.5pt, fill: rgb("#3B82F6").lighten(70%).transparentize(30%), name: "F1")
-      // Schnittgerade
-      line((0.75, 0, 0), (0.75, 0, 1), stroke: red + 1pt, name: "s")
-
-      content("E.70%", anchor: "north", padding: 0.05, $E$)
-      content("F1.0%", anchor: "east", padding: 0.15, text(blue, $F$))
-      content("s.mid", anchor: "south-east", padding: 0.05, text(red, $s$))
+      let p = lage(16, 6.5, 6)
+      content((-7.5, 3.6), anchor: "west", $E parallel.not F$)
+      // F geht schräg durch E: unterer Teil, dann E, dann oberer Teil
+      let (a, b) = (p(0.42, 0), p(0.42, 1))
+      let um(q, k) = (q.at(0) - 3.2 * k, q.at(1) + 5 * k)
+      line(a, b, um(b, -0.65), um(a, -0.65), close: true, fill: schimmer(f-farbe), stroke: 0.6pt + f-rand)
+      ebene(p)
+      marke(p(0.84, 0.5), "center", $E$, farbe: e-rand, abstand: 0)
+      line(b, um(b, -0.65), um(a, -0.65), stroke: (paint: f-rand, thickness: 0.4pt, dash: "dashed"))
+      line(a, b, um(b, 1), um(a, 1), close: true, fill: schimmer(f-farbe), stroke: 0.6pt + f-rand)
+      line(a, b, stroke: 1.5pt + purple)
+      marke(b, "south-west", $s$, farbe: purple, abstand: 0.4)
+      marke(um(p(0.42, 0.5), 0.55), "center", $F$, farbe: f-rand, abstand: 0)
     })
   ][
-    #blank(block: true)[*Parameterform*: Gleichsetzen $arrow(x_E) = arrow(x_F)$ liefert Schnittgerade $s$\
+    #blank(block: true)[*Parameterform*: Gleichsetzen $arrow(x_E) = arrow(x_F)$ liefert Schnittgerade #text(purple, $s$)\
     *Koordinatenform*: LGS der beiden Gleichungen lösen ergibt Geradengleichung\
     *Normalenform*: $arrow(n_E) parallel.not arrow(n_F)$]
   ]
 ]
+
+#let ebene-bild(mass: 1mm) = canvas(length: mass, {
+    import draw: *
+    let e = lage(40, 14, 14)
+    let hoehe = 11
+    ebene(e, h: hoehe, name: $E$)
+    // Gitter der Spannvektoren: s Schritte in Richtung u, t Schritte in Richtung v
+    let p(s, t) = (18 + 11 * s - 4.5 * t, hoehe + 12 - 4.5 * t)
+    for i in (0, 1, 2) {
+      line(p(i, 0), p(i, 2), stroke: 0.4pt + luma(140))
+      line(p(0, i), p(2, i), stroke: 0.4pt + luma(140))
+    }
+    let o = (7, 3)
+    for (d, name, wo) in (((-4, -3.4), $x_1$, "east"), ((8, 0), $x_2$, "west"), ((0, 6.5), $x_3$, "east")) {
+      let ende = (o.at(0) + d.at(0), o.at(1) + d.at(1))
+      line(o, ende, mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.5pt)
+      marke(ende, wo, name, abstand: 0.5)
+    }
+    // hinter der Ebene gestrichelt, davor durchgezogen
+    let strahl(ziel, farbe) = {
+      let k = (hoehe - o.at(1)) / (ziel.at(1) - o.at(1))
+      let kante = (o.at(0) + k * (ziel.at(0) - o.at(0)), hoehe)
+      line(o, kante, stroke: 1.2pt + farbe)
+      line(kante, ziel, stroke: (paint: farbe, thickness: 1pt, dash: "dashed"))
+    }
+    strahl(p(0, 0), blue)
+    strahl(p(2, 2), purple)
+    marke((9.8, 8.2), "north-west", $arrow(p)$, farbe: blue, abstand: 0.3)
+    marke((21, 7.5), "north-west", $arrow(x) = arrow(p) + 2 arrow(u) + 2 arrow(v)$, farbe: purple, abstand: 0.4)
+    line(p(0, 0), p(2, 2), mark: pfeil, stroke: 0.9pt + red.lighten(30%))
+    marke(p(1.4, 1.3), "south-west", box(fill: e-farbe.lighten(70%), inset: 0.3mm, $2 arrow(u) + 2 arrow(v)$), farbe: red, abstand: 0)
+    vektor(p(0, 0), p(1, 0), red)
+    vektor(p(0, 0), p(0, 1), red)
+    marke(p(0.6, 0), "north", $arrow(u)$, farbe: red, abstand: 0.4)
+    marke(p(0, 0.65), "south-east", $arrow(v)$, farbe: red, abstand: 0.9)
+    punkt(p(0, 0), $upright(P)$, lage: "east", farbe: blue)
+    punkt(p(2, 2), $upright(X)$, lage: "west", farbe: purple)
+    marke(o, "north-west", $upright(O)$, abstand: 0.5)
+})
 
 #let parametergleichung-ebene-content = cell(title: "Parametergleichung einer Ebene")[
   #grid(
@@ -470,68 +528,7 @@
       Diese Vektorgleichung bezeichnet man als *Parameterdarstellung* der Ebene $E$ mit den Parametern $s$ und $t$.]
     ],
 
-    canvas(length: 1cm, {
-      import draw: *
-
-      set-style(
-        circle: (radius: 1pt, fill: black, stroke: none),
-      )
-
-      // Koordinatensystem mit Achsen
-      let axis-length = 0.5
-      line((-0.2 * axis-length, 0, 0), (axis-length, 0, 0), mark: (end: "straight"))
-      line((0, -0.2 * axis-length, 0), (0, axis-length, 0), mark: (end: "straight"))
-      line((0, 0, -0.2 * axis-length), (0, 0, axis-length), mark: (end: "straight"))
-
-      content((0, 0, 0), anchor: "north-west", padding: 0.1, text($upright(O)$))
-
-      let ebenen-shift = (1, 2.5, 0)
-      line((0, 0, 0), (rel: ebenen-shift, to: (0.5, 0, 0.7)), stroke: blue, name: "0P", mark: (end: "straight"))
-
-      let richtung(v: 1, u: 1) = {
-        (rel: (0.4 * v + 1 * u, 0, 1 * v), to: "P.center")
-      }
-
-      on-layer(2, {
-        line(
-          (rel: ebenen-shift, to: (0, 0, 0)),
-          (rel: ebenen-shift, to: (3.7, 0, 0)),
-          (rel: ebenen-shift, to: (3.7, 0, 3.5)),
-          (rel: ebenen-shift, to: (0, 0, 3.5)),
-          close: true,
-          stroke: black + 0.5pt,
-          fill: rgb("#FCD34D").lighten(70%).transparentize(30%),
-        )
-      })
-
-      on-layer(3, {
-        circle("0P.end", name: "P")
-        content("P", anchor: "south", padding: 0.04, text(blue, $upright(P)$))
-        line("P.center", richtung(v: 0, u: 1), mark: (end: "straight"), stroke: red, name: "u")
-        line("P.center", richtung(v: 1, u: 0), mark: (end: "straight"), stroke: red, name: "v")
-
-        content("u.mid", anchor: "south", padding: 0.05, text(red, $arrow(u)$))
-        content("v.mid", anchor: "east", padding: 0.15, text(red, $arrow(v)$))
-
-        line("P.center", richtung(v: 2, u: 2), mark: (end: "straight"), stroke: green, name: "X")
-
-        content("X.30%", anchor: "west", padding: 0.3, text(green, $2 arrow(u) + 2 arrow(v)$))
-
-        circle("X.end", name: "X")
-        content("X", anchor: "west", padding: 0.1, text(black, $upright(X)$))
-
-        line("P.center", richtung(v: 0, u: 2), mark: (end: "straight"), stroke: red, name: "2u")
-        line("P.center", richtung(v: 2, u: 0), mark: (end: "straight"), stroke: red, name: "2v")
-
-        line("2u.end", "X", stroke: (paint: red, thickness: 1pt, dash: "dashed"))
-        line("2v.end", "X", stroke: (paint: red, thickness: 1pt, dash: "dashed"))
-
-        circle("0P.end", name: "P")
-      })
-
-      line((0, 0, 0), richtung(v: 2, u: 2), mark: (end: "straight"), stroke: purple, name: "0X")
-      content("0X.40%", anchor: "north-west", padding: 0.05, text(purple, $arrow(p) + 2 arrow(u) + 2 arrow(v)$))
-    }),
+    ebene-bild(),
   )
   #blank(block: true)[Den Vektor #text(blue, $arrow(p)$) nennt man #hl(blue)[Stützvektor], die Vektoren #text(red, $arrow(u)$) und #text(red, $arrow(v)$) heißen #hl(red)[Spannvektoren] der Ebene $E$.\
   Sind drei Punkte $upright(A)$, $upright(B)$ und $upright(C)$ (nicht auf einer Geraden) gegeben, lässt sich die Ebene wie folgt aufstellen:\ $E#h(0mm): arrow(x) = arrow(a) + s dot (arrow(b) - arrow(a)) + t dot (arrow(c) - arrow(a))$]
@@ -585,33 +582,19 @@
       Ein Punkt $upright(X)$ liegt genau dann in $E$ wenn $arrow("PX") perp arrow(n)$, also $arrow("PX") dot arrow(n) = 0$.]
     ],
     [
-      #canvas(length: 1cm, {
+      #canvas(length: 1mm, {
         import draw: *
-
-        set-style(circle: (radius: 1pt, fill: black, stroke: none))
-
-        // Ebene E
-        line((0, 0, 0), (1.5, 0, 0), (1.5, 0, 1.5), (0, 0, 1.5), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-
-        // Stützpunkt P
-        circle((0.4, 0, 1), name: "P")
-        circle((0.5, 0, 0.1), name: "X")
-        anchor("N", (1, 0, 0.75))
-        content("P", anchor: "east", padding: 0.1, text(blue, $upright(P)$))
-        content("X", anchor: "south-east", padding: 0.1, text(blue, $upright(X)$))
-
-        // Normalenvektor (senkrecht nach oben)
-        line("N", (rel: (0, 1, 0)), stroke: green.darken(30%) + 1.2pt, mark: (end: "straight"), name: "n")
-        content("n.end", anchor: "west", padding: 0.1, text(green.darken(30%), $arrow(n)$))
-
-        // Hilfslinie in der Ebene für den rechten Winkel
-        line((0.75, 0, 0.75), (1.1, 0, 0.75), stroke: none, name: "ebene-linie")
-        line("P", "X", stroke: blue + 1pt, mark: (end: "straight"))
-
-        // Rechter Winkel mit angle.angle
-        angle.angle("N", "ebene-linie.end", "n.end", radius: 0.25, stroke: black, label-radius: 0.15, label: $dot$)
-
-        content("E.90%", anchor: "east", padding: 0.2, $E$)
+        let p = lage(17, 8, 8)
+        let (stuetz, x) = (p(0.24, 0.68), p(0.8, 0.8))
+        ebene(p, name: $E$)
+        let in-e = (x.at(0) - stuetz.at(0), x.at(1) - stuetz.at(1))
+        rechter(stuetz, in-e, (0, 1), farbe: luma(60))
+        vektor(stuetz, x, black)
+        vektor(stuetz, (stuetz.at(0), stuetz.at(1) + 10), green)
+        marke((stuetz.at(0), stuetz.at(1) + 9), "west", $arrow(n)$, farbe: green, abstand: 1.3)
+        marke(p(0.55, 0.7), "north", $arrow("PX")$, abstand: 0.6)
+        punkt(stuetz, $upright(P)$, lage: "east", farbe: blue)
+        punkt(x, $upright(X)$, lage: "south", farbe: purple)
       })
     ],
   )
@@ -631,36 +614,21 @@
 
       *Punktprobe*: Um zu prüfen, ob ein Punkt $P$ in der Ebene liegt, setzt man seine Koordinaten in die Gleichung ein. Ergibt sich eine wahre Aussage, liegt $P$ in $E$.]
     ],
-    canvas(length: if classic { 6.5mm } else { 6mm }, {
+    canvas(length: 0.84mm, {
       import draw: *
-
-      set-style(circle: (radius: 2pt, fill: white, stroke: black))
-
-      // Koordinatenachsen
-      line((0, 0, 0), (2, 0, 0), mark: (end: "straight"), name: "x1")
-      line((0, 0, 0), (0, 2, 0), mark: (end: "straight"), name: "x2")
-      line((0, 0, 0), (0, 0, 2), mark: (end: "straight"), name: "x3")
-
-      content("x1.end", anchor: "north", padding: 0.1, $x_1$)
-      content("x2.end", anchor: "east", padding: 0.1, $x_2$)
-      content("x3.end", anchor: "south-east", padding: 0.1, $x_3$)
-
-      // Spurpunkte
-      let S1 = (1.25, 0, 0)
-      let S2 = (0, 1.1, 0)
-      let S3 = (0, 0, 1.1)
-
-      // Ebene (Dreieck durch Spurpunkte)
-      line(S1, S2, S3, close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-
-      // Spurpunkte markieren
-      circle(S1, name: "S1")
-      circle(S2, name: "S2")
-      circle(S3, name: "S3")
-
-      content("S1", anchor: "north", padding: 0.15, text(red, $S_1$))
-      content("S2", anchor: "south-east", padding: 0.1, text(red, $S_2$))
-      content("S3", anchor: "north-west", padding: 0.1, text(red, $S_3$))
+      // Schrägbild: x₁ nach vorn (verkürzt), x₂ nach rechts, x₃ nach oben
+      let q(a, b, c) = (b - 0.5 * a, c - 0.42 * a)
+      let (s1, s2, s3) = (q(11, 0, 0), q(0, 11, 0), q(0, 0, 9.5))
+      line(s1, s2, s3, close: true, fill: schimmer(e-farbe), stroke: 0.7pt + e-rand)
+      for (punkt-s, ende, name, wo) in ((s1, q(18, 0, 0), $x_1$, "east"), (s2, q(0, 17, 0), $x_2$, "north"), (s3, q(0, 0, 15), $x_3$, "east")) {
+        line((0, 0), punkt-s, stroke: (paint: luma(110), thickness: 0.6pt, dash: "dashed"))
+        line(punkt-s, ende, mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.6pt)
+        marke(ende, wo, name)
+      }
+      punkt(s1, $S_1$, lage: "north-west", farbe: purple)
+      punkt(s2, $S_2$, lage: "south-west", farbe: purple)
+      punkt(s3, $S_3$, lage: "south-west", farbe: purple)
+      marke((2.4, 2.2), "center", $E$, farbe: e-rand, abstand: 0)
     }),
   )
   #blank(block: true)[Mit der Koordinatenform lassen sich *Spurpunkte* (Schnittpunkte mit den Achsen) gut berechnen:\ Für $S_1$ setzt man z. B. $x_2 = x_3 = 0$ und löst nach $x_1$ auf.]
@@ -681,34 +649,22 @@
       Setzt man statt $arrow(x)$ einen Punkt $upright(Q)$ ein, erhält man seinen *Abstand* zur Ebene:\
       $d(upright(Q), E) = (abs(n_1 dot q_1 + n_2 dot q_2 + n_3 dot q_3 - c)) / (abs(arrow(n))) = (abs(arrow(n) dot arrow("PQ")))/(abs(arrow(n)))$]
     ],
-    canvas(length: 1cm, {
+    canvas(length: 1mm, {
       import draw: *
-
-      set-style(circle: (radius: 1pt, fill: black, stroke: none))
-
-      // Ebene E
-      line((0, 0, 0), (1.5, 0, 0), (1.5, 0, 1.5), (0, 0, 1.5), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
-
-      // Stützpunkt P
-      circle((0.4, 0, 1), name: "P")
-      circle((0.5, 0, 0.1), name: "X")
-      anchor("N", (1, 0, 0.75))
-      content("P", anchor: "east", padding: 0.1, text(blue, $upright(P)$))
-      content("X", anchor: "south-east", padding: 0.1, text(blue, $upright(X)$))
-
-      // Normalenvektor (senkrecht nach oben)
-      line("N", (rel: (0, 1, 0)), stroke: green.darken(30%) + 1.2pt, mark: (end: "straight"), name: "n")
-      content("n.end", anchor: "south", padding: 0.1, text(green.darken(30%), $arrow(n_0)$))
-      content("n.60%", anchor: "west", padding: 0.1, text(8pt, green.darken(30%), $|arrow(n_0)| = 1$))
-
-      // Hilfslinie in der Ebene für den rechten Winkel
-      line((0.75, 0, 0.75), (1.1, 0, 0.75), stroke: none, name: "ebene-linie")
-      line("P", "X", stroke: blue + 1pt, mark: (end: "straight"))
-
-      // Rechter Winkel mit angle.angle
-      angle.angle("N", "ebene-linie.end", "n.end", radius: 0.25, stroke: black, label-radius: 0.15, label: $dot$)
-
-      content("E.90%", anchor: "east", padding: 0.2, $E$)
+      let p = lage(17, 8, 8)
+      let (stuetz, f) = (p(0.22, 0.45), p(0.75, 0.5))
+      let q = (f.at(0), f.at(1) + 12)
+      ebene(p, name: $E$)
+      vektor(stuetz, q, black)
+      marke((11.5, 9.5), "south-east", $arrow("PQ")$, abstand: 0.2)
+      vektor(stuetz, (stuetz.at(0), stuetz.at(1) + 6), green)
+      marke((stuetz.at(0), stuetz.at(1) + 5), "east", $arrow(n_0)$, farbe: green)
+      line(f, q, stroke: 1.3pt + purple)
+      marke((f.at(0), f.at(1) + 6), "west", $d$, farbe: purple)
+      rechter(f, (1, 0), (0, 1), farbe: purple)
+      punkt(stuetz, $upright(P)$, lage: "east", farbe: blue)
+      punkt(q, $upright(Q)$, lage: "west")
+      circle(f, radius: 0.5, fill: black, stroke: none)
     }),
   )
 ]
@@ -717,6 +673,7 @@
   #blank(block: true)[Das *Skalarprodukt* zweier Vektoren $arrow(a)$ und $arrow(b)$ ist definiert als]
   #grid(
     columns: (1fr, auto),
+    column-gutter: 2.5mm,
     align: (left, center + horizon),
   )[
     #blank(block: true)[$ inline(arrow(a) dot arrow(b) = vec(a_1, a_2, a_3) dot vec(b_1, b_2, b_3) = a_1b_1+a_2b_2+a_3b_3) $]
@@ -726,13 +683,13 @@
       length: 1cm,
       {
         import draw: *
-        line((0, 0), (-0.8, 0), stroke: red, name: "a", mark: (end: "straight"))
-        line((0, 0), (0, 1.8), stroke: blue, name: "b", mark: (end: "straight"))
+        line((0, 0), (1, 0), stroke: 1.2pt + red, name: "a", mark: (end: "straight"))
+        line((0, 0), (0, 1.8), stroke: 1.2pt + blue, name: "b", mark: (end: "straight"))
 
         content("a.mid", anchor: "north", padding: 0.1, text(red, $arrow(a)$))
         content("b.mid", anchor: "south-west", padding: 0.1, text(blue, $arrow(b)$))
 
-        angle.angle("a.start", "b.end", "a.end", radius: 0.35, label-radius: 0.2, name: "alpha", label: $dot$, style: (stroke: black, fill: black))
+        angle.angle("a.start", "a.end", "b.end", radius: 0.35, label-radius: 0.2, name: "alpha", label: $dot$, style: (stroke: black, fill: black))
       },
     )
   ]
@@ -757,7 +714,7 @@
         // Vektor b (schräg)
         line((0, 0), (1.8, 1.5), stroke: blue + 1pt, name: "b", mark: (end: "straight"))
         // Projektion von b auf a
-        line((0, 0mm + 1pt), (1.8, 0mm + 1pt), stroke: green.darken(20%) + 1pt, name: "proj", mark: (end: "straight"))
+        line((0, 0mm + 1pt), (1.8, 0mm + 1pt), stroke: green + 1pt, name: "proj", mark: (end: "straight"))
         // Lotlinie von b-Spitze auf a
         line((1.8, 1.5), (1.8, 0), stroke: (paint: gray, dash: "dashed", thickness: 0.5pt))
 
@@ -769,7 +726,7 @@
 
         content("a.mid", anchor: "north", padding: 0.12, text(red, $arrow(a)$))
         content("b.mid", anchor: "east", padding: 0.12, text(blue, $arrow(b)$))
-        content("proj.60%", anchor: "south", padding: 0.1, text(green.darken(20%), $arrow(b)_arrow(a)$))
+        content("proj.60%", anchor: "south", padding: 0.1, text(green, $arrow(b)_arrow(a)$))
       },
     )
   ]
@@ -808,15 +765,15 @@
         line((0, 0), (-1.2, 0.3), stroke: red + 1pt, name: "v2", mark: (end: "straight"))
 
         on-layer(-1, {
-          line((a: "v1.start", b: "v1.end", number: -100%), (a: "v1.start", b: "v1.end", number: 120%), stroke: blue + 1pt, name: "g")
-          line((a: "v2.start", b: "v2.end", number: -100%), (a: "v2.start", b: "v2.end", number: 130%), stroke: green.darken(10%) + 1pt, name: "h")
+          line((a: "v1.start", b: "v1.end", number: -100%), (a: "v1.start", b: "v1.end", number: 120%), stroke: black + 1pt, name: "g")
+          line((a: "v2.start", b: "v2.end", number: -100%), (a: "v2.start", b: "v2.end", number: 130%), stroke: zweite + 1pt, name: "h")
         })
 
         angle.angle((0, 0), "v1.end", "v2.end", radius: 0.75, stroke: black.lighten(30%), label-radius: 0.42, label: text(black.lighten(30%), 7pt, $180° - alpha$))
-        angle.angle((0, 0), "h.end", "g.start", inner: false, radius: 0.75, stroke: red, label-radius: 0.5, label: text(red, 7pt, $alpha$))
+        angle.angle((0, 0), "h.end", "g.start", inner: false, radius: 0.75, stroke: purple, label-radius: 0.5, label: text(purple, 8pt, $alpha$))
 
-        content("g.end", anchor: "north-west", text(blue, $g$))
-        content("h.0%", anchor: "south", padding: 0.1, text(green.darken(10%), $h$))
+        content("g.end", anchor: "north-west", $g$)
+        content("h.0%", anchor: "south", padding: 0.1, text(zweite, $h$))
 
         content("v1.50%", anchor: "north-west", padding: 0.05, text(red, $arrow(u)$))
         content("v2.70%", anchor: "south", padding: 0.2, text(red, $arrow(v)$))
@@ -842,13 +799,13 @@
         let F-normal-angle = F-angle + 90deg
 
         // Normalenvektoren definieren (rot)
-        line(origin, (rel: (0, 1.3)), stroke: red + 1.2pt, mark: (end: "straight"), name: "n-E")
-        line(origin, (rel: (-1.0, 0.7)), stroke: red + 1.2pt, mark: (end: "straight"), name: "n-F")
+        line(origin, (rel: (0, 1.3)), stroke: green + 1.2pt, mark: (end: "straight"), name: "n-E")
+        line(origin, (rel: (-1.0, 0.7)), stroke: green + 1.2pt, mark: (end: "straight"), name: "n-F")
 
         // Ebene E (horizontal, blau)
         on-layer(-2, {
-          line((-1.15, 0), (1.25, 0), stroke: blue + 1pt, name: "E")
-          content("E.94%", anchor: "south", padding: 0.1, text(blue, 9pt, $E$))
+          line((-1.15, 0), (1.25, 0), stroke: e-farbe.darken(8%) + 2.2pt, name: "E")
+          content("E.94%", anchor: "north", padding: 0.1, text(e-rand, 9pt, $E$))
         })
 
         // Ebene F (schräg, grün) - Verschiebung mit cos/sin berechnet
@@ -856,15 +813,15 @@
           line(
             (-0.7 * calc.cos(F-angle), -0.7 * calc.sin(F-angle)),
             (1.4 * calc.cos(F-angle), 1.4 * calc.sin(F-angle)),
-            stroke: green.darken(10%) + 1pt,
+            stroke: f-farbe + 2.2pt,
             name: "F",
           )
-          content("F.end", anchor: "south-west", padding: 0.05, text(green.darken(10%), 9pt, $F$))
+          content("F.end", anchor: "south-west", padding: 0.05, text(f-rand, 9pt, $F$))
         })
 
         // Beschriftungen für Normalenvektoren (rot)
-        content("n-E.70%", anchor: "west", padding: 0.1, text(red, $arrow(n_E)$))
-        content("n-F.70%", anchor: "south", padding: 0.2, text(red, $arrow(n_F)$))
+        content("n-E.70%", anchor: "west", padding: 0.1, text(green, $arrow(n_E)$))
+        content("n-F.70%", anchor: "south", padding: 0.2, text(green, $arrow(n_F)$))
 
         // Rechter Winkel bei n_E und E
         angle.angle(origin, "E.end", "n-E.end", radius: 0.3, stroke: black.lighten(30%), label-radius: 0.3 / 3 * 2, label: text(black.lighten(30%), $dot$))
@@ -873,15 +830,16 @@
         angle.angle(origin, "n-F.end", "F.start", radius: 0.3, stroke: black.lighten(30%), label-radius: 0.3 / 3 * 2, label: text(black.lighten(30%), $dot$))
 
         // Winkel α (rot, zwischen den Normalenvektoren)
-        angle.angle(origin, "n-E.end", "n-F.end", radius: 0.5, stroke: red, label-radius: 0.35, label: text(red, 7pt, $alpha$))
+        angle.angle(origin, "n-E.end", "n-F.end", radius: 0.5, stroke: purple, label-radius: 0.35, label: text(purple, 8pt, $alpha$))
 
         // Zweiter Winkel α (rot, zwischen F und E, rechts)
-        angle.angle(origin, "E.end", "F.end", radius: 0.6, stroke: red, label-radius: 0.45, label: text(red, 7pt, $alpha$))
+        angle.angle(origin, "E.end", "F.end", radius: 0.6, stroke: purple, label-radius: 0.45, label: text(purple, 8pt, $alpha$))
 
         // Schnittpunkt markieren (rot)
         circle(origin, radius: 1pt, fill: black, stroke: none, name: "S")
 
-        content("S", anchor: "north-west", padding: 0.025, $s$)
+        content("S", anchor: "north-west", padding: 0.025, text(purple, $s$))
+        content((0.05, -0.62), anchor: "west", text(7pt, luma(90))[von der Seite])
       })
     ],
     grid(
@@ -900,7 +858,7 @@
         let origin = (0, 0)
 
         // Vektoren definieren (rot für wichtige Formelgrößen)
-        line(origin, (rel: (0, 1.3)), stroke: red + 1.2pt, mark: (end: "straight"), name: "n")
+        line(origin, (rel: (0, 1.3)), stroke: green + 1.2pt, mark: (end: "straight"), name: "n")
         line(origin, (rel: (1.2, 0.85)), stroke: red + 1.2pt, mark: (end: "straight"), name: "u")
         line(origin, (rel: (1.3, 0)), stroke: none, name: "g-prime-dir")
 
@@ -909,31 +867,31 @@
           let p1 = (rel: (0, -0.5pt / 2), to: (a: origin, b: "g-prime-dir.end", number: -88%))
           let p2 = (rel: (0, -0.5pt / 2), to: (a: origin, b: "g-prime-dir.end", number: 96%))
 
-          line(p1, p2, stroke: blue + 1pt, name: "E")
-          content("E.94%", anchor: "north", padding: 0.1, text(blue, $E$))
+          line(p1, p2, stroke: e-farbe.darken(8%) + 2.2pt, name: "E")
+          content("E.94%", anchor: "north", padding: 0.1, text(e-rand, $E$))
         })
 
         // Gerade g (grün)
         on-layer(-1, {
-          line((a: origin, b: "u.end", number: -100%), (a: origin, b: "u.end", number: 135%), stroke: green.darken(10%) + 1pt, name: "g")
-          content("g.end", anchor: "south-west", padding: 0.1, text(green.darken(10%), $g$))
+          line((a: origin, b: "u.end", number: -100%), (a: origin, b: "u.end", number: 135%), stroke: black + 1pt, name: "g")
+          content("g.end", anchor: "south-west", padding: 0.1, $g$)
         })
 
         // Projizierte Gerade g' (lila)
         line(
           (rel: (0, 0.5pt), to: "E.start"),
           (rel: (0, 0.5pt), to: "E.end"),
-          stroke: purple + 0.5pt,
+          stroke: (paint: black, thickness: 0.8pt, dash: "dashed"),
           name: "g-prime",
         )
-        content("g-prime.95%", anchor: "south", padding: 0.1, text(purple, $g'$))
+        content("g-prime.95%", anchor: "south", padding: 0.1, $g'$)
 
         // Beschriftungen für Vektoren (rot - wichtig für Formel)
-        content("n.mid", anchor: "east", padding: 0.1, text(red, $arrow(n)$))
+        content("n.mid", anchor: "east", padding: 0.1, text(green, $arrow(n_E)$))
         content("u.end", anchor: "north-west", padding: 0.05, text(red, $arrow(u)$))
 
         // Winkel α (rot, zwischen g' und u)
-        angle.angle(origin, "g-prime.end", "u.end", radius: 0.7, stroke: red, label-radius: 0.5, label: text(red, 7pt, $alpha$))
+        angle.angle(origin, "g-prime.end", "u.end", radius: 0.7, stroke: purple, label-radius: 0.5, label: text(purple, 8pt, $alpha$))
 
         // Winkel β (grau, zwischen u und n)
         angle.angle(origin, "u.end", "n.end", radius: 0.7, stroke: black.lighten(30%), label-radius: 0.5, label: text(black.lighten(30%), 7pt, $beta$))
@@ -964,32 +922,21 @@
         [#blank[$d = abs(arrow("PF"))$ berechnen]],
       )
     ][
-      #canvas(length: 5mm, {
+      #canvas(length: 1mm, {
         import draw: *
-
-        let a = (0, 0)
-        let b = (3, 2)
-        let c = (a: b, b: a, angle: 90deg, number: 50%)
-
-        set-style(circle: (radius: .05, fill: auto, stroke: auto), content: (padding: .3))
-
-        line((a: a, b: b, number: -1, abs: true), (a: b, b: a, number: -1, abs: true), stroke: 1pt)
-        line(b, c, stroke: red, mark: (start: "straight"))
-
-        line((a: a, b: b, number: 30%), (a: a, b: b, number: 60%), stroke: blue + 1pt, mark: (end: "straight"))
-
-        angle.angle(b, a, c, label: $ dot $)
-
-        fill(black)
-        circle(b)
-        circle(c)
-        circle(a)
-
-        content((a: a, b: b, number: 50%), text(blue, $arrow(u)$), anchor: "south-east", padding: 0.1)
-        content((a: a, b: b, number: 20%), $ g $, anchor: "south")
-        content(a, $ upright(A) $, anchor: "north")
-        content(b, $ upright(F) $, anchor: "south")
-        content(c, $ upright(P) $, anchor: "east")
+        let g(k) = (2 + 9 * k, 4 + 5 * k)
+        let f = g(1.7)
+        let p = (f.at(0) + 5, f.at(1) - 9)
+        line(g(-0.35), g(2.5), stroke: 1pt)
+        marke(g(2.4), "south-east", $g$, abstand: 0.5)
+        vektor(g(0), g(0.9), red)
+        marke(g(0.5), "south-east", $arrow(u)$, farbe: red, abstand: 0.5)
+        line(f, p, stroke: 1.3pt + purple)
+        marke((f.at(0) + 2.5, f.at(1) - 4.5), "west", $d$, farbe: purple)
+        rechter(f, (5, -9), (-9, -5), farbe: purple)
+        punkt(g(0), $upright(A)$, lage: "north-west", farbe: blue)
+        punkt(f, $upright(F)$, lage: "south")
+        punkt(p, $upright(P)$, lage: "east")
       })
     ],
     grid(
@@ -1005,36 +952,24 @@
         [#blank[$d = abs(arrow("PF"))$ berechnen]],
       )
     ][
-      #canvas(length: 6mm, {
+      #canvas(length: 1mm, {
         import draw: *
-
-        let a = (0, 0)
-        let b = (4, 1)
-        let s = (a: a, b: b, number: 37.5%)
-        let p = (1.5, 2)
-
-        set-style(circle: (radius: .05, fill: auto, stroke: auto), content: (padding: .3))
-
-        line((a: a, b: b, number: -0.5, abs: true), (a: b, b: a, number: -0.5, abs: true), stroke: 1pt)
-
-        line((0.5, -0.7), (rel: (2, 0.9)), (rel: (0, 2.5)), (rel: (-2, -0.9)), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%))
-
-        line(s, b)
-        line(s, a, stroke: (dash: "dashed"))
-        line(s, (a: s, b: b, number: 2, abs: true), stroke: blue + 1pt, mark: (end: "straight"))
-
-        line(p, s, stroke: red)
-        angle.angle(s, b, p, label: text(red, $ dot $), label-padding: 0.3, stroke: red)
-
-        fill(black)
-        circle(p)
-        circle(s)
-
-        content((a: a, b: b, number: 70%), text(blue, $arrow(u)$), anchor: "south")
-        content(a, $ g $, anchor: "south")
-        content(p, $ upright(P) $, anchor: "west")
-        content(s, $ upright(F) $, anchor: "north-west", padding: 0.1)
-        content((0.4, -0.6), text(orange, $ H $), anchor: "south-west")
+        // Ebene H steht senkrecht auf g, F ist der Durchstoßpunkt
+        let g(k) = (13 + 9 * k, 7 + 2.2 * k)
+        let (f, p) = (g(0), (13, 16))
+        line(g(-1.3), f, stroke: 1pt)
+        line((7.5, -1), (18.5, 4.5), (18.5, 20), (7.5, 14.5), close: true, fill: schimmer(f-farbe), stroke: 0.6pt + f-rand)
+        line((7.5, g(-0.61).at(1)), f, stroke: (paint: luma(110), thickness: 0.8pt, dash: "dashed"))
+        line(f, g(1.7), stroke: 1pt)
+        vektor(f, g(1.15), red)
+        marke(g(0.95), "south", $arrow(u)$, farbe: red)
+        marke(g(-1.1), "south", $g$)
+        line(f, p, stroke: 1.3pt + purple)
+        marke((13, 12.5), "east", $d$, farbe: purple)
+        rechter(f, (9, 2.2), (0, 1), farbe: purple)
+        marke((7.9, 0), "south-west", $H$, farbe: f-rand, abstand: 0.4)
+        punkt(p, $upright(P)$, lage: "west")
+        punkt(f, $upright(F)$, lage: "north-west")
       })
     ],
     grid(
@@ -1050,36 +985,23 @@
         [#blank[Minimum von $f$ ist der Abstand $d$]],
       )
     ][
-      #canvas(length: 5mm, {
+      #canvas(length: 1mm, {
         import draw: *
-
-        let a = (0, 0)
-        let b = (2, 0.75)
-        let c = (a: b, b: a, angle: 90deg, number: 70%)
-
-        set-style(circle: (radius: .05, fill: black, stroke: auto), content: (padding: .3))
-
-        line((a: a, b: b, number: -1, abs: true), (a: b, b: a, number: -3, abs: true), stroke: 1pt)
-
-        for i in range(0, 7) {
-          let d = (a: a, b: b, number: 40% * i - 20%)
-          circle(d, radius: 0.02)
-          line(c, d, stroke: 0.5pt)
-        }
-        line(b, c, stroke: red)
-
-        line(a, (a: a, b: b, number: 1, abs: true), stroke: blue + 1pt, mark: (end: "straight"))
-
-        fill(black)
-        circle(b)
-        circle(c)
-        circle(a, fill: blue, stroke: blue)
-
-        content(a, text(blue, $ A $), anchor: "north")
-        content((a: a, b: b, number: 180%), $ g $, anchor: "south")
-        content(b, $ upright(F) $, anchor: "south")
-        content(c, $ upright(P) $, anchor: "west")
-        content((a: a, b: b, number: 30%), text(blue, $arrow(u)$), anchor: "south-east", padding: 0.2)
+        let g(k) = (2 + 9 * k, 3 + 3.6 * k)
+        let f = g(1.4)
+        let p = (f.at(0) + 4, f.at(1) - 10)
+        for k in (0.4, 0.8, 1.9, 2.4) { line(p, g(k), stroke: 0.5pt + luma(130)) }
+        line(g(-0.2), g(2.75), stroke: 1pt)
+        marke(g(2.7), "south-east", $g$, abstand: 0.5)
+        vektor(g(0), g(0.75), red)
+        marke(g(0.4), "south-east", $arrow(u)$, farbe: red, abstand: 0.5)
+        line(f, p, stroke: 1.3pt + purple)
+        rechter(f, (4, -10), (9, 3.6), farbe: purple)
+        marke(((f.at(0) + p.at(0)) / 2, (f.at(1) + p.at(1)) / 2), "east", $d$, farbe: purple, abstand: 0.5)
+        punkt(g(0), $upright(A)$, lage: "north", farbe: blue)
+        punkt(f, $upright(F)$, lage: "south-east")
+        punkt(g(2.4), $upright(X)$, lage: "north-west")
+        punkt(p, $upright(P)$, lage: "west")
       })
     ],
   )
@@ -1097,70 +1019,36 @@
     $ d(g,h) = d(upright(Q), E_h) = (abs(arrow(n) dot arrow("PQ")))/(abs(arrow(n))) $
     wobei $arrow("PQ")$ der Verbindungsvektor der Stützpunkte ist.]
   ][
-    #canvas(length: 5mm, {
+    #canvas(length: 1mm, {
       import draw: *
-
-      set-style(circle: (radius: 0.05, fill: black), line: (stroke: 0.5pt))
-
-      // Ebene E_h (Parallelogramm in 3D-Perspektive)
-      let e1 = (0, -0.5)
-      let e2 = (5.5, 0)
-      let e3 = (7, 2.5)
-      let e4 = (1.5, 2)
-
-      line(e1, e2, e3, e4, close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%))
-
-      // Gerade h in der Ebene
-      let h1 = (0.2, 0.8)
-      let h2 = (7, 1.4)
-      line(h1, h2, stroke: 1pt)
-
-      // Punkt P auf h
-      let p = (2, 0.96)
-      circle(p)
-
-      // Gerade g oberhalb (parallel zur Ebene)
-      let g1 = (1.5, 4)
-      let g2 = (6, 3.5)
-      line((a: g1, b: g2, number: -1, abs: true), (a: g2, b: g1, number: -1, abs: true), stroke: (dash: "dashed", thickness: 0.5pt))
-      line(g1, g2, stroke: 1pt)
-
-      // Punkt Q auf g
-      let q = (4.5, 3.65)
-      circle(q)
-
-      // Verbindungsvektor PQ (blau)
-      line(p, q, stroke: (paint: blue), mark: (end: "straight", fill: blue))
-
-      // Lotfußpunkt von Q auf Ebene
-      let q_proj = (4.5, 1.15)
-
-      // PQ_perp (senkrecht, = Abstand)
-      line(q_proj, q, stroke: (paint: red, thickness: 1pt))
-
-      // Normalenvektor n_0
-      let n_start = (1.6, 1.4)
-      line(n_start, (rel: (0, 1.5)), mark: (end: "straight"), stroke: (paint: green.darken(30%), thickness: 1pt))
-
-      // Richtungsvektoren
-      line(p, (rel: (1.2, 0.1)), stroke: (paint: red.darken(30%)), mark: (end: "straight"))
-      line(q, (rel: (1.5, -0.15)), stroke: (paint: red.darken(30%)), mark: (end: "straight"))
-
-      // Rechte Winkel
-      angle.angle(q_proj, h2, q, label: text(red, $dot$), stroke: (paint: red), label-radius: 0.35)
-      angle.angle(q, q_proj, q, label: text(red, $dot$), stroke: (paint: red), label-radius: 0.25)
-
-      // Beschriftungen
-      content(p, $upright(P)$, anchor: "north", padding: 0.2)
-      content(q, $upright(Q)$, anchor: "south", padding: 0.2)
-      content((a: g1, b: g2, number: 0.95), $g$, anchor: "north", padding: 0.15)
-      content((a: h1, b: h2, number: 0.9), $h$, anchor: "north", padding: 0.15)
-      content((a: p, b: q, number: 60%), text(blue, $arrow("PQ")$), anchor: "east", padding: 0.26)
-      content((a: q_proj, b: q, number: 30%), text(red, $d(g,h)$), anchor: "west", padding: 0.15)
-      content((rel: (0.15, 0.95), to: n_start), text(green.darken(30%), $arrow(n)$), anchor: "west", padding: 0.1)
-      content((rel: (0.6, -0.1), to: p), text(red.darken(30%), $arrow(v)$), anchor: "north", padding: 0.1)
-      content((rel: (0.6, 0), to: q), text(red.darken(30%), $arrow(u)$), anchor: "south", padding: 0.1)
-      content(e3, $E_h$, anchor: "north-west", padding: 0.2)
+      let p = lage(25, 11, 12)
+      ebene(p)
+      marke(p(0.97, 0.03), "south-east", $E_h$, farbe: e-rand, abstand: 0.3)
+      // h liegt in der Ebene, g schwebt darüber; der Schatten g' läuft parallel zu g
+      let h(k) = p(0.14 + 0.72 * k, 0.2 + 0.68 * k)
+      let g(k) = p(0.06 + 0.88 * k, 0.72 - 0.4 * k)
+      let hoch(q) = (q.at(0), q.at(1) + 13)
+      line(h(-0.12), h(1.08), stroke: 1pt + zweite)
+      marke(h(0.95), "north-west", $h$, farbe: zweite, abstand: 0.4)
+      line(g(0), g(1), stroke: (paint: luma(110), thickness: 0.6pt, dash: "dashed"))
+      line(hoch(g(-0.05)), hoch(g(1.1)), stroke: 1pt)
+      marke(hoch(g(1.05)), "south", $g$)
+      let (st-p, st-q, fuss) = (h(0.1), hoch(g(0.72)), g(0.72))
+      vektor(st-p, st-q, black)
+      marke((14.5, 14), "south-east", $arrow("PQ")$, abstand: 0.2)
+      vektor(st-p, h(0.4), red)
+      marke(h(0.33), "north-west", $arrow(v)$, farbe: red, abstand: 0.3)
+      vektor(st-q, hoch(g(0.4)), red)
+      marke(hoch(g(0.5)), "south", $arrow(u)$, farbe: red)
+      let n = p(0.02, 0.35)
+      vektor(n, (n.at(0), n.at(1) + 9), green)
+      marke((n.at(0), n.at(1) + 8), "east", $arrow(n)$, farbe: green, abstand: 1.3)
+      line(fuss, st-q, stroke: 1.3pt + purple)
+      marke((fuss.at(0), fuss.at(1) + 9.7), "west", $d(g, h)$, farbe: purple)
+      rechter(fuss, (-0.88 * 25 + 0.4 * 11, 0.4 * 12), (0, 1), farbe: purple)
+      punkt(st-p, $upright(P)$, lage: "north", farbe: blue)
+      punkt(st-q, $upright(Q)$, lage: "south", farbe: blue)
+      circle(fuss, radius: 0.5, fill: black, stroke: none)
     })
   ]
 ]
@@ -1178,49 +1066,24 @@
       [#blank[*Abstand* $d = abs(arrow("QF"))$ berechnen]],
     )
   ][
-    #canvas(length: 4mm, {
+    #canvas(length: 1mm, {
       import draw: *
-
-      set-style(circle: (radius: 0.05, fill: black), line: (stroke: 0.5pt))
-
-      // Ebene E (Parallelogramm)
-      let e1 = (0, 0)
-      let e2 = (5, 0.5)
-      let e3 = (6.5, 2.5)
-      let e4 = (1.5, 2)
-
-      line(e1, e2, e3, e4, close: true, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), stroke: black + 0.5pt)
-
-      // Punkt P oberhalb der Ebene
-      let p = (3.5, 4)
-      circle(p)
-
-      // Lotfußpunkt F (Projektion von P auf E)
-      let f = (3.5, 1.4)
-      circle(f)
-
-      // Lotgerade ℓ von P durch F (gestrichelt verlängert)
-      line((3.5, 4.8), p, stroke: (paint: blue, dash: "dashed", thickness: 0.5pt))
-      line(f, (3.5, 0.6), stroke: (paint: blue, dash: "dashed", thickness: 0.5pt))
-
-      // Lotgerade von P auf F (rot = Abstand)
-      line(p, f, stroke: (paint: red, thickness: 1pt))
-
-      // Normalenvektor n (grün)
-      let n_start = (5, 1.6)
-      line(n_start, (rel: (0, 2)), mark: (end: "straight"), stroke: (paint: green.darken(30%), thickness: 1pt))
-
-      // Rechter Winkel bei F (perspektivisch korrekt entlang Ebenenkante)
-      let f_dir = (4.5, 1.5) // Punkt in Richtung der Ebene (parallel zu e1-e2)
-      angle.angle(f, f_dir, p, label: text(red, $dot$), stroke: (paint: red), label-radius: 0.4)
-
-      // Beschriftungen
-      content(p, $upright(Q)$, anchor: "south-west", padding: 0.15)
-      content(f, $upright(F)$, anchor: "east", padding: 0.15)
-      content((a: p, b: f, number: 0.5), text(red, $d$), anchor: "west", padding: 0.15)
-      content((rel: (0.15, 1.5), to: n_start), text(green.darken(30%), $arrow(n)$), anchor: "west", padding: 0.1)
-      content(e3, $E$, anchor: "north-west", padding: 0.2)
-      content((3.5, 4.8), text(blue, $ell$), anchor: "south-west", padding: 0.1)
+      let p = lage(18, 8, 8)
+      let f = p(0.42, 0.5)
+      let auf(k) = (f.at(0), f.at(1) + k)
+      line(auf(-4), auf(-7), stroke: 0.8pt)
+      ebene(p, name: $E$)
+      line(f, auf(-4), stroke: (paint: luma(110), thickness: 0.8pt, dash: "dashed"))
+      line(auf(12), auf(16), stroke: 0.8pt)
+      marke(auf(15.5), "west", $ell$)
+      line(f, auf(12), stroke: 1.3pt + purple)
+      marke(auf(6.5), "east", $d$, farbe: purple)
+      rechter(f, (1, 0), (0, 1), farbe: purple)
+      let n = p(0.8, 0.5)
+      vektor(n, (n.at(0), n.at(1) + 8), green)
+      marke((n.at(0), n.at(1) + 7), "west", $arrow(n)$, farbe: green, abstand: 1.3)
+      punkt(auf(12), $upright(Q)$, lage: "east")
+      punkt(f, $upright(F)$, lage: "east")
     })
   ]
 ]
@@ -1241,7 +1104,7 @@
   theme-overrides: (typography: (font-size: if thema in ("classic", "classic-legacy") { 8.5pt } else { 8.3pt })),
 )
 
-#let green = green.darken(20%)
+#let green = green
 
 // Zusätzliche Zelle für Stil c und e
 #let punktprobe-content = cell(title: "Punktprobe")[

@@ -230,7 +230,7 @@
       marke((b * 9, 0), "north", $b$)
       let x = (a + 2.5 * d) * 9
       marke((x, 0), "north", $x_i$)
-      marke((x, 9), "center", $f(x_i)$, abstand: 0)
+      marke((x, 9), "center", rotate(-90deg, reflow: true, $f(x_i)$), abstand: 0)
       let y = f-huegel(a + 3.5 * d) * 7.6 + 2
       draw.line(((a + 3 * d) * 9, y), ((a + 4 * d) * 9, y), mark: (start: "stealth", end: "stealth", fill: black, scale: 0.25), stroke: 0.5pt)
       marke(((a + 3.5 * d) * 9, y), "south", $Delta x$, abstand: 0.5)

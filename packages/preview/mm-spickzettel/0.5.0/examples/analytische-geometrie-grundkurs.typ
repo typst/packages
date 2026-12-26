@@ -10,7 +10,7 @@
 //   typst compile --input variante=leer analytische-geometrie-grundkurs.typ     leer (visible: false)
 #import "@preview/mm-spickzettel:0.5.0": *
 #import "@preview/cetz:0.4.2": *
-#import "analytische-geometrie.typ": winkel-projektion-content
+#import "analytische-geometrie.typ": ebene-bild, geraden-lage, schimmer, winkel-projektion-content
 
 #let variante = sys.inputs.at("variante", default: "voll")
 #let thema = sys.inputs.at("theme", default: "classic")
@@ -40,7 +40,7 @@
 }
 #let punkt(p, name, lage: "south-west", farbe: black) = {
   import draw: *
-  circle(p, radius: 1.6pt, fill: farbe, stroke: none)
+  circle(p, radius: 1.6pt, fill: if "sw" in sys.inputs { black } else { farbe }, stroke: none)
   content(p, anchor: lage, padding: 0.1, klein(text(farbe, name)))
 }
 
@@ -161,7 +161,7 @@
     canvas(length: 7.2mm, {
       import draw: *
       let (a, b, c, d) = ((0, 0), (3, 0.3), (3.9, 2.3), (0.9, 2))
-      line(a, b, c, d, close: true, fill: blue.lighten(85%), stroke: 0.6pt)
+      line(a, b, c, d, close: true, fill: schimmer(blue.lighten(45%)), stroke: 0.6pt)
       line(b, c, mark: pfeil, stroke: 1.2pt + red)
       line(a, d, mark: pfeil, stroke: 1.2pt + red)
       punkt(a, $upright(A)$, lage: "north")
@@ -209,35 +209,7 @@
 
 #let lage = cell(title: [Lagebeziehung von Geraden])[
   #blank(block: true)[Zwei Fragen entscheiden: Sind die Richtungsvektoren *kollinear*? Haben $g$ und $h$ einen *gemeinsamen Punkt*?]
-  #let bild(art) = canvas(length: 11mm, {
-    import draw: *
-    let g = 1.1pt + blue
-    let h = 1.1pt + red
-    if art == "identisch" {
-      line((0, 0), (2.4, 0.9), stroke: g)
-      line((0, 0), (2.4, 0.9), stroke: (paint: red, thickness: 1.1pt, dash: "dashed"))
-      content((1.4, 0.4), anchor: "north-west", klein[#text(blue, $g$) $=$ #text(red, $h$)])
-    } else if art == "parallel" {
-      line((0, 0), (2.4, 0.9), stroke: g)
-      line((0, 0.5), (2.4, 1.4), stroke: h)
-      content((1.4, 0.4), anchor: "north-west", klein(text(blue, $g$)))
-      content((1, 1), anchor: "south-east", klein(text(red, $h$)))
-    } else if art == "schnitt" {
-      line((0, 0), (2.4, 1), stroke: g)
-      line((0, 1), (2.4, 0), stroke: h)
-      circle((1.2, 0.5), radius: 0.06, fill: white, stroke: 0.8pt)
-      content((1.2, 0.4), anchor: "north", padding: 0.05, klein($upright(S)$))
-      content((0.5, 0.15), anchor: "north-west", klein(text(blue, $g$)))
-      content((0.5, 0.85), anchor: "south-west", klein(text(red, $h$)))
-    } else {
-      line((0, 0), (2.4, 1), stroke: g)
-      line((0, 1), (1.02, 0.575), stroke: h)
-      line((1.38, 0.425), (2.4, 0), stroke: h)
-      content((0.5, 0.15), anchor: "north-west", klein(text(blue, $g$)))
-      content((0.5, 0.85), anchor: "south-west", klein(text(red, $h$)))
-    }
-  })
-  #let fall(art, name) = grid(row-gutter: 2mm, align: center, bild(art), blank[*#name*])
+  #let fall(art, name) = grid(row-gutter: 2mm, align: center, geraden-lage(art), blank[*#name*])
   #table(
     columns: (auto, 1fr, 1fr),
     stroke: 0.5pt,
@@ -294,23 +266,7 @@
 
 #let ebene = cell(title: [Parametergleichung einer Ebene])[
   #blank(block: true)[$ E: arrow(x) = arrow(p) + s dot arrow(u) + t dot arrow(v), quad s, t in RR $]
-  #align(center, canvas(length: 10.5mm, {
-    import draw: *
-    let p(s, t) = (2.2 + s * 1.5 - t * 0.55, 2.3 - t * 0.75)
-    line(p(-0.5, -0.5), p(3.1, -0.5), p(3.1, 2.4), p(-0.5, 2.4), close: true, fill: yellow.lighten(75%), stroke: 0.5pt)
-    for s in (0, 1, 2) { line(p(s, 0), p(s, 2), stroke: 0.3pt + luma(140)) }
-    for t in (0, 1, 2) { line(p(0, t), p(2, t), stroke: 0.3pt + luma(140)) }
-    line((-0.6, 0.6), p(0, 0), mark: pfeil, stroke: 1.1pt + blue)
-    line(p(0, 0), p(1, 0), mark: pfeil, stroke: 1.4pt + red)
-    line(p(0, 0), p(0, 1), mark: pfeil, stroke: 1.4pt + red)
-    line(p(0, 0), p(2, 1), mark: pfeil, stroke: 1.1pt + gruen)
-    content((-0.6, 0.6), anchor: "north", padding: 0.1, klein($upright(O)$))
-    content((0.7, 1.55), anchor: "south-east", klein(text(blue, $arrow(p)$)))
-    content(p(0.6, 0), anchor: "south", padding: 0.06, klein(text(red, $arrow(u)$)))
-    content(p(0, 0.75), anchor: "west", padding: 0.12, klein(text(red, $arrow(v)$)))
-    content(p(2, 1), anchor: "west", padding: 0.1, klein(text(gruen, $2 arrow(u) + arrow(v)$)))
-    content(p(2.9, 2.2), anchor: "south-east", klein($E$))
-  }))
+  #align(center, ebene-bild(mass: 1.12mm))
 
   #blank(block: true)[Die beiden #hl(red)[Spannvektoren] spannen ein *Gitter* auf. $s$ und $t$ sagen, wie viele Schritte man in jede Richtung geht. Sie dürfen *nicht kollinear* sein.]
 
@@ -346,7 +302,7 @@
     canvas(length: 7.2mm, {
       import draw: *
       let (a, b, c) = ((0, 0), (3.6, 0), (1.3, 2))
-      line(a, b, c, close: true, fill: blue.lighten(85%), stroke: 0.8pt)
+      line(a, b, c, close: true, fill: schimmer(blue.lighten(45%)), stroke: 0.8pt)
       line(c, (1.3, 0), stroke: (paint: red, thickness: 1pt, dash: "dashed"))
       content((1.35, 0.8), anchor: "west", padding: 0.08, klein(text(red, $h$)))
       arc((0.75, 0), start: 0deg, stop: 57deg, radius: 0.75, stroke: 0.6pt)
@@ -370,17 +326,21 @@
 
       #example[Quadratische Grundfläche in der #box[$x_1 x_2$-Ebene] mit Seitenlänge $4$, Spitze $upright(S)(2|2|6)$: Die Höhe ist die $x_3$-Koordinate $6$, also] #blank[#box[$V = 1/3 dot 16 dot 6 = 32$.]]
     ],
-    canvas(length: 3.2mm, {
+    canvas(length: 3.5mm, {
       import draw: *
       achsen(5.2, 5.6, 7)
       let (a, b, c, d, s) = (raum(0, 0, 0), raum(4, 0, 0), raum(4, 4, 0), raum(0, 4, 0), raum(2, 2, 6))
-      line(a, b, c, d, close: true, fill: blue.lighten(80%), stroke: none)
+      let farbe = if "sw" in sys.inputs { luma(150) } else { blue }
+      line(a, b, c, d, close: true, fill: farbe.lighten(75%), stroke: none)
+      // Seitenflächen durchscheinend, die rechte liegt im Schatten
+      line(b, c, s, close: true, fill: farbe.lighten(75%).transparentize(55%), stroke: none)
+      line(c, d, s, close: true, fill: farbe.lighten(45%).transparentize(55%), stroke: none)
       line(b, c, d, stroke: 0.9pt)
       line(b, a, d, stroke: (thickness: 0.6pt, dash: "dashed"))
       line(a, s, stroke: (thickness: 0.6pt, dash: "dashed"))
       for p in (b, c, d) { line(p, s, stroke: 0.9pt) }
       line(raum(2, 2, 0), s, stroke: (paint: red, thickness: 1pt, dash: "dashed"))
-      content(raum(2, 2, 2.6), anchor: "west", padding: 0.12, klein(text(red, $h$)))
+      content(raum(2, 2, 1.4), anchor: "west", padding: 0.14, klein(text(red, $h$)))
       punkt(s, $upright(S)$, lage: "south-west")
     }),
   )

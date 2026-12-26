@@ -66,6 +66,14 @@
 
 #let klein(body) = text(7pt, body)
 
+// Waagerechte Spanne mit Endstrichen, z. B. unter einem Diagramm
+#let spanne(a, b, y, farbe, body) = {
+  import draw: *
+  line((a, y), (b, y), stroke: 0.9pt + farbe)
+  for x in (a, b) { line((x, y - 0.8), (x, y + 0.8), stroke: 0.9pt + farbe) }
+  content(((a + b) / 2, y), box(fill: white, inset: (x: 0.6mm), klein(text(farbe, body))))
+}
+
 // Schmale Textspalten neben einem Bild: linksbündig und ohne Silbentrennung
 #let flatter(body) = {
   set par(justify: false)
@@ -253,7 +261,9 @@
     ),
     align(center, canvas(length: 1.14mm * gs, {
       import draw: *
-      saeulen(100, 0.5, 31, 69, breite: 2.2, hoehe: 16, farbe: k => if k >= 45 and k <= 55 { red } else if k >= 40 and k <= 60 { blue } else if k >= 35 and k <= 65 { green } else { gray })
+      // Ein Farbton: je weiter von mu entfernt, desto heller
+      let stufen = (rgb("#1D4ED8"), rgb("#3B9BE8"), rgb("#9CCBEF"))
+      saeulen(100, 0.5, 31, 69, breite: 2.2, hoehe: 16, farbe: k => if k >= 45 and k <= 55 { stufen.at(0) } else if k >= 40 and k <= 60 { stufen.at(1) } else if k >= 35 and k <= 65 { stufen.at(2) } else { gray })
       let x(k) = (k - 31 + 0.5) * 2.2
       line((0, 0), (85.8, 0), stroke: 0.5pt)
       for k in range(35, 70, step: 5) {
@@ -261,8 +271,7 @@
       }
       for i in (1, 2, 3) {
         let y = -4.8 - (i - 1) * 3
-        line((x(50 - 5 * i), y), (x(50 + 5 * i), y), stroke: 0.5pt, mark: (symbol: "|", scale: 0.2, start: true, end: true))
-        content((x(50), y), box(fill: white, inset: (x: 0.6mm), klein($mu plus.minus #i sigma$)))
+        spanne(x(50 - 5 * i), x(50 + 5 * i), y, stufen.at(i - 1).darken(if i == 3 { 35% } else { 15% }), $mu plus.minus #i sigma$)
       }
       content((0, 16), anchor: "north-west", klein[$n = 100$\ $p = 0","5$\ $mu = 50$\ $sigma = 5$])
     })),
@@ -326,7 +335,8 @@
     for y in (u, o) { line((p0 * l, y * l), (l, y * l), stroke: (paint: farbe-prognose, thickness: 0.7pt, dash: "dotted")) }
     line((p0 * l, u * l), (p0 * l, o * l), stroke: 2pt + farbe-prognose)
     content((p0 * l, -1), anchor: "north", klein(text(farbe-prognose, $p_0$)))
-    line((l + 1.5, u * l), (l + 1.5, o * l), stroke: 0.8pt + farbe-prognose, mark: (symbol: "|", scale: 0.2))
+    line((l + 1.5, u * l), (l + 1.5, o * l), stroke: 0.8pt + farbe-prognose)
+    for y in (u, o) { line((l + 0.8, y * l), (l + 1.5, y * l), stroke: 0.8pt + farbe-prognose) }
     content((l + 2.5, (u + o) / 2 * l), anchor: "west", klein(text(farbe-prognose, align(left)[*Prognose-*\ *intervall*\ für $h$])))
     // Konfidenzintervall: waagerecht auf Höhe h0
     let h0 = 0.2
@@ -341,7 +351,7 @@
     // Beschriftung der Kurven
     content((1.5, l - 1), anchor: "north-west", box(fill: white, inset: 0.5mm, klein(text(blue, $h = p + z dot sqrt((p (1-p))/n)$))))
     content((l - 1, 1), anchor: "south-east", box(fill: white, inset: 0.5mm, klein(text(red, $h = p - z dot sqrt((p (1-p))/n)$))))
-    content((0.9 * l, 0.9 * l), anchor: "south-east", angle: 45deg, padding: 0.3, klein(text(luma(80), $h = p$)))
+    content((0.52 * l, 0.52 * l), anchor: "south-east", angle: 45deg, padding: 0.3, klein(text(luma(80), $h = p$)))
   }))
   *Senkrecht* zu $p_0$: Prognoseintervall, *waagerecht* zu $h_0$: Konfidenzintervall. Hier ist $n = 25$, $beta = 95%$.
 ]
@@ -415,8 +425,13 @@
       let (von, bis) = if n == 20 { (0, 20) } else { (12, 38) }
       group({
         translate((i * 26, 0))
-        saeulen(n, p, von, bis, breite: 22 / (bis - von + 1) * (if n == 20 { 0.82 } else { 1 }), hoehe: 13 * binom-pdf(n, p, int(n * p)) / 0.2182, farbe: k => c)
+        saeulen(n, p, von, bis, breite: 22 / (bis - von + 1) * (if n == 20 { 0.82 } else { 1 }), hoehe: 11 * binom-pdf(n, p, int(n * p)) / 0.2182, farbe: k => c)
         line((-0.5, 0), (22.5, 0), stroke: 0.5pt)
+        // Erwartungswert
+        let (b, h) = (22 / (bis - von + 1) * (if n == 20 { 0.82 } else { 1 }), 11 * binom-pdf(n, p, int(n * p)) / 0.2182)
+        let m = (n * p - von + 0.5) * b
+        line((m, 0), (m, h + 1), stroke: (thickness: 0.6pt, dash: "dashed"))
+        content((m + 0.7, h - 0.3), anchor: "south-west", klein($mu$))
         content((11, -0.8), anchor: "north", klein(t))
       })
     }
@@ -452,9 +467,13 @@
     })
     line((19, 0), ..kurve(28, 9, 19, 37), (37, 0), close: true, fill: orange.lighten(60%), stroke: none)
     line(..kurve(28, 9, 2, 54), stroke: 1pt + blue)
-    line(..kurve(63, 5, 47, 79), stroke: 1pt + red)
-    line((0, 0), (82, 0), mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.5pt)
-    for (x, m, sg, t) in ((19, 28, 9, $mu_1 - sigma_1$), (28, 28, 9, $mu_1$), (37, 28, 9, $mu_1 + sigma_1$), (63, 63, 5, $mu_2$)) {
+    line(..kurve(66, 5, 50, 82), stroke: 1pt + red)
+    // Wendestellen
+    for x in (19, 37) { circle((x, hoch(28, 9, x)), radius: 0.7, fill: blue, stroke: none) }
+    content((14, 6.5), anchor: "south-east", klein(text(blue)[$sigma_1$ groß: flach]))
+    content((60, 11.5), anchor: "south-east", klein(text(red)[$sigma_2$ klein: schmal]))
+    line((0, 0), (85, 0), mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.5pt)
+    for (x, m, sg, t) in ((19, 28, 9, $mu_1 - sigma_1$), (28, 28, 9, $mu_1$), (37, 28, 9, $mu_1 + sigma_1$), (66, 66, 5, $mu_2$)) {
       line((x, 0), (x, hoch(m, sg, x)), stroke: (thickness: 0.5pt, dash: "dashed"))
       content((x, -1), anchor: "north", klein(t))
     }
