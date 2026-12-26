@@ -3,7 +3,7 @@
 #import "internal/check.typ": check-named, check-not-empty, check-positional, check-type, check-value, fail
 #import "internal.typ": (
   check-options, expectation-rows, fits-in-margin, final-records, fixed-flex-area, in-solution-state, in-subtask-state, in-task-state,
-  after-task-state, is-flex-area, is-known-location, exceeds-page, is-outside-task, keep-together, material-count-before-state,
+  after-task-state, has-theme, inline-title, is-flex-area, is-known-location, exceeds-page, is-outside-task, keep-together, material-count-before-state,
   material-figure-kind, material-number-state, material-task-number-state, merge-options, method-symbol, option-names,
   options-state, pending-label, points-display, points-text, print-state, records-state, reset-label, right-text-edge,
   shown-task-count-state, solution-callout, solution-output-label, split-if-tall, subtask-figure-kind,
@@ -925,6 +925,7 @@
   )
   check-not-empty("mm-aufgaben", "aufgabe", "title", title, "kein Titel")
   check-type("mm-aufgaben", "aufgabe", "title", title, (content, str, none))
+  let title = inline-title(title)
   check-value(
     "mm-aufgaben",
     "aufgabe",
@@ -1088,7 +1089,11 @@
         if body != none { body }
       }))
     } else if body != none and body != [] {
-      if theme-state.get() != none { keep-together(above: 1em, block(width: 100%, body)) } else { body }
+      if has-theme() {
+        // Im ersten Durchlauf ist `solutions: "only"` noch nicht bekannt; ein
+        // Seitenumbruch im Rumpf bräche dann im Block ab.
+        keep-together(above: 1em, block(width: 100%, if is-known-location() { body } else { unseen(body) }))
+      } else { body }
     }
   }
   // Arbeitsfläche
@@ -1109,6 +1114,9 @@
       options.materials == "after-task"
         and records-state.get().last().material-records.len() > 0
         and options.solutions != "only"
+        // Ist die Stelle noch nicht bekannt, gehört das Material vielleicht zu einer
+        // anderen Aufgabe; in einem Kasten bräche der Umbruch dann sofort ab.
+        and is-known-location()
     ) {
       if options.materials-pagebreak == "before" {
         pagebreak(weak: true)

@@ -206,6 +206,8 @@
 //   record-points(record, subtask-number: none)      Punktsumme eines Datensatzes
 //   task-points(index, subtask-number: none)         Punktsumme der Aufgabe mit Index (ab 0)  [context]
 //   right-text-edge()                                x des rechten Textrands oder none        [context]
+//   theme-clearance, has-theme()                      Kennzeichen eines Blatts mit Theme     [context]
+//   inline-title(title)                             `[3. Teil]` als Text statt als Aufzählung
 //   page-margin(side)                                Breite des Seitenrands oder none         [context]
 //   fits-in-margin(width)                            passen Symbole neben die Überschrift?    [context]
 //   counting-symbol-count(pattern)                   Anzahl der Zählzeichen eines Musters
@@ -478,6 +480,19 @@
   if type(theme) == dictionary { theme.at(name, default: none) } else { none }
 }
 
+/// Kennzeichen eines Blatts mit Theme: `set place(clearance: theme-clearance)`.
+/// Der Zustand `theme-state` ist im ersten Durchlauf noch leer; der Aufbau
+/// änderte sich danach, und Typst käme nicht mit fünf Durchläufen aus. Eine
+/// Einstellung steht sofort fest. Sie gilt nur für schwebende Elemente, und der
+/// Zuschlag von 0,004 pt ist nicht zu sehen.
+#let theme-clearance = 1.5em + 0.004pt
+
+/// Hat das Blatt ein Theme, auch wenn der Zustand noch nicht feststeht
+/// (braucht `context`)?
+///
+/// -> bool
+#let has-theme() = theme-state.get() != none or place.clearance == theme-clearance
+
 /// Kennt Typst die aktuelle Stelle schon aus dem vorigen Durchlauf (braucht
 /// `context`)? Sonst liefern Zustände den Startwert oder den Endstand des
 /// Dokuments statt des Werts an dieser Stelle.
@@ -549,7 +564,8 @@
 /// -> content
 #let keep-together(above: auto, below: auto, body) = block(above: above, below: below, width: 100%, layout(size => {
   let height = measure(block(width: size.width, body)).height
-  if height < 9cm { block(breakable: false, width: 100%, body) } else { body }
+  // Derselbe Aufbau in beiden Fällen, wie bei `split-if-tall`.
+  block(breakable: height >= 9cm, width: 100%, body)
 }))
 
 /// Lösungskasten: Hook `solution` des Themes, sonst ein grauer goal-Kasten.
@@ -687,6 +703,21 @@
   let records = final-records()
   if index < 0 or index >= records.len() { return 0 }
   record-points(records.at(index), subtask-number: subtask-number)
+}
+
+/// Titel ohne Aufzählung: `[3. Teil]` und `[2. Klassenarbeit]` sind für Typst eine
+/// Aufzählung mit einem Eintrag. In einer Überschrift ist die Zahl Teil des
+/// Textes, der Titel bleibt so in der Zeile. Alles andere bleibt unverändert.
+///
+/// - title (content, str, none): Titel
+/// -> content, str, none
+#let inline-title(title) = {
+  if type(title) != content { return title }
+  let entries = if title.has("children") { title.children } else { (title,) }
+  let is-numbered(entry) = entry.func() == enum.item and type(entry.at("number", default: auto)) == int
+  // Mehrere Einträge sind eine echte Aufzählung.
+  if entries.filter(entry => entry.func() == enum.item).len() != 1 or not entries.any(is-numbered) { return title }
+  entries.map(entry => if is-numbered(entry) { [#str(entry.number). #entry.body] } else { entry }).join()
 }
 
 /// Breite des linken oder rechten Seitenrands der aktuellen Seite oder `none`,
