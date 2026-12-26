@@ -127,7 +127,7 @@ Use these to quickly build your resume
 ## Example
 
 ### No Color
-<img src="./example-no-color.png">
+<img alt="With no color version" src="./example-no-color.png">
 
 ### Colored
-<img src="./example-colored.png">
+<img alt="With colored version" src="./example-colored.png">
