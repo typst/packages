@@ -1,6 +1,6 @@
 # ats-friendly-resume v0.1.2
 
-A simple ats friendly resume designed for poeple in tech industry.
+A simple ats friendly resume designed for people in tech industry.
 
 ## Quick Start
 
