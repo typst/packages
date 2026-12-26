@@ -12,6 +12,11 @@
 #let variante = sys.inputs.at("variante", default: "voll")
 #let thema = sys.inputs.at("theme", default: "classic")
 
+// Lücke ohne eigene Linie: in einer Tabelle mit Zeilenlinien stünden sonst zwei
+// Striche übereinander. Im Lückenblatt trennen dafür feine Linien die Spalten.
+#let frei = blank.with(stroke: none)
+#let spaltenlinie(x) = if variante == "luecken" and x > 0 { (left: 0.4pt + luma(150)) } else { (:) }
+
 #set text(lang: "de")
 
 // ---------------------------------------------------------------------------
@@ -73,7 +78,7 @@
 // Tabelle mit feinen waagerechten Linien und optionaler Kopfzeile
 #let tafel(spalten, ..zellen, kopf: true, abstand: 1.3mm, ausrichtung: left + horizon) = table(
   columns: spalten,
-  stroke: (_, y) => if y > 0 { (top: if kopf and y == 1 { 0.7pt } else { 0.4pt + luma(150) }) },
+  stroke: (x, y) => spaltenlinie(x) + if y > 0 { (top: if kopf and y == 1 { 0.7pt } else { 0.4pt + luma(150) }) },
   inset: (x: 1mm, y: abstand),
   align: ausrichtung,
   ..zellen.pos().map(z => flatter(z)),
@@ -117,10 +122,10 @@
   #tafel(
     (auto, 1fr, 1.1fr, auto),
     [*Regel*], [*Funktion*], [*Ableitung*], [*Beispiel*],
-    [Faktor], [$a dot g(x)$], blank[$a dot g'(x)$], [$(5x^3)' = 15x^2$],
-    [Summe], [$g(x) + h(x)$], blank[$g'(x) + h'(x)$], [$(x^2 + x)' = 2x + 1$],
-    [Produkt], [$g dot h$], blank[$g' dot h + g dot h'$], [$(x e^x)' = (1 + x) e^x$],
-    [Kette], [$g(h(x))$], blank[$g'(h(x)) dot h'(x)$], [$(e^(x^2))' = 2x e^(x^2)$],
+    [Faktor], [$a dot g(x)$], frei[$a dot g'(x)$], [$(5x^3)' = 15x^2$],
+    [Summe], [$g(x) + h(x)$], frei[$g'(x) + h'(x)$], [$(x^2 + x)' = 2x + 1$],
+    [Produkt], [$g dot h$], frei[$g' dot h + g dot h'$], [$(x e^x)' = (1 + x) e^x$],
+    [Kette], [$g(h(x))$], frei[$g'(h(x)) dot h'(x)$], [$(e^(x^2))' = 2x e^(x^2)$],
   )
 ]
 
@@ -128,9 +133,9 @@
   #tafel(
     (auto, 1.3fr, 1fr, 0.6fr, 1.35fr, 1.1fr, 1.1fr),
     ausrichtung: center + horizon,
-    [$F(x)$], blank[$1/(n+1) x^(n+1)$], blank[$ln(abs(x))$], blank[$e^x$], blank[$a^x / ln(a)$], blank[$-cos(x)$], blank[$sin(x)$],
+    [$F(x)$], frei[$1/(n+1) x^(n+1)$], frei[$ln(abs(x))$], frei[$e^x$], frei[$a^x / ln(a)$], frei[$-cos(x)$], frei[$sin(x)$],
     [$f(x)$], [$x^n$], [$1/x$], [$e^x$], [$a^x$], [$sin(x)$], [$cos(x)$],
-    [$f'(x)$], blank[$n dot x^(n-1)$], blank[$-1/x^2$], blank[$e^x$], blank[$ln(a) dot a^x$], blank[$cos(x)$], blank[$-sin(x)$],
+    [$f'(x)$], frei[$n dot x^(n-1)$], frei[$-1/x^2$], frei[$e^x$], frei[$ln(a) dot a^x$], frei[$cos(x)$], frei[$-sin(x)$],
   )
   Potenzregel auch für Wurzeln: #box[$sqrt(x) = x^(1/2)$]. Bei $F$ nur #box[$n eq.not -1$].
 
@@ -166,10 +171,10 @@
   #tafel(
     (auto, auto, 1fr),
     [*Stelle*], [*notwendig*], [*hinreichend*],
-    [#text(orange.darken(15%))[*Nullstelle*]], blank[$f(x) = 0$], [–],
-    [#text(red)[*Extremstelle*]], blank[$f'(x) = 0$], blank[und $f''(x) < 0$: Hochpunkt\ und $f''(x) > 0$: Tiefpunkt],
-    [#text(gruen)[*Wendestelle*]], blank[$f''(x) = 0$], blank[und $f'''(x) eq.not 0$],
-    [#text(purple)[*Sattelstelle*]], blank[$f'(x) = f''(x) = 0$], blank[und $f'''(x) eq.not 0$],
+    [#text(orange.darken(15%))[*Nullstelle*]], frei[$f(x) = 0$], [–],
+    [#text(red)[*Extremstelle*]], frei[$f'(x) = 0$], frei[und $f''(x) < 0$: Hochpunkt\ und $f''(x) > 0$: Tiefpunkt],
+    [#text(gruen)[*Wendestelle*]], frei[$f''(x) = 0$], frei[und $f'''(x) eq.not 0$],
+    [#text(purple)[*Sattelstelle*]], frei[$f'(x) = f''(x) = 0$], frei[und $f'''(x) eq.not 0$],
   )
   Ist auch $f''(x) = 0$, hilft der *Vorzeichenwechsel* von $f'$:\ $+$ nach $-$: Hochpunkt, $-$ nach $+$: Tiefpunkt.
 ]
@@ -179,10 +184,10 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [$f'(x) > 0$], [$f$ ist dort #blank[*streng monoton steigend*]],
-    [$f'(x) < 0$], [$f$ ist dort #blank[*streng monoton fallend*]],
-    [$f''(x) > 0$], [der Graph ist #blank[*linksgekrümmt*]],
-    [$f''(x) < 0$], [der Graph ist #blank[*rechtsgekrümmt*]],
+    [$f'(x) > 0$], [$f$ ist dort #frei[*streng monoton steigend*]],
+    [$f'(x) < 0$], [$f$ ist dort #frei[*streng monoton fallend*]],
+    [$f''(x) > 0$], [der Graph ist #frei[*linksgekrümmt*]],
+    [$f''(x) < 0$], [der Graph ist #frei[*rechtsgekrümmt*]],
   )
   Aber: #box[$x^3$] steigt streng monoton trotz #box[$f'(0) = 0$].
 ]
@@ -281,9 +286,9 @@
     (auto, 1fr),
     kopf: false,
     abstand: 1.35mm,
-    [Faktor, Summe], blank[$integral_a^b (c dot f(x) + g(x)) dif x = c integral_a^b f(x) dif x + integral_a^b g(x) dif x$],
-    [Intervalle], blank[$integral_a^b f(x) dif x + integral_b^c f(x) dif x = integral_a^c f(x) dif x$],
-    [Grenzen tauschen], blank[$integral_b^a f(x) dif x = -integral_a^b f(x) dif x$],
+    [Faktor, Summe], frei[$integral_a^b (c dot f(x) + g(x)) dif x = c integral_a^b f(x) dif x + integral_a^b g(x) dif x$],
+    [Intervalle], frei[$integral_a^b f(x) dif x + integral_b^c f(x) dif x = integral_a^c f(x) dif x$],
+    [Grenzen tauschen], frei[$integral_b^a f(x) dif x = -integral_a^b f(x) dif x$],
   )
 ]
 
@@ -439,9 +444,9 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [*Logarithmieren*], [$2 e^(3x) = 10 quad => quad$ #blank[$e^(3x) = 5 quad => quad x = ln(5)/3$]],
-    [*Nullprodukt*], [$(x^2 - 4) dot e^x = 0 quad => quad$ #blank[$x = plus.minus 2$, denn $e^x > 0$]],
-    [*Substitution*], [$e^(2x) - 3 e^x + 2 = 0 quad => quad$ #blank[mit $u = e^x$: $u in {1, 2}$, #box[$x in {0, ln(2)}$]]],
+    [*Logarithmieren*], [$2 e^(3x) = 10 quad => quad$ #frei[$e^(3x) = 5 quad => quad x = ln(5)/3$]],
+    [*Nullprodukt*], [$(x^2 - 4) dot e^x = 0 quad => quad$ #frei[$x = plus.minus 2$, denn $e^x > 0$]],
+    [*Substitution*], [$e^(2x) - 3 e^x + 2 = 0 quad => quad$ #frei[mit $u = e^x$: $u in {1, 2}$, #box[$x in {0, ln(2)}$]]],
   )
 ]
 
@@ -498,9 +503,9 @@
     wachstumsbild(x => 1.5 * calc.exp(2 * x)),
     wachstumsbild(x => 10 - 8.5 * calc.exp(-4 * x), schranke: 10, farbe: red),
     wachstumsbild(x => 10 / (1 + 14 * calc.exp(-7 * x)), schranke: 10, farbe: purple, wende: calc.ln(14) / 7),
-    [$f(t) =$], blank[$c dot e^(k t)$], blank[$S - c dot e^(-k t)$], blank[$S/(1 + a dot e^(-k S t))$],
+    [$f(t) =$], frei[$c dot e^(k t)$], frei[$S - c dot e^(-k t)$], frei[$S/(1 + a dot e^(-k S t))$],
     [Anfang], [$c = f(0)$], [$c = S - f(0)$], [$a = S/(f(0)) - 1$],
-    [$f'(t) =$], blank[$k dot f(t)$], blank[$k dot (S - f(t))$], blank[$k dot f(t) dot (S - f(t))$],
+    [$f'(t) =$], frei[$k dot f(t)$], frei[$k dot (S - f(t))$], frei[$k dot f(t) dot (S - f(t))$],
     [proportional zu], [Bestand], [Abstand zu $S$], [Produkt beider],
   )
   $S$ ist die *Schranke*. Logistisches Wachstum ist bei #blank[#box[$f(t) = S/2$]] am schnellsten.
@@ -559,11 +564,11 @@
   #tafel(
     (1.5fr, 1fr),
     [*Eigenschaft des Graphen*], [*Bedingung*],
-    [verläuft durch $P(2|5)$], blank[$f(2) = 5$],
-    [Extrempunkt bei $x = 1$], blank[$f'(1) = 0$],
-    [Wendepunkt bei $x = 3$], blank[$f''(3) = 0$],
-    [berührt die $x$-Achse bei $x = 4$], blank[$f(4) = 0$, $f'(4) = 0$],
-    [symmetrisch zur $y$-Achse], blank[gerade Exponenten],
+    [verläuft durch $P(2|5)$], frei[$f(2) = 5$],
+    [Extrempunkt bei $x = 1$], frei[$f'(1) = 0$],
+    [Wendepunkt bei $x = 3$], frei[$f''(3) = 0$],
+    [berührt die $x$-Achse bei $x = 4$], frei[$f(4) = 0$, $f'(4) = 0$],
+    [symmetrisch zur $y$-Achse], frei[gerade Exponenten],
   )
   Für $n$ Bedingungen wählt man einen Ansatz mit $n$ Koeffizienten, löst das *Gleichungssystem* und macht die #blank[*Probe*]: Die Bedingungen sind nur notwendig.
 ]

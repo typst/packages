@@ -9,7 +9,7 @@
 //   typst compile --input variante=leer analysis-einfuehrungsphase.typ     leer (visible: false)
 #import "@preview/mm-spickzettel:0.5.0": *
 #import "@preview/cetz:0.4.2": *
-#import "analysis.typ": achsen, flatter, graph, gruen, hilfslinie, klein, marke, neben, punkt, tafel
+#import "analysis.typ": achsen, flatter, frei, graph, gruen, hilfslinie, klein, marke, neben, punkt, tafel
 #import "analysis-grundkurs.typ": optimieren
 
 #let variante = sys.inputs.at("variante", default: "voll")
@@ -188,10 +188,10 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [*Wurzelziehen*], [$1/3 x^4 - 27 = 0$\ #blank[$x^4 = 81$, also $x = 3$ oder $x = -3$]],
-    [*Ausklammern*], [$x^3 - 4x^2 = 0$\ #blank[$x^2 dot (x - 4) = 0$, also $x = 0$ oder $x = 4$]],
-    [*$p$-$q$-Formel*], [$x^2 + p x + q = 0$\ #blank[$x_(1,2) = -p/2 plus.minus sqrt((p/2)^2 - q)$]],
-    [*Substitution*], [$x^4 - 5x^2 + 4 = 0$ mit $z = x^2$\ #blank[$z = 1$ oder $z = 4$, also $x = plus.minus 1$ oder $x = plus.minus 2$]],
+    [*Wurzelziehen*], [$1/3 x^4 - 27 = 0$\ #frei[$x^4 = 81$, also $x = 3$ oder $x = -3$]],
+    [*Ausklammern*], [$x^3 - 4x^2 = 0$\ #frei[$x^2 dot (x - 4) = 0$, also $x = 0$ oder $x = 4$]],
+    [*$p$-$q$-Formel*], [$x^2 + p x + q = 0$\ #frei[$x_(1,2) = -p/2 plus.minus sqrt((p/2)^2 - q)$]],
+    [*Substitution*], [$x^4 - 5x^2 + 4 = 0$ mit $z = x^2$\ #frei[$z = 1$ oder $z = 4$, also $x = plus.minus 1$ oder $x = plus.minus 2$]],
   )
   *Satz vom Nullprodukt:* Ein Produkt ist genau dann null, wenn #blank[*mindestens ein Faktor*] null ist.
 ]
@@ -278,9 +278,9 @@
   #tafel(
     (auto, auto, auto, 1fr),
     [*Regel*], [*Funktion*], [*Ableitung*], [*Beispiel*],
-    [Potenz], [$x^n$], blank[$n dot x^(n-1)$], [$(x^7)' = 7x^6$],
-    [Summe], [$g + h$], blank[$g' + h'$], [$(x^2 - x^3)' = 2x - 3x^2$],
-    [Faktor], [$a dot g$], blank[$a dot g'$], [$(7x^2)' = 14x$],
+    [Potenz], [$x^n$], frei[$n dot x^(n-1)$], [$(x^7)' = 7x^6$],
+    [Summe], [$g + h$], frei[$g' + h'$], [$(x^2 - x^3)' = 2x - 3x^2$],
+    [Faktor], [$a dot g$], frei[$a dot g'$], [$(7x^2)' = 14x$],
   )
   Die Potenzregel gilt auch für negative Zahlen und Brüche im Exponenten:
   #blank(block: true)[$ (1/x)' = (x^(-1))' = -1/x^2 quad quad (sqrt(x))' = (x^(1/2))' = 1/(2 sqrt(x)) $]
@@ -311,7 +311,7 @@
     kopf: false,
     ausrichtung: center + horizon,
     [$f(x)$], [$sin(x)$], [$cos(x)$], [$-sin(x)$], [$-cos(x)$],
-    [$f'(x)$], blank[$cos(x)$], blank[$-sin(x)$], blank[$-cos(x)$], blank[$sin(x)$],
+    [$f'(x)$], frei[$cos(x)$], frei[$-sin(x)$], frei[$-cos(x)$], frei[$sin(x)$],
   )
 ]
 
@@ -413,10 +413,10 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [$f'(x) > 0$], [$f$ ist dort #blank[*streng monoton steigend*]],
-    [$f'(x) < 0$], [$f$ ist dort #blank[*streng monoton fallend*]],
-    [$f'(x) >= 0$], [$f$ ist dort #blank[*monoton steigend*]],
-    [$f'(x) <= 0$], [$f$ ist dort #blank[*monoton fallend*]],
+    [$f'(x) > 0$], [$f$ ist dort #frei[*streng monoton steigend*]],
+    [$f'(x) < 0$], [$f$ ist dort #frei[*streng monoton fallend*]],
+    [$f'(x) >= 0$], [$f$ ist dort #frei[*monoton steigend*]],
+    [$f'(x) <= 0$], [$f$ ist dort #frei[*monoton fallend*]],
   )
   *Streng* steigend: aus $x_1 < x_2$ folgt $f(x_1) < f(x_2)$. Ohne „streng“ reicht $f(x_1) <= f(x_2)$, der Graph darf also waagerecht verlaufen.
 ]
@@ -518,10 +518,10 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [*Notwendig*], [$f'(x) = 0$: #blank[$x^2 - 4x + 3 = 0$, also $x = 1$ oder $x = 3$]],
-    [*Hinreichend*], [#blank[$f''(1) = -6 < 0$: Hochpunkt]\ #blank[$f''(3) = 6 > 0$: Tiefpunkt]],
-    [*Punkte*], [#blank[$f(1) = 4$, also $H(1|4)$]\ #blank[$f(3) = 0$, also $T(3|0)$]],
-    [*Wendepunkt*], [$f''(x) = 0$: #blank[$x = 2$, $f'''(2) = 6 eq.not 0$, also $W(2|2)$]],
+    [*Notwendig*], [$f'(x) = 0$: #frei[$x^2 - 4x + 3 = 0$, also $x = 1$ oder $x = 3$]],
+    [*Hinreichend*], [#frei[$f''(1) = -6 < 0$: Hochpunkt]\ #frei[$f''(3) = 6 > 0$: Tiefpunkt]],
+    [*Punkte*], [#frei[$f(1) = 4$, also $H(1|4)$]\ #frei[$f(3) = 0$, also $T(3|0)$]],
+    [*Wendepunkt*], [$f''(x) = 0$: #frei[$x = 2$, $f'''(2) = 6 eq.not 0$, also $W(2|2)$]],
   )
 ]
 

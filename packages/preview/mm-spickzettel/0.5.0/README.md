@@ -532,7 +532,7 @@ Alle Parameter, je Funktion. Ein Name ohne Namen davor (zuletzt in der Tabelle) 
 | `def[Begriff][Erklärung]` | Begriff, Erklärung, `color`, `sep` | Begriff fett, dann die Erklärung; Farbe des Begriffs, Trennzeichen | `color: auto`, `sep: ":"` |
 | `example[…]` | Beispiel, `label` | Beispiel kursiv mit Marke | `label: [z. B.]` |
 | `note[…]` | Hinweis, `color` | Hinweis mit farbigem Balken | `color: auto` (Thema, in `"kacheln"` die Farbe der Box) |
-| `blank[…]` | Antwort, `block`, `width`, `stroke` | Stelle im Lückenblatt verdecken; ganzer Absatz; feste Breite; Linie | `block: false`, `width: auto`, `stroke: auto` |
+| `blank[…]` | Antwort, `block`, `width`, `stroke` | Stelle im Lückenblatt verdecken; ganzer Absatz; feste Breite; Linie (`none`: nur Platz, etwa in Tabellen mit eigenen Linien) | `block: false`, `width: auto`, `stroke: auto` |
 
 **Thema**
 

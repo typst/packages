@@ -13,6 +13,7 @@
 #import "@preview/mm-spickzettel:0.5.0": *
 #import "@preview/cetz:0.4.2": *
 #import "analysis.typ": (
+  frei,
   ableitung, achsen, besondere, efunktion, flaeche, flatter, graph, gruen, hilfslinie, klein, marke, monotonie, neben,
   produktsumme, punkt, spitze, symmetrie, tafel, tangente,
 )
@@ -30,10 +31,10 @@
   #tafel(
     (auto, 1fr, 1.1fr, auto),
     [*Regel*], [*Funktion*], [*Ableitung*], [*Beispiel*],
-    [Faktor], [$a dot g(x)$], blank[$a dot g'(x)$], [$(5x^3)' = 15x^2$],
-    [Summe], [$g(x) + h(x)$], blank[$g'(x) + h'(x)$], [$(x^2 + x)' = 2x + 1$],
-    [Produkt], [$g dot h$], blank[$g' dot h + g dot h'$], [$(x e^x)' = (1 + x) e^x$],
-    [Kette], [$g(m x + b)$], blank[$m dot g'(m x + b)$], [$(e^(3x + 1))' = 3 e^(3x + 1)$],
+    [Faktor], [$a dot g(x)$], frei[$a dot g'(x)$], [$(5x^3)' = 15x^2$],
+    [Summe], [$g(x) + h(x)$], frei[$g'(x) + h'(x)$], [$(x^2 + x)' = 2x + 1$],
+    [Produkt], [$g dot h$], frei[$g' dot h + g dot h'$], [$(x e^x)' = (1 + x) e^x$],
+    [Kette], [$g(m x + b)$], frei[$m dot g'(m x + b)$], [$(e^(3x + 1))' = 3 e^(3x + 1)$],
   )
 ]
 
@@ -41,9 +42,9 @@
   #tafel(
     (auto, 1.5fr, 1fr, 1fr, 1fr),
     ausrichtung: center + horizon,
-    [$F(x)$], blank[$1/(n+1) x^(n+1)$], blank[$e^x$], blank[$-cos(x)$], blank[$sin(x)$],
+    [$F(x)$], frei[$1/(n+1) x^(n+1)$], frei[$e^x$], frei[$-cos(x)$], frei[$sin(x)$],
     [$f(x)$], [$x^n$], [$e^x$], [$sin(x)$], [$cos(x)$],
-    [$f'(x)$], blank[$n dot x^(n-1)$], blank[$e^x$], blank[$cos(x)$], blank[$-sin(x)$],
+    [$f'(x)$], frei[$n dot x^(n-1)$], frei[$e^x$], frei[$cos(x)$], frei[$-sin(x)$],
   )
   Bei $F$ nur für $n eq.not -1$. Weitere Ableitungen:
 
@@ -127,13 +128,13 @@
   #tafel(
     (1.35fr, 1fr),
     [*Eigenschaft des Graphen*], [*Bedingung*],
-    [verläuft durch $P(2|5)$], blank[$f(2) = 5$],
-    [Steigung $3$ bei $x = 0$], blank[$f'(0) = 3$],
-    [Extrempunkt bei $x = 1$], blank[$f'(1) = 0$],
-    [Wendepunkt bei $x = 3$], blank[$f''(3) = 0$],
-    [berührt die $x$-Achse bei $x = 4$], blank[$f(4) = 0$, $f'(4) = 0$],
-    [symmetrisch zur $y$-Achse], blank[gerade Exponenten],
-    [symmetrisch zum Ursprung], blank[ungerade Exponenten],
+    [verläuft durch $P(2|5)$], frei[$f(2) = 5$],
+    [Steigung $3$ bei $x = 0$], frei[$f'(0) = 3$],
+    [Extrempunkt bei $x = 1$], frei[$f'(1) = 0$],
+    [Wendepunkt bei $x = 3$], frei[$f''(3) = 0$],
+    [berührt die $x$-Achse bei $x = 4$], frei[$f(4) = 0$, $f'(4) = 0$],
+    [symmetrisch zur $y$-Achse], frei[gerade Exponenten],
+    [symmetrisch zum Ursprung], frei[ungerade Exponenten],
   )
 ]
 
@@ -159,10 +160,10 @@
     (auto, 1fr),
     kopf: false,
     abstand: 1mm,
-    [$f(0) = 0$], blank[$d = 0$],
-    [$f(1) = 4$], blank[$a + b + c + d = 4$],
-    [$f'(1) = 0$], blank[$3a + 2b + c = 0$],
-    [$f'(3) = 0$], blank[$27a + 6b + c = 0$],
+    [$f(0) = 0$], frei[$d = 0$],
+    [$f(1) = 4$], frei[$a + b + c + d = 4$],
+    [$f'(1) = 0$], frei[$3a + 2b + c = 0$],
+    [$f'(3) = 0$], frei[$27a + 6b + c = 0$],
   )
   *Gleichungssystem lösen:* #blank[$f(x) = x^3 - 6x^2 + 9x$]
 
@@ -212,8 +213,8 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [Faktor, Summe], blank[$f = c dot g + h$ hat $F = c dot G + H$],
-    [innen linear], blank[$f(x) = g(m x + b)$ hat $F(x) = 1/m G(m x + b)$],
+    [Faktor, Summe], frei[$f = c dot g + h$ hat $F = c dot G + H$],
+    [innen linear], frei[$f(x) = g(m x + b)$ hat $F(x) = 1/m G(m x + b)$],
   )
 ]
 
@@ -270,9 +271,9 @@
   #tafel(
     (auto, 1fr),
     kopf: false,
-    [*Logarithmieren*], [$2 e^(3x) = 10 quad => quad$ #blank[$e^(3x) = 5 quad => quad x = ln(5)/3 approx 0","54$]],
-    [*Andere Basis*], [$5 dot 2^x = 40 quad => quad$ #blank[$2^x = 8 quad => quad x = log_2(8) = 3$]],
-    [*Nullprodukt*], [$(x^2 - 4) dot e^x = 0 quad => quad$ #blank[$x = plus.minus 2$, denn $e^x > 0$]],
+    [*Logarithmieren*], [$2 e^(3x) = 10 quad => quad$ #frei[$e^(3x) = 5 quad => quad x = ln(5)/3 approx 0","54$]],
+    [*Andere Basis*], [$5 dot 2^x = 40 quad => quad$ #frei[$2^x = 8 quad => quad x = log_2(8) = 3$]],
+    [*Nullprodukt*], [$(x^2 - 4) dot e^x = 0 quad => quad$ #frei[$x = plus.minus 2$, denn $e^x > 0$]],
   )
 ]
 
@@ -281,12 +282,12 @@
     #tafel(
       (auto, 1fr),
       kopf: false,
-      [Nullstelle], blank[$x = 0$, denn $e^(-x) > 0$],
-      [Ableitung], blank[$f'(x) = (1 - x) dot e^(-x)$],
-      [Hochpunkt], blank[$H(1|1/e)$],
-      [Wendepunkt], blank[$W(2|2/e^2)$ mit $f''(x) =$\ $(x - 2) dot e^(-x)$],
-      [$x -> infinity$], [#blank[$f(x) -> 0$],\ *Asymptote* $y = 0$],
-      [$x -> -infinity$], blank[$f(x) -> -infinity$],
+      [Nullstelle], frei[$x = 0$, denn $e^(-x) > 0$],
+      [Ableitung], frei[$f'(x) = (1 - x) dot e^(-x)$],
+      [Hochpunkt], frei[$H(1|1/e)$],
+      [Wendepunkt], frei[$W(2|2/e^2)$ mit $f''(x) =$\ $(x - 2) dot e^(-x)$],
+      [$x -> infinity$], [#frei[$f(x) -> 0$],\ *Asymptote* $y = 0$],
+      [$x -> -infinity$], frei[$f(x) -> -infinity$],
     )
   ][
     #canvas(length: 1mm, {

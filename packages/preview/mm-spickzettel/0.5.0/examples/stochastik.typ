@@ -18,6 +18,11 @@
 // Thema: `--input theme=…` (classic, classic-legacy, kacheln, lehrbuch,
 // heft), `--input sw=ja` den Schwarz-Weiß-Modus
 #let thema = sys.inputs.at("theme", default: "classic")
+
+// Lücke ohne eigene Linie: in einer Tabelle mit Zeilenlinien stünden sonst zwei
+// Striche übereinander. Im Lückenblatt trennen dafür feine Linien die Spalten.
+#let frei = blank.with(stroke: none)
+#let spaltenlinie(x) = if variante == "luecken" and x > 0 { (left: 0.4pt + luma(150)) } else { (:) }
 // Die anderen Themen haben größere Titel als classic: oben etwas mehr Höhe und
 // etwas kleinere Grafiken gleichen das aus.
 #let classic = thema == "classic-legacy"
@@ -249,15 +254,15 @@
     align: horizon,
     table(
       columns: 2,
-      stroke: (x, y) => if y > 0 { (top: 0.5pt) },
+      stroke: (x, y) => spaltenlinie(x) + if y > 0 { (top: 0.5pt) },
       inset: (x: 1.6mm, y: 1mm),
       align: (left, right),
-      [$mu plus.minus 1 sigma$], blank[$68","3%$],
-      [$mu plus.minus 2 sigma$], blank[$95","4%$],
-      [$mu plus.minus 3 sigma$], blank[$99","7%$],
-      [$mu plus.minus 1","64 sigma$], blank[$90%$],
-      [$mu plus.minus 1","96 sigma$], blank[$95%$],
-      [$mu plus.minus 2","58 sigma$], blank[$99%$],
+      [$mu plus.minus 1 sigma$], frei[$68","3%$],
+      [$mu plus.minus 2 sigma$], frei[$95","4%$],
+      [$mu plus.minus 3 sigma$], frei[$99","7%$],
+      [$mu plus.minus 1","64 sigma$], frei[$90%$],
+      [$mu plus.minus 1","96 sigma$], frei[$95%$],
+      [$mu plus.minus 2","58 sigma$], frei[$99%$],
     ),
     align(center, canvas(length: 1.14mm * gs, {
       import draw: *
@@ -406,14 +411,14 @@
   #blank(block: true)[$P(X <= k) = P(X = 0) + ... + P(X = k)$]
   #table(
     columns: (auto, 1fr, auto),
-    stroke: (x, y) => if y > 0 { (top: 0.5pt) },
+    stroke: (x, y) => spaltenlinie(x) + if y > 0 { (top: 0.5pt) },
     inset: (x: 1mm, y: 1.1mm),
     align: left + horizon,
-    [höchstens $k$], blank[$P(X <= k)$], blank(binom-von-bis($0$, $k$)),
-    [weniger als $k$], blank[$P(X <= k-1)$], blank(binom-von-bis($0$, $k-1$)),
-    [mindestens $k$], blank[$1 - P(X <= k-1)$], blank(binom-von-bis($k$, $n$)),
-    [mehr als $k$], blank[$1 - P(X <= k)$], blank(binom-von-bis($k+1$, $n$)),
-    [$a$ bis $b$], blank[#box[$P(X <= b) - P(X < a)$]], blank(binom-von-bis($a$, $b$)),
+    [höchstens $k$], frei[$P(X <= k)$], frei(binom-von-bis($0$, $k$)),
+    [weniger als $k$], frei[$P(X <= k-1)$], frei(binom-von-bis($0$, $k-1$)),
+    [mindestens $k$], frei[$1 - P(X <= k-1)$], frei(binom-von-bis($k$, $n$)),
+    [mehr als $k$], frei[$1 - P(X <= k)$], frei(binom-von-bis($k+1$, $n$)),
+    [$a$ bis $b$], frei[#box[$P(X <= b) - P(X < a)$]], frei(binom-von-bis($a$, $b$)),
   )
 ]
 

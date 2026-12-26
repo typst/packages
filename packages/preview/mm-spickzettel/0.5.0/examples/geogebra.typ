@@ -17,6 +17,11 @@
 
 #let variante = sys.inputs.at("variante", default: "voll")
 #let thema = sys.inputs.at("theme", default: "classic")
+
+// Lücke ohne eigene Linie: in einer Tabelle mit Zeilenlinien stünden sonst zwei
+// Striche übereinander. Im Lückenblatt trennen dafür feine Linien die Spalten.
+#let frei = blank.with(stroke: none)
+#let spaltenlinie(x) = if variante == "luecken" and x > 0 { (left: 0.4pt + luma(150)) } else { (:) }
 #let nur-ga = sys.inputs.at("kurs", default: "ea") == "ga"
 
 #set text(lang: "de")
@@ -28,7 +33,7 @@
 #let zeile(aufgabe, befehl, ergebnis, nur-ea: false) = (aufgabe: aufgabe, befehl: befehl, ergebnis: ergebnis, nur-ea: nur-ea)
 #let befehle(spalten: (38%, 1fr, auto), hoehe: 1.45mm, ..zeilen) = table(
   columns: spalten,
-  stroke: (_, y) => if y > 0 { (top: 0.4pt + luma(150)) },
+  stroke: (x, y) => spaltenlinie(x) + if y > 0 { (top: 0.4pt + luma(150)) },
   inset: (x: 0.8mm, y: hoehe),
   align: (left + horizon, left + horizon, right + horizon),
   ..zeilen
@@ -36,8 +41,8 @@
     .filter(z => not (nur-ga and z.nur-ea))
     .map(z => (
       [#z.aufgabe#if z.nur-ea [ #ea]],
-      blank(z.befehl),
-      blank(z.ergebnis),
+      frei(z.befehl),
+      frei(z.ergebnis),
     ))
     .flatten(),
 )

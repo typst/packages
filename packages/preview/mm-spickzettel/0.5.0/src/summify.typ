@@ -1059,7 +1059,7 @@
 /// - body (content, str): die Antwort
 /// - block (bool): ganzen Absatz verdecken: linierte Fläche statt einer Linie
 /// - width (length, auto): feste Breite der Lücke; `auto` nimmt die Breite der Antwort
-/// - stroke (stroke, length, color, auto): Linie der Lücke; `auto` setzt eine dünne graue Linie
+/// - stroke (stroke, length, color, auto, none): Linie der Lücke; `auto` setzt eine dünne graue Linie, `none` lässt nur den Platz frei (für Tabellen, deren Zeilen schon Linien haben)
 /// - ..deprecated (arguments): fängt alte und unbekannte Namen ab, nimmt nichts an
 /// -> content
 #let blank(body, block: false, width: auto, stroke: auto, ..deprecated) = {
@@ -1071,12 +1071,17 @@
   check-type("mm-spickzettel", "blank", "width", width, (length, auto), example: "2cm")
   check-nonnegative("blank", "width", width, example: "2cm")
   check-type("mm-spickzettel", "blank", "stroke", stroke,
-    (std.stroke, length, color, auto), example: "0.5pt + gray")
+    (std.stroke, length, color, auto, none), example: "0.5pt + gray")
 
   context {
     let rule = if stroke == auto { 0.5pt + luma(110) } else { stroke }
     if answers-state.get() {
       body
+    } else if stroke == none {
+      // Nur Platz freihalten, etwa in einer Tabelle mit eigenen Zeilenlinien
+      if block { std.block(hide(body)) } else {
+        box(width: if width == auto { measure(body).width } else { width }, height: measure(body).height, hide(body))
+      }
     } else if block {
       // Zeilenabstand messen und eine Fläche mit Linien im selben Takt füllen
       let one = measure(std.block(width: 100pt, [A])).height
