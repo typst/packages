@@ -2,7 +2,7 @@
 // Theme-Vertrag und alle Helfer stehen in internal.typ.
 #import "internal/check.typ": check-named, check-not-empty, check-positional, check-type, check-value, fail
 #import "internal.typ": (
-  check-options, expectation-rows, final-records, fixed-flex-area, in-solution-state, in-subtask-state, in-task-state,
+  check-options, expectation-rows, fits-in-margin, final-records, fixed-flex-area, in-solution-state, in-subtask-state, in-task-state,
   after-task-state, is-flex-area, is-known-location, exceeds-page, is-outside-task, keep-together, material-count-before-state,
   material-figure-kind, material-number-state, material-task-number-state, merge-options, method-symbol, option-names,
   options-state, pending-label, points-display, points-text, print-state, records-state, reset-label, right-text-edge,
@@ -892,7 +892,8 @@
 /// - title (content, str, none): Titel der Aufgabe
 /// - method (str, none): Sozialform als Symbol: `"individual"` (Einzelarbeit), `"pair"` (Partnerarbeit),
 ///   `"group"` (Gruppenarbeit)
-/// - icons (array): weitere Symbole vor der Überschrift, zum Beispiel `(emoji.lightbulb,)`
+///   Das Symbol steht im linken Seitenrand, wenn dort Platz ist, sonst vor der Überschrift.
+/// - icons (array): weitere Symbole neben der Sozialform, zum Beispiel `(emoji.lightbulb,)`
 /// - large (bool): große Überschrift (1.4em statt 1.2em)
 /// - number (bool): Aufgabennummer zeigen
 /// - workspace (content, none): Arbeitsfläche unter der Aufgabe, zum Beispiel `v(3cm)`; entfällt mit
@@ -956,10 +957,6 @@
   task-counter.update(n => (n, 0)) // Teilaufgaben wieder ab 0
   counter(figure.where(kind: subtask-figure-kind)).update(0)
 
-  let symbols = ()
-  if method != none { symbols.push(method-symbol(method)) }
-  symbols += icons
-
   context {
     let task-number = task-counter.get().at(0)
     records-state.update(records => {
@@ -998,6 +995,15 @@
       }
       let hook = theme-hook("task")
       let with-points = options.points in ("tasks", "all") and options.points-total
+      // Das Symbol der Sozialform steht im Seitenrand, wenn dort Platz ist, damit
+      // Überschriften mit und ohne Symbol fluchten; sonst vor der Überschrift.
+      let head-size = if large and hook == none { 1.4em } else { 1.2em }
+      // Im Rand immer gleich groß, damit die Symbole untereinander fluchten.
+      let margin-size = 1.2em.to-absolute()
+      let margin-symbol = if method != none { text(size: margin-size, method-symbol(method) + h(0.35em)) }
+      let margin-width = if method != none { measure(margin-symbol).width } else { 0pt }
+      let in-margin = method != none and fits-in-margin(margin-width)
+      let symbols = if method != none and not in-margin { (method-symbol(method),) } else { () } + icons
       let head = figure(
         kind: task-figure-kind,
         supplement: [Aufgabe],
@@ -1005,6 +1011,15 @@
         gap: 0pt,
         if hook != none {
           let points = if with-points { task-points(task-index-state.get()) } else { 0 }
+          if in-margin {
+            let symbol-fill = theme-hook("task-icon-fill")
+            // Das Symbol hat keine eigene Höhe: Der Kasten gibt ihm die seiner
+            // Zeichnung (0,76 em), damit es mittig neben der Überschrift steht.
+            place(left + horizon, dx: -margin-width, {
+              set text(fill: symbol-fill) if symbol-fill != none
+              block(height: 0.76 * margin-size, align(bottom, margin-symbol))
+            })
+          }
           align(left, hook(
             marker: if number { [#str(task-counter.get().first())] } else { none },
             title: title,
@@ -1017,10 +1032,9 @@
           set align(left)
           text(
             weight: "bold",
-            size: if large { 1.4em } else { 1.2em },
-            [
-              #if symbols.len() > 0 { symbols.join() }
-              #if number { "Aufgabe " + str(task-counter.get().first()) + if title != none { ":" } else { "" } }
+            size: head-size,
+            // Ohne Leerzeichen am Anfang: Hinter dem Symbol im Rand fiele es nicht weg.
+            if in-margin { h(-margin-width) + margin-symbol } + [#if symbols.len() > 0 { symbols.join(h(0.3em)) + [ ] }#if number { "Aufgabe " + str(task-counter.get().first()) + if title != none { ":" } else { "" } }
               #if title != none [#title]
               #h(1fr)
               #if with-points {

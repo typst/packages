@@ -21,7 +21,7 @@ Mit diesem Paket setzt du Aufgaben für Arbeitsblätter und Klassenarbeiten in T
 ]
 ```
 
-`aufgabe` setzt die nummerierte Überschrift, `method: "pair"` zeigt das Symbol für Partnerarbeit. Mit `loesung` hinterlegst du die Lösung, mit `erwartung(1)[…]` einen Bewertungspunkt samt Beschreibung. Wer die Lösungen nicht sehen soll, lässt `solutions: "in-place"` einfach weg.
+`aufgabe` setzt die nummerierte Überschrift, `method: "pair"` zeigt das Symbol für Partnerarbeit. Es steht im linken Seitenrand, wenn dort Platz ist, sonst vor der Überschrift. Mit `loesung` hinterlegst du die Lösung, mit `erwartung(1)[…]` einen Bewertungspunkt samt Beschreibung. Wer die Lösungen nicht sehen soll, lässt `solutions: "in-place"` einfach weg.
 
 „BE“ steht für Bewertungseinheit, die an vielen Schulen übliche Bezeichnung für Punkte. Wenn du „P“ oder „Punkte“ möchtest, stellst du es mit `points-format` um; die Spalte im Erwartungshorizont heißt dann „Punkte“:
 

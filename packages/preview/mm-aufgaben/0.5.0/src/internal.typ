@@ -172,6 +172,9 @@
 //       `task-number`: int, positional.
 //   task-marker-width: length
 //       Einzug des Rumpfs bei hängender Marke. Vorgabe 2.2em.
+//   task-icon-fill: color
+//       Farbe des Symbols der Sozialform im Seitenrand; in `icons` des Hooks `task` fehlt es
+//       dann. Vorgabe: Textfarbe.
 //   subtask: marker => content
 //       Marke einer Teilaufgabe („a)" oder der Wert von `marker:`), positional.
 //   solution: (title: none, body) => content
@@ -203,6 +206,8 @@
 //   record-points(record, subtask-number: none)      Punktsumme eines Datensatzes
 //   task-points(index, subtask-number: none)         Punktsumme der Aufgabe mit Index (ab 0)  [context]
 //   right-text-edge()                                x des rechten Textrands oder none        [context]
+//   page-margin(side)                                Breite des Seitenrands oder none         [context]
+//   fits-in-margin(width)                            passen Symbole neben die Überschrift?    [context]
 //   counting-symbol-count(pattern)                   Anzahl der Zählzeichen eines Musters
 //   subtask-number-text(task-number, subtask-number, pattern: auto)
 //       Beschriftung einer Teilaufgabe nach `subtask-numbering` (einzige Stelle, die das Muster
@@ -568,27 +573,41 @@
 // Symbole der Sozialformen
 // ----------------------------------------------------------------------------
 
-// Eine Person: Kopf und Schultern, auf der Grundlinie stehend. `size` ist die
-// Höhe; ohne eigene Höhe in der Zeile, damit sie den Zeilenabstand nicht ändert.
-#let person(size) = context {
-  let fill = text.fill
-  box(width: 0.8 * size, height: 0pt, {
-    place(bottom, rect(width: 0.8 * size, height: 0.46 * size, radius: (top: 0.3 * size), stroke: none, fill: fill))
-    place(bottom, dx: 0.17 * size, dy: -0.54 * size, circle(radius: 0.23 * size, stroke: none, fill: fill))
-  })
-}
+// Breite aller Symbole: zwei Personen nebeneinander. Gleich breit, damit die
+// Symbole mehrerer Aufgaben untereinander fluchten.
+#let method-symbol-width = 1.3em
 
-/// Symbol einer Sozialform in Textfarbe: eine, zwei oder drei Personen.
+/// Symbol einer Sozialform in Textfarbe: eine, zwei oder drei Personen aus Kopf
+/// und Schultern, auf der Grundlinie stehend. Alle drei sind gleich breit; ohne
+/// eigene Höhe in der Zeile, damit sie den Zeilenabstand nicht ändern.
 ///
 /// - method (str): `"individual"`, `"pair"` oder `"group"`
 /// -> content
-#let method-symbol(method) = {
-  let gap = h(0.07em)
-  if method == "individual" { person(0.76em) } else if method == "pair" {
-    box(person(0.76em) + gap + person(0.76em))
-  } else {
-    box(person(0.62em) + gap + person(0.76em) + gap + person(0.62em))
+#let method-symbol(method) = context {
+  let fill = text.fill
+  let width = method-symbol-width
+  let head(x, y, radius) = place(bottom + left, dx: x - radius, dy: radius - y, circle(radius: radius, stroke: none, fill: fill))
+  let shoulders(x, width, height, radius) = place(
+    bottom + left,
+    dx: x,
+    rect(width: width, height: height, radius: radius, stroke: none, fill: fill),
+  )
+  let person(x) = {
+    shoulders(x - 0.304em, 0.608em, 0.35em, (top: 0.228em))
+    head(x, 0.585em, 0.175em)
   }
+  box(width: width, height: 0pt, if method == "individual" { person(width / 2) } else if method == "pair" {
+    person(0.304em)
+    person(width - 0.304em)
+  } else {
+    // Die beiden äußeren stehen hinter der mittleren: Ihre Schultern enden kurz
+    // vor deren Schultern, die Köpfe sind frei.
+    shoulders(0em, 0.29em, 0.29em, (top-left: 0.19em))
+    head(0.215em, 0.49em, 0.145em)
+    shoulders(width - 0.29em, 0.29em, 0.29em, (top-right: 0.19em))
+    head(width - 0.215em, 0.49em, 0.145em)
+    person(width / 2)
+  })
 }
 
 // ----------------------------------------------------------------------------
@@ -670,29 +689,58 @@
   record-points(records.at(index), subtask-number: subtask-number)
 }
 
+/// Breite des linken oder rechten Seitenrands der aktuellen Seite oder `none`,
+/// wenn sie sich nicht bestimmen lässt. Berücksichtigt `inside`/`outside`
+/// (braucht `context`).
+///
+/// - side (str): `"left"` oder `"right"`
+/// -> length, none
+#let page-margin(side) = {
+  let margin = page.margin
+  let value = if type(margin) == dictionary {
+    if side in margin { margin.at(side) } else if "outside" in margin or "inside" in margin {
+      let odd = calc.odd(here().page())
+      let left-binding = page.binding == auto or page.binding == left
+      let outer = if odd == left-binding { "right" } else { "left" }
+      margin.at(if side == outer { "outside" } else { "inside" }, default: margin.at("rest", default: none))
+    } else { margin.at("x", default: margin.at("rest", default: none)) }
+  } else { margin }
+  if type(value) == relative or type(value) == ratio {
+    if type(page.width) != length { return none }
+    let value = value + 0pt
+    value = value.length + value.ratio * page.width
+    return value
+  }
+  if type(value) != length { return none }
+  value
+}
+
 /// x-Position des rechten Textrands der aktuellen Seite (absolut) oder `none`,
-/// wenn sich der Seitenrand nicht bestimmen lässt. Berücksichtigt
-/// `inside`/`outside` (braucht `context`).
+/// wenn sich der Seitenrand nicht bestimmen lässt (braucht `context`).
 ///
 /// -> length, none
 #let right-text-edge() = {
-  let width = page.width
-  if type(width) != length { return none }
-  let margin = page.margin
-  let right = if type(margin) == dictionary {
-    if "right" in margin { margin.right } else if "outside" in margin or "inside" in margin {
-      let odd = calc.odd(here().page())
-      let left-binding = page.binding == auto or page.binding == left
-      if odd == left-binding { margin.at("outside", default: margin.at("rest", default: none)) } else {
-        margin.at("inside", default: margin.at("rest", default: none))
-      }
-    } else { margin.at("x", default: margin.at("rest", default: none)) }
-  } else { margin }
-  if type(right) == relative { right = right.length + right.ratio * width } else if type(right) == ratio {
-    right = right * width
-  }
-  if type(right) != length { return none }
-  width - right
+  let margin = page-margin("right")
+  if type(page.width) != length or margin == none { none } else { page.width - margin }
+}
+
+/// Ob ein Symbol der angegebenen Breite links neben die Überschrift in den
+/// Seitenrand passen: Die Aufgabe beginnt am linken Textrand (nicht in einer
+/// Spalte, einem Kasten oder eingerückt), und zum Blattrand bleiben 4 mm
+/// (braucht `context` an der Stelle der Aufgabe).
+///
+/// - width (length): Breite samt Abstand zur Überschrift
+/// -> bool
+#let fits-in-margin(width) = {
+  if page.columns != 1 { return false }
+  let margin = if page.margin == auto {
+    // Vorgabe von Typst: 2,5/21 der kürzeren Seite
+    let sides = (page.width, page.height).filter(side => side != auto)
+    2.5 / 21 * calc.min(..sides, 210mm)
+  } else { page-margin("left") }
+  if margin == none { return false }
+  let margin = margin.to-absolute()
+  calc.abs(here().position().x - margin) < 0.5pt and margin - width >= 4mm
 }
 
 // ----------------------------------------------------------------------------

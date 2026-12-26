@@ -1,5 +1,5 @@
 #import "@preview/mm-aufgaben:0.5.0": *
-#set page(width: 12cm, height: auto, margin: 8pt, fill: white)
+#set page(width: 12cm, height: auto, margin: (left: 1.3cm, rest: 8pt), fill: white)
 
 #set-options(solutions: "in-place", points: "all")
 
