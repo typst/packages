@@ -1,24 +1,27 @@
-#import "zufall.typ": shuffle
-#import "internal/check.typ": fail, check-named, check-type, check-value, check-positional, fold-name
-#import "internal.typ": has-solutions, solutions-override, words, block-counter, blank-no, look, uniform, start, blank-padding
+#import "shuffle.typ": shuffle
+#import "internal/check.typ": fail, check-named, check-type, check-value, check-positional
+#import "internal.typ": blocks, has-solutions, blank-padding
 #import "blanks.typ": plain-text, letter-count, look-of, chip-look
 
+/// Aussehen einer Lücke außerhalb von `insert-a-word`.
+#let default-look = look-of("line", "colorful", auto, false)
 
 /// Beginnt die Zählung der Lückentexte neu, zum Beispiel zu Beginn jeder
-/// Fassung eines Bündels. Die Wortlisten bleiben getrennt, gemischt wird wie
-/// in einem einzelnen Dokument. `arbeitsblatt` ruft das selbst auf.
+/// Fassung. Die Wortlisten bleiben getrennt, gemischt wird wie in einem
+/// einzelnen Dokument. mm-arbeitsblatt ruft das selbst auf.
 ///
 /// ```typ
 /// #reset-iaword()
 /// ```
 ///
 /// -> content
-#let reset-iaword() = context start.update(block-counter.get().at(0))
+#let reset-iaword() = blocks.update(all => (..all, start: all.count))
 
 /// Markiert ein Wort für den Lückentext.
 ///
 /// Ersetzt das Wort durch eine Lücke und meldet es für die Wortbank an.
-/// Gehört in den Rumpf von `insert-a-word`. Sind im Dokument Lösungen
+/// Gehört in den Rumpf von `insert-a-word`; außerhalb steht eine schlichte
+/// Lücke, die in keiner Wortbank vorkommt. Sind im Dokument Lösungen
 /// eingeschaltet (`set-options(solutions: …)` aus mm-aufgaben oder
 /// mm-arbeitsblatt), steht das Wort in der Lücke. Mit `hint` lässt sich den
 /// Lernenden ein Anfang vorgeben.
@@ -34,33 +37,29 @@
 /// - body (content): das einzusetzende Wort (beliebiger Inhalt, auch eine Formel)
 /// -> content
 #let iaword(hint: none, body) = {
-  check-value("mm-luecken", "iaword", "hint", hint, (none, "first", "length"),
-    renamed: ("anfang": "first", "laenge": "length", "länge": "length"))
-  blank-no.step()
+  check-value("mm-luecken", "iaword", "hint", hint, (none, "first", "length"))
+  // Lücke im innersten offenen Lückentext zählen und das Wort dort anmelden
+  blocks.update(all => {
+    if all.open.len() > 0 {
+      all.open.last().blanks += 1
+      let block = all.open.last()
+      all.words.push((block: block.number, body: body, number: block.blanks))
+    }
+    all
+  })
   context {
-    let position = block-counter.get() // Nummer des laufenden Blocks
-    let number = blank-no.get().first() // Nummer der Lücke im Block
-    words.update(entries => {
-      entries.push((position.at(0), body, number)) // (Blocknummer, Wort, Lückennummer) anhängen
-      entries
-    })
-
-    let style = look.get()
-    let solved = has-solutions()
+    let block = blocks.get().open.at(-1, default: none)
+    let style = if block == none { default-look } else { block.look }
+    let is-uniform = block != none and block.uniform
+    let solved = has-solutions(if block == none { auto } else { block.solutions })
     let text-of = plain-text(body)
     let kind = if style.style == "letters" and text-of == none { "line" } else { style.style }
-    let block-entries = words.final().filter(entry => entry.at(0) == position.at(0))
+    let block-words = if is-uniform {
+      blocks.final().words.filter(entry => entry.block == block.number).map(entry => entry.body)
+    } else { () }
 
     // Lückenbreite: nach dem eigenen Wort oder nach dem längsten des Blocks
-    let width = if uniform.get() {
-      if block-entries.len() > 0 {
-        calc.max(..block-entries.map(entry => measure(entry.at(1)).width)) + blank-padding
-      } else {
-        measure(body).width + blank-padding
-      }
-    } else {
-      measure(body).width + blank-padding
-    }
+    let width = calc.max(..(body, ..block-words).map(word => measure(word).width)) + blank-padding
 
     let stroke = style.stroke
     let shown(content) = if style.solution-bold {
@@ -73,11 +72,19 @@
       text-of.clusters().first()
     }
 
-    // Rahmen auf der Zeile; leerer Inhalt wird unsichtbar gefüllt, damit alle
-    // Rahmen gleich hoch sitzen
-    let framed(width, stroke, radius, inset, alignment, content) = box(move(dy: 0.3em,
-      box(width: width, height: 1.3em, stroke: stroke, radius: radius, inset: inset,
-        align(alignment, if content == none { hide[x] } else { content }))))
+    // Rahmen auf der Zeile: Er ragt unter und über den Großbuchstaben gleich
+    // weit hinaus, der Text darin steht auf derselben Grundlinie wie die Zeile.
+    // Inhalt ohne reinen Text (Formel, Bild) steht senkrecht mittig.
+    let framed(width, stroke, radius, inset, alignment, content) = {
+      let depth = 0.26em
+      box(width: width, height: 1.2em, baseline: depth, stroke: stroke, radius: radius, inset: inset,
+        if content == none { none } else if text-of == none {
+          place(alignment + horizon, content)
+        } else {
+          set text(top-edge: "cap-height", bottom-edge: "baseline")
+          place(bottom + alignment, dy: -depth, content)
+        })
+    }
 
     let blank = if kind == "line" or kind == "dotted" {
       let rule = if kind == "dotted" {
@@ -104,14 +111,14 @@
     } else if kind == "box" {
       framed(
         width, stroke, 2pt, (x: 4pt),
-        if solved { center + horizon } else { left + horizon },
+        if solved { center } else { left },
         if solved { shown(body) } else { first },
       )
     } else {
       // Ein Kästchen je Buchstabe; bei gleich breiten Lücken so viele wie das
       // längste Wort des Blocks.
-      let counts = block-entries.map(entry => plain-text(entry.at(1))).filter(t => t != none).map(letter-count)
-      let count = if uniform.get() and counts.len() > 0 { calc.max(..counts) } else { letter-count(text-of) }
+      let texts = (body, ..block-words).map(plain-text).filter(entry => entry != none)
+      let count = calc.max(..texts.map(letter-count))
       box({
         let used = 0
         for ch in text-of.clusters() {
@@ -120,18 +127,18 @@
             continue
           }
           used += 1
-          framed(1.15em, stroke, 0pt, 0pt, center + horizon,
+          framed(1.15em, stroke, 0pt, 0pt, center,
             if solved { shown(ch) } else if used == 1 and hint == "first" { ch })
         }
         for _ in range(count - used) {
-          framed(1.15em, stroke, 0pt, 0pt, center + horizon, none)
+          framed(1.15em, stroke, 0pt, 0pt, center, none)
         }
       })
     }
 
     let small(content) = super(typographic: false, size: 0.7em, text(style.number, weight: "bold", content))
     box({
-      if style.numbered { small(str(number)); h(1pt) }
+      if style.numbered { small(str(block.blanks)); h(1pt) }
       box(blank)
       if hint == "length" and text-of != none and not solved and kind != "letters" {
         h(1pt)
@@ -178,7 +185,7 @@
 ///   (senkrechte Spalte links neben dem Text)
 /// - numbered (bool): Lücken mit kleinen Ziffern nummerieren; in der
 ///   Lösungsfassung trägt die Wortbank die Nummer der passenden Lücke
-/// - ..deprecated (arguments): fängt alte Namen ab, nimmt nichts an
+/// - ..unknown (arguments): fängt unbekannte Namen ab, nimmt nichts an
 /// - body (content): der Lückentext mit `iaword`-Markierungen
 /// -> content
 #let insert-a-word(
@@ -193,51 +200,12 @@
   accent: auto,
   bank-position: "top",
   numbered: false,
-  ..deprecated,
+  ..unknown,
   body,
 ) = {
-  check-positional("mm-luecken", "insert-a-word", deprecated,
+  check-positional("mm-luecken", "insert-a-word", unknown,
     hint: "der Lückentext ist das einzige Positionsargument – `insert-a-word(…)[Text mit #iaword[Wort]]` schreiben")
-  // Alt und neu zugleich: Der neue Name ist ein deklarierter Parameter und
-  // landet nie im Sink. Erkennbar ist die doppelte Angabe deshalb nur, wenn der
-  // neue Wert von der Vorgabe abweicht.
-  let given = (
-    "hide-words": ("word-bank", word-bank != true),
-    "line-spacing": ("leading", leading != 1.5em),
-    "item-spacing": ("spacing", spacing != 1em),
-    "uniform-gaps": ("uniform-blanks", uniform-blanks != false),
-  )
-  for (key, value) in deprecated.named() {
-    let old = fold-name(key)
-    if old in given and given.at(old).at(1) {
-      let new = given.at(old).at(0)
-      fail("mm-luecken", "insert-a-word",
-        "`" + key + "` (alt) und `" + new + "` (neu) zugleich – nur `" + new + "` schreiben")
-    }
-    // `hide-words` wurde gewendet: Die Meldung nennt den neuen Wert mit.
-    if old == "hide-words" and value == true {
-      fail("mm-luecken", "insert-a-word", "`" + key + ": true` heißt jetzt `word-bank: false`")
-    }
-    if old == "hide-words" and value == false {
-      fail("mm-luecken", "insert-a-word",
-        "`" + key + ": false` heißt jetzt `word-bank: true` – das ist die Vorgabe, weglassen genügt")
-    }
-    // `show-solution` ist entfallen: Die Abhilfe hängt vom Wert ab.
-    if old == "show-solution" and value == false {
-      fail("mm-luecken", "insert-a-word",
-        "`" + key + ": false` gibt es nicht mehr – weglassen (die Lücken folgen der Lösungsoption des Dokuments)")
-    }
-  }
-  check-named("mm-luecken", "insert-a-word", deprecated,
-    renamed: (
-      "hide-words": "word-bank",
-      "line-spacing": "leading",
-      "item-spacing": "spacing",
-      "uniform-gaps": "uniform-blanks",
-    ),
-    removed: (
-      "show-solution": "die Lücken folgen der Lösungsoption des Dokuments – weglassen und im Dokument `set-options(solutions: \"in-place\")` schreiben oder `solutions: true` setzen",
-    ),
+  check-named("mm-luecken", "insert-a-word", unknown,
     allowed: ("word-bank", "leading", "spacing", "uniform-blanks", "solutions", "distractors",
       "blank-style", "theme", "accent", "bank-position", "numbered"))
   check-type("mm-luecken", "insert-a-word", "word-bank", word-bank, bool)
@@ -260,39 +228,48 @@
     }
   }
   check-value("mm-luecken", "insert-a-word", "blank-style", blank-style,
-    ("line", "dotted", "box", "letters"),
-    renamed: ("linie": "line", "gepunktet": "dotted", "kasten": "box", "rahmen": "box", "buchstaben": "letters"))
+    ("line", "dotted", "box", "letters"))
   check-value("mm-luecken", "insert-a-word", "theme", theme,
-    ("colorful", "mono", "gray", "outline"),
-    renamed: ("bunt": "colorful", "grau": "gray", "grey": "gray", "einfarbig": "mono", "rahmen": "outline"))
+    ("colorful", "mono", "gray", "outline"))
   check-type("mm-luecken", "insert-a-word", "accent", accent, (color, auto))
   if accent != auto and theme not in ("mono", "outline") {
     fail("mm-luecken", "insert-a-word",
       "`accent` wirkt nur bei `theme: \"mono\"` oder `theme: \"outline\"`, nicht bei `theme: \"" + theme + "\"`")
   }
   check-value("mm-luecken", "insert-a-word", "bank-position", bank-position,
-    ("top", "bottom", "left"),
-    renamed: ("oben": "top", "unten": "bottom", "links": "left"))
+    ("top", "bottom", "left"))
   check-type("mm-luecken", "insert-a-word", "numbered", numbered, bool)
 
-  // Aussehen und Lückenbreite für die `iaword` dieses Blocks merken
-  uniform.update(uniform-blanks)
-  look.update(look-of(blank-style, theme, accent, numbered))
-  solutions-override.update(solutions)
-  blank-no.update(0)
-  block-counter.step() // ab hier läuft der Rumpf unter der neuen Nummer
+  // Lückentext öffnen; `iaword` und die Wortbank lesen den innersten offenen
+  let opening = blocks.update(all => {
+    all.count += 1
+    all.open.push((
+      number: all.count,
+      blanks: 0,
+      uniform: uniform-blanks,
+      solutions: solutions,
+      look: look-of(blank-style, theme, accent, numbered),
+    ))
+    all
+  })
+  let closing = blocks.update(all => {
+    if all.open.len() > 0 { all.open = all.open.slice(0, -1) }
+    all
+  })
 
   let bank = context {
-    let number = block-counter.get().at(0) // Nummer dieses Blocks
-    let seed = number - 1 - start.get()
-    let entries = words.final().filter(entry => entry.at(0) == number)
-    let solved = has-solutions()
-    if entries.len() == 0 { return none }
+    let current = blocks.get()
+    if current.open.len() == 0 { return none }
+    let number = current.open.last().number
+    let seed = number - 1 - current.start
+    let entries = blocks.final().words.filter(entry => entry.block == number)
+    let solved = has-solutions(solutions)
 
     // Wörter dieses Blocks, danach die Ablenkwörter
-    let used-items = entries.map(entry => (body: entry.at(1), number: entry.at(2, default: none), used: true))
+    let used-items = entries.map(entry => (body: entry.body, number: entry.number, used: true))
     let spare-items = distractors.map(word => (body: [#word], number: none, used: false))
     let items = used-items + spare-items
+    if items.len() == 0 { return none }
     let shuffled = shuffle(items, seed) // gemischte Wörter
     let looks = chip-look(theme, accent)
     let fills = shuffle(looks.fills, seed) // gemischte Farben
@@ -300,7 +277,7 @@
     let chip(item, index, width: auto) = {
       let fill = fills.at(calc.rem(index, fills.len()))
       let content = if item.used {
-        if numbered and solved and item.number != none {
+        if numbered and solved {
           [#item.body #text(0.75em, luma(90), weight: "bold")[(#item.number)]]
         } else { [#item.body] }
       } else if solved {
@@ -340,8 +317,11 @@
   let text-body = {
     set par(leading: leading)
     body
-    solutions-override.update(auto)
+    // Folgt keine Wortbank mehr, endet der Lückentext hier
+    if not word-bank or bank-position == "top" { closing }
   }
+
+  opening
 
   if not word-bank {
     text-body
@@ -352,7 +332,9 @@
     text-body
     v(0.5em)
     bank
+    closing
   } else {
     grid(columns: (auto, 1fr), column-gutter: 1.5em, align(top, bank), text-body)
+    closing
   }
 }

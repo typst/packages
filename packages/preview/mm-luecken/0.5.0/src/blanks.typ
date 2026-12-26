@@ -1,5 +1,4 @@
-// Aussehen von Lücken und Wortkästen. Interne Hilfen von insert-a-word; keine
-// zugesicherte Schnittstelle.
+// Aussehen von Lücken und Wortkästen.
 #import "internal.typ": palette, blank-stroke, solution-fill
 
 /// Standardfarbe von `accent` je Theme.
@@ -16,6 +15,8 @@
   if type(body) != content { return none }
   if body.has("text") { return body.text }
   if body.func() == [ ].func() { return " " }
+  // Gerade Anführungszeichen und Apostrophe sind in Inhalten eigene Elemente
+  if body.func() == smartquote { return if body.at("double", default: true) { "\"" } else { "’" } }
   if body.has("children") {
     let parts = body.children.map(plain-text)
     if none in parts { return none }
@@ -28,7 +29,7 @@
 /// Anzahl der Zeichen ohne Leerzeichen.
 #let letter-count(text-of) = text-of.clusters().filter(c => c != " ").len()
 
-/// Aussehen für `state`: aus Stil, Theme, Farbe und Nummerierung.
+/// Aussehen der Lücken: aus Stil, Theme, Farbe und Nummerierung.
 ///
 /// - style (str): Lückenform
 /// - theme (str): Farbthema

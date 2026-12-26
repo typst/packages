@@ -10,7 +10,7 @@ selbst. Eine Lösungsfassung mit den Wörtern in den Lücken gibt es per Option.
 der Lücken, Farben, Lage der Wortbank, Nummerierung, Ablenkwörter und
 Hinweise lassen sich anpassen (siehe „Aussehen anpassen“).
 
-![Lückentext mit drei bunten Wortkästen (Pferd, Katze, Hund) über einem Satz mit drei leeren Lücken](assets/bild-1.png)
+![Lückentext mit drei bunten Wortkästen (Katze, Pferd, Hund) über einem Satz mit drei leeren Lücken](assets/bild-1.png)
 
 ## Schnellstart
 
@@ -102,15 +102,17 @@ erkennbar.
 ]
 ```
 
-![Wortbank mit fünf Wortkästen über einem Satz mit drei leeren Lücken; darunter die Lösungsfassung, in der die Ablenkwörter Fläche und Kraft grau und durchgestrichen sind](assets/bild-4.png)
+![Wortbank mit fünf Wortkästen über einem Satz mit drei leeren Lücken; darunter die Lösungsfassung, in der die Ablenkwörter Fläche und Kraft grau, gestrichelt umrandet und durchgestrichen sind](assets/bild-4.png)
 
-Mit `word-bank: false` entfällt die Wortbank samt Ablenkwörtern.
+Mit `word-bank: false` entfällt die Wortbank samt Ablenkwörtern. Enthält der
+Text keine Lücke, stehen die Ablenkwörter allein in der Wortbank.
 
 ### Form der Lücken
 
 `blank-style` bestimmt, wie die Lücke aussieht: `"line"` (Linie, Vorgabe),
 `"dotted"` (gepunktete Linie), `"box"` (Rahmen) oder `"letters"` (ein
-Kästchen je Buchstabe). Bei `"letters"` verrät die Zahl der Kästchen die
+Kästchen je Buchstabe; auch Bindestrich, Apostroph und Satzzeichen bekommen
+eins). Bei `"letters"` verrät die Zahl der Kästchen die
 Länge des Wortes; mit `uniform-blanks: true` haben alle Lücken des Textes
 gleich viele Kästchen. Steht in der Lücke eine Formel oder anderer Inhalt
 ohne reinen Text, lässt sich kein Kästchen je Buchstabe setzen. Dann nimmt
@@ -238,7 +240,7 @@ Ablenkwörtern:
 | `iaword[Wort]` | markiert ein Wort als Lücke (im Text von `insert-a-word`) | |
 | `iaword(hint: …)` | Hilfe in der Lücke: `"first"` (Anfangsbuchstabe), `"length"` (Buchstabenzahl) oder `none` | `none` |
 | `reset-iaword()` | beginnt die Mischung neu, etwa für eine zweite Fassung | |
-| `word-bank` | Wortkästen über dem Text zeigen | `true` |
+| `word-bank` | Wortkästen zeigen | `true` |
 | `leading` | Zeilenabstand im Text | `1.5em` |
 | `spacing` | Abstand zwischen den Wortkästen | `1em` |
 | `uniform-blanks` | alle Lücken so breit wie das längste Wort | `false` |
@@ -250,8 +252,25 @@ Ablenkwörtern:
 | `bank-position` | Lage der Wortbank: `"top"`, `"bottom"` oder `"left"` | `"top"` |
 | `numbered` | Lücken nummerieren | `false` |
 
-Bei `solutions: auto` bleiben die Lücken leer, solange das Dokument keine
-Lösungen einschaltet; `false` erzwingt leere Lücken.
+Wörter mit `iaword` gehören in den Text von `insert-a-word`. Steht `iaword`
+außerhalb, erscheint eine schlichte Lücke, die in keiner Wortbank vorkommt.
+
+### Lösungen für das ganze Dokument
+
+`solutions: true` zeigt die Lösungen in diesem einen Lückentext, `false`
+lässt die Lücken immer leer. Die Vorgabe `auto` richtet sich nach dem Paket
+mm-aufgaben: Schalten Sie dort mit `set-options` die Lösungen ein, füllen sich
+auch die Lücken. Benutzen Sie mm-aufgaben nicht, bleiben die Lücken bei `auto`
+leer.
+
+```typ no-run
+#import "@preview/mm-luecken:0.5.0": insert-a-word, iaword
+#import "@preview/mm-aufgaben:0.5.0": set-options
+
+#set-options(solutions: "in-place")
+
+#insert-a-word[Der #iaword[Hund] bellt.]
+```
 
 ## Schriften
 
