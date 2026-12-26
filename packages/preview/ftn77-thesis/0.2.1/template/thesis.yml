@@ -1,0 +1,79 @@
+title: Наслов рада који ће промијенити свијет
+keywords: [прва кључна реч, друга кључна реч]
+degree: Основне академске студије
+program: Софтверско инжењерство и информационе технологије
+field: Електротехничко и рачунарско инжењерство
+discipline: Примењене рачунарске науке и информатика
+assignment:
+  Текст задатка рада, како га је задао ментор.
+abstract: Кратак опис рада, који укључује главне идеје и резултате.
+date: 2045
+
+author:
+  name: Именко Презимић
+  id: sv77/2045
+mentor:
+  name: др Ранко Презимић, Проф.
+accession-number: 0
+identification-number: 0
+document-type: Монографска документација
+type-of-record: Текстуални штампани материјал
+contents-code: Дипломски - бечелор рад
+text-lang: српски/ћирилица
+abstract-lang: српски/енглески
+publication:
+  publisher: Ауторски репринт
+  country: Република Србија
+  locality: Војводина
+  place: Нови Сад, трг Доситеја Обрадовића 6
+  year: 2045
+#physical: # Uncomment to write it manually, otherwise it is counted from the document.
+subject-keywords: прва кључна реч, друга кључна реч
+uc: 
+holding-data: У библиотеци Факултета техничких наука, Нови Сад
+note: 
+accepted-date: 
+defense: 
+  date: …
+  president: … 
+  member1: …
+  member2: …
+  mentor: др Ранко Презимић, Проф.
+
+en:
+  title: Title of the paper that will change the world
+  keywords: [first key word, second key word]
+  degree: Bachelor of Science
+  program: Software Engineering and Information Technology
+  field: Electrical and Computer Engineering
+  discipline: Applied Computer Science and Informatics
+  abstract: 
+
+  author:
+    name: Imenko Prezimić
+  mentor:
+    name: Ranko Prezimić, PhD, professor
+  
+  accession-number: 0
+  identification-number: 0
+  document-type: Monographic documentation
+  type-of-record: Textual printed material
+  contents-code: Bachelor thesis
+  text-lang: Serbian/Cyrillic
+  abstract-lang: Serbian/English
+  publication:
+    publisher: Author's reprint
+    country: Republic of Serbia
+    locality: Vojvodina
+    place: Novi Sad, Dositeja Obradovića 6
+  subject-keywords: first key word, second key word
+  uc:
+  holding-data: The Library of Faculty of Technical Sciences, Novi Sad
+  note:
+  accepted-date:
+  defense:
+    date: …
+    president: …
+    member1: …
+    member2: …
+    mentor: Ranko Prezimić, PhD, professor
