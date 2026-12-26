@@ -34,8 +34,8 @@ by the library itself and compiles offline.
   and grouped data.
 - **Solids of revolution.** A plane region, the rotation arrow, the resulting
   solid and its volume integral, side by side.
-- **Pictograms for word problems.** `vat-the("hai-dang", C, D)` places one of 85
-  drawings (people, trees, animals, vehicles, buildings, everyday objects) between
+- **Pictograms for word problems.** `vat-the("hai-dang", C, D)` places one of 101
+  drawings (people, trees, animals, pond life, vehicles, buildings, everyday objects) between
   two constructed points, or at a single point; `bang-vat-the()` prints the catalogue.
 - **One source, three PDFs.** The same question file renders as a printable exam,
   a solution key, or 16:9 lecture slides. Nine question types, including matching
@@ -636,6 +636,9 @@ lệnh theo tên, vật tự co giãn theo điểm đã dựng. Hai lối đặt
   `cot:`/`hang:` (số ô cửa) cho `toa-nha`. Xúc xắc: `so: 6` là số chấm mặt trước, hai mặt
   kia tự chọn cho đúng xúc xắc thật; `so: (5, 1, 4)` đặt cả ba mặt (trước, trên, phải);
   `mau-cham: red` đổi màu chấm. `dong-xu-sap` ghi chữ S, `dong-xu-ngua` ghi chữ N.
+- `song` có sẵn cá, sen, bèo, ếch, chừa trống quanh đoạn chân – đỉnh để kẻ bề rộng và ghi
+  số đo; hình nhiều chữ thì thêm `sinh-vat: false` để chỉ còn mặt nước. Ao hình đa giác:
+  tô `da-giac(...)` màu nước rồi đặt `ca-koi`, `la-sen`, `bui-beo`… vào trong.
 - `diem-vat("nguoi", chan, dinh, "tay")` **trả về toạ độ** một điểm trên vật (`"mat"`,
   `"tay"`, `"den"`, `"ong-ngam"`, `"dia-trai"`…) để nối dây diều, tia nhìn.
 - `ten-vat-the` là mảng mọi tên; `#bang-vat-the()` in bảng ảnh kèm tên;
@@ -647,13 +650,15 @@ lệnh theo tên, vật tự co giãn theo điểm đã dựng. Hai lối đặt
 | Con người | `nguoi` `nguoi-gio-tay` `nguoi-di-bo` `nguoi-ngoi` `nguoi-xe-dap` `nguoi-mo-to` `hoc-sinh` |
 | Cây cối | `cay` `cay-phuong` `cay-thong` `cay-dua` `cay-bui` `khom-co` `bong-hoa` `chau-cay` `hoa-sen` |
 | Con vật | `chim` `kien` `buom` `ca` `meo` `cho` `ga` `oc-sen` `ech` |
+| Dưới nước | `ca-chep` `ca-koi` `ca-vang` `dan-ca` `tom` `cua` `rua` `la-sen` `la-sen-cao` `bup-sen` `khom-sen` `bui-beo` `beo-tay` `rong` `ech-la-sen` `ao-sen` |
 | Phương tiện | `may-bay` `truc-thang` `drone` `khinh-khi-cau` `ten-lua` `o-to` `xe-may` `xe-dap` `xe-buyt` `xe-tai` `tau-hoa` `tau` `thuyen` `con-do` `tau-ngam` |
 | Công trình | `toa-nha` `nha-ngoi` `truong-hoc` `thap` `lau-dai` `hai-dang` `cot-co` `cot-den` `cot-dien` `ang-ten` `tuong-dai` `tuong-gach` `cau` `hang-rao` `leu` |
 | Thiên nhiên | `nui` `vach-da` `tang-da` `ho` `rung` `song` `song-bien` `may` `mat-troi` `mat-trang` |
 | Đồ vật | `coc` `cot` `thang` `guong` `giac-ke` `qua-bong` `dieu` `khung-thanh` `co-cam-tay` `vien-gach` `can` `dong-ho` `nhiet-ke` `dong-xu` `dong-xu-sap` `dong-xu-ngua` `xuc-xac` `hop-qua` `ban-ghe` `ti-vi` |
 
 Tên gọi khác cũng nhận: `flycam`, `nguoi-xe-may`, `toa-thap`, `nha`, `tau-thuy`,
-`xe-hoi`, `gach`, `da`, `bong`, `con-kien`. File thử: `thu-vat-the.typ`.
+`xe-hoi`, `gach`, `da`, `bong`, `con-kien`, `beo`, `luc-binh`, `ao-ca`. File thử:
+`thu-vat-the.typ`, `thu-duoi-nuoc.typ`.
 
 ## 3. Hình phẳng (hinh-phang.typ)
 
