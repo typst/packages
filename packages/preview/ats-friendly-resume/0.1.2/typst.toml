@@ -7,7 +7,7 @@ license = "Unlicense"
 description = "A simple ats friendly resume built for people in tech."
 repository = "https://github.com/aybangueco/ats-friendly-resume"
 keywords = ["cv", "resume", "ATS", "tech"]
-categories = ["cv", "resume", "tech"]
+categories = ["cv"]
 # compiler = ""
 exclude = [
   ".github",
