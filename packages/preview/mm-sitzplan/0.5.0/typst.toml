@@ -1,0 +1,13 @@
+[package]
+name = "mm-sitzplan"
+version = "0.5.0"
+entrypoint = "src/lib.typ"
+compiler = "0.15.0"
+authors = ["Alexander Schulz <@Loewe1000>"]
+license = "MIT"
+description = "Draw seating plans and find the best seating order."
+repository = "https://github.com/Loewe1000/Typst-Schule"
+keywords = ["seating", "seating plan", "classroom", "layout", "optimizer", "Sitzplan", "Sitzordnung", "Klassenraum", "Schule", "school", "teacher"]
+categories = ["layout", "visualization", "integration"]
+disciplines = ["education"]
+exclude = ["rust/", "examples/", "assets/", "*.pdf"]
