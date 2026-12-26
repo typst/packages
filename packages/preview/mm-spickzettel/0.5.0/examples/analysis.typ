@@ -357,22 +357,50 @@
   ][
     #canvas(length: 1mm, {
       import draw: *
-      let m = (8, 6)
-      let f(x) = 1.1 + 0.35 * calc.sin(1.7 * x + 0.6)
-      let (a, b) = (0.8, 4)
-      line(..punkte(f, a, b, m, n: 40), ..punkte(x => -f(x), a, b, m, n: 40).rev(), close: true, fill: blue.lighten(80%), stroke: none)
-      circle((a * 8, 0), radius: (1.4, f(a) * 6), fill: blue.lighten(65%), stroke: 0.7pt + blue)
-      circle((b * 8, 0), radius: (1.4, f(b) * 6), fill: blue.lighten(80%), stroke: 0.7pt + blue)
-      let x = 2.5
-      circle((x * 8, 0), radius: (1.4, f(x) * 6), stroke: (paint: red, thickness: 0.7pt), fill: red.lighten(80%))
-      line((-1, 0), (39, 0), mark: spitze, stroke: 0.5pt)
-      graph(f, a, b, m)
-      graph(x => -f(x), a, b, m, dicke: 0.7pt)
-      line((x * 8, 0), (x * 8, f(x) * 6), stroke: 0.8pt + red)
-      marke((x * 8 + 1.4, 3), "west", $f(x)$, farbe: red, abstand: 0.4)
-      marke((39, 0), "north-east", $x$)
-      marke((a * 8, -f(a) * 6), "north", $a$)
-      marke((b * 8, -f(b) * 6), "north", $b$)
+      // Der Verlauf von Blau über Weiß nach Blau lässt den Körper rund wirken
+      // (Verläufe rechnet `monochrome` nicht um, daher der eigene Grauton)
+      let ton = if "sw" in sys.inputs { luma(110) } else { blue }
+      let (rand, hell) = (ton.lighten(68%), ton.lighten(90%))
+      let mantel = gradient.linear(rand, hell, white, hell, rand, angle: 90deg)
+      let deckel = blue.transparentize(78%)
+      let f(x) = 5.4 + 0.024 * calc.pow(x - 17, 2)
+      let (a, b, x) = (9, 30, 18.5)
+      // Halbe Ellipse: 1 = rechte, −1 = linke Seite
+      let bogen(x, r, seite, ..stil) = line(
+        ..range(31).map(i => {
+          let w = -90deg + i * 6deg
+          (x + seite * r * calc.cos(w), f(x) * calc.sin(w))
+        }),
+        ..stil,
+      )
+      let verdeckt = (paint: luma(130), thickness: 0.7pt, dash: "dashed")
+      line((0, -11), (0, 12), mark: spitze, stroke: 0.5pt)
+      line(..punkte(f, a, b, (1, 1), n: 40), ..punkte(x => -f(x), a, b, (1, 1), n: 40).rev(), close: true, fill: mantel, stroke: none)
+      line((-1.5, 0), (39.5, 0), mark: spitze, stroke: 0.5pt)
+      circle((a, 0), radius: (1.6, f(a)), fill: deckel, stroke: none)
+      circle((b, 0), radius: (2.4, f(b)), fill: deckel, stroke: 0.8pt)
+      bogen(a, 1.6, -1, stroke: 0.8pt)
+      bogen(a, 1.6, 1, stroke: verdeckt)
+      bogen(x, 1.4, -1, stroke: 0.8pt)
+      bogen(x, 1.4, 1, stroke: verdeckt)
+      for g in (a, b) { line((g, -f(g)), (g, f(g)), stroke: 0.8pt + red) }
+      graph(f, a, b, (1, 1), n: 40)
+      graph(x => -f(x), a, b, (1, 1), n: 40)
+      line((x, 0), (x, f(x)), stroke: 0.9pt + orange.darken(10%))
+      marke((x, 2.5), "west", $f(x)$, farbe: orange.darken(25%), abstand: (left: 1.7))
+      // Drehrichtung
+      line(
+        ..range(29).map(i => {
+          let w = 50deg + i * 9.3deg
+          (35.4 + 0.9 * calc.cos(w), 3 * calc.sin(w))
+        }),
+        stroke: 0.7pt + red, mark: (end: "stealth", fill: red, scale: 0.35),
+      )
+      marke((39.5, 0), "north-east", $x$)
+      marke((-0.8, 12), "north-east", $y$, abstand: 0)
+      marke((a, f(a)), "south", $a$, farbe: red, abstand: 0.6)
+      marke((b, f(b)), "south", $b$, farbe: red, abstand: 0.6)
+      marke((x - 1.5, f(x)), "south", $f$, farbe: blue, abstand: 0.6)
     })
   ]
 ]
