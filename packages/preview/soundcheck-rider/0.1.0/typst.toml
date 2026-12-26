@@ -1,0 +1,16 @@
+[package]
+name = "soundcheck-rider"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Akari Events <https://akari-events.de>"]
+license = "MIT-0"
+description = "Technical rider with stage plot, input list and power plan."
+keywords = ["technical rider", "stage plot", "input list", "event", "concert", "power plan", "running order", "bühnenplan"]
+categories = ["report", "visualization", "office"]
+compiler = "0.13.0"
+exclude = ["docs/"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
