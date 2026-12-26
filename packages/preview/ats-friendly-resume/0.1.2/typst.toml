@@ -16,7 +16,8 @@ exclude = [
   "tests",
   ".typstignore",
   "Justfile",
-  "example.png"
+  "example-colored.png",
+  "example-no-color.png"
 ]
 
 [template]
