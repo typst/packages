@@ -1,0 +1,20 @@
+Name|Position|Wunsch|Wunsch|Wunsch
+Anna Meier|v|Ben Fischer|Clara Weiß|!Max Klein
+Ben Fischer||Anna Meier|Clara W.
+Clara Weiß|!m|Anna Meier|Ben Fischer
+David Kern|hinten rechts|Emil Roth|Felix Wolf
+Emil Roth||David Kern|Felix Wolf|Greta Lang
+Eva Lang|v|Greta Lang
+Felix Wolf|v-l|David Kern
+Greta Lang|nicht vorne|Hanna Beck|Ida Berg
+Hanna Beck||Greta Lang|!Anna Meier
+Ida Berg||Jonas Kern|Greta Lang|Hanna Beck
+Jonas Kern||Ida Berg
+Karl Voss|h|Lena Frey|Max Klein
+Lena Frey|l|Karl Voss|Mia Horn
+Max Klein||Karl Voss|Lena Frey
+Mia Horn|mitte-quer|Lena Frey|Nora Paul
+Moritz Groß|r|Paul Lenz|!Nora Paul
+Nora Paul||Mia Horn|Ole Brandt
+Ole Brandt|v, r|Nora Paul|Paul Lenz
+Paul Lenz||Ole Brandt|Moritz Groß
