@@ -16,3 +16,6 @@ exclude = ["examples", "skill", "gallery", "scripts", ".github", "AGENTS.md"]
 path = "template"
 entrypoint = "main.typ"
 thumbnail = "thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["TODO", "_.*"] }
