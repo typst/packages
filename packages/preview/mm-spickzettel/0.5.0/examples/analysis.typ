@@ -376,7 +376,7 @@
       let verdeckt = (paint: luma(130), thickness: 0.7pt, dash: "dashed")
       line((0, -11), (0, 12), mark: spitze, stroke: 0.5pt)
       line(..punkte(f, a, b, (1, 1), n: 40), ..punkte(x => -f(x), a, b, (1, 1), n: 40).rev(), close: true, fill: mantel, stroke: none)
-      line((-1.5, 0), (39.5, 0), mark: spitze, stroke: 0.5pt)
+      line((-1.5, 0), (40.5, 0), mark: spitze, stroke: 0.5pt)
       circle((a, 0), radius: (1.6, f(a)), fill: deckel, stroke: none)
       circle((b, 0), radius: (2.4, f(b)), fill: deckel, stroke: 0.8pt)
       bogen(a, 1.6, -1, stroke: 0.8pt)
@@ -388,15 +388,16 @@
       graph(x => -f(x), a, b, (1, 1), n: 40)
       line((x, 0), (x, f(x)), stroke: 0.9pt + orange.darken(10%))
       marke((x, 2.5), "west", $f(x)$, farbe: orange.darken(25%), abstand: (left: 1.7))
-      // Drehrichtung
-      line(
-        ..range(29).map(i => {
-          let w = 50deg + i * 9.3deg
-          (35.4 + 0.9 * calc.cos(w), 3 * calc.sin(w))
-        }),
-        stroke: 0.7pt + red, mark: (end: "stealth", fill: red, scale: 0.35),
-      )
-      marke((39.5, 0), "north-east", $x$)
+      // Drehrichtung: Die Spitze liegt genau in Richtung der Bahn
+      let bahn(w) = (35.2 + 1.3 * calc.cos(w), 3 * calc.sin(w))
+      let ende = 318deg
+      line(..range(41).map(i => bahn(45deg + i * (ende - 45deg) / 40)), stroke: 0.7pt + red)
+      let (px, py) = bahn(ende)
+      let (rx, ry) = (-1.3 * calc.sin(ende), 3 * calc.cos(ende))
+      let laenge = calc.sqrt(rx * rx + ry * ry)
+      let (rx, ry) = (rx / laenge, ry / laenge)
+      line((px + 1.4 * rx, py + 1.4 * ry), (px - 0.6 * ry, py + 0.6 * rx), (px + 0.6 * ry, py - 0.6 * rx), close: true, fill: red, stroke: none)
+      marke((40.5, 0), "north-east", $x$)
       marke((-0.8, 12), "north-east", $y$, abstand: 0)
       marke((a, f(a)), "south", $a$, farbe: red, abstand: 0.6)
       marke((b, f(b)), "south", $b$, farbe: red, abstand: 0.6)
