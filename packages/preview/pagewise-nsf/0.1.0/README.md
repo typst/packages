@@ -59,7 +59,7 @@ installing anything. Text is set at about 5 lines per vertical inch, below the P
 The full **Pagewise Grant Pack** adds every other NSF and NIH proposal document with the same checks: NIH
 Specific Aims and Research Strategy (R01/R21/R03), NSF Project Summary, Data Management and Sharing Plan,
 Mentoring Plan, Facilities, the Letter of Collaboration, and a CAREER variant. It is a paid pre-order:
-https://lotuscascade.gumroad.com/l/pagewise-grant-pack
+https://lotuscascade.gumroad.com/l/pagewise-grant-pack?utm_source=typst-universe&utm_medium=directories&utm_campaign=028-pagewise-typst-grant-templates
 
 ## Disclaimer
 
