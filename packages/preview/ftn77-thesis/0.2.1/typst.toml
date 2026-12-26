@@ -15,3 +15,6 @@ exclude = ["thesis.pdf"]
 path = "template"
 entrypoint = "thesis.typ"
 thumbnail = "thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*", "has_terms", "has_abbr"] }
