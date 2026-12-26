@@ -116,6 +116,38 @@
 /// -> color
 #let label-fill(fill) = if type(fill) == color { fill } else { white }
 
+/// Beschriftungen der Kästchen- und Punktfelder mit ihrer Lage. Passt eine nicht
+/// bis zum rechten Feldrand, bricht sie um und wächst nach unten; die folgenden
+/// rücken um ganze Kästchen nach. Nur innerhalb von `layout` aufrufen.
+///
+/// - items (array): Beschriftungen
+/// - item-rows (int): Kästchen je Beschriftung
+/// - width (length): Breite des Felds
+/// - grid-size (length): Kantenlänge eines Kästchens
+/// - fill (color, gradient, tiling, none): Hintergrund des Felds
+/// -> dictionary
+#let place-labels(items, item-rows, width, grid-size, fill) = {
+  let label(body) = box(fill: label-fill(fill), inset: 4pt, body)
+  let room = calc.max(grid-size, width - 0.75 * grid-size)
+  let line = measure(label[X]).height
+  let row = 0
+  let labels = ()
+  for item in items {
+    let body = label[#item]
+    if measure(body).width > room {
+      body = box(width: room, fill: label-fill(fill), inset: 4pt)[#item]
+      let extra = calc.max(0pt, measure(body).height - line)
+      // Die erste Textzeile steht so hoch wie eine einzeilige Beschriftung.
+      labels.push((body: body, row: row, shift: line / 2, anchor: "north-west"))
+      row += item-rows + calc.ceil(extra / grid-size - 0.0001)
+    } else {
+      labels.push((body: body, row: row, shift: 0pt, anchor: "west"))
+      row += item-rows
+    }
+  }
+  (labels: labels, rows: row)
+}
+
 /// Zeichnet ein kariertes Feld mit fester Zeilenzahl oder fester Höhe.
 ///
 /// - rows (int): Zeilenzahl
@@ -135,16 +167,18 @@
   let grid-size = grid-size.to-absolute()
   let height = if height != auto { height.to-absolute() } else { auto }
   let breadth = if type(breadth) == length { breadth.to-absolute() } else { breadth }
+  let right = if breadth != auto { breadth } else {
+    check-finite-width("kariert", size.width, "`columns` oder `width` angeben")
+    fitting-columns(size.width, grid-size)
+  }
+  let field-width = if type(right) == length { right } else { right * grid-size }
+  let (labels, rows: label-rows) = place-labels(items, item-rows, field-width, grid-size, fill)
   let total-height = if items.len() != 0 and rows == 1 and height == auto {
-    (items.len() * item-rows) * grid-size
+    label-rows * grid-size
   } else if height != auto {
     height
   } else {
     rows * grid-size
-  }
-  let right = if breadth != auto { breadth } else {
-    check-finite-width("kariert", size.width, "`columns` oder `width` angeben")
-    fitting-columns(size.width, grid-size)
   }
   canvas(
     length: grid-size,
@@ -154,11 +188,11 @@
       draw.rect((0, 0), (right, total-height), ..if fill != none { (fill: fill) })
       draw.grid((0, 0), (right, total-height))
 
-      for (index, item) in items.enumerate() {
+      for label in labels {
         draw.content(
-          (0.75, total-height - (index * item-rows + 1) * grid-size),
-          [#box(fill: label-fill(fill), inset: 4pt)[#item]],
-          anchor: "west",
+          (0.75, total-height - (label.row + 1) * grid-size + label.shift),
+          label.body,
+          anchor: label.anchor,
         )
       }
       if overlay != none {
@@ -206,8 +240,6 @@
   numbered: false,
 ) = {
   import "@preview/cetz:0.4.2": canvas, draw
-  // Mit Beschriftungen ergibt sich die Zeilenzahl aus ihnen.
-  let rows = if items.len() != 0 { items.len() * item-rows } else { rows }
   // Breite des linken Streifens für Rand und Nummern
   let band = if margin != none { margin } else if numbered { 0.8cm } else { 0pt }
   let item-x = band / line-height + 0.1
@@ -218,6 +250,26 @@
         check-finite-width("liniert", size.width, "`width` angeben")
         size.width
       }
+      // Eine Beschriftung, die nicht in die Zeile passt, läuft auf den folgenden
+      // Linien weiter. Mit Beschriftungen ergibt sich die Zeilenzahl aus ihnen.
+      let room = calc.max(line-height, right - item-x * line-height)
+      let labels = ()
+      let label-rows = 0
+      for item in items {
+        let body = [#item]
+        let needed = 1
+        if measure(body).width > room {
+          body = box(width: room, {
+            set text(top-edge: "baseline", bottom-edge: "baseline")
+            set par(leading: line-height, spacing: line-height, justify: false)
+            [#item]
+          })
+          needed += int(calc.round(measure(body).height / line-height))
+        }
+        labels.push((body: body, row: label-rows, anchor: if needed > 1 { "north-west" } else { "south-west" }))
+        label-rows += calc.max(item-rows, needed)
+      }
+      let rows = if items.len() != 0 { label-rows } else { rows }
       canvas(
         length: line-height,
         {
@@ -243,12 +295,8 @@
               }
             }
           }
-          for (index, item) in items.enumerate() {
-            draw.content(
-              (item-x, (rows - 1) - index * item-rows),
-              [#item],
-              anchor: "south-west",
-            )
+          for label in labels {
+            draw.content((item-x, (rows - 1) - label.row), label.body, anchor: label.anchor)
           }
         },
       )
@@ -313,19 +361,17 @@
 /// - right (int, length): rechter Rand
 /// - total-height (length): Höhe des Felds
 /// - grid-size (length): Kantenlänge eines Kästchens
-/// - items (array): Beschriftungen
-/// - item-rows (int): Kästchen je Beschriftung
+/// - labels (array): Beschriftungen mit Lage aus `place-labels`
 /// - overlay (content, str, none): Inhalt über dem Raster
-/// - fill (color, gradient, tiling, none): Hintergrund des Felds
 /// -> array
-#let draw-extras(right, total-height, grid-size, items, item-rows, overlay, fill) = {
+#let draw-extras(right, total-height, grid-size, labels, overlay) = {
   import "@preview/cetz:0.4.2": draw
   let elements = ()
-  for (index, item) in items.enumerate() {
+  for label in labels {
     elements += draw.content(
-      (0.75, total-height - (index * item-rows + 1) * grid-size),
-      [#box(fill: label-fill(fill), inset: 4pt)[#item]],
-      anchor: "west",
+      (0.75, total-height - (label.row + 1) * grid-size + label.shift),
+      label.body,
+      anchor: label.anchor,
     )
   }
   if overlay != none {
@@ -370,16 +416,18 @@
   let grid-size = grid-size.to-absolute()
   let height = if height != auto { height.to-absolute() } else { auto }
   let breadth = if type(breadth) == length { breadth.to-absolute() } else { breadth }
+  let right = if breadth != auto { breadth } else {
+    check-finite-width("punktiert", size.width, "`columns` oder `width` angeben")
+    fitting-columns(size.width, grid-size)
+  }
+  let field-width = if type(right) == length { right } else { right * grid-size }
+  let (labels, rows: label-rows) = place-labels(items, item-rows, field-width, grid-size, fill)
   let total-height = if items.len() != 0 and rows == 1 and height == auto {
-    (items.len() * item-rows) * grid-size
+    label-rows * grid-size
   } else if height != auto {
     height
   } else {
     rows * grid-size
-  }
-  let right = if breadth != auto { breadth } else {
-    check-finite-width("punktiert", size.width, "`columns` oder `width` angeben")
-    fitting-columns(size.width, grid-size)
   }
   let across = calc.floor((if type(right) == length { right / grid-size } else { right }) + 0.000001)
   let down = calc.floor(total-height / grid-size + 0.000001)
@@ -394,7 +442,7 @@
           draw.circle((column * grid-size, row * grid-size), radius: dot-size / 2, fill: paint, stroke: none)
         }
       }
-      draw-extras(right, total-height, grid-size, items, item-rows, overlay, fill)
+      draw-extras(right, total-height, grid-size, labels, overlay)
       annotations
     },
   )

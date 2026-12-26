@@ -63,7 +63,7 @@
 /// - height (length, auto): Feste Höhe statt der Zeilenzahl; beides zugleich ist ein Fehler.
 /// - grid-size (length): Kantenlänge eines Kästchens.
 /// - items (array): Beschriftungen, die im Raster untereinander stehen. Ohne Zeilenzahl und ohne `height` ergibt sich die Höhe des Felds aus ihnen.
-/// - item-rows (int): Kästchen je Beschriftung.
+/// - item-rows (int): Kästchen je Beschriftung. Eine zu lange Beschriftung bricht um und bekommt entsprechend mehr.
 /// - annotations (array, none): CeTZ-Elemente, die über dem Raster gezeichnet werden; die Einheit ist ein Kästchen. Ein Zeichenblock ohne Elemente (`none`) zeichnet nichts.
 /// - overlay (content, str, none): Inhalt, der oben links über dem Raster steht. `none`: kein Inhalt.
 /// - stroke (stroke, auto): Stil der Gitterlinien. `auto`: die Vorgabe von CeTZ.
@@ -221,7 +221,7 @@
 /// - width (length, auto): Breite des Felds. `auto`: die verfügbare Breite.
 /// - line-height (length): Höhe einer Zeile.
 /// - items (array): Beschriftungen auf den Linien. Mit Beschriftungen ergibt sich die Zeilenzahl aus ihnen, eine ganze Zahl vorn zählt dann nicht; ein Anteil wie `1fr` ist mit ihnen nicht erlaubt.
-/// - item-rows (int): Zeilen je Beschriftung.
+/// - item-rows (int): Zeilen je Beschriftung. Eine zu lange Beschriftung bricht um und bekommt entsprechend mehr.
 /// - stroke (stroke, auto): Stil der Linien (bei `"schreiblinien"` der Grundlinien). `auto`: die Vorgabe von CeTZ und Typst.
 /// - style (str): `"plain"` (einfache Linien) oder `"schreiblinien"` (Lineatur mit Grundlinie, gestrichelter Mittellinie und heller Oberlinie).
 /// - margin (bool, length): Senkrechte Randlinie links. `true`: 2 cm vom Rand, eine Länge setzt den Abstand, `false`: kein Rand.
@@ -332,7 +332,7 @@
 /// - grid-size (length): Abstand zwischen zwei Punkten.
 /// - dot-size (length): Durchmesser eines Punkts.
 /// - items (array): Beschriftungen, die im Raster untereinander stehen.
-/// - item-rows (int): Zeilen je Beschriftung.
+/// - item-rows (int): Zeilen je Beschriftung. Eine zu lange Beschriftung bricht um und bekommt entsprechend mehr.
 /// - annotations (array, none): CeTZ-Elemente, die über dem Raster gezeichnet werden; die Einheit ist ein Punktabstand.
 /// - overlay (content, str, none): Inhalt, der oben links über dem Raster steht.
 /// - stroke (color, stroke): Farbe der Punkte.
