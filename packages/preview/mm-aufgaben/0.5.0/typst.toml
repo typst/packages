@@ -1,0 +1,13 @@
+[package]
+name = "mm-aufgaben"
+version = "0.5.0"
+entrypoint = "src/lib.typ"
+authors = ["Alexander Schulz <@Loewe1000>", "Lukas Köhl"]
+license = "MIT"
+description = "Set tasks with subtasks, solutions, materials and points."
+repository = "https://github.com/Loewe1000/Typst-Schule"
+keywords = ["Aufgaben", "Teilaufgaben", "Lösungen", "Punkte", "Erwartungshorizont", "Bewertung", "tasks", "exercises", "solutions", "points", "worksheet", "exam"]
+categories = ["components", "layout"]
+disciplines = ["education", "mathematics"]
+compiler = "0.15.0"
+exclude = ["examples/", "assets/", "*.pdf"]
