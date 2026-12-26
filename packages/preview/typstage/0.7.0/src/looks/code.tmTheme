@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Die Farben von Typsts eigenem Code-Theme, dunkler: auf getönten Flächen
+     fielen die ursprünglichen unter 4,5:1. -->
+<plist version="1.0"><dict><key>name</key><string>typstage</string><key>settings</key><array>
+<!-- Der erste Eintrag gilt dem ganzen Code und bleibt leer. -->
+<dict><key>settings</key><dict></dict></dict>
+<dict><key>scope</key><string>comment</string><key>settings</key><dict><key>foreground</key><string>#5c5c66</string></dict></dict>
+<dict><key>scope</key><string>constant.character.escape</string><key>settings</key><dict><key>foreground</key><string>#15555d</string></dict></dict>
+<dict><key>scope</key><string>markup.bold</string><key>settings</key><dict><key>fontStyle</key><string>bold</string></dict></dict>
+<dict><key>scope</key><string>markup.italic</string><key>settings</key><dict><key>fontStyle</key><string>italic</string></dict></dict>
+<dict><key>scope</key><string>markup.raw</string><key>settings</key><dict><key>foreground</key><string>#5c5c66</string></dict></dict>
+<dict><key>scope</key><string>punctuation.definition.math</string><key>settings</key><dict><key>foreground</key><string>#0e6a08</string></dict></dict>
+<dict><key>scope</key><string>keyword.operator.math</string><key>settings</key><dict><key>foreground</key><string>#15555d</string></dict></dict>
+<dict><key>scope</key><string>markup.heading, entity.name.section</string><key>settings</key><dict><key>fontStyle</key><string>bold</string></dict></dict>
+<dict><key>scope</key><string>punctuation.definition.list</string><key>settings</key><dict><key>foreground</key><string>#72309a</string></dict></dict>
+<dict><key>scope</key><string>entity.name.label, markup.other.reference</string><key>settings</key><dict><key>foreground</key><string>#15555d</string></dict></dict>
+<dict><key>scope</key><string>keyword, constant.language, variable.language</string><key>settings</key><dict><key>foreground</key><string>#b3202f</string></dict></dict>
+<dict><key>scope</key><string>storage.type, storage.modifier</string><key>settings</key><dict><key>foreground</key><string>#b3202f</string></dict></dict>
+<dict><key>scope</key><string>constant</string><key>settings</key><dict><key>foreground</key><string>#970048</string></dict></dict>
+<dict><key>scope</key><string>string</string><key>settings</key><dict><key>foreground</key><string>#0e6a08</string></dict></dict>
+<dict><key>scope</key><string>entity.name, variable.function, support</string><key>settings</key><dict><key>foreground</key><string>#3350ad</string></dict></dict>
+<dict><key>scope</key><string>support.macro</string><key>settings</key><dict><key>foreground</key><string>#105a72</string></dict></dict>
+<dict><key>scope</key><string>entity.other, meta.interpolation</string><key>settings</key><dict><key>foreground</key><string>#72309a</string></dict></dict>
+<dict><key>scope</key><string>meta.diff.range</string><key>settings</key><dict><key>foreground</key><string>#72309a</string></dict></dict>
+<dict><key>scope</key><string>markup.inserted</string><key>settings</key><dict><key>foreground</key><string>#0e6a08</string></dict></dict>
+<dict><key>scope</key><string>markup.deleted, invalid</string><key>settings</key><dict><key>foreground</key><string>#b3202f</string></dict></dict>
+</array></dict></plist>
