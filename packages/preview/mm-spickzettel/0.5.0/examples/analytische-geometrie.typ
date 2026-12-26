@@ -794,9 +794,9 @@
         let origin = (0, 0)
 
         // Winkel der Ebene F (ca. 50° zur Horizontalen)
-        let F-angle = 55deg
+        let winkel-f = 55deg
         // Richtung senkrecht zu F für Verschiebung
-        let F-normal-angle = F-angle + 90deg
+        let winkel-normale-f = winkel-f + 90deg
 
         // Normalenvektoren definieren (rot)
         line(origin, (rel: (0, 1.3)), stroke: green + 1.2pt, mark: (end: "straight"), name: "n-E")
@@ -811,8 +811,8 @@
         // Ebene F (schräg, grün) - Verschiebung mit cos/sin berechnet
         on-layer(-2, {
           line(
-            (-0.7 * calc.cos(F-angle), -0.7 * calc.sin(F-angle)),
-            (1.4 * calc.cos(F-angle), 1.4 * calc.sin(F-angle)),
+            (-0.7 * calc.cos(winkel-f), -0.7 * calc.sin(winkel-f)),
+            (1.4 * calc.cos(winkel-f), 1.4 * calc.sin(winkel-f)),
             stroke: f-farbe + 2.2pt,
             name: "F",
           )
