@@ -350,7 +350,7 @@
 #let lagebeziehung-gerade-ebene-content = cell(title: "Lagebeziehung von Gerade und Ebene", spread: false)[
   #blank(block: true)[Gegeben sind die Gerade $g#h(0em): arrow(x_g) = arrow(a) + r dot arrow(v)$ und die Ebene $E#h(0em): arrow(x_E) = arrow(p) + s dot arrow(u) + t dot arrow(w)$ mit Normalenvektor $arrow(n)$.]
   #set par(leading: 0.75em)
-  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, auto, 1fr), align: horizon)[
+  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, auto, 1fr), align: (x, _) => (center, right, left).at(x) + horizon)[
     #rotate(90deg, reflow: true)[$g parallel E$]
   ][
     #canvas(length: 1.15cm, {
@@ -387,7 +387,7 @@
   ][
     #canvas(length: 1.15cm, {
       import draw: *
-      line((0.5, 0, 0.5), (rel: (0.5, -0.3, 0.5)), stroke: (paint: blue, thickness: 1pt, dash: "dashed"), name: "g")
+      line((0.5, 0, 0.5), (rel: (0.36, -0.216, 0.36)), stroke: (paint: blue, thickness: 1pt, dash: "dashed"), name: "g")
       line((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), close: true, stroke: black + 0.5pt, fill: rgb("#FCD34D").lighten(70%).transparentize(30%), name: "E")
       circle((0.5, 0, 0.5), radius: 0.05, fill: white, name: "S")
       line((0, 0.3, 0), (0.5, 0, 0.5), stroke: blue, name: "g")
@@ -407,7 +407,7 @@
 #let lagebeziehung-ebenen-content = cell(title: "Lagebeziehung von Ebenen", spread: false)[
   #blank(block: true)[Gegeben sind die Ebenen $E$ und $F$ mit Normalenvektoren $arrow(n_E)$ und $arrow(n_F)$.]
   #set par(leading: 0.75em)
-  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, auto, 1fr), align: horizon)[
+  #grid(rows: 3 * (1fr,), inset: 0mm, column-gutter: 1em, columns: (auto, auto, 1fr), align: (x, _) => (center, right, left).at(x) + horizon)[
     #rotate(90deg, reflow: true)[$E parallel F$]
   ][
     #canvas(length: 1.15cm, {
@@ -1273,7 +1273,7 @@
         )
       ][
         // Platz nach Inhalt verteilt, damit alle drei Zellen gleich dicht wirken
-        #cell-rows(ratios: (1fr, 1.02fr, 1fr),
+        #cell-rows(ratios: (1fr, 1.09fr, 1.06fr),
           lagebeziehung-geraden-content,
           lagebeziehung-gerade-ebene-content,
           lagebeziehung-ebenen-content,
