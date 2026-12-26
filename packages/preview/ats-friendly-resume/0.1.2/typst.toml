@@ -6,8 +6,8 @@ authors = ["Ban Gueco"]
 license = "Unlicense"
 description = "A simple ats friendly resume built for people in tech."
 repository = "https://github.com/aybangueco/ats-friendly-resume"
-keywords = ["resume", "ATS", "tech"]
-categories = ["resume"]
+keywords = ["resume", "cv", "ATS", "tech", "tech-resume"]
+categories = ["cv"]
 # compiler = ""
 exclude = [
   ".github",
