@@ -8,9 +8,25 @@ Aus **einem** Quelltext entstehen drei Fassungen: das volle Blatt für die Lehrk
 
 ![Advanced Organizer Analytische Geometrie auf A3 quer: drei Bereiche, Grundlagen, Geraden und Ebenen, Geometrische Anwendungen, mit Text, Formeln und farbigen Grafiken](assets/beispiel-analytische-geometrie.png)
 
-Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geometrie.typ`, ebenso ein Blatt zur Stochastik (`examples/stochastik.typ`) mit vereinfachten Diagrammen und eines zur Mechanik auf A4 (`examples/mechanik.typ`).
+Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geometrie.typ`. Weitere fertige Bögen:
 
-![Advanced Organizer Stochastik auf A3 quer: Zufallsgrößen, Baumdiagramme und Vierfeldertafeln, Sigmaregeln, Konfidenzintervalle, Binomial- und Normalverteilung](assets/beispiel-stochastik.png)
+| Bogen | Datei in `examples/` |
+|---|---|
+| Stochastik (Leistungskurs) | `stochastik.typ` |
+| Stochastik – Grundkurs | `stochastik-grundkurs.typ` |
+| Analytische Geometrie – Grundkurs | `analytische-geometrie-grundkurs.typ` |
+| GeoGebra im Abitur: Befehle für Analysis, Analytische Geometrie und Stochastik | `geogebra.typ` |
+| Mechanik auf A4 | `mechanik.typ` |
+
+Die Grundkurs-Bögen richten sich nach dem Kerncurriculum Niedersachsen (grundlegendes Anforderungsniveau). Die Stochastik-Bögen nennen die Befehle des TI-Nspire, mit `--input rechner=geogebra` die der GeoGebra Suite. `geogebra.typ` lässt mit `--input kurs=ga` die Zeilen für den Leistungskurs weg.
+
+![Advanced Organizer Stochastik auf A3 quer: Zufallsgrößen, Baumdiagramme und Vierfeldertafeln, Sigmaregeln, Prognose- und Konfidenzintervalle, Binomial- und Normalverteilung](assets/beispiel-stochastik.png)
+
+![Stochastik für den Grundkurs: Zufallsgrößen, Baumdiagramme, Binomialverteilung mit Pfaden und Säulendiagrammen, Prognoseintervalle](assets/beispiel-stochastik-grundkurs.png)
+
+![Analytische Geometrie für den Grundkurs: Punkte und Vektoren, Geraden, Skalarprodukt und Winkel, Ebenen, Figuren und Körper mit großen Skizzen](assets/beispiel-analytische-geometrie-grundkurs.png)
+
+![GeoGebra im Abitur im Thema heft: je Themenfeld ein Beispiel mit Aufgabe, Befehl und Ergebnis in Tabellen](assets/beispiel-geogebra.png)
 
 ![Advanced Organizer Mechanik auf A4 quer: Kinematik, Kräfte, Energie und Impuls mit Diagrammen, schiefer Ebene und Kreisbewegung](assets/beispiel-mechanik.png)
 
@@ -41,7 +57,7 @@ Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geom
 ]
 ```
 
-Ohne Angabe ist das Blatt A3 quer. `paper` und `landscape` wählen ein anderes Format; hier ist es A6 quer, damit das Beispiel kompakt bleibt. Mit `#set text(lang: "de")` trennt Typst die Wörter nach deutschen Regeln.
+Ohne Angabe ist das Blatt A3 quer. `paper` und `landscape` wählen ein anderes Format; hier ist es A6 quer, damit das Beispiel kompakt bleibt. Mit `#set text(lang: "de")` trennt Typst die Wörter nach deutschen Regeln. Das Paket trennt sparsam, nur wo sonst große Lücken entstünden. Noch seltener trennt es mit `#set text(costs: (hyphenation: 6000%))` hinter `#show: summify.with(…)`.
 
 ## Aufbau eines Blatts
 
@@ -314,7 +330,7 @@ Die Bilder zeigen denselben dichten Bogen auf A3 quer mit 8,3 bis 8,5 pt.
 
 ![heft: weiße Zettel mit Klebestreifen auf Karopapier, Überschriften in Handschrift auf orangem Textmarker](assets/thema-heft.png)
 
-Das Thema wählt `summify(theme: "kacheln")`; mitten im Dokument wechselt es `set-theme`. Die Beispielbögen `analytische-geometrie.typ`, `stochastik.typ` und `themen.typ` nehmen es auf der Kommandozeile mit `--input theme=…` entgegen, den Schwarz-Weiß-Modus mit `--input sw=ja`.
+Das Thema wählt `summify(theme: "kacheln")`; mitten im Dokument wechselt es `set-theme`. Alle Beispielbögen nehmen es auf der Kommandozeile mit `--input theme=…` entgegen, den Schwarz-Weiß-Modus mit `--input sw=ja`.
 
 ```typ
 #import "@preview/mm-spickzettel:0.5.0": *

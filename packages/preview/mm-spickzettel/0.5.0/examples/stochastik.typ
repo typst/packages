@@ -1,12 +1,18 @@
-// Beispiel: Advanced Organizer „Stochastik – SEK II“ auf A3 quer.
+// Beispiel: Advanced Organizer „Stochastik – SEK II“ auf A3 quer, erhöhtes
+// Anforderungsniveau (Leistungskurs) nach dem Kerncurriculum Niedersachsen 2018.
+// Die Fassung für den Grundkurs steht in stochastik-grundkurs.typ.
 // Die Diagramme sind vereinfacht und mit CeTZ gezeichnet. Wie bei der
 // Analytischen Geometrie entstehen drei Fassungen aus einer Quelle:
 //
 //   typst compile stochastik.typ                          voll
 //   typst compile --input variante=luecken stochastik.typ  Lücken (blank)
 //   typst compile --input variante=leer stochastik.typ     leer (visible: false)
+//
+// Die Rechnerbefehle gibt es für den TI-Nspire (Vorgabe) und für die GeoGebra Suite:
+//   typst compile --input rechner=geogebra stochastik.typ
 #import "@preview/mm-spickzettel:0.5.0": *
 #import "@preview/cetz:0.4.2": *
+#import "@preview/probabilitree:0.1.3": proba-tree
 
 #let variante = sys.inputs.at("variante", default: "voll")
 // Thema: `--input theme=…` (classic, classic-legacy, kacheln, lehrbuch,
@@ -47,77 +53,119 @@
 #let mathe = mark("M", rgb("#2563eb"))
 #let sport = mark("S", rgb("#16a34a"))
 
+// Säulendiagramm einer Binomialverteilung; `farbe` ordnet jedem k eine Farbe zu
+#let saeulen(n, p, von, bis, breite: 1.6, hoehe: 26, max: auto, farbe: k => red) = {
+  import draw: *
+  let max = if max == auto { binom-pdf(n, p, calc.floor((n + 1) * p)) } else { max }
+  for k in range(von, bis + 1) {
+    let x = (k - von) * breite
+    let c = farbe(k)
+    rect((x, 0), (x + breite, binom-pdf(n, p, k) / max * hoehe), fill: c.lighten(35%), stroke: 0.3pt + c.darken(20%))
+  }
+}
+
+#let klein(body) = text(7pt, body)
+
+// Schmale Textspalten neben einem Bild: linksbündig und ohne Silbentrennung
+#let flatter(body) = {
+  set par(justify: false)
+  set text(hyphenate: false)
+  body
+}
+
+// Rechnerbefehle: TI-Nspire oder GeoGebra Suite (deutsche Oberfläche)
+#let geogebra = sys.inputs.at("rechner", default: "nspire") == "geogebra"
+#let befehl(nspire, ggb) = if geogebra { ggb } else { nspire }
+#let binom-genau(k) = befehl($"binomPdf"(n, p, #k)$, $"Binomial"(n, p, #k".."#k)$)
+#let binom-von-bis(a, b) = befehl($"binomCdf"(n, p, #a, #b)$, $"Binomial"(n, p, #a".."#b)$)
+#let norm-von-bis(a, b) = befehl($"normCdf"(#a, #b, mu, sigma)$, $"Normal"(mu, sigma, #a, #b)$)
+// GeoGebra löst die Gleichung nach der Grenze b auf
+#let norm-grenze(w) = befehl($"invNorm"(#w, mu, sigma)$, $"Löse"("Normal"(mu, sigma, -infinity, b) = #w)$)
+
+// Äste eines Baums nachziehen: `wege` nennt Paare von Knoten wie ("N11", "N21")
+#let hervorheben(pos, draw, farbe, ..wege) = {
+  for (a, b) in wege.pos() {
+    let (p, q) = (pos.at(a), pos.at(b))
+    let l = calc.sqrt(calc.pow(q.at(0) - p.at(0), 2) + calc.pow(q.at(1) - p.at(1), 2))
+    let punkt(t) = (p.at(0) + (q.at(0) - p.at(0)) * t, p.at(1) + (q.at(1) - p.at(1)) * t)
+    draw.line(punkt(0.3 / l), punkt(1 - 0.3 / l), stroke: 1.5pt + farbe)
+  }
+}
+
 // ---------------------------------------------------------------------------
-// Inhalte
+// Zufallsgrößen
 // ---------------------------------------------------------------------------
 
-#let zufallsgroesse = cell(title: [Zufallsgröße])[
-  #blank(block: true)[Wenn jedem Ergebnis eines Zufallsexperiments ein Zahlenwert zugeordnet wird, spricht man von einer #hl(black)[Zufallsgröße $X$].]
-]
-
-#let erwartungswert = cell(title: [Erwartungswert])[
-  #blank(block: true)[Für eine Zufallsgröße $X$ mit den Werten $x_1, x_2, ..., x_n$ heißt
-    $ mu = x_1 dot P(X=x_1) + x_2 dot P(X=x_2) + ... + x_n dot P(X=x_n) $
-    *Erwartungswert von $X$*.]
-  Er gibt an, welchen Mittelwert man bei ausreichend großer Anzahl an Durchführungen auf lange Sicht erwartet.
-  Ein Spiel gilt als *fair*, wenn der Erwartungswert Null ist.
-]
-
-#let verteilung = cell(title: [Wahrscheinlichkeitsverteilung])[
-  Die *Wahrscheinlichkeitsverteilung* einer Zufallsgröße $X$ ist eine Tabelle oder ein Diagramm, bei der jedem Wert $k$ von $X$ die Wahrscheinlichkeit $P(X = k)$ zugeordnet ist.
+#let verteilung = cell(title: [Zufallsgröße & Wahrscheinlichkeitsverteilung])[
+  #blank(block: true)[Wird jedem Ergebnis eines Zufallsexperiments ein Zahlenwert zugeordnet, spricht man von einer #hl(black)[Zufallsgröße $X$]. Ihre *Wahrscheinlichkeitsverteilung* gibt zu jedem Wert $k$ die Wahrscheinlichkeit $P(X = k)$ an, als Tabelle oder Säulendiagramm. Alle Wahrscheinlichkeiten ergeben zusammen $1$.]
   #grid(
     columns: (1fr, auto),
     column-gutter: 3mm,
-    align: (left, center + horizon),
+    align: (left + horizon, center + horizon),
     [
-      $X$: Augensumme von 2 Würfeln
+      #example[$X$: Augensumme zweier Würfel]
       #v(1mm)
       #table(
-        columns: 5,
+        columns: 6,
         rows: 2 * (7mm,),
+        inset: (x: 1.6mm),
         stroke: 0.5pt,
         align: center + horizon,
-        [$k$], [$2$], [$3$], [$dots$], [$12$],
-        [$P(X=k)$], [$1/36$], [$2/36$], [$dots$], [$1/36$],
+        [$k$], [$2$], [$3$], [$4$], [$dots$], [$12$],
+        [$P(X=k)$], [$1/36$], [$2/36$], [$3/36$], [$dots$], [$1/36$],
       )
     ],
     canvas(length: 1mm, {
       import draw: *
-      // Histogramm der Augensumme
       for k in range(2, 13) {
-        let h = (6 - calc.abs(k - 7)) / 6 * 16
-        rect((k * 4, 0), (k * 4 + 3.4, h), fill: red.lighten(25%), stroke: 0.4pt + red.darken(30%))
+        let h = (6 - calc.abs(k - 7)) / 6 * 15
+        rect((k * 3.6, 0), (k * 3.6 + 3.1, h), fill: red.lighten(25%), stroke: 0.4pt + red.darken(30%))
       }
-      line((6, 0), (50, 0), stroke: 0.5pt)
+      line((6, 0), (47.5, 0), stroke: 0.5pt)
       for k in (2, 4, 6, 8, 10, 12) {
-        content((k * 4 + 1.7, -1), anchor: "north", text(6pt, str(k)))
+        content((k * 3.6 + 1.55, -1), anchor: "north", klein(str(k)))
       }
-      content((6, 19), anchor: "south-west", text(6pt, $P(X = k)$))
+      content((6.5, 15), anchor: "north-west", klein($P(X = k)$))
+      line((26.75, 0), (26.75, 17), stroke: (paint: blue, thickness: 1pt, dash: "dashed"))
+      content((27.6, 18), anchor: "north-west", klein(text(blue, $mu = 7$)))
     }),
   )
 ]
 
-#let varianz = cell(title: [Standardabweichung & Varianz])[
-  #blank(block: true)[
-    Für eine Zufallsgröße $X$ mit den Werten $x_1, x_2, ..., x_n$ und Erwartungswert $mu$ heißt
-    $ V = (x_1 - mu)^2 dot P(X=x_1) + ... + (x_n - mu)^2 dot P(X=x_n) $
-    *Varianz von $X$* und $sigma = sqrt(V)$ *Standardabweichung von $X$*.
-    Die Standardabweichung gibt an, wie weit die Werte um den Erwartungswert verteilt sind.
-  ]
+#let erwartungswert = cell(title: [Erwartungswert])[
+  #blank(block: true)[Für eine Zufallsgröße $X$ mit den Werten $x_1, x_2, ..., x_n$ heißt
+    $ mu = E(X) = x_1 dot P(X=x_1) + x_2 dot P(X=x_2) + ... + x_n dot P(X=x_n) $
+    *Erwartungswert von $X$*. Er gibt an, welchen Mittelwert man bei vielen Durchführungen auf lange Sicht erwartet.]
+  Ein Spiel ist *fair*, wenn der Erwartungswert des Gewinns (Auszahlung minus Einsatz) null ist.
 ]
+
+#let varianz = cell(title: [Varianz & Standardabweichung])[
+  #blank(block: true)[
+    $ V(X) = (x_1 - mu)^2 dot P(X=x_1) + ... + (x_n - mu)^2 dot P(X=x_n) $
+    heißt *Varianz*, $sigma = sqrt(V(X))$ heißt *Standardabweichung von $X$*.
+    Sie gibt an, wie stark die Werte um den Erwartungswert streuen.]
+  #example[Augensumme: $mu = 7$, $V(X) = 35/6$, $sigma approx 2","42$]
+]
+
+#let kenngroessen = cell[
+  #def[Modell und Daten][Die Kenngrößen $mu$ und $sigma$ der Wahrscheinlichkeitsverteilung sind das Gegenstück zum arithmetischen Mittel $overline(x)$ und zur empirischen Standardabweichung $s$ einer Häufigkeitsverteilung. Bei vielen Versuchen nähern sich relative Häufigkeiten den Wahrscheinlichkeiten an.]
+]
+
+// ---------------------------------------------------------------------------
+// Baumdiagramme und Vierfeldertafeln
+// ---------------------------------------------------------------------------
 
 #let vierfeldertafel = cell(title: [Vierfeldertafeln])[
   #grid(
     columns: (1fr, auto),
     column-gutter: 3mm,
-    [
-      Betrachtet man bei einer Datenerhebung *zwei Merkmale* mit jeweils *zwei Möglichkeiten*, lassen sich die Häufigkeiten oder Wahrscheinlichkeiten in einer *Vierfeldertafel* darstellen.
-
-      In den inneren Zellen (getönt) stehen die „Und“-Wahrscheinlichkeiten, z. B. $P(#pizza inter #mathe) = 27%$.
+    align: horizon,
+    flatter[
+      Eine *Vierfeldertafel* zeigt *zwei Merkmale* mit je *zwei Ausprägungen* (hier Pizza/Pasta und Mathe/Sport) als Anteile oder Häufigkeiten.
     ],
     table(
-      columns: 4 * (1.25cm,),
-      rows: 4 * (7.5mm,),
+      columns: 4 * (1.2cm,),
+      rows: 4 * (7mm,),
       fill: (x, y) => if x in (1, 2) and y in (1, 2) { rgb("#EF7F72").lighten(60%) } else { white },
       stroke: 0.5pt,
       align: center + horizon,
@@ -127,211 +175,323 @@
       [], [$30%$], [$70%$], [$100%$],
     ),
   )
-  In den äußeren Zellen stehen die Wahrscheinlichkeiten eines Merkmals, z. B. $P(#sport) = 70%$.
-  Die Werte lassen sich auch *in ein Baumdiagramm übertragen*.
+  - #def[Innen (getönt)][„und“, z. B. $P(#pizza inter #mathe) = 27%$]
+  - #def[Am Rand][ein Merkmal allein, z. B. $P(#sport) = 70%$]
+  - #def[Oder][$P(A union B) = P(A) + P(B) - P(A inter B)$]
 ]
 
 #let baumdiagramm = cell(title: [Baumdiagramme])[
   #grid(
     columns: (auto, 1fr),
     column-gutter: 3mm,
-    canvas(length: 12.5mm, {
-      import draw: *
-      let node(pos, body, name) = {
-        circle(pos, radius: 0.28, fill: white, stroke: 0.5pt, name: name)
-        content(pos, text(6pt, body))
-      }
-      let edge(a, b, label, side) = {
-        line(a, b, stroke: 0.6pt)
-        content((a: a, b: b, number: 0.45), box(fill: white, inset: 0.6mm, text(6.5pt, label)), anchor: side)
-      }
-      edge((2.4, 2.6), (1.0, 1.3), [30,5%], "east")
-      edge((2.4, 2.6), (3.8, 1.3), [69,5%], "west")
-      edge((1.0, 1.3), (0.2, 0), [88,5%], "east")
-      edge((1.0, 1.3), (1.8, 0), [11,5%], "west")
-      edge((3.8, 1.3), (3.0, 0), [4,3%], "east")
-      edge((3.8, 1.3), (4.6, 0), [95,7%], "west")
-      node((1.0, 1.3), [Pi], "a")
-      node((3.8, 1.3), [Pa], "b")
-      for (x, t, p) in ((0.2, [M], [27,0%]), (1.8, [S], [3,5%]), (3.0, [M], [3,0%]), (4.6, [S], [66,5%])) {
-        node((x, 0), t, "leaf" + str(calc.round(x * 10)))
-        content((x, -0.55), text(6.5pt, p))
-      }
-    }),
-    [
-      Ein Zufallsexperiment hat mehrere *Ergebnisse*. Die Menge aller Ergebnisse nennt man *Ergebnismenge* $Omega$, Teilmengen davon *Ereignisse* (z. B. $E$: „mag Pizza“).
+    align: horizon,
+    proba-tree(
+      h: 1.75,
+      v: 0.72,
+      proba-distance: 0.32,
+      proba-style: (size: 8pt),
+      data: (
+        [Ω],
+        (pizza, [30,5%], (mathe, [88,5%]), (sport, [11,5%])),
+        (pasta, [69,5%], (mathe, [4,3%]), (sport, [95,7%])),
+      ),
+      extra: (pos, draw) => {
+        hervorheben(pos, draw, red, ("N11", "N21"), ("N21", "N31"))
+        for (i, w) in ([27%], [3,5%], [3%], [66,5%]).enumerate() {
+          let (x, y) = pos.at("N3" + str(i + 1))
+          draw.content((x + 0.35, y), anchor: "west", text(8pt, w))
+        }
+      },
+    ),
+    flatter[
+      Jeder Pfad ist ein *Ergebnis*. Alle Ergebnisse bilden die *Ergebnismenge* $Omega$, Teilmengen davon heißen *Ereignisse*.
 
-      #def[Pfadregel][Die Wahrscheinlichkeit eines Ergebnisses ist das Produkt der Wahrscheinlichkeiten längs des Pfades. #example[$P(#pizza inter #mathe) = 30","5% dot 88","5% = 27","0%$]]
+      #def[Pfadregel][Entlang eines Pfades *multiplizieren*.\ #box[$P(#pizza inter #mathe) = 30","5% dot 88","5% approx 27%$]]
 
-      #def[Summenregel][Die Wahrscheinlichkeit eines Ereignisses ist die Summe der zugehörigen Pfadwahrscheinlichkeiten.]
+      #def[Summenregel][Gehören mehrere Pfade zum Ereignis, *addiert* man sie.]
+
+      #def[Gegenereignis][$P(overline(A)) = 1 - P(A)$]
     ],
   )
 ]
 
-#let bedingt = cell[
-  #blank(block: true)[
-    Die Wahrscheinlichkeiten der zweiten Stufe werden in Abhängigkeit von der ersten Stufe angegeben, z. B. $P_"Pi" (#mathe) = 88","5%$ oder $P(#mathe | #pizza) = 88","5%$.
-    Man nennt sie *bedingte Wahrscheinlichkeit*.
-    Verändert eine Bedingung die Wahrscheinlichkeit nicht, so spricht man von *stochastischer Unabhängigkeit*, und es gilt $P_E (F) = P(F)$.
-    Da hier $88","5% eq.not 30","0%$ gilt, sind die Ereignisse stochastisch abhängig.
-  ]
+#let bedingt = cell(title: [Bedingte Wahrscheinlichkeit])[
+  #blank(block: true)[Die Wahrscheinlichkeit von $B$ *unter der Bedingung*, dass $A$ eingetreten ist, heißt *bedingte Wahrscheinlichkeit*:
+    $ P_A (B) = P(B | A) = P(A inter B) / P(A) . $]
+  Im Baumdiagramm steht sie an den Ästen der zweiten Stufe. Bedingung und bedingtes Ereignis darf man nicht vertauschen:\
+  $P_#pizza (#mathe) = (27%)/(30","5%) approx 88","5%$, aber $P_#mathe (#pizza) = (27%)/(30%) = 90%$.
 ]
+
+#let unabhaengig = cell(title: [Stochastische Unabhängigkeit])[
+  #blank(block: true)[$A$ und $B$ heißen *stochastisch unabhängig*, wenn die Bedingung die Wahrscheinlichkeit nicht verändert:
+    $ P_A (B) = P(B) quad "bzw." quad P(A inter B) = P(A) dot P(B) . $]
+  Hier gilt $88","5% eq.not 30%$, also sind #pizza und #mathe *abhängig*. Ziehen *mit* Zurücklegen ist unabhängig, *ohne* Zurücklegen abhängig.
+  #note[Stochastische Abhängigkeit bedeutet nicht, dass das eine die *Ursache* des anderen ist (kausale Abhängigkeit).]
+]
+
+// ---------------------------------------------------------------------------
+// Sigmaregeln, Prognose- und Konfidenzintervalle
+// ---------------------------------------------------------------------------
 
 #let sigmaregeln = cell[
-  Für eine binomialverteilte Zufallsgröße $X$ mit Erwartungswert $mu$ und Standardabweichung $sigma > 3$ gelten folgende Näherungen für symmetrische Intervalle um den Erwartungswert:
+  Wahrscheinlichkeiten für Intervalle um den Erwartungswert: *genau* für normalverteilte, *näherungsweise* für binomialverteilte Zufallsgrößen mit $sigma > 3$.
   #grid(
     columns: (auto, 1fr),
-    column-gutter: 4mm,
+    column-gutter: 3mm,
     align: horizon,
-    blank(text(8.5pt)[
-      $
-        &P(mu - 1 sigma <= X <= mu + 1 sigma) &&approx 68","3% \
-        &P(mu - 1","64 sigma <= X <= mu + 1","64 sigma) &&approx 90% \
-        &P(mu - 1","96 sigma <= X <= mu + 1","96 sigma) &&approx 95% \
-        &P(mu - 2 sigma <= X <= mu + 2 sigma) &&approx 95","4% \
-        &P(mu - 2","58 sigma <= X <= mu + 2","58 sigma) &&approx 99% \
-        &P(mu - 3 sigma <= X <= mu + 3 sigma) &&approx 99","7%
-      $
-    ]),
-    align(center, canvas(length: 1.1mm * gs, {
+    table(
+      columns: 2,
+      stroke: (x, y) => if y > 0 { (top: 0.5pt) },
+      inset: (x: 1.6mm, y: 1mm),
+      align: (left, right),
+      [$mu plus.minus 1 sigma$], blank[$68","3%$],
+      [$mu plus.minus 2 sigma$], blank[$95","4%$],
+      [$mu plus.minus 3 sigma$], blank[$99","7%$],
+      [$mu plus.minus 1","64 sigma$], blank[$90%$],
+      [$mu plus.minus 1","96 sigma$], blank[$95%$],
+      [$mu plus.minus 2","58 sigma$], blank[$99%$],
+    ),
+    align(center, canvas(length: 1.14mm * gs, {
       import draw: *
-      let n = 100
-      for k in range(30, 68) {
-        let color = if k >= 45 and k <= 55 { red } else if k >= 40 and k <= 60 { blue } else if k >= 35 and k <= 65 { green } else { gray }
-        let h = binom-pdf(n, 0.5, k) / 0.09 * 26
-        rect(((k - 30) * 1.6, 0), ((k - 30) * 1.6 + 1.6, h), fill: color.lighten(35%), stroke: 0.3pt + color.darken(20%))
+      saeulen(100, 0.5, 31, 69, breite: 2.2, hoehe: 16, farbe: k => if k >= 45 and k <= 55 { red } else if k >= 40 and k <= 60 { blue } else if k >= 35 and k <= 65 { green } else { gray })
+      let x(k) = (k - 31 + 0.5) * 2.2
+      line((0, 0), (85.8, 0), stroke: 0.5pt)
+      for k in range(35, 70, step: 5) {
+        content((x(k), -0.8), anchor: "north", klein(str(k)))
       }
-      line((0, 0), (62, 0), stroke: 0.5pt)
-      for k in range(30, 70, step: 5) {
-        content(((k - 30) * 1.6, -0.8), anchor: "north", text(6pt, str(k)))
+      for i in (1, 2, 3) {
+        let y = -4.8 - (i - 1) * 3
+        line((x(50 - 5 * i), y), (x(50 + 5 * i), y), stroke: 0.5pt, mark: (symbol: "|", scale: 0.2, start: true, end: true))
+        content((x(50), y), box(fill: white, inset: (x: 0.6mm), klein($mu plus.minus #i sigma$)))
       }
-      for (i, (a, b)) in ((45, 55), (40, 60), (35, 65)).enumerate() {
-        let y = -5 - i * 3.4
-        line(((a - 30) * 1.6, y), ((b - 30) * 1.6, y), stroke: 0.5pt, mark: (symbol: "|", scale: 0.2, start: true, end: true))
-        content((((a + b) / 2 - 30) * 1.6, y - 0.4), anchor: "north", text(6pt, $#(i + 1) sigma$))
-      }
-      content((62, 24), anchor: "east", text(6pt)[$n = 100$, $p = 0","5$])
+      content((0, 16), anchor: "north-west", klein[$n = 100$\ $p = 0","5$\ $mu = 50$\ $sigma = 5$])
     })),
   )
-  #note[Für die Normalverteilung gelten die Sigmaregeln *exakt*.]
 ]
 
-#let prognose = cell(title: [Prognoseintervalle])[
+#let prognose = cell(title: [Prognoseintervall: Was ist zu erwarten?])[
   #blank(block: true)[
-    Kennt man die Erfolgswahrscheinlichkeit $p$ einer $n$-stufigen Bernoulli-Kette, kann man Prognosen abgeben:
-    - #def[Punktschätzung][$mu = n dot p$]
-    - #def[Prognoseintervall (absolute Häufigkeit)][mit Sicherheit $beta$: $I_beta = [mu - z dot sigma; med mu + z dot sigma]$]
-    - #def[Prognoseintervall (relative Häufigkeit)][mit Sicherheit $beta$:\ $I_beta = [p - z dot sqrt(p(1-p))/sqrt(n); med p + z dot sqrt(p(1-p))/sqrt(n)]$]
-    Man nennt $p$ mit $k$ bzw. $h$ #hl(blue)[verträglich], wenn $k$ bzw. $h$ im Prognoseintervall liegt. Für eine gute Näherung muss $sigma > 3$ sein.
-  ]
+    Der Anteil $p$ ist *bekannt*, das Ergebnis einer Stichprobe vom Umfang $n$ wird vorhergesagt. Punktschätzung: #box[$mu = n dot p$]. Mit der Sicherheitswahrscheinlichkeit $beta$ liegt
+    - die *absolute* Häufigkeit $k$ in\ $[mu - z dot sigma; thick mu + z dot sigma]$,
+    - die *relative* Häufigkeit $h = k/n$ in\ $[p - z dot sqrt((p (1-p))/n); thick p + z dot sqrt((p (1-p))/n)]$.
+  ]]
+
+// Grenzen des Konfidenzintervalls (Schnittpunkte der Geraden h mit der Ellipse)
+#let konfidenz-grenzen(h, n, z) = {
+  let nenner = 1 + z * z / n
+  let mitte = (h + z * z / (2 * n)) / nenner
+  let halb = z / nenner * calc.sqrt(h * (1 - h) / n + z * z / (4 * n * n))
+  (mitte - halb, mitte + halb)
+}
+
+#let konfidenz = cell(title: [Konfidenzintervall: Welches $p$ passt?])[
+  #blank(block: true)[Der Anteil $p$ ist *unbekannt*, gemessen wurde $h$. Alle $p$, die mit $h$ #hl(blue)[verträglich] sind (also $h$ in ihrem Prognoseintervall haben), bilden das *Konfidenzintervall* oder *Vertrauensintervall* $[p_"min"; p_"max"]$. Die Grenzen löst man aus
+    $ abs(h - p) = z dot sqrt((p (1-p))/n) . $]
+  #def[Näherung][#blank[$h plus.minus z dot sqrt((h (1-h))/n)$]]
 ]
 
-#let konfidenz = cell(title: [Konfidenzintervalle])[
+// Beide Intervalle in einem Bild: zu jedem p gehört senkrecht ein Prognoseintervall
+// für h, zu jedem h waagerecht ein Konfidenzintervall für p.
+#let farbe-prognose = rgb("#d97706")
+#let farbe-konfidenz = rgb("#15803d")
+#let skizze = cell(title: [Beide Intervalle in einem Bild])[
+  #align(center, canvas(length: 1mm * gs, {
+    import draw: *
+    let (n, z, l) = (25, 1.96, 47)
+    let rand(p, v) = calc.clamp(p + v * z * calc.sqrt(p * (1 - p) / n), 0, 1)
+    let kurve(v) = range(0, 101).map(i => (i / 100 * l, rand(i / 100, v) * l))
+    // Bereich der verträglichen Paare
+    line(..kurve(1), ..kurve(-1).rev(), close: true, fill: blue.lighten(88%), stroke: none)
+    for i in range(1, 11) {
+      line((i / 10 * l, 0), (i / 10 * l, l), stroke: 0.3pt + luma(215))
+      line((0, i / 10 * l), (l, i / 10 * l), stroke: 0.3pt + luma(215))
+    }
+    line(..kurve(1), stroke: 1pt + blue)
+    line(..kurve(-1), stroke: 1pt + red)
+    line((0, 0), (l, l), stroke: (paint: luma(120), thickness: 0.6pt, dash: "dashed"))
+    line((0, 0), (l + 4, 0), mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.6pt)
+    line((0, 0), (0, l + 4), mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.6pt)
+    for v in (0.5, 1) {
+      let t = if v == 1 { $1$ } else { $0","5$ }
+      content((v * l, -1), anchor: "north", klein(t))
+      content((-1, v * l), anchor: "east", klein(t))
+    }
+    content((-1, -1), anchor: "north-east", klein($0$))
+    content((l / 2, -5.5), anchor: "north", klein[Anteil $p$ in der Grundgesamtheit])
+    content((-8, l / 2), angle: 90deg, anchor: "south", klein[relative Häufigkeit $h$ in der Stichprobe])
+    // Prognoseintervall: senkrecht über p0
+    let p0 = 0.7
+    let (u, o) = (rand(p0, -1), rand(p0, 1))
+    line((p0 * l, 0), (p0 * l, u * l), stroke: (paint: farbe-prognose, thickness: 0.7pt, dash: "dotted"))
+    for y in (u, o) { line((p0 * l, y * l), (l, y * l), stroke: (paint: farbe-prognose, thickness: 0.7pt, dash: "dotted")) }
+    line((p0 * l, u * l), (p0 * l, o * l), stroke: 2pt + farbe-prognose)
+    content((p0 * l, -1), anchor: "north", klein(text(farbe-prognose, $p_0$)))
+    line((l + 1.5, u * l), (l + 1.5, o * l), stroke: 0.8pt + farbe-prognose, mark: (symbol: "|", scale: 0.2))
+    content((l + 2.5, (u + o) / 2 * l), anchor: "west", klein(text(farbe-prognose, align(left)[*Prognose-*\ *intervall*\ für $h$])))
+    // Konfidenzintervall: waagerecht auf Höhe h0
+    let h0 = 0.2
+    let (a, b) = konfidenz-grenzen(h0, n, z)
+    line((0, h0 * l), (a * l, h0 * l), stroke: (paint: farbe-konfidenz, thickness: 0.7pt, dash: "dotted"))
+    for x in (a, b) { line((x * l, h0 * l), (x * l, 0), stroke: (paint: farbe-konfidenz, thickness: 0.7pt, dash: "dotted")) }
+    line((a * l, h0 * l), (b * l, h0 * l), stroke: 2pt + farbe-konfidenz)
+    content((-1, h0 * l), anchor: "east", klein(text(farbe-konfidenz, $h_0$)))
+    content((a * l, -1), anchor: "north", klein(text(farbe-konfidenz, $p_"min"$)))
+    content((b * l - 1.5, -1), anchor: "north", klein(text(farbe-konfidenz, $p_"max"$)))
+    content((b * l + 1.5, h0 * l), anchor: "west", box(fill: white, inset: 0.5mm, klein(text(farbe-konfidenz, align(left)[*Konfidenz-*\ *intervall* für $p$]))))
+    // Beschriftung der Kurven
+    content((1.5, l - 1), anchor: "north-west", box(fill: white, inset: 0.5mm, klein(text(blue, $h = p + z dot sqrt((p (1-p))/n)$))))
+    content((l - 1, 1), anchor: "south-east", box(fill: white, inset: 0.5mm, klein(text(red, $h = p - z dot sqrt((p (1-p))/n)$))))
+    content((0.9 * l, 0.9 * l), anchor: "south-east", angle: 45deg, padding: 0.3, klein(text(luma(80), $h = p$)))
+  }))
+  *Senkrecht* zu $p_0$: Prognoseintervall, *waagerecht* zu $h_0$: Konfidenzintervall. Hier ist $n = 25$, $beta = 95%$.
+]
+
+#let umfang = cell(title: [Nötiger Stichprobenumfang])[
+  Soll das Intervall höchstens die Länge $L$ haben, wählt man #blank[#box[$n >= (z / L)^2$]]. *Halbe* Länge heißt *vierfacher* Umfang.
+]
+
+#let deutung = cell(title: [Sicherheitswahrscheinlichkeit deuten])[
   #grid(
     columns: (1fr, auto),
-    column-gutter: 3mm,
+    column-gutter: 4mm,
+    align: horizon,
     [
-      Alle Anteile $p$, mit denen die relative Häufigkeit $h$ einer Stichprobe verträglich ist, liegen in einem Intervall $[p_"min"; p_"max"]$.
-      Die Grenzen folgen aus der Lösung der Gleichungen
-      #text(0.9em, $ p + z dot sqrt(p(1-p))/sqrt(n) = h quad "und" quad p - z dot sqrt(p(1-p))/sqrt(n) = h . $)
-      Das Intervall nennt man *Konfidenzintervall* oder *Vertrauensintervall* für $p$.
+      #blank(block: true)[Das wahre $p$ ist fest, die *Intervallgrenzen sind zufällig*: Jede Stichprobe liefert ein anderes Konfidenzintervall. Bei $beta = 95%$ überdecken auf lange Sicht etwa $95%$ dieser Intervalle das wahre $p$.]
     ],
     canvas(length: 1mm * gs, {
       import draw: *
-      line((0, 0), (36, 0), mark: (end: "stealth", scale: 0.4), stroke: 0.5pt)
-      line((0, 0), (0, 36), mark: (end: "stealth", scale: 0.4), stroke: 0.5pt)
-      line((0, 0), (32, 32), stroke: 0.3pt + gray)
-      let upper = range(0, 33).map(i => (i, 32 * calc.sqrt(i / 32)))
-      let lower = range(0, 33).map(i => (i, 32 * calc.pow(i / 32, 1.8)))
-      line(..upper, stroke: 0.7pt + blue)
-      line(..lower, stroke: 0.7pt + red)
-      line((0, 14), (32, 14), stroke: (dash: "dashed", paint: green.darken(20%), thickness: 0.5pt))
-      content((36, -1), anchor: "north-east", text(6pt, $p$))
-      content((-1, 35), anchor: "east", text(6pt, $h$))
+      let werte = (0.41, 0.37, 0.45, 0.40, 0.34, 0.43, 0.38, 0.47, 0.39, 0.52, 0.42, 0.36, 0.44, 0.40, 0.33, 0.46, 0.35, 0.41, 0.38, 0.43)
+      let y(p) = (p - 0.22) * 36
+      for (i, h) in werte.enumerate() {
+        let (a, b) = konfidenz-grenzen(h, 100, 1.96)
+        let c = if a > 0.4 or b < 0.4 { red } else { blue }
+        line((i * 2.8, y(a)), (i * 2.8, y(b)), stroke: 0.9pt + c, mark: (symbol: "|", scale: 0.13))
+        circle((i * 2.8, y(h)), radius: 0.45, fill: c, stroke: none)
+      }
+      line((-2, y(0.4)), (55, y(0.4)), stroke: 0.7pt)
+      content((-2.4, y(0.4)), anchor: "east", klein[wahres $p$])
+      content((26.6, -0.5), anchor: "north", klein[20 Stichproben, #text(red)[ein Intervall] verfehlt $p$])
     }),
   )
 ]
 
-#let binomialkoeffizient = cell(title: [Binomialkoeffizient])[
-  // der Bruch ragt über die Zeile: etwas Abstand zur Überschrift
-  #show: pad.with(top: if classic { 0mm } else { 0.6mm })
+// ---------------------------------------------------------------------------
+// Binomialverteilung
+// ---------------------------------------------------------------------------
+
+#let bernoulli = cell(title: [Bernoulli-Kette])[
   #blank(block: true)[
-    $binom(n, k) = (n!)/(k! dot (n-k)!)$ heißt *Binomialkoeffizient*.
-    Beim Baumdiagramm einer Bernoulli-Kette der Länge $n$ gibt es $binom(n, k)$ Pfade mit genau $k$ Treffern.
-  ]
+    Ein Zufallsexperiment mit genau zwei Ergebnissen (Treffer, Niete) heißt *Bernoulli-Experiment*. $n$ *unabhängige* Wiederholungen mit *gleicher* Trefferwahrscheinlichkeit $p$ bilden eine *Bernoulli-Kette* der Länge $n$.]
+  Ohne Zurücklegen passt das Modell näherungsweise, wenn die Stichprobe vergleichsweise klein ist.
+]
+
+#let formel = cell(title: [Bernoulli-Formel])[
+  #blank(block: true)[
+    Zählt $X$ die Treffer, ist $X$ *binomialverteilt* mit $n$ und $p$:
+    $ P(X = k) = #text(blue, $binom(n, k)$) dot #text(red, $p^k$) dot #text(green.darken(20%), $(1-p)^(n-k)$) = #binom-genau($k$) . $]
+  #text(red, $p^k$): $k$ Treffer, #text(green.darken(20%), $(1-p)^(n-k)$): $n-k$ Nieten. Der *Binomialkoeffizient* #box(text(blue, $binom(n, k) = (n!)/(k! dot (n-k)!)$)) zählt die Pfade mit genau $k$ Treffern.
 ]
 
 #let kumuliert = cell(title: [Kumulierte Wahrscheinlichkeit])[
-  #blank(block: true)[
-    Die Wahrscheinlichkeit $P(X <= k) = P(X = 0) + ... + P(X = k)$ heißt *kumulierte Wahrscheinlichkeit*. Für ein Intervall gilt
-    $
-      P(a <= X <= b) &= P(X <= b) - P(X <= a - 1) \
-                     &= "binomCdf"(n,p,a,b)
-    $
-  ]
+  #blank(block: true)[$P(X <= k) = P(X = 0) + ... + P(X = k)$]
+  #table(
+    columns: (auto, 1fr, auto),
+    stroke: (x, y) => if y > 0 { (top: 0.5pt) },
+    inset: (x: 1mm, y: 1.1mm),
+    align: left + horizon,
+    [höchstens $k$], blank[$P(X <= k)$], blank(binom-von-bis($0$, $k$)),
+    [weniger als $k$], blank[$P(X <= k-1)$], blank(binom-von-bis($0$, $k-1$)),
+    [mindestens $k$], blank[$1 - P(X <= k-1)$], blank(binom-von-bis($k$, $n$)),
+    [mehr als $k$], blank[$1 - P(X <= k)$], blank(binom-von-bis($k+1$, $n$)),
+    [$a$ bis $b$], blank[#box[$P(X <= b) - P(X < a)$]], blank(binom-von-bis($a$, $b$)),
+  )
 ]
 
-#let bernoulli = cell(title: [Bernoulli-Experiment & Bernoulli-Formel])[
-  #blank(block: true)[
-    Ein Zufallsexperiment mit genau zwei Ergebnissen („Erfolg“ und „Misserfolg“) heißt *Bernoulli-Experiment*; die Erfolgswahrscheinlichkeit heißt $p$.
-    Zählt $X$ die Treffer einer Bernoulli-Kette, ist die Wahrscheinlichkeit für genau $k$ Treffer
-    $ P(X = k) = binom(n, k) dot p^k dot (1-p)^(n-k) = "binomPdf"(n,p,k) . $
-  ]
+#let kenngroessen-binomial = cell(title: [Kenngrößen und Form])[
+  #blank(block: true)[*Erwartungswert*: $mu = n dot p$\ *Standardabweichung*: $sigma = sqrt(n dot p dot (1-p))$]
+  #align(center, canvas(length: 1mm, {
+    import draw: *
+    for (i, (n, p, c, t)) in ((20, 0.2, red, $n = 20, thick p = 0","2$), (20, 0.5, blue, $n = 20, thick p = 0","5$), (50, 0.5, green, $n = 50, thick p = 0","5$)).enumerate() {
+      let (von, bis) = if n == 20 { (0, 20) } else { (12, 38) }
+      group({
+        translate((i * 26, 0))
+        saeulen(n, p, von, bis, breite: 22 / (bis - von + 1) * (if n == 20 { 0.82 } else { 1 }), hoehe: 13 * binom-pdf(n, p, int(n * p)) / 0.2182, farbe: k => c)
+        line((-0.5, 0), (22.5, 0), stroke: 0.5pt)
+        content((11, -0.8), anchor: "north", klein(t))
+      })
+    }
+  }))
+  Für $p = 0","5$ ist die Verteilung symmetrisch, das Maximum liegt bei $mu$. Mit größerem $n$ wird sie breiter und flacher.
 ]
 
-#let binomialverteilung = cell(title: [Binomialverteilung])[
-  #blank(block: true)[
-    Die Zufallsgröße $X$, die jeder Zahl $k$ die Wahrscheinlichkeit für $k$ Erfolge bei einer Bernoulli-Kette der Länge $n$ zuordnet, heißt *Binomialverteilung* mit den Parametern $n$ und $p$.
-    Sie hat den *Erwartungswert* $mu = n dot p$ und die *Standardabweichung* $sigma = sqrt(n dot p dot (1-p))$.
-  ]
+#let mindestens = cell(title: [Mindestens ein Treffer])[
+  Nötige Länge $n$, damit mit einer Wahrscheinlichkeit von mindestens $beta$ mindestens ein Treffer auftritt:
+  #blank(block: true)[$ 1 - (1-p)^n >= beta quad => quad n >= ln(1 - beta)/ln(1-p) $]
 ]
 
-// kleine Skizze: Glockenkurve, optional mit gefärbter Fläche, oder Verteilungsfunktion
-#let glocke(shaded: true) = canvas(length: 1mm, {
-  import draw: *
-  let pts = range(-30, 31).map(i => (i / 30 * 3 * 4.5 + 20, gauss(i / 10) * 14))
-  if shaded {
-    let part = range(-6, 16).map(i => (i / 10 * 4.5 + 20, gauss(i / 10) * 14))
-    line((part.first().at(0), 0), ..part, (part.last().at(0), 0), fill: orange.lighten(55%), stroke: none)
-  }
-  line(..pts, stroke: 0.7pt + blue)
-  line((0, 0), (40, 0), mark: (end: "stealth", scale: 0.4), stroke: 0.5pt)
-  if shaded {
-    content((16, -1), anchor: "north", text(6pt, $a$))
-    content((27, -1), anchor: "north", text(6pt, $b$))
-  }
-  content((20, -1), anchor: "north", text(6pt, $mu$))
-})
+// ---------------------------------------------------------------------------
+// Normalverteilung
+// ---------------------------------------------------------------------------
 
-#let verteilungsfunktion = canvas(length: 1mm, {
-  import draw: *
-  let pts = range(-30, 31).map(i => {
-    let x = i / 10
-    // Näherung der Verteilungsfunktion der Normalverteilung
-    (i / 30 * 13.5 + 20, 14 / (1 + calc.exp(-1.702 * x)))
-  })
-  line(..pts, stroke: 0.7pt + blue)
-  line((0, 0), (40, 0), mark: (end: "stealth", scale: 0.4), stroke: 0.5pt)
-  content((20, -1), anchor: "north", text(6pt, $mu$))
-})
+#let normalverteilung = cell(title: [Stetige Zufallsgrößen & Normalverteilung])[
+  Eine *diskrete* Zufallsgröße nimmt einzelne Werte an (Trefferzahl), eine *stetige* jeden Wert eines Intervalls (Körpergröße, Zeit). Wahrscheinlichkeiten sind dann *Flächen unter der Dichtefunktion*, einzelne Werte haben $P(X = k) = 0$.
+  #blank(block: true)[$X$ heißt *normalverteilt* mit $mu$ und $sigma$, wenn gilt:
+    $ P(a <= X <= b) = integral_a^b phi_(mu;sigma)(x) dif x quad "mit" quad phi_(mu;sigma)(x) = 1/(sigma dot sqrt(2 pi)) dot e^(-1/2 dot ((x-mu)/sigma)^2) $]
+  - #def[Fläche][#blank[$P(a <= X <= b) = #norm-von-bis($a$, $b$)$]]
+  - #def[Verteilungsfunktion][#blank[$Phi_(mu;sigma)(b) = P(X <= b) = integral_(-infinity)^b phi_(mu;sigma)(x) dif x$]]
+  - #def[Grenze gesucht][#blank[$P(X <= b) = beta$ liefert $b$: #box[$#norm-grenze($beta$)$]]]
+]
 
-#let normalverteilung = cell(title: [Normalverteilung])[
-  Eine Zufallsgröße $X$ heißt *normalverteilt* mit Erwartungswert $mu$ und Standardabweichung $sigma$, wenn für alle Wahrscheinlichkeiten gilt:
-  $ P(a <= X <= b) = integral_a^b phi_(mu;sigma)(x) dif x = integral_a^b 1/(sigma dot sqrt(2 pi)) dot e^(-1/2 dot ((x-mu)/sigma)^2) dif x . $
-  Die Funktion $phi_(mu;sigma)$ heißt *Dichtefunktion*, die Integralfunktion $Phi_(mu;sigma)(x) = integral_(-infinity)^x phi_(mu;sigma)(t) dif t$ *Verteilungsfunktion*. Es gilt $P(X <= b) = Phi_(mu;sigma)(b)$.
-  #grid(columns: (1fr, 1fr), align: center, glocke(), verteilungsfunktion)
-  $P(a <= X <= b) = "normCdf"(a, b, mu, sigma)$
+#let glockenkurve = cell(title: [Glockenkurve und Parameter])[
+  #align(center, canvas(length: 1mm * gs, {
+    import draw: *
+    let hoch(m, s, x) = gauss((x - m) / s) / s * 78
+    let kurve(m, s, von, bis) = range(0, 61).map(i => {
+      let x = von + (bis - von) * i / 60
+      (x, hoch(m, s, x))
+    })
+    line((19, 0), ..kurve(28, 9, 19, 37), (37, 0), close: true, fill: orange.lighten(60%), stroke: none)
+    line(..kurve(28, 9, 2, 54), stroke: 1pt + blue)
+    line(..kurve(63, 5, 47, 79), stroke: 1pt + red)
+    line((0, 0), (82, 0), mark: (end: "stealth", fill: black, scale: 0.4), stroke: 0.5pt)
+    for (x, m, sg, t) in ((19, 28, 9, $mu_1 - sigma_1$), (28, 28, 9, $mu_1$), (37, 28, 9, $mu_1 + sigma_1$), (63, 63, 5, $mu_2$)) {
+      line((x, 0), (x, hoch(m, sg, x)), stroke: (thickness: 0.5pt, dash: "dashed"))
+      content((x, -1), anchor: "north", klein(t))
+    }
+    content((28, 2.5), box(fill: orange.lighten(60%), inset: 0.4mm, klein($68","3%$)))
+  }))
+  - $mu$ *verschiebt* die Kurve, $sigma$ macht sie *breiter und flacher*. Die Gesamtfläche bleibt $1$.
+  - #blank[Symmetrisch zu $x = mu$, Maximum bei $mu$, *Wendestellen* bei $mu - sigma$ und $mu + sigma$.]
 ]
 
 #let modellieren = cell(title: [Modellieren mit der Normalverteilung])[
-  #blank(block: true)[
-    Eine binomialverteilte Zufallsgröße $X$ mit $sigma > 3$ lässt sich durch eine normalverteilte Zufallsgröße $Y$ annähern. Als Parameter $mu$ und $sigma$ von $Y$ werden Erwartungswert und Standardabweichung der Binomialverteilung gewählt.
+  #grid(
+    columns: (1fr, auto),
+    column-gutter: 3mm,
+    align: horizon,
+    [
+      #blank(block: true)[Eine Binomialverteilung mit $sigma > 3$ lässt sich durch die Normalverteilung mit gleichem $mu$ und $sigma$ annähern. Damit die Randsäulen ganz erfasst werden, braucht man die *Stetigkeitskorrektur*:]
+    ],
+    canvas(length: 1mm * gs, {
+      import draw: *
+      let (n, b) = (40, 2.7)
+      let mx = binom-pdf(n, 0.5, 20)
+      saeulen(n, 0.5, 13, 27, breite: b, hoehe: 15, farbe: k => if k >= 17 and k <= 22 { orange } else { gray })
+      let s = calc.sqrt(10)
+      line(..range(0, 61).map(i => {
+        let k = 12.5 + 15 * i / 60
+        ((k - 12.5) * b, gauss((k - 20) / s) * 15)
+      }), stroke: 1pt + blue)
+      line((-1, 0), (42, 0), stroke: 0.5pt)
+      content(((16.5 - 12.5) * b, -0.8), anchor: "north", klein($a - 0","5$))
+      content(((22.5 - 12.5) * b, -0.8), anchor: "north", klein($b + 0","5$))
+    }),
+  )
+  #blank(block: true)[$ P(a <= X <= b) approx integral_(a - 0","5)^(b + 0","5) phi_(mu;sigma)(x) dif x $]
+]
 
-    Um die Randbalken des Histogramms zu erfassen, muss eine *Stetigkeitskorrektur* durchgeführt werden:
-    $P(X = k) approx integral_(k - 0","5)^(k + 0","5) phi_(mu;sigma)(x) dif x .$
-
-    Daten mit annähernd glockenförmiger Häufigkeitsverteilung kann man mit einer normalverteilten Zufallsgröße $Y$ modellieren. Dabei dienen das arithmetische Mittel $overline(x)$ und die empirische Standardabweichung $s$ der Daten als Schätzwerte für $mu$ und $sigma$.
-  ]
+#let daten = cell(title: [Daten modellieren])[
+  #blank(block: true)[Daten mit annähernd glockenförmiger Häufigkeitsverteilung kann man durch eine normalverteilte Zufallsgröße beschreiben. Das arithmetische Mittel $overline(x)$ und die empirische Standardabweichung $s$ dienen als Schätzwerte für $mu$ und $sigma$.]
 ]
 
 // ---------------------------------------------------------------------------
@@ -345,48 +505,63 @@
   monochrome: "sw" in sys.inputs,
   visible: variante != "leer",
   answers: variante == "voll",
-  theme-overrides: (typography: (font-size: if classic { 11pt } else { 10.5pt })),
+  spread: true,
+  theme-overrides: (typography: (font-size: 9.5pt)),
 )
 
-#below(ratios: if classic { (12.2fr, 5.7fr) } else { (12.4fr, 5.5fr) })[
-  #beside(ratios: if classic { (8fr, 4fr) } else { (7.8fr, 4.2fr) })[
-    #below(ratios: (1fr, 1.12fr))[
+// Lieber etwas weitere Wortabstände als getrennte Wörter
+#set text(costs: (hyphenation: 6000%))
+
+#below(ratios: (1.84fr, 1fr))[
+  #beside(ratios: (1.3fr, 1fr))[
+    #below(ratios: (1fr, 1.4fr))[
       #topic(title: "Zufallsgrößen")[
-        #cell-columns(ratios: (1.5fr, 2fr))[
-          #cell-rows(ratios: (auto, 1fr), zufallsgroesse, verteilung)
+        #cell-columns(ratios: (1fr, 1fr))[
+          #cell-rows(ratios: (1fr, auto), verteilung, kenngroessen)
         ][
-          #cell-rows(ratios: (1fr, 1fr), erwartungswert, varianz)
+          #cell-rows(ratios: (1.13fr, 1fr), erwartungswert, varianz)
         ]
       ]
     ][
       #topic(title: "Baumdiagramme und Vierfeldertafeln")[
-        #cell-rows(ratios: (1fr, auto),
-          cell-columns(ratios: (1fr, 1.25fr), vierfeldertafel, baumdiagramm),
-          bedingt,
+        #cell-rows(ratios: (1.16fr, 1fr),
+          cell-columns(ratios: (1fr, 1.28fr), vierfeldertafel, baumdiagramm),
+          cell-columns(ratios: (1fr, 1fr), bedingt, unabhaengig),
         )
       ]
     ]
   ][
-    #below(ratios: if classic { (1fr, 1.45fr) } else { (1fr, 1.5fr) })[
+    #below(ratios: (1fr, 2.5fr))[
       #topic(title: "Sigmaregeln")[#sigmaregeln]
     ][
       #topic(title: "Prognose- und Konfidenzintervalle", accent: if classic { rgb("#2563eb") } else { auto })[
-        #cell-rows(ratios: (auto, 1fr), prognose, konfidenz)
+        #cell-rows(ratios: (1fr, auto),
+          cell-columns(ratios: (1fr, 1.08fr))[
+            #cell-rows(ratios: (1fr, 1.1fr), prognose, konfidenz)
+          ][
+            #cell-rows(ratios: (1fr, auto), skizze, umfang)
+          ],
+          deutung,
+        )
       ]
     ]
   ]
 ][
-  #beside(ratios: (1fr, 1.14fr))[
+  #beside(ratios: (1fr, 1.13fr))[
     #topic(title: "Binomialverteilung")[
-      #cell-columns(ratios: (1fr, 1.4fr))[
-        #cell-rows(ratios: (1fr, 1.5fr), binomialkoeffizient, kumuliert)
+      #cell-columns(ratios: (1.04fr, 1fr))[
+        #cell-rows(ratios: (1.12fr, 1.09fr, 0.93fr), bernoulli, formel, mindestens)
       ][
-        #cell-rows(ratios: (1.1fr, 1fr), bernoulli, binomialverteilung)
+        #cell-rows(ratios: (1fr, 1.1fr), kumuliert, kenngroessen-binomial)
       ]
     ]
   ][
     #topic(title: "Normalverteilung")[
-      #cell-columns(ratios: (1fr, 1fr), normalverteilung, modellieren)
+      #cell-columns(ratios: (1fr, 1.05fr))[
+        #cell-rows(ratios: (1fr, auto), normalverteilung, daten)
+      ][
+        #cell-rows(ratios: (1.06fr, 1fr), glockenkurve, modellieren)
+      ]
     ]
   ]
 ]

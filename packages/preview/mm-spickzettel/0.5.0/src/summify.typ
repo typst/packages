@@ -188,7 +188,9 @@
     topic-counter.update(0)
 
     let typo = active.typography
-    set text(size: typo.font-size, font: typo.font, hyphenate: true)
+    // Silbentrennung nur, wenn es ohne sie nicht gut geht: hohe Kosten halten Wörter
+    // zusammen, solange der Absatz dadurch nicht auseinanderfällt
+    set text(size: typo.font-size, font: typo.font, hyphenate: true, costs: (hyphenation: 1500%))
     set par(justify: true, leading: typo.leading, spacing: typo.spacing)
     // etwas Spielraum in der Laufweite: gleichmäßigere Wortabstände in schmalen Spalten
     let flex = typo.tracking-limit

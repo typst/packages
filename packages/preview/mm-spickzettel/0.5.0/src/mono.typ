@@ -33,6 +33,9 @@
 /// Linie mit grauer Farbe; ohne bunte Farbe kommt sie unverändert zurück.
 #let gray-stroke(value) = {
   if value == none or value == auto { return value }
+  if type(value) == array { return value.map(gray-stroke) }
+  // Linien einer Tabelle als Funktion von Spalte und Zeile
+  if type(value) == function { return (x, y) => gray-stroke(value(x, y)) }
   if type(value) == dictionary {
     return value.pairs().map(((side, line)) => (side, gray-stroke(line))).to-dict()
   }
@@ -105,15 +108,20 @@
   let fill = it.at("fill", default: none)
   let line = it.at("stroke", default: none)
   let gray-line = gray-stroke(line)
+  // Gilt `test` für mindestens eine Zelle einer Tabelle?
+  let any-cell(test) = {
+    let columns = it.at("columns", default: 1)
+    let count = if type(columns) == array { calc.max(columns.len(), 1) } else if type(columns) == int { columns } else { 1 }
+    let rows = calc.ceil(it.children.len() / count) + 1
+    range(count).any(x => range(rows).any(y => test(x, y)))
+  }
+  if type(line) == function and not any-cell((x, y) => gray-stroke(line(x, y)) != line(x, y)) { gray-line = line }
   // Tabellen: Farbe je Spalte oder als Funktion von Spalte und Zeile
   let varied = false
   if type(fill) == array {
     varied = fill.any(is-colored)
   } else if type(fill) == function {
-    let columns = it.at("columns", default: 1)
-    let count = if type(columns) == array { calc.max(columns.len(), 1) } else if type(columns) == int { columns } else { 1 }
-    let rows = calc.ceil(it.children.len() / count) + 1
-    varied = range(count).any(x => range(rows).any(y => is-colored(fill(x, y))))
+    varied = any-cell((x, y) => is-colored(fill(x, y)))
   }
   let cells = if element in (table, grid) { it.children.map(gray-cell) }
   if not is-colored(fill) and not varied and gray-line == line and (cells == none or cells == it.children) { return it }
