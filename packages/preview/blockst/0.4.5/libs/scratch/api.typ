@@ -5,6 +5,7 @@
 #import "options.typ": get-options, scratch-block-options
 
 // Generic parser/renderer — supports all 26 WASM locales
+#import "plugin.typ": scratchblocks-renderer
 #import "text/parser.typ": parse-scratch-text as _generic-parse, render-scratch-text as _generic-render
 
 #import "text/execute.typ": execute-scratch-text
@@ -173,6 +174,12 @@
 
     for child in node.at("body", default: ()) {
       queue.push(child)
+    }
+    // The arms themselves have no line; what they guard does.
+    for arm in node.at("else-ifs", default: ()) {
+      for child in arm.at("body", default: ()) {
+        queue.push(child)
+      }
     }
     for child in node.at("else-body", default: ()) {
       queue.push(child)
@@ -383,6 +390,27 @@
 /// Parse MakeCode text to AST (for programmatic use).
 #let makecode-parse(text, language: "de", profile: "makecode") = {
   _generic-parse(_normalize-source(text), language: language, profile: profile)
+}
+
+/// Reads a saved MakeCode project and gives its blocks as text for `makecode()`.
+///
+/// `project` is the file: a `.hex` or `.mkcd` saved by the editor, or the
+/// `main.blocks` of a project on GitHub. The answer holds `name`, the `profile`
+/// that draws it (the target is taken from the project, `target` overrides it),
+/// `scripts` with one text per stack of blocks, and `unknown`, the ids of
+/// extension blocks whose words the file does not tell.
+///
+/// ```typst
+/// #let p = makecode-project(read("projekt.hex", encoding: none))
+/// #for s in p.scripts { makecode(s, profile: p.profile) }
+/// ```
+#let makecode-project(project, language: "de", target: auto) = {
+  assert(type(project) in (bytes, str), message: "blockst: makecode-project() takes the project file, read with `encoding: none`.")
+  assert(target in (auto, "makecode", "makecode-calliope"), message: "blockst: `target` is auto, \"makecode\" or \"makecode-calliope\".")
+  json(scratchblocks-renderer.read_makecode(
+    bytes(json.encode((language: language, target: if target == auto { "" } else { target }))),
+    bytes(project),
+  ))
 }
 
 /// Enable MakeCode code blocks in raw text:

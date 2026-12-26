@@ -45,6 +45,23 @@ e.g. [/0.3.0/](https://loewe1000.github.io/blockst/0.3.0/), and as a PDF in each
   script that starts with a `define`, `(name)` and `<var [name]>` that match
   a parameter of the definition are drawn as argument reporters instead of
   orange variables.
+- **`else if` arms** in MakeCode and Blockly ifs ("ansonsten wenn … dann",
+  "sonst falls …") and "sonst wenn" in Open Roberta (NEPO), any number of
+  them. In the parse tree they are `else-ifs`.
+- **Project files can be read:** saved MakeCode projects and programs
+  exported from the Open Roberta Lab, with functions and arrays in MakeCode
+  notation and functions in NEPO (definitions, return, calls). List blocks
+  without an index ("erstes", "letztes") and the lab's expert blocks are
+  drawn too.
+- **Better `.sb3` import:** a block or variable in a text slot stays a block
+  (`say (score)`), `touching [Sprite v]?` reads its menu, statement blocks
+  and menus follow the language of the import, and typed text keeps its
+  spaces.
+- **Fixes:** a math function of a nested block is the operator, not
+  "… of sprite", and the slots decide between blocks that share the same
+  words, in every language.
+- The fixes of 0.4.4: a `define` starts its own script, and the SVG no
+  longer has a stray `"` before `</defs>`.
 
 ### In 0.4.4
 
@@ -773,6 +790,27 @@ with the Calliope mini profile. MakeCode's labels are measured and drawn in
 a monospace face (Menlo, Consolas or DejaVu Sans Mono, whichever is
 installed); `set-blockst(font: …)` picks another.
 
+Functions and arrays are written as the editor words them: `Funktion tuWas
+(zahl)` … `ende`, `Aufruf tuWas (5)`, `(Array von (1) (2) (3))`. A block from an
+extension takes a category and, if it has a mouth, a shape: `wenn Alarm (1)
+::extension hat` opens an event, `::extension c-block` a block with a mouth.
+
+### Saved MakeCode projects
+
+`makecode-project()` reads the file the editor saves, `.hex` or `.mkcd`, and
+gives its blocks as text, one text per stack:
+
+```typst no-run
+#let p = makecode-project(read("projekt.hex", encoding: none))
+#for s in p.scripts { makecode(s, profile: p.profile) }
+```
+
+`p.profile` is taken from the project (micro:bit or Calliope mini), `p.name` is
+its name and `p.unknown` lists the ids of extension blocks, whose words the file
+does not hold. The bare XML of a `main.blocks` works as well. The menus are
+known in German and English; other languages show the English entries. A project
+without blocks, written in JavaScript or Python, is an error.
+
 ## NEPO (Open Roberta)
 
 `nepo()` draws the blocks of Open Roberta Lab for the Calliope mini and the
@@ -801,6 +839,40 @@ the logic, loop, radio and sensor blocks of the lab's expert toolbox —
 [examples/nepo](examples/nepo/README.md) holds the programme collection, a
 sheet of every block added after 0.4.0, and the comparison against Open
 Roberta's own drawings.
+
+### Functions in NEPO
+
+`Funktion` opens a definition; the lab's own blocks show only the name. The
+parameters are indented under it, then the body, and `gib zurück` ends a
+function with a result. A call has its values in brackets:
+
+```typst no-run
+#nepo("Funktion quadrat
+  Variable seite : Zahl
+  wenn seite > 100 gib zurück 0
+gib zurück seite × seite
+
+Start
+  Zeige Text quadrat(3)")
+```
+
+`blinken()` calls a function without parameters, `quadrat(seite: 3)` names the
+parameter, which a call shown without its definition needs. In English:
+`function`, `variable`, `return`.
+
+### Open Roberta programs
+
+`nepo-project()` reads the `.xml` the lab exports:
+
+```typst no-run
+#let p = nepo-project(read("programm.xml"))
+#for s in p.scripts { nepo(s, platform: p.platform) }
+```
+
+Blocks Blockst does not have yet (motors, pins, …) become a grey
+"Unbekannter Block" with their id, and `p.unknown` lists them. A menu "gib
+gedrückt Taste A" is written as the sensor's own block, "Taste A gedrückt?". In
+the notation, `()` is a socket left empty.
 
 ## Scratch block catalog
 
