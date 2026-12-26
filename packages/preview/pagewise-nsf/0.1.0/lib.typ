@@ -14,7 +14,7 @@
   "New Computer Modern": 11pt,
 )
 
-#let _warn(msg) = block(
+#let warning-box(msg) = block(
   width: 100%,
   inset: 6pt,
   radius: 2pt,
@@ -23,7 +23,7 @@
   text(size: 9pt, fill: rgb("#b3261e"), font: "New Computer Modern", msg),
 )
 
-#let _ok(msg) = block(
+#let ok-box(msg) = block(
   width: 100%,
   inset: 6pt,
   radius: 2pt,
@@ -32,7 +32,7 @@
   text(size: 9pt, fill: rgb("#1e6b3a"), font: "New Computer Modern", msg),
 )
 
-#let _heading-text(it) = {
+#let heading-text(it) = {
   if type(it.body) == str { it.body } else if it.body.has("text") { it.body.text } else {
     // flatten sequences of text
     let parts = if it.body.has("children") { it.body.children } else { () }
@@ -67,7 +67,7 @@
   if draft {
     context {
       let pages = counter(page).final().first()
-      let heads = query(heading).map(_heading-text)
+      let heads = query(heading).map(heading-text)
       let has-bi = heads.any(h => lower(h).contains("broader impacts"))
       let has-prior = heads.any(h => lower(h).contains("prior nsf support"))
       let urls = query(link).filter(l => type(l.dest) == str).len()
@@ -80,8 +80,8 @@
       if not has-prior { issues.push[No *Results from Prior NSF Support* heading. Required if any PI/co-PI had NSF funding in the past 5 years; ignore otherwise.] }
       if urls > 0 { issues.push[#urls URL(s) found. NSF asks that the Project Description be self-contained; reviewers need not follow links.] }
       let head = [*Pagewise draft check* (set `draft: false` before uploading): #pages of #page-limit pages.]
-      if issues.len() == 0 { _ok[#head All checks pass.] } else {
-        _warn[#head #list(..issues)]
+      if issues.len() == 0 { ok-box[#head All checks pass.] } else {
+        warning-box[#head #list(..issues)]
       }
       v(4pt)
     }
