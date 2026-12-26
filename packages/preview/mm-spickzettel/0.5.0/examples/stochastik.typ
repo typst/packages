@@ -459,7 +459,7 @@
     $ P(a <= X <= b) = integral_a^b phi_(mu;sigma)(x) dif x quad "mit" quad phi_(mu;sigma)(x) = 1/(sigma dot sqrt(2 pi)) dot e^(-1/2 dot ((x-mu)/sigma)^2) $]
   - #def[Fläche][#blank[$P(a <= X <= b) = #norm-von-bis($a$, $b$)$]]
   - #def[Verteilungsfunktion][#blank[$Phi_(mu;sigma)(b) = P(X <= b) = integral_(-infinity)^b phi_(mu;sigma)(x) dif x$]]
-  - #def[Grenze gesucht][#blank[$P(X <= b) = beta$ liefert $b$: #box[$#norm-grenze($beta$)$]]]
+  - #def[Grenze $b$ gesucht][#blank[$P(X <= b) = beta$ mit #box[$#norm-grenze($beta$)$]]]
 ]
 
 #let glockenkurve = cell(title: [Glockenkurve und Parameter])[

@@ -6,38 +6,9 @@ Mit `mm-spickzettel` setzen Sie Übersichten, Merkblätter und Spickzettel als d
 
 Aus **einem** Quelltext entstehen drei Fassungen: das volle Blatt für die Lehrkraft, ein Lückenblatt (einzelne Stellen sind verdeckt, an ihrer Stelle steht eine Linie) und ein leeres Blatt, das nur das Gerüst zeigt. Gedacht ist das Paket für Lehrkräfte, die ihr Material in Typst setzen.
 
-![Advanced Organizer Analytische Geometrie auf A3 quer: drei Bereiche, Grundlagen, Geraden und Ebenen, Geometrische Anwendungen, mit Text, Formeln und farbigen Grafiken](assets/beispiel-analytische-geometrie.png)
-
-Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geometrie.typ`. Weitere fertige Bögen:
-
-| Bogen | Datei in `examples/` |
-|---|---|
-| Analysis (Leistungskurs) | `analysis.typ` |
-| Analysis – Grundkurs | `analysis-grundkurs.typ` |
-| Analysis – Einführungsphase (Jahrgang 11) | `analysis-einfuehrungsphase.typ` |
-| Stochastik (Leistungskurs) | `stochastik.typ` |
-| Stochastik – Grundkurs | `stochastik-grundkurs.typ` |
-| Analytische Geometrie – Grundkurs | `analytische-geometrie-grundkurs.typ` |
-| GeoGebra im Abitur: Befehle für Analysis, Analytische Geometrie und Stochastik | `geogebra.typ` |
-| Mechanik auf A4 | `mechanik.typ` |
-
-Die Bögen für Einführungsphase und Grundkurs richten sich nach dem Kerncurriculum Niedersachsen. Die Stochastik-Bögen nennen die Befehle des TI-Nspire, mit `--input rechner=geogebra` die der GeoGebra Suite. `geogebra.typ` lässt mit `--input kurs=ga` die Zeilen für den Leistungskurs weg. Er kommt ohne den 3D-Rechner aus, der im Prüfungsmodus Niedersachsen gesperrt ist.
-
-![Advanced Organizer Analysis auf A3 quer: Ableitung und Funktionsuntersuchung, Integralrechnung, e-Funktion und Wachstum, Scharen und Kurvenanpassung](assets/beispiel-analysis.png)
-
-![Analysis für den Grundkurs: Ableitung, Funktionsuntersuchung, Kurvenanpassung, Integralrechnung, e-Funktion und Wachstum mit durchgerechneten Beispielen](assets/beispiel-analysis-grundkurs.png)
-
 ![Analysis für die Einführungsphase: Potenzfunktionen, ganzrationale Funktionen, Ableitungen und Untersuchen von Funktionen mit Graphen zu f, f′ und f″](assets/beispiel-analysis-einfuehrungsphase.png)
 
-![Advanced Organizer Stochastik auf A3 quer: Zufallsgrößen, Baumdiagramme und Vierfeldertafeln, Sigmaregeln, Prognose- und Konfidenzintervalle, Binomial- und Normalverteilung](assets/beispiel-stochastik.png)
-
-![Stochastik für den Grundkurs: Zufallsgrößen, Baumdiagramme, Binomialverteilung mit Pfaden und Säulendiagrammen, Prognoseintervalle](assets/beispiel-stochastik-grundkurs.png)
-
-![Analytische Geometrie für den Grundkurs: Punkte und Vektoren, Geraden, Skalarprodukt und Winkel, Ebenen, Figuren und Körper mit großen Skizzen](assets/beispiel-analytische-geometrie-grundkurs.png)
-
-![GeoGebra im Abitur im Thema heft: je Themenfeld ein Beispiel mit Aufgabe, Befehl und Ergebnis in Tabellen](assets/beispiel-geogebra.png)
-
-![Advanced Organizer Mechanik auf A4 quer: Kinematik, Kräfte, Energie und Impuls mit Diagrammen, schiefer Ebene und Kreisbewegung](assets/beispiel-mechanik.png)
+Das Bild zeigt die Analysis der Einführungsphase (Jahrgang 11) auf A3 quer. Der Quelltext liegt im Repository unter `examples/analysis-einfuehrungsphase.typ`; weitere fertige Bögen stehen unter [Beispielbögen](#beispielbögen).
 
 ## Schnellstart
 
@@ -542,6 +513,39 @@ Alle Parameter, je Funktion. Ein Name ohne Namen davor (zuletzt in der Tabelle) 
 | `set-theme-overrides(…)` | `colors`, `spacing`, `sizes`, `typography`, `style` | einzelne Werte des aktiven Themas ändern |
 
 Falsche Angaben meldet das Paket auf Deutsch mit dem Namen der Funktion und einem Beispiel, zum Beispiel `mm-spickzettel.cell: `valign: left` ist waagerecht – …`. Das gilt auch für Werte in `theme-overrides` (falscher Typ, negative Maße, Schriftgröße null), für `ratios` (falscher Eintrag, negatives Maß, eine Anzahl, die nicht zu den Inhalten passt) und für negative Höhen, Breiten, Abstände und Radien.
+
+## Beispielbögen
+
+Neben der Analysis der Einführungsphase (Bild ganz oben) liegen diese Bögen im Repository unter `examples/`:
+
+| Bogen | Datei |
+|---|---|
+| Analysis (Leistungskurs) | `analysis.typ` |
+| Analysis – Grundkurs | `analysis-grundkurs.typ` |
+| Analytische Geometrie (Leistungskurs) | `analytische-geometrie.typ` |
+| Stochastik (Leistungskurs) | `stochastik.typ` |
+| Stochastik – Grundkurs | `stochastik-grundkurs.typ` |
+| Analytische Geometrie – Grundkurs | `analytische-geometrie-grundkurs.typ` |
+| GeoGebra im Abitur: Befehle für Analysis, Analytische Geometrie und Stochastik | `geogebra.typ` |
+| Mechanik auf A4 | `mechanik.typ` |
+
+Die Bögen für Einführungsphase und Grundkurs richten sich nach dem Kerncurriculum Niedersachsen. Die Stochastik-Bögen nennen die Befehle des TI-Nspire, mit `--input rechner=geogebra` die der GeoGebra Suite. `geogebra.typ` lässt mit `--input kurs=ga` die Zeilen für den Leistungskurs weg. Er kommt ohne den 3D-Rechner aus, der im Prüfungsmodus Niedersachsen gesperrt ist.
+
+![Advanced Organizer Analysis auf A3 quer: Ableitung und Funktionsuntersuchung, Integralrechnung, e-Funktion und Wachstum, Scharen und Kurvenanpassung](assets/beispiel-analysis.png)
+
+![Analysis für den Grundkurs: Ableitung, Funktionsuntersuchung, Kurvenanpassung, Integralrechnung, e-Funktion und Wachstum mit durchgerechneten Beispielen](assets/beispiel-analysis-grundkurs.png)
+
+![Advanced Organizer Analytische Geometrie auf A3 quer: drei Bereiche, Grundlagen, Geraden und Ebenen, Geometrische Anwendungen, mit Text, Formeln und farbigen Grafiken](assets/beispiel-analytische-geometrie.png)
+
+![Advanced Organizer Stochastik auf A3 quer: Zufallsgrößen, Baumdiagramme und Vierfeldertafeln, Sigmaregeln, Prognose- und Konfidenzintervalle, Binomial- und Normalverteilung](assets/beispiel-stochastik.png)
+
+![Stochastik für den Grundkurs: Zufallsgrößen, Baumdiagramme, Binomialverteilung mit Pfaden und Säulendiagrammen, Prognoseintervalle](assets/beispiel-stochastik-grundkurs.png)
+
+![Analytische Geometrie für den Grundkurs: Punkte und Vektoren, Geraden, Skalarprodukt und Winkel, Ebenen, Figuren und Körper mit großen Skizzen](assets/beispiel-analytische-geometrie-grundkurs.png)
+
+![GeoGebra im Abitur im Thema heft: je Themenfeld ein Beispiel mit Aufgabe, Befehl und Ergebnis in Tabellen](assets/beispiel-geogebra.png)
+
+![Advanced Organizer Mechanik auf A4 quer: Kinematik, Kräfte, Energie und Impuls mit Diagrammen, schiefer Ebene und Kreisbewegung](assets/beispiel-mechanik.png)
 
 ## Schriften
 
