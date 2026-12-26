@@ -44,7 +44,7 @@ Some features of the template:
 - uni forms (`assignment`, `kwd` and `conflict`)
     - These forms were custom written in Typst to match offical docx forms
     - By default auto scale to fit page, but custom style can set explicit sizing if needed
-    - Filled from arguments passed to `thesis` function (its signature is not the cleanest so check out [metadata.typ](./template/metadata.typ))
+    - Filled from arguments passed to `thesis` function (its signature is not the cleanest so check out [thesis.yml](./template/thesis.yml))
     - Included an AcroForm pdf with all forms so the professor can fill the metadata easily ([forms.pdf](./template/forms.pdf))
 - automatic counts for the physical description in the kwd form (just ensure custom figure kinds are set if used)
 - automatic page breaks for major sections (headings 1), with alignment to right page when `duplex` is used
