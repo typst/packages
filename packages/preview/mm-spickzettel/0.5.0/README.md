@@ -12,6 +12,8 @@ Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geom
 
 | Bogen | Datei in `examples/` |
 |---|---|
+| Analysis (Leistungskurs) | `analysis.typ` |
+| Analysis – Grundkurs | `analysis-grundkurs.typ` |
 | Stochastik (Leistungskurs) | `stochastik.typ` |
 | Stochastik – Grundkurs | `stochastik-grundkurs.typ` |
 | Analytische Geometrie – Grundkurs | `analytische-geometrie-grundkurs.typ` |
@@ -19,6 +21,10 @@ Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geom
 | Mechanik auf A4 | `mechanik.typ` |
 
 Die Grundkurs-Bögen richten sich nach dem Kerncurriculum Niedersachsen (grundlegendes Anforderungsniveau). Die Stochastik-Bögen nennen die Befehle des TI-Nspire, mit `--input rechner=geogebra` die der GeoGebra Suite. `geogebra.typ` lässt mit `--input kurs=ga` die Zeilen für den Leistungskurs weg. Er kommt ohne den 3D-Rechner aus, der im Prüfungsmodus Niedersachsen gesperrt ist.
+
+![Advanced Organizer Analysis auf A3 quer: Ableitung und Funktionsuntersuchung, Integralrechnung, e-Funktion und Wachstum, Scharen und Kurvenanpassung](assets/beispiel-analysis.png)
+
+![Analysis für den Grundkurs: Ableitung, Funktionsuntersuchung, Kurvenanpassung, Integralrechnung, e-Funktion und Wachstum mit durchgerechneten Beispielen](assets/beispiel-analysis-grundkurs.png)
 
 ![Advanced Organizer Stochastik auf A3 quer: Zufallsgrößen, Baumdiagramme und Vierfeldertafeln, Sigmaregeln, Prognose- und Konfidenzintervalle, Binomial- und Normalverteilung](assets/beispiel-stochastik.png)
 
