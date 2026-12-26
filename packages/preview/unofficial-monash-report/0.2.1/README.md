@@ -137,7 +137,7 @@ you are responsible for having the right to use it.
 2. Save it in your project, for example as `assets/logo.svg`.
 3. Add one line to the show rule:
 
-```typst
+```typst no-run
 #import "@preview/unofficial-monash-report:0.2.1": *
 
 #show: assignment.with(
