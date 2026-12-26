@@ -4,6 +4,10 @@
 // Analytischer Geometrie und Stochastik mit der GeoGebra Suite löst. Je Themenfeld
 // läuft ein Beispiel durch, dessen Ergebnisse in der rechten Spalte stehen.
 //
+// Im Prüfungsmodus „Niedersachsen“ sind der 3D-Rechner und der wissenschaftliche
+// Rechner gesperrt. Die Analytische Geometrie läuft deshalb über das CAS, das weder
+// `Ebene` noch `Winkel`, `Vieleck` oder `Volumen` kennt.
+//
 //   typst compile geogebra.typ                          voll
 //   typst compile --input variante=luecken geogebra.typ  Befehle und Ergebnisse als Lücken
 //   typst compile --input variante=leer geogebra.typ     leer (visible: false)
@@ -22,10 +26,10 @@
 
 // Eine Zeile: Aufgabe, Befehl (raw), Ergebnis; `ea: true` für Themen des Leistungskurses
 #let zeile(aufgabe, befehl, ergebnis, nur-ea: false) = (aufgabe: aufgabe, befehl: befehl, ergebnis: ergebnis, nur-ea: nur-ea)
-#let befehle(spalten: (38%, 1fr, auto), ..zeilen) = table(
+#let befehle(spalten: (38%, 1fr, auto), hoehe: 1.45mm, ..zeilen) = table(
   columns: spalten,
   stroke: (_, y) => if y > 0 { (top: 0.4pt + luma(150)) },
-  inset: (x: 0.8mm, y: 1.45mm),
+  inset: (x: 0.8mm, y: hoehe),
   align: (left + horizon, left + horizon, right + horizon),
   ..zeilen
     .pos()
@@ -50,16 +54,16 @@
 
 #let rechner = cell(title: [Welcher Rechner?])[
   - #def[Grafik][Graphen, Schnittpunkte, Extrempunkte ablesen]
-  - #def[CAS][exakte Werte, Parameter, Gleichungssysteme]
-  - #def[3D][Punkte, Geraden, Ebenen, Körper sehen]
+  - #def[CAS][exakte Werte, Parameter, Vektoren]
   - #def[Wahrscheinlichkeit][Verteilung wählen, Grenzen ziehen]
+  - #def[3D][im Prüfungsmodus Niedersachsen *gesperrt*]
 ]
 
 #let eingabe = cell(title: [Richtig eingeben])[
   - #def[Dezimalzahl][Punkt, kein Komma: `0.25`]
   - #def[Mal][immer schreiben: `a*x`, sonst wird `ax` ein neuer Name]
   - #def[Zuweisen][im CAS mit `:=`, etwa `f(x):=x^2`]
-  - #def[Punkt oder Vektor][`A=(1,2,3)` groß, `v=(1,2,3)` klein]
+  - #def[Punkt oder Vektor][`A=(1,2,3)`, `v=(1,2,3)`]
 ]
 
 #let dokumentieren = cell(title: [Richtig dokumentieren])[
@@ -158,13 +162,16 @@
     column-gutter: 3mm,
     align: horizon,
     [
-      `O=(0,0,0)`, `A=(2,0,0)`,\ `B=(0,3,0)`, `C=(0,0,6)`
+      `O=(0,0,0)`, `A=(2,0,0)`,\
+      `B=(0,3,0)`, `C=(0,0,6)`
 
-      `g: X=(0,0,0)+r*(1,1,1)`
+      `u=Vektor(A,B)`, `v=Vektor(A,C)`
 
-      `h: X=(0,1,1)+s*(1,0,0)`
+      `a=(1,1,1)`, `b=(1,0,0)`\
+      `g(r)=O+r*a`, `h(s)=(0,1,1)+s*b`\
+      `E(p,q)=A+p*u+q*v`
     ],
-    canvas(length: 4.2mm, {
+    canvas(length: 3.9mm, {
       import draw: *
       let raum(x1, x2, x3) = (x2 - 0.45 * x1, x3 - 0.45 * x1)
       let (o, a, b, c) = ((0, 0), raum(2, 0, 0), raum(0, 3, 0), raum(0, 0, 6))
@@ -184,45 +191,67 @@
   )
 ]
 
-#let vektoren = cell(title: [Punkte und Vektoren])[
+#let vektoren = cell(title: [Punkte und Vektoren (CAS)])[
   #befehle(
-    zeile([Vektor $arrow("AB")$], [`u=B-A`, `v=C-A`], [$(-2|3|0)$]),
-    zeile([Abstand zweier Punkte], `Abstand(A,B)`, [$sqrt(13) approx 3","61$]),
-    zeile([Mittelpunkt], `Mittelpunkt(A,B)`, [$(1|1","5|0)$]),
+    spalten: (35%, 1fr, auto),
+    hoehe: if nur-ga { 1.9mm } else { 1.2mm },
+    zeile([Vektor $arrow("AB")$], `u=Vektor(A,B)`, [$(-2|3|0)$]),
+    zeile([Länge eines Vektors], `|u|`, [$sqrt(13) approx 3","61$]),
+    zeile([Mittelpunkt von A und B], `(A+B)/2`, [$(1|1","5|0)$]),
     zeile([Skalarprodukt], `Skalarprodukt(u,v)`, [$4$]),
-    zeile([Winkel zweier Vektoren], `Winkel(u,v)`, [$79","9 degree$]),
-    zeile([Kreuzprodukt], `Kreuzprodukt(u,v)`, [$(18|12|6)$], nur-ea: true),
+    zeile([Winkel zweier Vektoren], `acosg(u*v/(|u|*|v|))`, [$79","9 degree$]),
+    // Im Leistungskurs geht beides kürzer über das Kreuzprodukt
+    ..if nur-ga {
+      (
+        zeile([Dreiecksfläche ABC], `|u|*|v|*sin(79.9°)/2`, [$approx 11","2$]),
+        zeile([Sind $arrow(u)$ und $arrow(v)$ parallel?], `Löse(u=k*v,k)`, [nein, `{}`]),
+      )
+    },
+    zeile([Kreuzprodukt], `n=Kreuzprodukt(u,v)`, [$(18|12|6)$], nur-ea: true),
+    zeile([Dreiecksfläche ABC], `|n|/2`, [$approx 11","2$], nur-ea: true),
+    zeile([Pyramide OABC], `|A*Kreuzprodukt(B,C)|/6`, [$6$], nur-ea: true),
   )
 ]
 
-#let geraden = cell(title: [Geraden und Ebenen])[
+#let geraden = cell(title: [Geraden (CAS)])[
   #befehle(
-    zeile([Gerade durch A und B], `Gerade(A,B)`, [Parameterform]),
-    zeile([Punkte auf einer Geraden?], `LiegenAufGerade(A,B,C)`, [false]),
+    spalten: (35%, 1fr, auto),
+    hoehe: if nur-ga { 1.9mm } else { 1.2mm },
+    ..if nur-ga { (zeile([Punkt zu $r = 2$], `g(2)`, [$(2|2|2)$]),) },
+    zeile([Liegt $(3|3|3)$ auf $g$?], `Löse(g(r)=(3,3,3),r)`, [ja, $r = 3$]),
+    zeile([Schnitt von $g$ und $h$], `Löse(g(r)=h(s),{r,s})`, [$r = 1$, $s = 1$]),
+    zeile([Schnittpunkt dazu], `g(1)`, [$(1|1|1)$]),
+    zeile([Winkel von $g$ und $h$], `acosg(|a*b|/(|a|*|b|))`, [$54","7 degree$]),
+    zeile([Lotfußpunkt von C auf $g$], `Löse((g(r)-C)*a=0,r)`, [$r = 2$], nur-ea: true),
+    zeile([Abstand von C und $g$], `Abstand(C,g(2))`, [$sqrt(24) approx 4","90$], nur-ea: true),
+  )
+  #note[`{}` heißt *keine Lösung*: kein gemeinsamer Punkt.]
+]
+
+#let ebenen = cell(title: [Ebenen (CAS)])[
+  #befehle(
+    spalten: (35%, 1fr, auto),
+    hoehe: if nur-ga { 1.9mm } else { 1.2mm },
+    zeile([Liegt $(1|1|1)$ in $E$?], `Löse(E(p,q)=(1,1,1),{p,q})`, [ja, $p = 1/3$, $q = 1/6$]),
+    zeile([Koordinatenform], [`n*A` als rechte Seite], [$18x + 12y + 6z = 36$], nur-ea: true),
+    zeile([Schnitt von $g$ und $E$], [`Löse(n*g(r)=36,r)`, dann `g(1)`], [$r = 1$, $(1|1|1)$], nur-ea: true),
+    zeile([Winkel von $g$ und $E$], `asing(|n*a|/(|n|*|a|))`, [$67","8 degree$], nur-ea: true),
+    zeile([Abstand von O und $E$], `Abstand(O,3x+2y+z=6)`, [$approx 1","60$], nur-ea: true),
+    zeile([Schnitt zweier Ebenen], `Löse({3x+2y+z=6,x+y+z=3},{x,y,z})`, [$x = z$, $y = 3 - 2z$], nur-ea: true),
+  )
+]
+
+#let grafikrechner = cell(title: [Kürzer im Grafikrechner])[
+  #set par(justify: false)
+  Das CAS kennt diese Befehle nicht. Gerade hier eingeben als #box[`g: X=O+r*a`].
+  #befehle(
+    spalten: (35%, 1fr, auto),
+    hoehe: if nur-ga { 1.9mm } else { 1.2mm },
     zeile([Schnitt zweier Geraden], `Schnittpunkt(g,h)`, [$(1|1|1)$]),
-    zeile([Winkel zweier Geraden], `Winkel(g,h)`, [$54","7 degree$]),
-    zeile([Ebene durch drei Punkte], `E=Ebene(A,B,C)`, [$3x + 2y + z = 6$]),
-    zeile([Schnitt Gerade und Ebene], `Schnittpunkt(g,E)`, [$(1|1|1)$], nur-ea: true),
-    zeile([Winkel Gerade und Ebene], `Winkel(g,E)`, [$67","8 degree$], nur-ea: true),
-    zeile([Abstand Punkt und Ebene], `Abstand(O,E)`, [$approx 1","60$], nur-ea: true),
-    zeile([Abstand Punkt und Gerade], `Abstand(C,g)`, [$sqrt(24) approx 4","90$], nur-ea: true),
-    zeile([Abstand zweier Geraden], `Abstand(g,h)`, [$0$, sie schneiden sich], nur-ea: true),
-    zeile([Schnittgerade zweier Ebenen], `Schnittpunkt(E,F)`, [im CAS], nur-ea: true),
+    zeile([Winkel zweier Vektoren], `Winkel(u,v)`, [$79","9 degree$]),
+    zeile([Punkte auf einer Geraden?], `LiegenAufGerade(A,B,C)`, [false]),
   )
-]
-
-#let koerper = cell(title: [Flächen und Körper])[
-  #befehle(
-    zeile([Dreiecksfläche], `Fläche(Vieleck(A,B,C))`, [$approx 11","2$]),
-    zeile([Pyramide, Spitze zuletzt], `Volumen(Pyramide(O,A,B,C))`, [$6$]),
-  )
-  #note[Zeigt GeoGebra zwischen Geraden einen Winkel über $90 degree$ an, ist der Schnittwinkel #box[$180 degree - alpha$].]
-]
-
-#let gleichungen = cell(title: [Vektorgleichungen lösen (CAS)])[
-  Jede Zeile der Vektorgleichung wird eine Gleichung:
-
-  #blank[`Löse({r=s,r=1,r=1},{r,s})`] liefert #blank[#box[$r = 1$], #box[$s = 1$].] Die Antwort #blank[`{}`] heißt: *keine Lösung*, die Geraden sind parallel oder windschief.
+  #note[Ist der Winkel zweier Richtungsvektoren größer als $90 degree$, ist der Schnittwinkel #box[$180 degree - alpha$].#if not nur-ga [ `Winkel(a,n)` misst zur *Normalen*, der Winkel zur Ebene ist #box[$90 degree - alpha$].]]
 ]
 
 // ---------------------------------------------------------------------------
@@ -339,7 +368,7 @@
     ]
   ][
     #topic(title: "Analytische Geometrie")[
-      #cell-rows(ratios: (auto, 1fr, if nur-ga { 1fr } else { 1.7fr }, auto, auto), beispiel-geometrie, vektoren, geraden, koerper, gleichungen)
+      #cell-rows(ratios: if nur-ga { (auto, 1.15fr, 1fr, auto, auto) } else { (auto, auto, auto, 1fr, auto) }, beispiel-geometrie, vektoren, geraden, ebenen, grafikrechner)
     ]
   ][
     #topic(title: "Stochastik")[

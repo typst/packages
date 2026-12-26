@@ -18,7 +18,7 @@ Der Quelltext dieses Blatts liegt im Repository unter `examples/analytische-geom
 | GeoGebra im Abitur: Befehle für Analysis, Analytische Geometrie und Stochastik | `geogebra.typ` |
 | Mechanik auf A4 | `mechanik.typ` |
 
-Die Grundkurs-Bögen richten sich nach dem Kerncurriculum Niedersachsen (grundlegendes Anforderungsniveau). Die Stochastik-Bögen nennen die Befehle des TI-Nspire, mit `--input rechner=geogebra` die der GeoGebra Suite. `geogebra.typ` lässt mit `--input kurs=ga` die Zeilen für den Leistungskurs weg.
+Die Grundkurs-Bögen richten sich nach dem Kerncurriculum Niedersachsen (grundlegendes Anforderungsniveau). Die Stochastik-Bögen nennen die Befehle des TI-Nspire, mit `--input rechner=geogebra` die der GeoGebra Suite. `geogebra.typ` lässt mit `--input kurs=ga` die Zeilen für den Leistungskurs weg. Er kommt ohne den 3D-Rechner aus, der im Prüfungsmodus Niedersachsen gesperrt ist.
 
 ![Advanced Organizer Stochastik auf A3 quer: Zufallsgrößen, Baumdiagramme und Vierfeldertafeln, Sigmaregeln, Prognose- und Konfidenzintervalle, Binomial- und Normalverteilung](assets/beispiel-stochastik.png)
 
