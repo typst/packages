@@ -3,7 +3,9 @@
 //
 //   #import "bang-thong-ke.typ": *
 //
-// 4 loại bảng (bố cục NGANG — giá trị chạy theo cột, đúng kiểu SGK):
+// 4 loại bảng, mỗi loại xếp được hai chiều bằng tham số kieu:
+//   kieu: "ngang" (mặc định) -> giá trị chạy theo CỘT
+//   kieu: "doc"              -> giá trị chạy theo HÀNG, nhãn nằm ở hàng đầu
 //   KHÔNG ghép nhóm, ĐƠN  -> bang-tan-so
 //   KHÔNG ghép nhóm, ĐÔI  -> bang-tan-so-doi
 //   CÓ  ghép nhóm,  ĐƠN   -> bang-ghep-nhom
@@ -36,69 +38,99 @@
 )
 
 // ------- LÕI DỰNG BẢNG -------
-// nhan-gia-tri : nội dung ô góc trên-trái (nhãn hàng giá trị).
-// gia-tri      : mảng nhãn các cột giá trị.
-// hang         : mảng ((nhãn-hàng, mảng-số), ...) cho các dòng tần số.
+// nhan-gia-tri : nội dung ô góc trên-trái (nhãn của giá trị).
+// gia-tri      : mảng các giá trị.
+// hang         : mảng ((nhãn, mảng-số), ...) cho các dãy tần số.
+// kieu         : "ngang" (mỗi dãy một hàng) | "doc" (mỗi dãy một cột).
 #let nb-bang(
   nhan-gia-tri,
   gia-tri,
   hang,
+  kieu: "ngang",
   // 1em = theo cỡ chữ nơi đặt bảng: vẫn 11pt trong đề A4, tự lên 19pt
   // trong beamer mặc định. Truyền một length cụ thể để ghi đè như trước.
   co-chu: 1em,
   mau-vien: black,
   day-vien: 0.7pt,
-  mau-tieu-de: none,   // tô nền cột nhãn (none = không tô)
-  rong-nhan: auto,     // bề rộng cột nhãn bên trái
+  mau-tieu-de: none,   // tô nền ô nhãn: cột đầu (ngang) / hàng đầu (doc)
+  rong-nhan: auto,     // bề rộng cột đầu tiên
 ) = _phong-to({
+  assert(
+    kieu in ("ngang", "doc"),
+    message: "Bảng thống kê: kieu chỉ nhận \"ngang\" hoặc \"doc\".",
+  )
   let n = gia-tri.len()
   set text(size: co-chu)
   let o(x) = align(center + horizon, [#x])
   let nhan(x) = align(left + horizon, strong([#x]))
 
-  let cells = ()
-  // hàng tiêu đề: nhãn giá trị + các giá trị
-  cells.push(if mau-tieu-de == none { nhan(nhan-gia-tri) } else {
-    table.cell(fill: mau-tieu-de, nhan(nhan-gia-tri))
-  })
-  for v in gia-tri { cells.push(o(v)) }
-  // các hàng tần số
-  for hg in hang {
-    let ten = hg.at(0)
-    let mang = hg.at(1)
-    cells.push(if mau-tieu-de == none { nhan(ten) } else {
-      table.cell(fill: mau-tieu-de, nhan(ten))
+  if kieu == "doc" {
+    for (i, hg) in hang.enumerate() {
+      assert(
+        hg.at(1).len() == n,
+        message: "Bảng thống kê: dãy tần số thứ " + str(i + 1) + " có "
+          + str(hg.at(1).len()) + " số, cần " + str(n) + " số (bằng số giá trị).",
+      )
+    }
+    // KHÔNG dùng return ở đây: return thoát cả nb-bang, bỏ mất _phong-to.
+    table(
+      columns: (rong-nhan,) + (auto,) * hang.len(),
+      inset: (x: 8pt, y: 6pt),
+      align: center + horizon,
+      stroke: day-vien + mau-vien,
+      // Hàng nhãn lặp lại khi bảng sang trang.
+      table.header(..(nhan-gia-tri, ..hang.map(hg => hg.at(0))).map(
+        x => table.cell(fill: mau-tieu-de, o(strong([#x]))),
+      )),
+      ..range(n).map(i => (o(gia-tri.at(i)), ..hang.map(hg => o(hg.at(1).at(i))))).flatten(),
+    )
+  } else {
+    let cells = ()
+    // hàng tiêu đề: nhãn giá trị + các giá trị
+    cells.push(if mau-tieu-de == none { nhan(nhan-gia-tri) } else {
+      table.cell(fill: mau-tieu-de, nhan(nhan-gia-tri))
     })
-    for t in mang { cells.push(o(t)) }
-  }
+    for v in gia-tri { cells.push(o(v)) }
+    // các hàng tần số
+    for hg in hang {
+      let ten = hg.at(0)
+      let mang = hg.at(1)
+      cells.push(if mau-tieu-de == none { nhan(ten) } else {
+        table.cell(fill: mau-tieu-de, nhan(ten))
+      })
+      for t in mang { cells.push(o(t)) }
+    }
 
-  table(
-    columns: (rong-nhan,) + (auto,) * n,
-    inset: (x: 8pt, y: 6pt),
-    align: center + horizon,
-    stroke: day-vien + mau-vien,
-    ..cells,
-  )
+    table(
+      columns: (rong-nhan,) + (auto,) * n,
+      inset: (x: 8pt, y: 6pt),
+      align: center + horizon,
+      stroke: day-vien + mau-vien,
+      ..cells,
+    )
+  }
 })
 
 // ===================== KHÔNG GHÉP NHÓM =====================
 
-// ĐƠN — một dòng tần số.
+// ĐƠN — một dãy tần số.
 #let bang-tan-so(
   gia-tri: (),
   tan-so: (),
   ten-gia-tri: [Giá trị],
   ten-tan-so: [Tần số],
   don-vi: none,
+  kieu: "ngang",      // "ngang" | "doc"
   ..tuy-chon,
 ) = nb-bang(
   nb-nhan(ten-gia-tri, don-vi),
   gia-tri,
   ((ten-tan-so, tan-so),),
+  kieu: kieu,
   ..tuy-chon,
 )
 
-// ĐÔI — hai dòng tần số (vd Nam / Nữ).
+// ĐÔI — hai dãy tần số (vd Nam / Nữ).
 #let bang-tan-so-doi(
   gia-tri: (),
   tan-so-1: (),
@@ -107,17 +139,19 @@
   ten-1: [Nhóm 1],
   ten-2: [Nhóm 2],
   don-vi: none,
+  kieu: "ngang",      // "ngang" | "doc"
   ..tuy-chon,
 ) = nb-bang(
   nb-nhan(ten-gia-tri, don-vi),
   gia-tri,
   ((ten-1, tan-so-1), (ten-2, tan-so-2)),
+  kieu: kieu,
   ..tuy-chon,
 )
 
 // ======================= CÓ GHÉP NHÓM =======================
 
-// ĐƠN — một dòng tần số. Truyền moc (mốc) hoặc nhom (khoảng sẵn).
+// ĐƠN — một dãy tần số. Truyền moc (mốc) hoặc nhom (khoảng sẵn).
 #let bang-ghep-nhom(
   moc: none,
   nhom: none,
@@ -125,6 +159,7 @@
   ten-nhom: [Nhóm],
   ten-tan-so: [Tần số],
   don-vi: none,
+  kieu: "ngang",      // "ngang" | "doc"
   dong-phai: false,   // khoảng cuối đóng phải?
   ..tuy-chon,
 ) = {
@@ -133,11 +168,12 @@
     nb-nhan(ten-nhom, don-vi),
     cac-khoang,
     ((ten-tan-so, tan-so),),
+    kieu: kieu,
     ..tuy-chon,
   )
 }
 
-// ĐÔI — hai dòng tần số trên cùng bộ khoảng.
+// ĐÔI — hai dãy tần số trên cùng bộ khoảng.
 #let bang-ghep-nhom-doi(
   moc: none,
   nhom: none,
@@ -147,6 +183,7 @@
   ten-1: [Nhóm 1],
   ten-2: [Nhóm 2],
   don-vi: none,
+  kieu: "ngang",      // "ngang" | "doc"
   dong-phai: false,
   ..tuy-chon,
 ) = {
@@ -155,6 +192,7 @@
     nb-nhan(ten-nhom, don-vi),
     cac-khoang,
     ((ten-1, tan-so-1), (ten-2, tan-so-2)),
+    kieu: kieu,
     ..tuy-chon,
   )
 }

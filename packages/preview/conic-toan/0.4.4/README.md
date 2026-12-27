@@ -2265,11 +2265,14 @@ Cỡ chữ mặc định dùng đơn vị tương đối nên tự đi theo hồ
 `#phong-hinh` ở mục 6.
 
 ```typ no-run
-// 4 bảng tần số bố cục NGANG đúng SGK (don-vi: hiện «tên (đơn vị)» ô góc)
+// 4 bảng tần số, mặc định bố cục NGANG đúng SGK (don-vi: hiện «tên (đơn vị)» ô góc)
 #bang-tan-so(gia-tri: (0, 1, 2, 3), tan-so: (4, 3, 4, 7), ten-gia-tri: [Số con])
 #bang-ghep-nhom(moc: (150, 155, 160, 165, 170, 175), tan-so: (5, 12, 18, 9, 4),
   ten-nhom: [Chiều cao], don-vi: [cm])
-// (kèm bang-tan-so-doi / bang-ghep-nhom-doi cho 2 dòng tần số)
+// (kèm bang-tan-so-doi / bang-ghep-nhom-doi cho 2 dãy tần số)
+// Bảng DỌC: thêm kieu: "doc" (cả 4 hàm); mau-tieu-de tô nền hàng nhãn ở trên cùng
+#bang-ghep-nhom(moc: (50, 60, 70, 80, 90, 100), tan-so: (8, 20, 50, 17, 5),
+  ten-nhom: [Điểm], ten-tan-so: [Số học viên], kieu: "doc", mau-tieu-de: rgb("#fff0cf"))
 
 // HISTOGRAM — cột dính sát nhau (tần số ghép nhóm, Toán 11–12)
 #bieu-do-tan-so(moc: (150, 155, 160, 165, 170, 175), tan-so: (5, 12, 18, 9, 4),
