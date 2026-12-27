@@ -1,0 +1,17 @@
+[package]
+name = "linden-prices"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["DASTA GmbH"]
+license = "MIT-0"
+description = "Compare CSV price lists by item code in a purchasing report."
+homepage = "https://www.dasta-gmbh.de/en/insights/price-list-compare/"
+repository = "https://github.com/DASTA-GmbH/price-list-compare"
+keywords = ["procurement", "purchasing", "price changes", "csv", "comparison"]
+categories = ["report", "office"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
