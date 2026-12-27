@@ -59,7 +59,7 @@
 }
 
 #let no-subpart-indents() = {
-	context {should-indent-subparts.update(true)}
+	context {should-indent-subparts.update(false)}
 }
 
 #let A = 1
@@ -249,12 +249,6 @@
 		// Exam name
 		#if exam-name != none {
 			align(center)[#text(weight: "extrabold", size: header-text-size, [#sym.chevron.l.double #exam-name #sym.chevron.r.double])]
-			
-			v(0.5em)
-			
-			if separate-first-page {
-				v(1.5em)
-			}
 		}
 
 		// Exam name
@@ -264,7 +258,10 @@
 				align: (center),
 				text(weight: "bold", size: header-text-size, exam-subtitle),
 			)
-			v(1em)
+			v(1.5em)
+			if separate-first-page {
+				v(1.5em)
+			}
 		}
 		#context if should-show-solutions.final() {
 			grid(
@@ -292,17 +289,17 @@
 			v(1em)
 		}
 
-		#if instructions != none {
+		#context if instructions != none and not should-show-solutions.get() {
 			hline()
 			
 			v(-4.5em)
 			box(inset: 5em, instructions)
 			
-			v(-4em)
+			v(-4.5em)
 			hline()
 		}
 		
-		#if good-luck != none {
+		#context if good-luck != none and not should-show-solutions.get() {
 			v(3em)
 			align(center)[#good-luck]
 		}
@@ -589,7 +586,7 @@
 			block(breakable: false)[
 				#con#if label != [] { [:#h(0.4em) #label] }
 				#grid(
-					columns: (51pt, 1fr),
+					columns: (100pt, 1fr),
 					[],
 					options
 				)
@@ -597,7 +594,7 @@
 			]
 		}
 	}
-	if oneline-int { v(-0.7em) } else { v(0.5em) }
+	if oneline-int { v(-0.6em) } else { v(0.5em) }
 	[\ ]
 }
 
@@ -610,7 +607,7 @@
 
 // Displays an open-ended question.
 #let openended(height, pts, oneline: false, label: [], solution: [], oneline-box-width: 1fr, show-box: true) = {
-	v(0.1in)
+	// v(0.1in)
 
 	let box-style = if show-box { black + 0.5pt } else { 0pt }
 
@@ -676,7 +673,7 @@
 						h(1em)
 						label
 					}
-					#v(1em)
+					#v(0.7em)
 				],[
 					#box(width: 1fr, height: if not oneline {height} else {23pt}, stroke: box-style, inset: 0.8em,)[#context {if should-show-solutions.get() [*Solution:* \ 
 					#solution]}]
