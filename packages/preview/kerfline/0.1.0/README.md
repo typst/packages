@@ -37,12 +37,17 @@ All three take these arguments:
 
 `cut-diagram` and `cut-table` also take `unit` (`"mm"`), the diagram takes `height` and `colors`, and the table takes `headings`.
 
-The plan in numbers, continuing the example:
+The plan in numbers:
 
 ```typ
 #import "@preview/kerfline:0.1.0": plan-cuts
 
-#let plan = plan-cuts(stock: 2400, kerf: 3, ..parts)
+#let plan = plan-cuts(
+  stock: 2400,
+  kerf: 3,
+  (name: "Side", length: 1200, quantity: 2),
+  (name: "Shelf", length: 564, quantity: 4),
+)
 Buy #plan.len() boards.
 ```
 
