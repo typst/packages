@@ -1,0 +1,12 @@
+[package]
+name = "bedrows"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Sodybai.lt <https://sodybai.lt/>"]
+license = "MIT"
+description = "Vegetable bed plans to scale, with plant counts and soil volume."
+repository = "https://github.com/ello-lithuania/typst-planners"
+keywords = ["garden", "raised bed", "vegetables", "planting", "soil"]
+categories = ["visualization", "utility"]
+compiler = "0.13.0"
+exclude = ["example.png"]
