@@ -4,7 +4,7 @@
 #let _asset-config = state("calepin-elements-tabs-assets", none)
 #let _panel-index = state("calepin-elements-tabs-panel-index", 1)
 
-#let _asset_once(module-url) = context {
+#let _asset-once(module-url) = context {
   let selected = _asset-config.get()
   if selected != none and selected != module-url {
     panic("calepin.elements.tabs: every tabs container must use the same module-url")
@@ -181,7 +181,7 @@
       ..group-attrs,
     )
     [
-      #_asset_once(module-url)
+      #_asset-once(module-url)
       #std.html.elem(html-tag, attrs: attrs)[#body]
     ]
   })

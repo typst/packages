@@ -5,7 +5,7 @@
 
 #let _asset-config = state("calepin-elements-gallery-assets", none)
 
-#let _asset_once(styles-url, lightbox-url, module-url) = context {
+#let _asset-once(styles-url, lightbox-url, module-url) = context {
   let config = (styles-url, lightbox-url, module-url)
   let selected = _asset-config.get()
   if selected != none and selected != config {
@@ -242,7 +242,7 @@
 
     if web {
       return [
-        #_asset_once(styles-url, lightbox-url, module-url)
+        #_asset-once(styles-url, lightbox-url, module-url)
         #std.html.elem("div", attrs: (
           class: "calepin-elements-gallery calepin-elements-gallery--lightbox",
           data-calepin-elements-gallery: "true",

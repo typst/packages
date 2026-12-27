@@ -18,13 +18,13 @@
         (impl.note)(body, numbering: numbering, side: side)
       }
     }
-    let note_class = if numbering == none {
+    let note-class = if numbering == none {
       "calepin-sidenote calepin-sidenote-unnumbered"
     } else {
       "calepin-sidenote calepin-sidenote-numbered"
     }
     if numbering == none {
-      return html.elem("span", attrs: (class: note_class))[#body]
+      return html.elem("span", attrs: (class: note-class))[#body]
     }
     _sidenote-counter.step()
     context {
@@ -36,7 +36,7 @@
       )[#str(n)]
       html.elem(
         "span",
-        attrs: (class: note_class, id: id, "data-sidenote-number": str(n)),
+        attrs: (class: note-class, id: id, "data-sidenote-number": str(n)),
       )[#body]
     }
   })

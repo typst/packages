@@ -10,3 +10,8 @@ homepage = "https://vincentarelbundock.github.io/calepin"
 keywords = ["notebook", "website", "blog", "literate-programming", "reproducible", "code-execution", "python", "r", "julia"]
 categories = ["integration", "scripting"]
 compiler = "0.15.0"
+
+[tool.package-check.lints]
+# A leading underscore marks a private name. `set_` is public, and has to
+# differ from the keyword `set`.
+"src/kebab-case" = { allow.matches = ["_.*", "set_"] }

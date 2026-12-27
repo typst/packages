@@ -38,7 +38,7 @@ calepin export paper.typ
 
 Then name the file in the document:
 
-```typst
+```typst no-run
 #show: calepin.document.with(results: path("paper.ipynb"))
 ```
 
@@ -51,6 +51,8 @@ To read a stored value, write `#context calepin.store.get("name")`. To set one, 
 Without `results`, code chunks appear as listings, references to their figures still resolve, and a notice explains that nothing was run. To hide this notice and those about outdated results:
 
 ```typst
+#import "@preview/calepin:0.2.0" as calepin
+
 #calepin.setup(fallback-warning: false)
 ```
 
@@ -58,7 +60,7 @@ Without `results`, code chunks appear as listings, references to their figures s
 
 The `notebook` module works under plain `typst` too. It displays the code and outputs saved in a Jupyter notebook, including one written by `calepin export`, and never runs any code:
 
-```typst
+```typst no-run
 #import "@preview/calepin:0.2.0" as calepin
 
 #let book = calepin.notebook.open(path("analysis.ipynb"))
