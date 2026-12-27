@@ -675,6 +675,8 @@ Bài rút thẻ, rút bài, chọn áo quần, xếp hàng chỉ cần tranh, kh
 `#anh-vat("tên", rong: …)`, khung ôm sát vật, KHÔNG cần `#hinh`. Đặt thẳng ở `fig:` được.
 
 ```typst
+#import "@preview/conic-toan:0.4.4": *
+
 #anh-vat("bo-mu", rong: 7cm)                             // 5 chiếc mũ 5 màu
 #anh-vat("bo-ao-thun", mau: (red, red, blue))            // 2 áo đỏ, 1 áo xanh
 #anh-vat("ong-the", so: 9, rong: 3cm)                    // ống đựng thẻ số 1 đến 9
