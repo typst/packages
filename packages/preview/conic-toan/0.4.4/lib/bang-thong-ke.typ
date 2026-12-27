@@ -37,6 +37,31 @@
   i => khoang(moc.at(i), moc.at(i + 1), dong-trai: dong-trai, dong-phai: dong-phai),
 )
 
+// Bề rộng của TỪ dài nhất trong nhãn (cột nhãn không được hẹp hơn, kẻo chữ
+// tràn sang cột bên). Gọi trong context.
+#let nb-tu-rong-nhat(x) = {
+  let manh = ()   // các mảnh chữ; none = chỗ được xuống dòng
+  let hang-doi = ([#x],)
+  while hang-doi.len() > 0 {
+    let y = hang-doi.remove(0)
+    if y == [ ] { manh.push(none) }
+    else if y.has("children") { hang-doi = y.children + hang-doi }
+    else if y.func() == text and y.has("text") {
+      for (i, t) in y.text.split(" ").enumerate() {
+        if i > 0 { manh.push(none) }
+        if t != "" { manh.push(t) }
+      }
+    } else { manh.push(y) }
+  }
+  let lon = 0pt
+  let tu = 0pt
+  for m in manh {
+    if m == none { tu = 0pt } else { tu += measure(strong([#m])).width }
+    lon = calc.max(lon, tu)
+  }
+  lon
+}
+
 // ------- LÕI DỰNG BẢNG -------
 // nhan-gia-tri : nội dung ô góc trên-trái (nhãn của giá trị).
 // gia-tri      : mảng các giá trị.
@@ -101,13 +126,25 @@
       for t in mang { cells.push(o(t)) }
     }
 
-    table(
-      columns: (rong-nhan,) + (auto,) * n,
-      inset: (x: 8pt, y: 6pt),
+    let ve(cot, le) = table(
+      columns: (cot,) + (auto,) * n,
+      inset: (x: le, y: 6pt),
       align: center + horizon,
       stroke: day-vien + mau-vien,
       ..cells,
     )
+    // Vừa bề ngang thì để nguyên. Rộng quá (đề trên điện thoại, nhiều cột): thu lề
+    // ô, cột nhãn lấy phần còn lại nhưng không hẹp hơn từ dài nhất của nhãn.
+    if rong-nhan != auto { ve(rong-nhan, 8pt) } else {
+      layout(kv => {
+        if measure(ve(auto, 8pt)).width <= kv.width { return ve(auto, 8pt) }
+        let cac-nhan = (nhan-gia-tri, ..hang.map(hg => hg.at(0)))
+        let hep = calc.max(..cac-nhan.map(nb-tu-rong-nhat)) + 8.5pt
+        let du = calc.max(..cac-nhan.map(x => measure(strong([#x])).width)) + 8.5pt
+        let con = kv.width - (measure(ve(du, 4pt)).width - du)
+        ve(calc.max(hep, calc.min(du, con)), 4pt)
+      })
+    }
   }
 })
 
