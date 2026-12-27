@@ -1,0 +1,12 @@
+[package]
+name = "wattnight"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Aktyviam.lt <https://aktyviam.lt/>"]
+license = "MIT"
+description = "Battery and solar budgets for camping, vans and boats."
+repository = "https://github.com/ello-lithuania/typst-planners"
+keywords = ["camping", "battery", "solar", "power", "van"]
+categories = ["visualization", "utility"]
+compiler = "0.13.0"
+exclude = ["example.png"]
