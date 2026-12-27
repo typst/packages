@@ -1,0 +1,12 @@
+[package]
+name = "kerfline"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Dirbtuvems.lt <https://dirbtuvems.lt/>"]
+license = "MIT"
+description = "Cut lists and scale drawings for boards, pipes and profiles."
+repository = "https://github.com/ello-lithuania/typst-planners"
+keywords = ["cut list", "woodworking", "cutting plan", "kerf", "workshop"]
+categories = ["visualization", "utility"]
+compiler = "0.13.0"
+exclude = ["example.png"]
