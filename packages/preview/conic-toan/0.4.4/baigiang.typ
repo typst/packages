@@ -4,7 +4,7 @@
 // =====================================================================
 #import "lib/ve.typ": *
 #import "lib/hinh-phang.typ": *
-#import "lib/vat-the.typ": vat-the, diem-vat, ten-vat-the, bang-vat-the
+#import "lib/vat-the.typ": vat-the, anh-vat, diem-vat, ten-vat-the, bang-vat-the
 #import "lib/hinh-khong-gian.typ": *
 #import "lib/da-dien.typ": *
 #import "lib/mat-cong.typ": *

@@ -12,7 +12,7 @@
 // ⚠ Cả vật nằm trong MỘT `place(box(...))` có bề rộng, bề cao tính sẵn, nên
 // phép tự dò khung của `hinh` chỉ phải đo một lần và luôn chứa trọn vật.
 // =====================================================================
-#import "ve.typ": toa-pt, diem-luon, quay-diem
+#import "ve.typ": toa-pt, diem-luon, quay-diem, nb-he-so-hinh, nb-ti-le-hinh
 
 // ---------- Màu ----------
 #let nau = rgb(120, 78, 40)
@@ -482,9 +482,242 @@
 #let ban-ghe(t) = { let m = lay(t, "mau", rgb(205, 150, 95)); (cn(-0.6, 0.6, 0.3, 0.68, to: m, vien: nau), cn(-0.54, 0, -0.47, 0.6, to: m, vien: nau), cn(0.17, 0, 0.24, 0.6, to: m, vien: nau), cn(0.36, 0.34, 0.74, 0.4, to: m, vien: nau), cn(0.68, 0.4, 0.74, 0.88, to: m, vien: nau), cn(0.38, 0, 0.43, 0.34, to: m, vien: nau), cn(0.68, 0, 0.73, 0.34, to: m, vien: nau)) }
 #let ti-vi(t) = (cn(-0.6, 0.12, 0.6, 0.82, to: den, day: 1), cn(-0.55, 0.17, 0.55, 0.77, to: lay(t, "mau", xanh), day: 0.4), dg((-0.45, 0.17), (-0.15, 0.5), (0.02, 0.32), (0.2, 0.56), (0.5, 0.17), to: la, vien: la-dam, day: 0.5), tr(0.38, 0.64, 0.065, to: vang, vien: cam, day: 0.5), dg((-0.07, 0.12), (0.07, 0.12), (0.1, 0.03), (-0.1, 0.03), to: xam), cn(-0.26, 0, 0.26, 0.04, to: xam))
 
+// ---------- TỔ HỢP – XÁC SUẤT ----------
+#let nam-mau = (rgb(218, 62, 52), rgb(52, 116, 205), rgb(250, 200, 50), rgb(66, 168, 92), rgb(150, 92, 190))
+#let cung-el(x, y, a, b, g1, g2, n: 10) = range(n + 1).map(i => { let g = g1 + (g2 - g1) * i / n; (x + a * calc.cos(g), y + b * calc.sin(g)) })
+// hình chữ nhật bo góc
+#let cn-bo(x1, y1, x2, y2, r, ..k) = dg(..cung-el(x2 - r, y2 - r, r, r, 0deg, 90deg, n: 4), ..cung-el(x1 + r, y2 - r, r, r, 90deg, 180deg, n: 4), ..cung-el(x1 + r, y1 + r, r, r, 180deg, 270deg, n: 4), ..cung-el(x2 - r, y1 + r, r, r, 270deg, 360deg, n: 4), ..k.named())
+// chữ, số: tâm (x, y), cỡ chữ 2r; lưu bằng hình vuông nên phóng, quay, dời như mọi nét khác
+#let chu-so(x, y, r, s, mau: den) = (k: "vb", d: ((x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)), s: str(s), mau: mau, day: 0)
+#let doi-xung(d) = d.map(((x, y)) => (-x, y))
+// `so:` là số lượng (đánh số 1, 2, …) hoặc mảng số ghi trên từng vật; none: không ghi số
+#let day-so(so, md) = { let v = if so == none { md } else { so }; if type(v) == int { range(1, v + 1) } else { v } }
+#let mau-thu(m, i, md) = if type(m) == array { m.at(calc.rem(i, m.len())) } else if m == auto { md.at(calc.rem(i, md.len())) } else { m }
+
+// quần áo
+#let mu(t) = { let m = lay(t, "mau", nam-mau.at(0)); let v = m.darken(45%); (
+  el(-0.1, 0.94, 0.07, 0.06, n: 12, to: m.darken(15%), vien: v),
+  dg(..cung-el(-0.1, 0.16, 0.56, 0.77, 0deg, 180deg, n: 18), to: m, vien: v, day: 0.9),
+  cong((-0.1, 0.93), (-0.33, 0.62), (-0.38, 0.16), mau: v, day: 0.6), cong((-0.1, 0.93), (0.1, 0.62), (0.13, 0.16), mau: v, day: 0.6),
+  tr(-0.21, 0.66, 0.022, to: v, vien: v, day: 0.2), tr(0.24, 0.56, 0.022, to: v, vien: v, day: 0.2),
+  cn(-0.66, 0.1, 0.44, 0.2, to: m.darken(12%), vien: v),
+  lu((0.08, 0.2), (0.5, 0.25), (0.9, 0.14), (1.02, 0.02), (0.7, 0.04), (0.38, 0.07), (0.1, 0.09), to: m.darken(20%), vien: v, day: 0.9)) }
+#let chiec-giay(m) = { let v = m.darken(50%); (
+  dg((-0.46, 0.08), (-0.48, 0.28), ..diem-luon((-0.45, 0.48), (-0.3, 0.4), (-0.13, 0.48), n: 4), ..diem-luon((-0.13, 0.48), (0.03, 0.33), (0.24, 0.27), (0.43, 0.21), (0.5, 0.08), n: 4), to: m, vien: v, day: 0.9),
+  dg((-0.46, 0.08), (-0.475, 0.26), (-0.33, 0.24), (-0.28, 0.08), to: m.darken(20%), vien: v, day: 0.5),
+  dg((-0.16, 0.1), (-0.06, 0.1), (0.02, 0.3), (-0.06, 0.36), to: trang, vien: v, day: 0.4),
+  ..((-0.06, 0.41), (0.02, 0.345), (0.11, 0.31)).map(((x, y)) => dn((x - 0.045, y - 0.075), (x + 0.03, y + 0.02), mau: trang, day: 1.3)),
+  cn-bo(-0.49, 0, 0.52, 0.1, 0.045, to: trang, vien: v, day: 0.8)) }
+#let giay(t) = { let m = lay(t, "mau", nam-mau.at(1)); (..dat-vat(chiec-giay(m.darken(8%)), 0.16, 0.36, 1.33, net: 1), ..dat-vat(chiec-giay(m), -0.12, 0, 1.33, net: 1)) }
+#let quan-dai(t) = { let m = lay(t, "mau", nam-mau.at(1)); let v = m.darken(50%); (
+  dg((-0.24, 1), (0.24, 1), (0.3, 0.72), (0.32, 0), (0.09, 0), (0, 0.64), (-0.09, 0), (-0.32, 0), (-0.3, 0.72), to: m, vien: v, day: 0.9),
+  ..(-1, 1).map(s => (cong((0.23 * s, 0.92), (0.19 * s, 0.83), (0.285 * s, 0.79), mau: v, day: 0.7), dn((0.2 * s, 0.7), (0.21 * s, 0.07), mau: m.darken(22%), day: 0.6), dn((0.1 * s, 0.055), (0.32 * s, 0.055), mau: v, day: 0.6))).flatten(),
+  dn((0, 0.92), (0, 0.64), mau: v, day: 0.7), cong((0.06, 0.92), (0.06, 0.78), (0, 0.72), mau: v, day: 0.5),
+  cn(-0.245, 0.92, 0.245, 1, to: m.darken(18%), vien: v), ..(-0.17, 0.17).map(x => cn(x - 0.015, 0.91, x + 0.015, 1.01, to: m, vien: v, day: 0.4)), tr(0, 0.96, 0.022, to: vang, vien: v, day: 0.4)) }
+#let ao-so-mi(t) = { let m = lay(t, "mau", nam-mau.at(1).lighten(45%)); let v = m.darken(55%)
+  let tay = ((0.3, 0.93), (0.4, 0.84), (0.57, 0.27), (0.42, 0.22), (0.27, 0.66))
+  let co = ((0.005, 0.85), (0.12, 1.0), (0.2, 0.93), (0.115, 0.77))
+  let mang = ((0.57, 0.27), (0.42, 0.22), (0.404, 0.28), (0.552, 0.33))
+  (dg(..tay, to: m, vien: v, day: 0.9), dg(..doi-xung(tay), to: m, vien: v, day: 0.9), dg(..mang, to: m.darken(12%), vien: v), dg(..doi-xung(mang), to: m.darken(12%), vien: v),
+  dg((-0.12, 0.98), (0.12, 0.98), (0.31, 0.92), (0.27, 0.66), (0.28, 0.04), ..cung-el(0, 0.04, 0.28, 0.04, 0deg, -180deg, n: 8), (-0.27, 0.66), (-0.31, 0.92), to: m, vien: v, day: 0.9),
+  dg((-0.12, 1.0), (0.12, 1.0), (0, 0.85), to: m.darken(30%), vien: v, day: 0.6),
+  dn((-0.03, 0.82), (-0.03, 0.003), mau: v, day: 0.5), dn((0.03, 0.82), (0.03, 0.003), mau: v, day: 0.5), ..range(5).map(i => tr(0, 0.71 - 0.15 * i, 0.016, to: trang, vien: v, day: 0.5)),
+  dg((0.09, 0.67), (0.21, 0.67), (0.21, 0.55), (0.15, 0.52), (0.09, 0.55), to: m.darken(8%), vien: v, day: 0.6),
+  dg(..co, to: m.lighten(25%), vien: v), dg(..doi-xung(co), to: m.lighten(25%), vien: v)) }
+#let ao-thun(t) = { let m = lay(t, "mau", nam-mau.at(3)); let v = m.darken(50%)
+  let tay = ((0.3, 0.945), (0.42, 0.88), (0.6, 0.6), (0.43, 0.49), (0.28, 0.67))
+  (dg(..tay, to: m, vien: v, day: 0.9), dg(..doi-xung(tay), to: m, vien: v, day: 0.9), dn((0.575, 0.635), (0.41, 0.525), mau: v, day: 0.6), dn((-0.575, 0.635), (-0.41, 0.525), mau: v, day: 0.6),
+  dg((-0.15, 1), ..cung-el(0, 1, 0.15, 0.13, 180deg, 360deg, n: 10), (0.31, 0.94), (0.28, 0.67), (0.29, 0), (-0.29, 0), (-0.28, 0.67), (-0.31, 0.94), to: m, vien: v, day: 0.9),
+  dg(..cung-el(0, 1, 0.15, 0.13, 180deg, 360deg, n: 10), ..cung-el(0, 1, 0.19, 0.18, 360deg, 180deg, n: 10), to: m.darken(18%), vien: v, day: 0.6),
+  dn((-0.29, 0.045), (0.29, 0.045), mau: v, day: 0.6), dg(..sao(0, 0.5, 0.13), to: trang, vien: v, day: 0.5)) }
+
+// thẻ số, lá bài, quả cầu
+#let the-so(t) = { let m = lay(t, "mau", nam-mau.at(1)); let s = str(lay(t, "so", 1)); (cn-bo(-0.36, 0, 0.36, 1, 0.08, vien: m.darken(35%), day: 1), cn-bo(-0.29, 0.07, 0.29, 0.93, 0.05, to: none, vien: m, day: 0.9), chu-so(0, 0.5, if s.len() > 2 { 0.17 } else if s.len() > 1 { 0.24 } else { 0.34 }, s, mau: m.darken(35%))) }
+#let ong-the(t) = {
+  let ds = day-so(lay(t, "so", 5), 5)
+  let (m, n) = (lay(t, "mau", rgb(222, 170, 110)), ds.len())
+  let (m, ong) = if type(m) == array { (m, rgb(222, 170, 110)) } else { (nam-mau, m) }
+  let v = ong.darken(50%)
+  let the(s, c) = (cn-bo(-0.092, 0, 0.092, 0.76, 0.025, vien: c.darken(35%), day: 0.8), cn(-0.092, 0.54, 0.092, 0.57, to: c, vien: none), chu-so(0, 0.66, if str(s).len() > 2 { 0.045 } else if str(s).len() > 1 { 0.066 } else { 0.09 }, s, mau: c.darken(45%)))
+  // trên 5 thẻ thì xếp hai lớp trước, sau
+  let hang(ds, y, dau) = ds.enumerate().map(((i, s)) => { let u = if ds.len() == 1 { 0 } else { 2 * i / (ds.len() - 1) - 1 } * calc.min(1, 0.3 * (ds.len() - 1)); dat-vat(the(s, m.at(calc.rem(i + dau, m.len()))), 0.08 * u, y, 1, goc: -25deg * u, net: 1) }).flatten()
+  let sau = if n > 5 { calc.quo(n, 2) } else { 0 }
+  (el(0, 0.62, 0.3, 0.07, to: ong.darken(45%), vien: v, day: 0.9),)
+  hang(ds.slice(0, sau), 0.52, 0)
+  hang(ds.slice(sau), 0.34, sau)
+  (dg(..cung-el(0, 0.62, 0.3, 0.07, 180deg, 360deg, n: 14), ..cung-el(0, 0.07, 0.27, 0.065, 360deg, 180deg, n: 14), to: ong, vien: v, day: 0.9),
+    dg(..cung-el(0, 0.43, 0.29, 0.068, 180deg, 360deg, n: 14), ..cung-el(0, 0.23, 0.279, 0.066, 360deg, 180deg, n: 14), to: ong.lighten(50%), vien: v, day: 0.5))
+}
+#let chat-bai(ten, x, y, r) = {
+  if ten not in ("co", "ro", "chuon", "bich") { panic("vat-the: chất bài là \"co\", \"ro\", \"chuon\" hoặc \"bich\", không có \"" + str(ten) + "\"") }
+  let c = if ten in ("co", "ro") { rgb(200, 25, 35) } else { rgb(25, 28, 34) }
+  let k = (to: c, vien: c, day: 0.2)
+  let tim(s) = dg(..range(28).map(i => { let g = 360deg * i / 28; (x + r * calc.pow(calc.sin(g), 3), y + s * r * (13 * calc.cos(g) - 5 * calc.cos(2 * g) - 2 * calc.cos(3 * g) - calc.cos(4 * g) + 2.5) / 15) }), ..k)
+  let cuong = dg((x, y), (x + 0.36 * r, y - r), (x - 0.36 * r, y - r), ..k)
+  if ten == "co" { (tim(1),) } else if ten == "ro" { (dg((x, y + 1.1 * r), (x + 0.8 * r, y), (x, y - 1.1 * r), (x - 0.8 * r, y), ..k),) } else if ten == "bich" { (tim(-1), cuong) } else { (cuong, ..((0, 0.5), (-0.5, -0.2), (0.5, -0.2)).map(((a, b)) => tr(x + a * r, y + b * r, 0.46 * r, ..k))) }
+}
+#let mot-la(q, c) = {
+  let goc-la = (chu-so(-0.225, 0.875, if str(q).len() > 1 { 0.085 } else { 0.115 }, q, mau: if c in ("co", "ro") { rgb(200, 25, 35) } else { rgb(25, 28, 34) }), ..chat-bai(c, -0.225, 0.705, 0.07))
+  (cn-bo(-0.35, 0, 0.35, 1, 0.06, day: 0.8), ..goc-la, ..chat-bai(c, 0, 0.5, 0.17), ..dat-vat(goc-la, 0, 1, 1, goc: 180deg, net: 1))
+}
+// quan: "A", "K", "Q", "J", "10"…; chat: "co", "ro", "chuon", "bich"
+#let la-bai(t) = mot-la(lay(t, "quan", "A"), lay(t, "chat", "co"))
+#let quat-bai(t) = {
+  let q = lay(t, "quan", ("A", "K", "Q", "J"))
+  let c = lay(t, "chat", ("bich", "co", "chuon", "ro"))
+  let (q, c) = (if type(q) == array { q } else { (q,) }, if type(c) == array { c } else { (c,) })
+  let n = q.len()
+  let b = calc.min(20deg, 100deg / calc.max(n - 1, 1))
+  range(n).map(i => { let g = b * ((n - 1) / 2 - i); dat-vat(mot-la(q.at(i), c.at(calc.rem(i, c.len()))), -0.45 * calc.sin(g), 0.45 * calc.cos(g) - 0.45, 1, goc: g, net: 1) }).flatten()
+}
+#let cau-so(x, y, r, s, m) = (tr(x, y, r, to: m, vien: m.darken(45%), day: 0.8), ..if s == none { (el(x - 0.35 * r, y + 0.42 * r, 0.24 * r, 0.14 * r, goc: 40deg, n: 12, to: m.lighten(65%), vien: none),) } else { (tr(x, y, 0.62 * r, vien: none), chu-so(x, y, (if str(s).len() > 2 { 0.33 } else if str(s).len() > 1 { 0.44 } else { 0.55 }) * r, s)) })
+#let qua-cau(t) = cau-so(0, 0.5, 0.5, lay(t, "so", 1), lay(t, "mau", nam-mau.at(0)))
+#let hop-cau(t) = {
+  let (m, so) = (lay(t, "mau", nam-mau), lay(t, "so", 7))
+  let m = if type(m) == array { m } else { (m,) }
+  let ds = day-so(so, m.len())
+  let (n, v) = (ds.len(), rgb(70, 110, 150))
+  let k = calc.max(1, calc.ceil(calc.sqrt(1.3 * n)))
+  let r = calc.min(0.155, 0.57 / k)
+  let (qua, i, hang) = ((), 0, 0)
+  while i < n {
+    // hàng lẻ ít hơn một quả, nằm vào khe của hàng dưới
+    let suc = if calc.odd(hang) and k > 1 { k - 1 } else { k }
+    let c = calc.min(suc, n - i)
+    for j in range(c) { qua.push(cau-so(r * (2 * j - (suc - 1)), 0.03 + r + 1.75 * r * hang, 0.98 * r, if so == none { none } else { ds.at(i + j) }, m.at(calc.rem(i + j, m.len())))) }
+    i += c
+    hang += 1
+  }
+  let cao = calc.max(0.82, 0.1 + r * (2 + 1.75 * (hang - 1)))
+  let (dx, dy) = (0.2, 0.16)
+  (cn(-0.6 + dx, dy, 0.6 + dx, cao + dy, to: rgb(236, 245, 252), vien: v), dg((-0.6, 0), (0.6, 0), (0.6 + dx, dy), (-0.6 + dx, dy), to: rgb(208, 226, 240), vien: v),
+    dg((-0.6, 0), (-0.6 + dx, dy), (-0.6 + dx, cao + dy), (-0.6, cao), to: rgb(224, 238, 249), vien: v), dg((0.6, 0), (0.6 + dx, dy), (0.6 + dx, cao + dy), (0.6, cao), to: rgb(216, 232, 245), vien: v),
+    ..qua.flatten(), cn(-0.6, 0, 0.6, cao, to: none, vien: v, day: 1.2), dn((-0.54, cao - 0.2), (-0.54, cao - 0.06), (-0.42, cao - 0.06), mau: rgb(150, 190, 220), day: 0.9))
+}
+
+// đồ ăn, thức uống
+#let tra-sua(t) = { let m = lay(t, "mau", rgb(205, 155, 105)); let v = rgb(95, 70, 55); (
+  dg((0.03, 0.6), (0.085, 0.595), (0.175, 1.0), (0.12, 1.01), to: rgb(235, 95, 120), vien: v, day: 0.6),
+  dg((-0.19, 0), (0.19, 0), (0.27, 0.66), (-0.27, 0.66), to: rgb(246, 249, 252), vien: v, day: 0.9),
+  dg((-0.175, 0.015), (0.175, 0.015), (0.247, 0.58), ..diem-luon((0.247, 0.58), (0.12, 0.55), (0, 0.59), (-0.12, 0.55), (-0.247, 0.58), n: 4), to: m, vien: none),
+  dg(..diem-luon((-0.247, 0.58), (-0.12, 0.55), (0, 0.59), (0.12, 0.55), (0.247, 0.58), n: 4), (0.257, 0.645), (-0.257, 0.645), to: rgb(255, 246, 228), vien: none),
+  ..((-0.13, 0.05), (-0.045, 0.045), (0.04, 0.05), (0.125, 0.045), (-0.09, 0.115), (0, 0.11), (0.09, 0.115), (-0.14, 0.18), (0.045, 0.18), (0.14, 0.175)).map(((x, y)) => tr(x, y, 0.034, to: rgb(60, 38, 30), vien: rgb(35, 22, 18), day: 0.3)),
+  dn((-0.17, 0.25), (-0.195, 0.47), mau: trang, day: 1.4),
+  dg(..cung-el(0, 0.69, 0.27, 0.19, 0deg, 180deg, n: 14), to: none, vien: v, day: 0.8), cn-bo(-0.3, 0.645, 0.3, 0.705, 0.025, to: rgb(232, 238, 244), vien: v, day: 0.8)) }
+#let to-pho(t) = { let v = rgb(60, 90, 140); (
+  ..(-0.2, 0.0, 0.2).map(x => cong((x, 0.74), (x + 0.05, 0.82), (x - 0.02, 0.9), (x + 0.03, 1), mau: rgb(180, 188, 198), day: 1)),
+  dn((0.1, 0.62), (0.86, 0.9), mau: nau, day: 1.8), dn((0.14, 0.56), (0.9, 0.8), mau: nau, day: 1.8),
+  dg((-0.24, 0), (0.24, 0), (0.28, 0.1), (-0.28, 0.1), to: trang, vien: v), dg(..cung-el(0, 0.54, 0.7, 0.48, 180deg, 360deg, n: 18), to: lay(t, "mau", trang), vien: v, day: 0.9), cong((-0.66, 0.38), (-0.35, 0.25), (0, 0.21), (0.35, 0.25), (0.66, 0.38), mau: v, day: 1.4),
+  el(0, 0.54, 0.7, 0.16, to: trang, vien: v, day: 0.9), el(0, 0.535, 0.62, 0.125, to: rgb(228, 170, 95), vien: rgb(150, 100, 50), day: 0.5),
+  ..range(4).map(i => cong((-0.5, 0.5 + 0.022 * i), (-0.3, 0.55 + 0.015 * i), (-0.1, 0.47 + 0.02 * i), (0.12, 0.53 + 0.012 * i), mau: rgb(255, 250, 235), day: 1.5)),
+  ..((0.12, 0.56), (0.32, 0.52), (0.18, 0.48)).map(((x, y)) => el(x, y, 0.14, 0.04, goc: 8deg, n: 14, to: rgb(170, 90, 70), vien: rgb(110, 50, 40), day: 0.5)),
+  ..((-0.32, 0.6), (-0.15, 0.58), (-0.4, 0.53), (0.02, 0.61), (-0.05, 0.47), (0.44, 0.55)).map(((x, y)) => el(x, y, 0.035, 0.018, n: 10, to: la, vien: la-dam, day: 0.5))) }
+#let dia-com(t) = { let v = rgb(95, 105, 120); (
+  el(0, 0.36, 0.95, 0.36, n: 32, to: lay(t, "mau", trang), vien: v, day: 0.9), el(0, 0.38, 0.76, 0.26, n: 28, to: rgb(244, 246, 249), vien: v.lighten(40%), day: 0.5),
+  ..range(3).map(i => (el(0.34 + 0.12 * i, 0.55 - 0.055 * i, 0.12, 0.07, n: 16, to: rgb(205, 232, 170), vien: la-dam, day: 0.6), el(0.34 + 0.12 * i, 0.55 - 0.055 * i, 0.07, 0.04, n: 12, to: rgb(232, 245, 208), vien: none))).flatten(),
+  lu((-0.55, 0.36), (-0.52, 0.66), (-0.3, 0.93), (-0.05, 0.98), (0.18, 0.84), (0.28, 0.6), (0.26, 0.4), (-0.15, 0.32), to: rgb(255, 254, 248), vien: rgb(165, 160, 145), day: 0.8),
+  ..((-0.35, 0.7), (-0.2, 0.85), (-0.05, 0.9), (0.08, 0.75), (-0.42, 0.55), (-0.25, 0.62), (0.15, 0.6)).enumerate().map(((i, (x, y))) => el(x, y, 0.03, 0.013, goc: 47deg * i, n: 8, to: trang, vien: rgb(190, 185, 170), day: 0.4)),
+  lu((-0.62, 0.32), (-0.42, 0.42), (-0.15, 0.4), (-0.02, 0.28), (-0.2, 0.15), (-0.48, 0.17), to: rgb(178, 96, 52), vien: rgb(105, 50, 25), day: 0.8), ..(-0.45, -0.32, -0.19).map(x => dn((x, 0.36), (x + 0.05, 0.2), mau: rgb(105, 50, 25), day: 0.9)),
+  lu((0.02, 0.27), (0.1, 0.42), (0.32, 0.41), (0.5, 0.3), (0.36, 0.16), (0.12, 0.15), to: trang, vien: rgb(165, 160, 145), day: 0.7), el(0.25, 0.29, 0.1, 0.075, n: 18, to: rgb(255, 180, 40), vien: cam, day: 0.6)) }
+#let banh-mi(t) = { let m = lay(t, "mau", rgb(226, 160, 82)); let v = rgb(125, 72, 28); (
+  lu((-0.98, 0.32), (-0.7, 0.1), (0, 0), (0.7, 0.1), (0.98, 0.32), (0.6, 0.42), (-0.6, 0.42), to: m.darken(10%), vien: v, day: 0.9),
+  lu((-0.92, 0.42), (-0.72, 0.28), (-0.5, 0.36), (-0.28, 0.26), (-0.05, 0.35), (0.2, 0.26), (0.45, 0.36), (0.7, 0.28), (0.92, 0.42), (0.5, 0.56), (-0.5, 0.56), to: la, vien: la-dam),
+  ..(-0.55, -0.1, 0.35).map(x => el(x, 0.42, 0.17, 0.09, goc: 6deg, n: 16, to: rgb(230, 90, 70), vien: rgb(150, 40, 30), day: 0.5)), ..(-0.32, 0.13, 0.58).map(x => el(x, 0.43, 0.14, 0.07, n: 14, to: rgb(250, 190, 170), vien: rgb(180, 100, 85), day: 0.5)),
+  lu((-0.96, 0.46), (-0.72, 0.78), (-0.3, 0.96), (0.3, 0.96), (0.72, 0.78), (0.96, 0.46), (0.5, 0.52), (-0.5, 0.52), to: m, vien: v, day: 0.9),
+  ..(-0.48, -0.1, 0.28).map(x => lu((x, 0.66), (x + 0.1, 0.83), (x + 0.24, 0.89), (x + 0.15, 0.73), to: m.lighten(60%), vien: v, day: 0.5))) }
+#let hamburger(t) = { let m = lay(t, "mau", rgb(232, 165, 85)); let v = rgb(130, 75, 30); (
+  cn-bo(-0.58, 0, 0.58, 0.2, 0.09, to: m, vien: v, day: 0.9), cn-bo(-0.63, 0.18, 0.63, 0.34, 0.075, to: rgb(125, 68, 42), vien: rgb(70, 35, 20)),
+  dg((-0.6, 0.39), (0.6, 0.39), (0.6, 0.34), (0.32, 0.33), (0.18, 0.22), (0.04, 0.33), (-0.6, 0.34), to: vang, vien: cam, day: 0.6),
+  cn-bo(-0.56, 0.38, 0.56, 0.46, 0.035, to: rgb(225, 75, 55), vien: rgb(150, 40, 30), day: 0.6),
+  lu((-0.68, 0.5), (-0.5, 0.42), (-0.34, 0.49), (-0.17, 0.42), (0, 0.49), (0.17, 0.42), (0.34, 0.49), (0.5, 0.42), (0.68, 0.5), (0.4, 0.56), (-0.4, 0.56), to: la, vien: la-dam),
+  dg(..cung-el(0, 0.54, 0.6, 0.46, 0deg, 180deg, n: 18), to: m, vien: v, day: 0.9), ..((-0.3, 0.75), (-0.1, 0.88), (0.12, 0.8), (0.32, 0.77), (-0.02, 0.7), (0.24, 0.92), (-0.24, 0.89), (0.42, 0.65), (-0.44, 0.65)).enumerate().map(((i, (x, y))) => el(x, y, 0.035, 0.017, goc: 40deg * i, n: 8, to: rgb(255, 246, 220), vien: v, day: 0.3))) }
+#let banh-kem(t) = { let m = lay(t, "mau", rgb(248, 170, 190)); let v = rgb(140, 70, 80)
+  let mat(a, b) = dg((-0.62, 0.12 + a), (0.4, a), (0.4, b), (-0.62, 0.12 + b), to: rgb(250, 222, 160), vien: v, day: 0.6)
+  let ben(a, b, c) = dg((0.4, a), (0.62, 0.24 + a), (0.62, 0.24 + b), (0.4, b), to: c, vien: v, day: 0.6)
+  let lop(a, b, c) = dg((-0.62, 0.12 + a), (0.4, a), (0.4, b), (-0.62, 0.12 + b), to: c, vien: v, day: 0.6)
+  (mat(0, 0.18), ben(0, 0.6, m), lop(0.18, 0.25, trang), mat(0.25, 0.43), lop(0.43, 0.6, m), dg((-0.62, 0.72), (0.4, 0.6), (0.62, 0.84), to: m.lighten(35%), vien: v, day: 0.8),
+  lu((0.02, 0.74), (0.1, 0.67), (0.32, 0.67), (0.4, 0.75), (0.3, 0.84), (0.21, 0.87), (0.1, 0.83), to: trang, vien: v, day: 0.7), cong((0.22, 0.9), (0.25, 1.0), (0.34, 1.08), mau: la-dam, day: 0.9), tr(0.21, 0.88, 0.075, to: rgb(210, 35, 50), vien: rgb(120, 15, 30), day: 0.7), tr(0.185, 0.905, 0.018, to: trang, vien: none)) }
+#let kem-oc-que(t) = { let m = lay(t, "mau", (rgb(248, 165, 190), rgb(255, 240, 205), rgb(150, 100, 70))); let v = rgb(140, 85, 35)
+  let vien-kem(x, y, r, c) = (tr(x, y, r, to: c, vien: c.darken(45%), day: 0.8), el(x - 0.35 * r, y + 0.4 * r, 0.26 * r, 0.15 * r, goc: 40deg, n: 10, to: c.lighten(60%), vien: none))
+  (..vien-kem(0, 0.86, 0.16, mau-thu(m, 0, (m,))), ..vien-kem(-0.115, 0.67, 0.17, mau-thu(m, 1, (m,))), ..vien-kem(0.115, 0.67, 0.17, mau-thu(m, 2, (m,))),
+  dg((-0.24, 0.58), (0.24, 0.58), (0, 0), to: rgb(235, 180, 105), vien: v, day: 0.9), ..((-0.12, 0.6), (0.0, 0.6), (0.12, 0.6)).enumerate().map(((i, _)) => { let a = 0.12 * (i + 1); (dn((-0.24 + a, 0.58), (0.06 * (i + 1), 0.145 * (i + 1)), mau: v, day: 0.5), dn((0.24 - a, 0.58), (-0.06 * (i + 1), 0.145 * (i + 1)), mau: v, day: 0.5)) }).flatten(),
+  cn-bo(-0.27, 0.54, 0.27, 0.62, 0.03, to: rgb(222, 160, 85), vien: v, day: 0.8)) }
+#let banh-flan(t) = { let v = rgb(130, 80, 25); (
+  el(0, 0.2, 0.95, 0.2, n: 30, to: trang, vien: rgb(95, 105, 120), day: 0.9), el(0, 0.22, 0.68, 0.13, n: 26, to: rgb(190, 105, 35), vien: v, day: 0.5),
+  dg(..cung-el(0, 0.27, 0.56, 0.11, 180deg, 360deg, n: 16), ..cung-el(0, 0.84, 0.42, 0.12, 0deg, 180deg, n: 14), to: lay(t, "mau", rgb(252, 214, 105)), vien: v, day: 0.9),
+  dg(..cung-el(0, 0.84, 0.42, 0.13, 0deg, 180deg, n: 14), (-0.45, 0.72), ..diem-luon((-0.45, 0.72), (-0.36, 0.6), (-0.25, 0.68), (-0.12, 0.5), (0.03, 0.66), (0.17, 0.56), (0.3, 0.68), (0.45, 0.72), n: 4), to: rgb(170, 85, 25), vien: v, day: 0.8), el(-0.1, 0.87, 0.18, 0.035, n: 12, to: rgb(225, 150, 80), vien: none)) }
+#let ly-che(t) = { let v = rgb(80, 110, 140)
+  let x(y) = 0.2 + 0.13 * y
+  let lop(a, b, c) = dg((-x(a), a), (x(a), a), (x(b), b), (-x(b), b), to: c, vien: none)
+  (dn((0.1, 0.7), (0.3, 1.0), mau: xam, day: 2), lop(0.04, 0.24, rgb(165, 60, 55)), lop(0.24, 0.42, rgb(250, 215, 110)), lop(0.42, 0.6, lay(t, "mau", rgb(140, 200, 120))), lop(0.6, 0.72, rgb(255, 250, 240)),
+  ..((-0.13, 0.09), (0, 0.08), (0.12, 0.1), (-0.07, 0.17), (0.06, 0.18), (0.17, 0.18), (-0.18, 0.19)).map(((x, y)) => el(x, y, 0.04, 0.026, goc: 300deg * x, n: 10, to: rgb(110, 25, 30), vien: rgb(70, 12, 16), day: 0.3)),
+  ..((-0.15, 0.5), (0.02, 0.47), (0.16, 0.53)).map(((x, y)) => cong((x - 0.06, y), (x, y + 0.05), (x + 0.06, y), mau: la-dam, day: 1.4)),
+  ..((-0.16, 0.74), (0.0, 0.78), (0.16, 0.73)).map(((x, y)) => dg((x - 0.08, y - 0.05), (x + 0.06, y - 0.07), (x + 0.09, y + 0.05), (x - 0.05, y + 0.08), to: rgb(228, 242, 252), vien: v, day: 0.6)),
+  dg((-0.2, 0), (0.2, 0), (0.3, 0.8), (-0.3, 0.8), to: none, vien: v, day: 1.1), dn((-0.16, 0.12), (-0.225, 0.62), mau: trang, day: 1.3)) }
+
+// trái cây
+#let qua-tao(t) = { let m = lay(t, "mau", rgb(218, 50, 48)); let v = m.darken(45%); (
+  lu((0, 0.03), (-0.2, 0), (-0.4, 0.22), (-0.44, 0.52), (-0.26, 0.77), (0, 0.7), (0.26, 0.77), (0.44, 0.52), (0.4, 0.22), (0.2, 0), to: m, vien: v, day: 0.9), cong((-0.12, 0.7), (0, 0.66), (0.12, 0.7), mau: v, day: 0.8), cong((0, 0.68), (0.02, 0.84), (0.07, 0.96), mau: nau, day: 1.8), lu((0.05, 0.83), (0.17, 0.97), (0.36, 0.98), (0.25, 0.83), to: la, vien: la-dam), el(-0.25, 0.53, 0.06, 0.13, goc: -20deg, n: 14, to: m.lighten(65%), vien: none)) }
+#let qua-cam(t) = { let m = lay(t, "mau", rgb(250, 150, 35)); (tr(0, 0.44, 0.44, to: m, vien: m.darken(35%), day: 0.9), ..((-0.2, 0.25), (0.1, 0.15), (0.25, 0.4), (-0.05, 0.42), (0.18, 0.63), (-0.28, 0.45), (0.0, 0.28)).map(((x, y)) => tr(x, y, 0.014, to: m.darken(30%), vien: none)), el(-0.2, 0.64, 0.12, 0.06, goc: 40deg, n: 12, to: m.lighten(65%), vien: none), cong((0, 0.84), (0.01, 0.92), (0.04, 0.98), mau: nau, day: 1.6), lu((0.02, 0.87), (0.16, 1), (0.36, 0.95), (0.22, 0.83), to: la, vien: la-dam)) }
+#let qua-chuoi(t) = { let m = lay(t, "mau", rgb(255, 218, 60)); let v = rgb(130, 95, 20)
+  let trai = dg(..diem-luon((0.24, 0.9), (0.2, 0.55), (-0.02, 0.25), (-0.4, 0.13), n: 6), (-0.46, 0.09), (-0.45, 0.03), ..diem-luon((-0.41, 0.02), (0.06, 0.03), (0.4, 0.33), (0.42, 0.66), (0.33, 0.92), n: 6), to: m, vien: v, day: 0.9)
+  (dat-vat((trai, dn((-0.45, 0.06), (-0.41, 0.07), mau: v, day: 2)), 0.06, 0.07, 0.98, goc: 14deg, net: 1), trai, cong((0.3, 0.88), (0.31, 0.56), (0.1, 0.22), (-0.36, 0.07), mau: v.lighten(20%), day: 0.6), dn((-0.455, 0.06), (-0.42, 0.07), mau: v, day: 2.4), dg((0.12, 0.86), (0.35, 0.89), (0.3, 1.02), (0.2, 1.02), to: nau, vien: v)).flatten() }
+#let dua-hau(t) = { let m = lay(t, "mau", rgb(232, 70, 78)); let nua(a, b) = cung-el(0, 0.95, a, b, 180deg, 360deg, n: 20); (dg(..nua(0.95, 0.95), to: rgb(55, 140, 65), vien: rgb(20, 80, 35), day: 0.9), dg(..nua(0.86, 0.86), to: rgb(225, 245, 205), vien: none), dg(..nua(0.79, 0.79), to: m, vien: none), dn((-0.95, 0.95), (0.95, 0.95), mau: rgb(20, 80, 35), day: 0.8), ..((-0.5, 0.78), (-0.2, 0.75), (0.15, 0.78), (0.48, 0.75), (-0.33, 0.55), (0.0, 0.52), (0.32, 0.54), (-0.12, 0.32), (0.16, 0.33)).map(((x, y)) => el(x, y, 0.022, 0.045, goc: -50deg * x, n: 10, to: den, vien: none))) }
+#let chum-nho(t) = { let m = lay(t, "mau", rgb(130, 75, 165)); (cong((0, 0.78), (0.0, 0.9), (0.07, 1), mau: nau, day: 1.8), lu((0.02, 0.8), (0.12, 0.97), (0.26, 0.93), (0.4, 0.95), (0.36, 0.8), (0.4, 0.68), (0.2, 0.7), to: la, vien: la-dam), ..((0.7, 4), (0.55, 5), (0.4, 4), (0.25, 3), (0.1, 1)).map(((y, n)) => range(n).map(i => { let x = 0.165 * (i - (n - 1) / 2); (tr(x, y, 0.097, to: m, vien: m.darken(45%), day: 0.7), tr(x - 0.03, y + 0.035, 0.02, to: m.lighten(65%), vien: none)) })).flatten()) }
+#let dau-tay(t) = { let m = lay(t, "mau", rgb(228, 45, 60)); (lu((0, 0), (-0.22, 0.18), (-0.38, 0.5), (-0.33, 0.74), (0, 0.8), (0.33, 0.74), (0.38, 0.5), (0.22, 0.18), to: m, vien: m.darken(45%), day: 0.9), ..((-0.2, 0.6), (0, 0.62), (0.2, 0.6), (-0.26, 0.45), (-0.1, 0.45), (0.1, 0.45), (0.26, 0.45), (-0.16, 0.29), (0, 0.29), (0.16, 0.29), (-0.06, 0.14), (0.07, 0.14)).map(((x, y)) => el(x, y, 0.016, 0.028, n: 8, to: rgb(255, 235, 150), vien: none)), dg(..range(12).map(i => { let r = if calc.even(i) { 0.33 } else { 0.12 }; (r * calc.cos(30deg * i), 0.79 + 0.45 * r * calc.sin(30deg * i)) }), to: la, vien: la-dam), cong((0, 0.8), (0.01, 0.9), (0.06, 0.99), mau: la-dam, day: 1.8)) }
+#let qua-xoai(t) = { let m = lay(t, "mau", rgb(255, 190, 55)); (lu((-0.42, 0.04), (-0.56, 0.3), (-0.42, 0.62), (-0.08, 0.84), (0.26, 0.84), (0.48, 0.6), (0.42, 0.28), (0.1, 0.06), (-0.18, 0), to: m, vien: rgb(150, 95, 20), day: 0.9), lu((0.12, 0.8), (0.3, 0.8), (0.44, 0.58), (0.38, 0.36), (0.28, 0.55), to: rgb(240, 120, 60), vien: none), el(-0.3, 0.5, 0.14, 0.055, goc: 50deg, n: 12, to: m.lighten(65%), vien: none), cong((0.14, 0.85), (0.15, 0.93), (0.12, 1), mau: nau, day: 1.8), lu((0.14, 0.88), (0.3, 1.02), (0.56, 0.98), (0.36, 0.87), to: la, vien: la-dam)) }
+#let qua-thom(t) = { let m = lay(t, "mau", rgb(245, 180, 60)); let v = rgb(145, 90, 20)
+  (..((-0.26, 0.86), (0.26, 0.86), (-0.17, 0.97), (0.17, 0.97), (0, 1)).map(((x, y)) => lu((-0.05, 0.58), (x * 0.6 - 0.04, 0.78), (x, y), (x * 0.6 + 0.04, 0.74), (0.05, 0.58), to: la, vien: la-dam)), el(0, 0.32, 0.24, 0.32, n: 28, to: m, vien: v, day: 0.9),
+  // vân chéo: dây cung của elip theo hai hướng
+  ..(-1, 1).map(s => range(-2, 3).map(i => { let c = 0.32 * i; let a = calc.sqrt(calc.max(0, 1 - c * c)); let (n, u) = (0.7071, 0.7071); dn((0.24 * s * (c * n - a * u), 0.32 + 0.32 * (c * n + a * u)), (0.24 * s * (c * n + a * u), 0.32 + 0.32 * (c * n - a * u)), mau: v, day: 0.6) })).flatten()) }
+
+// bút, sách
+#let but-chi(t) = { let m = lay(t, "mau", vang); let v = m.darken(50%); (cn(-0.05, 0.09, 0.05, 0.88, to: m, vien: v), cn(-0.018, 0.09, 0.018, 0.88, to: m.lighten(35%), vien: none), cn(-0.05, 0.86, 0.05, 0.92, to: rgb(200, 205, 212), vien: xam, day: 0.5), cn-bo(-0.05, 0.92, 0.05, 1, 0.03, to: rgb(245, 140, 150), vien: rgb(160, 70, 85), day: 0.6), dg((0, 0), (0.05, 0.12), (-0.05, 0.12), to: kem, vien: v, day: 0.6), dg((0, 0), (0.018, 0.045), (-0.018, 0.045), to: den, vien: den, day: 0.2)) }
+#let but-bi(t) = { let m = lay(t, "mau", nam-mau.at(1)); let v = m.darken(45%); (cn(-0.02, 0.96, 0.02, 1, to: xam, vien: v, day: 0.5), dg((-0.045, 0.14), (0.045, 0.14), (0.048, 0.96), (-0.048, 0.96), to: m, vien: v), dg((-0.045, 0.14), (0.045, 0.14), (0.012, 0.03), (-0.012, 0.03), to: rgb(205, 210, 218), vien: v, day: 0.6), dn((0, 0.03), (0, 0), mau: den, day: 1), cn(-0.046, 0.14, 0.046, 0.3, to: m.darken(20%), vien: v, day: 0.5), dn((0.065, 0.92), (0.065, 0.66), mau: xam, day: 1.5), dn((0.04, 0.92), (0.065, 0.92), mau: xam, day: 1.5)) }
+#let hop-but(t) = {
+  let m = lay(t, "mau", nam-mau)
+  let (m, hop) = if type(m) == array { (m, rgb(120, 175, 215)) } else { (nam-mau, m) }
+  let n = lay(t, "so", m.len())
+  let v = hop.darken(55%)
+  (dg((-0.36, 0.5), (0.24, 0.5), (0.38, 0.6), (-0.22, 0.6), to: hop.darken(45%), vien: v),)
+  // xen kẽ bút chì, bút bi, ngả ra hai bên
+  range(n).map(i => { let u = if n == 1 { 0 } else { 2 * i / (n - 1) - 1 }; let c = m.at(calc.rem(i, m.len())); let b = if calc.even(i) { dat-vat(but-chi((mau: c)), 0, 0.8, 0.8, goc: 180deg, net: 1) } else { dat-vat(but-bi((mau: c)), 0, 0, 0.76, net: 1) }; dat-vat(b, 0.01 + 0.2 * u, 0.17 + 0.05 * calc.rem(i, 3), 1, goc: -20deg * u, net: 1) }).flatten()
+  (cn(-0.36, 0, 0.24, 0.5, to: hop, vien: v, day: 0.9), dg((0.24, 0), (0.38, 0.1), (0.38, 0.6), (0.24, 0.5), to: hop.darken(18%), vien: v, day: 0.9), cn(-0.3, 0.14, 0.18, 0.36, to: hop.lighten(60%), vien: v, day: 0.5), dn((-0.22, 0.28), (0.1, 0.28), mau: v, day: 0.7), dn((-0.22, 0.21), (0.0, 0.21), mau: v, day: 0.7))
+}
+#let quyen-sach(t) = { let m = lay(t, "mau", nam-mau.at(0)); let v = m.darken(50%); (dg((-0.34, 0.06), (0.36, 0.06), (0.36, 1), (-0.34, 1), to: m.darken(20%), vien: v), cn(-0.3, 0.03, 0.34, 0.12, to: rgb(255, 252, 240), vien: v, day: 0.5), dn((-0.28, 0.06), (0.34, 0.06), mau: xam, day: 0.3), dn((-0.28, 0.09), (0.34, 0.09), mau: xam, day: 0.3), cn(-0.36, 0.1, 0.36, 1, to: m, vien: v, day: 0.9), cn(-0.36, 0.1, -0.27, 1, to: m.darken(18%), vien: v, day: 0.6), dg((-0.36, 0.1), (-0.36, 0.03), (-0.3, 0), (0.36, 0), (0.36, 0.03), (-0.29, 0.03), (-0.27, 0.1), to: m.darken(30%), vien: v, day: 0.5), cn(-0.17, 0.62, 0.27, 0.86, to: trang, vien: v, day: 0.6), dn((-0.1, 0.78), (0.2, 0.78), mau: v, day: 0.9), dn((-0.05, 0.7), (0.15, 0.7), mau: v, day: 0.7)) }
+// so: (số sách ngăn trên, số sách ngăn dưới); mau: màu gỗ hoặc mảng màu các quyển sách
+#let ke-sach(t) = {
+  let so = lay(t, "so", (7, 6))
+  let so = if type(so) == int { (calc.ceil(so / 2), calc.floor(so / 2)) } else { so }
+  let m = lay(t, "mau", rgb(205, 150, 95))
+  let (m, go) = if type(m) == array { (m, rgb(205, 150, 95)) } else { (nam-mau + (cam, rgb(70, 170, 180)), m) }
+  let v = go.darken(55%)
+  let n-ngan = so.len()
+  let c = 1 / n-ngan
+  (cn(-0.7, 0, 0.7, 1, to: go.darken(35%), vien: v, day: 0.9),)
+  let dem = 0
+  for (j, n) in so.enumerate() {
+    let y = 1 - c * (j + 1) + 0.045
+    let cao = c - 0.09
+    // bề rộng mỗi quyển: vừa ngăn, không quá dày
+    let r = calc.min(0.15, 1.2 / calc.max(n + 0.6, 1))
+    for i in range(n) {
+      let mm = m.at(calc.rem(dem, m.len()))
+      let ty = (0.86, 0.74, 0.9, 0.8, 0.7, 0.88, 0.78).at(calc.rem(3 * i + 2 * j, 7)) * cao
+      let q = (cn(0, 0, 0.94 * r, ty, to: mm, vien: mm.darken(50%), day: 0.7), cn(0, 0.68 * ty, 0.94 * r, 0.82 * ty, to: mm.lighten(65%), vien: mm.darken(50%), day: 0.4), dn((0.14 * r, 0.14 * ty), (0.8 * r, 0.14 * ty), mau: mm.lighten(65%), day: 0.9))
+      // quyển cuối dựa vào quyển bên cạnh
+      let nga = i == n - 1 and n > 1 and (n + 0.6) * r < 1.21
+      q = dat-vat(q, -0.64 + r * i + if nga { 0.27 * ty } else { 0 }, y, 1, goc: if nga { 15deg } else { 0deg }, net: 1)
+      q
+      dem += 1
+    }
+  }
+  (cn(-0.72, 0, -0.65, 1, to: go, vien: v, day: 0.8), cn(0.65, 0, 0.72, 1, to: go, vien: v, day: 0.8), ..range(n-ngan + 1).map(i => { let y = if i == 0 { 0 } else { c * i - 0.045 }; cn(-0.72, y, 0.72, y + 0.045, to: go, vien: v, day: 0.8) }))
+}
+
 // ---------- BẢNG TÊN ----------
 // tên: (hàm, bề RỘNG mặc định khi chỉ đặt tại một điểm, các điểm neo phụ)
-#let bang-vat = (
+#let bang-le = (
   // con người
   nguoi: (nguoi, 0.35cm, (mat: (0, 1), tay: (0.15, 0.52))),
   nguoi-gio-tay: (nguoi-gio-tay, 0.45cm, (mat: (0, 1), tay: (0.25, 1.15))),
@@ -514,13 +747,23 @@
   // đồ vật
   coc: (coc, auto, (:)), cot: (cot, auto, (:)), thang: (thang, 0.4cm, (:)), guong: (guong, 0.9cm, (:)), giac-ke: (giac-ke, 0.5cm, (ong-ngam: (0.3, 0.97))), qua-bong: (qua-bong, 0.35cm, (:)), dieu: (dieu, 0.5cm, (:)), khung-thanh: (khung-thanh, 0.4cm, (:)),
   co-cam-tay: (co-cam-tay, 0.6cm, (:)), vien-gach: (vien-gach, 0.8cm, (:)), can: (can, 1.3cm, (dia-trai: (-0.5, 0.35), dia-phai: (0.5, 0.35))), dong-ho: (dong-ho, 0.9cm, (:)), nhiet-ke: (nhiet-ke, 0.35cm, (:)), dong-xu: (dong-xu, 0.6cm, (:)), dong-xu-sap: (dong-xu-sap, 0.6cm, (:)), dong-xu-ngua: (dong-xu-ngua, 0.6cm, (:)), xuc-xac: (xuc-xac, 0.6cm, (:)), hop-qua: (hop-qua, 0.7cm, (:)), ban-ghe: (ban-ghe, 1.2cm, (:)), ti-vi: (ti-vi, 1.2cm, (:)),
+  // quần áo
+  mu: (mu, 1.1cm, (:)), giay: (giay, 1.3cm, (:)), quan-dai: (quan-dai, 0.75cm, (:)), ao-so-mi: (ao-so-mi, 1.1cm, (:)), ao-thun: (ao-thun, 1.1cm, (:)),
+  // thẻ, bài, cầu
+  the-so: (the-so, 0.6cm, (:)), ong-the: (ong-the, 1.4cm, (:)), la-bai: (la-bai, 0.8cm, (:)), quat-bai: (quat-bai, 2.4cm, (:)), qua-cau: (qua-cau, 0.6cm, (:)), hop-cau: (hop-cau, 1.9cm, (:)),
+  // đồ ăn, thức uống
+  tra-sua: (tra-sua, 0.7cm, (:)), to-pho: (to-pho, 1.4cm, (:)), dia-com: (dia-com, 1.5cm, (:)), banh-mi: (banh-mi, 1.5cm, (:)), hamburger: (hamburger, 1.1cm, (:)), banh-kem: (banh-kem, 1.1cm, (:)), kem-oc-que: (kem-oc-que, 0.55cm, (:)), banh-flan: (banh-flan, 1.2cm, (:)), ly-che: (ly-che, 0.6cm, (:)),
+  // trái cây
+  qua-tao: (qua-tao, 0.85cm, (:)), qua-cam: (qua-cam, 0.8cm, (:)), qua-chuoi: (qua-chuoi, 0.95cm, (:)), dua-hau: (dua-hau, 1.2cm, (:)), chum-nho: (chum-nho, 0.75cm, (:)), dau-tay: (dau-tay, 0.7cm, (:)), qua-xoai: (qua-xoai, 0.95cm, (:)), qua-thom: (qua-thom, 0.6cm, (:)),
+  // bút, sách
+  but-chi: (but-chi, 0.14cm, (:)), but-bi: (but-bi, 0.14cm, (:)), hop-but: (hop-but, 1.1cm, (:)), quyen-sach: (quyen-sach, 0.75cm, (:)), ke-sach: (ke-sach, 2.6cm, (:)),
 )
-#let ten-khac = (flycam: "drone", nguoi-xe-may: "nguoi-mo-to", toa-thap: "thap", nha: "toa-nha", tau-thuy: "tau", xe-hoi: "o-to", gach: "vien-gach", da: "tang-da", bong: "qua-bong", con-kien: "kien", beo: "bui-beo", luc-binh: "beo-tay", ao-ca: "ao-sen")
+#let ten-khac = (flycam: "drone", nguoi-xe-may: "nguoi-mo-to", toa-thap: "thap", nha: "toa-nha", tau-thuy: "tau", xe-hoi: "o-to", gach: "vien-gach", da: "tang-da", bong: "qua-bong", con-kien: "kien", beo: "bui-beo", luc-binh: "beo-tay", ao-ca: "ao-sen", non: "mu", doi-giay: "giay", quan: "quan-dai", ao: "ao-thun", bai: "la-bai", vien-bi: "qua-cau", hop-bi: "hop-cau", sach: "quyen-sach", qua-dua: "qua-thom")
 
-#let tra-vat(ten) = {
+#let tim-vat(bang, ten) = {
   let k = ten-khac.at(ten, default: ten)
-  if k not in bang-vat { panic("vat-the: không có vật \"" + ten + "\". Các tên dùng được: " + bang-vat.keys().join(", ")) }
-  bang-vat.at(k)
+  if k not in bang { panic("vat-the: không có vật \"" + ten + "\". Các tên dùng được: " + bang.keys().join(", ")) }
+  bang.at(k)
 }
 // Hộp bao (x1, y1, x2, y2) của các nét trong hệ riêng của vật.
 #let hop-net(ds) = {
@@ -528,6 +771,47 @@
   let (xs, ys) = (p.map(q => q.at(0)), p.map(q => q.at(1)))
   (calc.min(..xs), calc.min(..ys), calc.max(..xs), calc.max(..ys))
 }
+
+// ---------- XẾP THÀNH HÀNG ----------
+// Nhiều vật đứng cạnh nhau, đáy thẳng hàng, mỗi vật giữ bề rộng mặc định của nó
+// (hệ riêng của cả hàng: 1 đơn vị = 1cm). vat: một tên hoặc mảng tên; so: số vật,
+// hoặc mảng số ghi trên từng vật; mau: một màu hoặc mảng màu; cach: khoảng hở (cm).
+// Vật tự đổi màu theo thứ tự khi không khai `mau`; vật khác (trái cây, món ăn…) giữ màu thật.
+#let vat-doi-mau = ("nguoi", "nguoi-gio-tay", "nguoi-di-bo", "nguoi-ngoi", "hoc-sinh", "mu", "giay", "quan-dai", "ao-so-mi", "ao-thun", "the-so", "qua-cau", "but-chi", "but-bi", "quyen-sach")
+#let xep-hang(t, vat, bo-mau) = {
+  let vat = lay(t, "vat", vat)
+  let so = lay(t, "so", auto)
+  let m = lay(t, "mau", auto)
+  let ds = if type(vat) == array { vat } else { (vat,) }
+  let n = if type(so) == int { so } else if type(so) == array { so.len() } else if ds.len() > 1 { ds.len() } else if type(m) == array { m.len() } else { 5 }
+  let cach = lay(t, "cach", 0.25)
+  let cach = if type(cach) == length { cach / 1cm } else { cach }
+  let x = 0
+  let ra = ()
+  for i in range(n) {
+    let loai = ds.at(calc.rem(i, ds.len()))
+    let loai = ten-khac.at(loai, default: loai)
+    let (ham, rong, ..) = tim-vat(bang-le, loai)
+    let bo = if bo-mau == none and loai in vat-doi-mau { nam-mau } else { bo-mau }
+    let tt = (mau: if m == auto and bo == none { auto } else { mau-thu(m, i, bo) }, h: 50.0)
+    if type(so) == array { tt.insert("so", so.at(i)) } else if loai in ("the-so", "qua-cau") { tt.insert("so", i + 1) }
+    let net = ham(tt)
+    let (x1, y1, x2, y2) = hop-net(net)
+    let k = if rong == auto { 1 } else { rong / 1cm / calc.max(x2 - x1, 0.01) }
+    ra.push(dat-vat(net, x - k * x1, -k * y1, k, net: 0.8))
+    x += k * (x2 - x1) + cach
+  }
+  dat-vat(ra, -(x - cach) / 2, 0, 1, net: 1)
+}
+#let ba-vi = (rgb(205, 155, 105), rgb(165, 200, 125), rgb(190, 150, 205))
+#let hang(vat, bo-mau: none) = (t => xep-hang(t, vat, bo-mau), auto, (:))
+#let bang-vat = bang-le + (
+  hang-vat: hang("nguoi"),
+  bo-mu: hang("mu", bo-mau: nam-mau), bo-giay: hang("giay", bo-mau: nam-mau), bo-quan-dai: hang("quan-dai", bo-mau: nam-mau), bo-ao-so-mi: hang("ao-so-mi", bo-mau: nam-mau.map(m => m.lighten(35%))), bo-ao-thun: hang("ao-thun", bo-mau: nam-mau),
+  bo-tra-sua: hang(("tra-sua",) * 3, bo-mau: ba-vi), bo-mon-an: hang(("to-pho", "dia-com", "banh-mi", "hamburger")), bo-trang-mieng: hang(("banh-kem", "kem-oc-que", "banh-flan", "ly-che")),
+  bo-trai-cay: hang(("qua-tao", "qua-cam", "qua-chuoi", "dua-hau", "chum-nho", "dau-tay", "qua-xoai", "qua-thom")),
+)
+#let tra-vat(ten) = tim-vat(bang-vat, ten)
 // Độ dài (cm, pt…) hoặc số (đơn vị của hình) -> pt.
 #let ra-pt(v, s) = if type(v) == length { v.to-absolute().pt() } else { v * s.pt() }
 #let net-den(c) = if c == none { none } else if luma(c).components().at(0) < 50% { luma(25%) } else { white }
@@ -550,6 +834,7 @@
   dx: 0, dy: 0,    // dời vật (cm hoặc số)
   xien: false,     // tháp nghiêng: các tầng vẫn nằm ngang
   day: 1,          // hệ số bề dày nét
+  // tổ hợp – xác suất: so: (3, 7) · quan: ("A", "K") · chat: ("co", "ro") · vat: "mu" · cach: 0.3
   // ngoài ra, riêng từng vật: gio: (8, 30) · muc: 0.7 · so: 6 · mau-cham: red · cot: 3 · hang: 5 · trai: 0.2 · sinh-vat: false (sông)
 ) = {
   let p = diem.pos()
@@ -599,6 +884,14 @@
       } else if z.k == "tr" {
         let c = q(den-pt(z.c))
         place(dx: c.at(0) - z.r * h * 1pt, dy: c.at(1) - z.r * h * 1pt, circle(radius: z.r * h * 1pt, fill: to-mau(z.to), stroke: if z.vien == none { none } else { z.day * kd * 1pt + vien-mau(z.vien) }))
+      } else if z.k == "vb" {
+        // chữ, số: hình vuông cạnh bằng cỡ chữ; lật vật thì chữ vẫn đọc xuôi
+        let (p1, p2, _, p4) = z.d
+        let (u, w) = ((p2.at(0) - p1.at(0), p2.at(1) - p1.at(1)), (p4.at(0) - p1.at(0), p4.at(1) - p1.at(1)))
+        let co-chu = calc.sqrt(u.at(0) * u.at(0) + u.at(1) * u.at(1))
+        let u = if u.at(0) * w.at(1) - u.at(1) * w.at(0) > 0 { (-u.at(0), -u.at(1)) } else { u }
+        let c = q(((p2.at(0) + p4.at(0)) / 2, (p2.at(1) + p4.at(1)) / 2))
+        place(dx: c.at(0), dy: c.at(1), box(width: 0pt, height: 0pt, place(center + horizon, rotate(calc.atan2(u.at(0), u.at(1)), text(size: co-chu * 1pt, weight: "bold", style: "normal", tracking: 0pt, fill: if net-kieu { black } else { z.mau }, top-edge: "cap-height", bottom-edge: "baseline", z.s)))))
       } else {
         // mảng nét: "dn" dày theo pt, "ch" dày theo cỡ vật
         let nt = if z.k == "ch" { calc.max(z.day * h, 3 * day) } else { z.day * kd }
@@ -624,6 +917,28 @@
   let (x, y) = (dinh.at(0) - chan.at(0), dinh.at(1) - chan.at(1))
   let s = if lat { -1 } else { 1 }
   (chan.at(0) + d.at(1) * x + s * d.at(0) * y, chan.at(1) + d.at(1) * y - s * d.at(0) * x)
+}
+
+/// `anh-vat(ten, rong: auto, cao: auto, goc: 0deg, mau: auto, kieu: "mau", lat: false, day: 1, ...)`
+///
+/// Tranh minh hoạ ĐỨNG RIÊNG, khung ôm sát vật, KHÔNG cần `#hinh`; dùng thẳng ở `fig:`.
+/// anh-vat("hop-cau", so: 7, rong: 3cm) · anh-vat("bo-mu", rong: 7cm)
+/// Bỏ trống `rong`, `cao` thì lấy cỡ sẵn của vật. Nhận mọi tuỳ chọn riêng của `vat-the`.
+#let anh-vat(ten, rong: auto, cao: auto, goc: 0deg, mau: auto, ..tuy-chon) = context {
+  let (ham, md, ..) = tra-vat(ten)
+  let (x1, y1, x2, y2) = hop-net(ham(tuy-chon.named() + (mau: mau, h: 60.0)))
+  let h = if cao != auto { cao.to-absolute().pt() / (y2 - y1) } else if rong != auto or md != auto {
+    (if rong != auto { rong } else { md }).to-absolute().pt() / calc.max(x2 - x1, 0.001)
+  } else { 28.35 }
+  let h = h * nb-he-so-hinh(nb-ti-le-hinh.get())
+  // chừa 1pt mỗi bên cho nửa bề dày nét
+  let (w, c) = (h * (x2 - x1) + 2, h * (y2 - y1) + 2)
+  let ctx = (w: w * 1pt, h: c * 1pt, xmin: 0, xmax: w, ymin: 0, ymax: c, sx: 1pt, sy: 1pt)
+  let lat = tuy-chon.named().at("lat", default: false)
+  let g = (1 - h * if lat { -x2 } else { x1 }, 1 - h * y1)
+  let tranh = box(width: w * 1pt, height: c * 1pt, vat-the(ctx, ten, g, cao: h * (y2 - y1) * 1pt, mau: mau, ..tuy-chon))
+  let q = if type(goc) == angle { goc } else { goc * 1deg }
+  if q == 0deg { tranh } else { box(rotate(-q, reflow: true, tranh)) }
 }
 
 /// `ten-vat-the`: mảng tên mọi vật dùng được với `vat-the`.

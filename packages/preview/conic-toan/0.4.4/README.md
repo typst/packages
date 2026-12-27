@@ -34,9 +34,11 @@ by the library itself and compiles offline.
   and grouped data.
 - **Solids of revolution.** A plane region, the rotation arrow, the resulting
   solid and its volume integral, side by side.
-- **Pictograms for word problems.** `vat-the("hai-dang", C, D)` places one of 101
+- **Pictograms for word problems.** `vat-the("hai-dang", C, D)` places one of 144
   drawings (people, trees, animals, pond life, vehicles, buildings, everyday objects) between
   two constructed points, or at a single point; `bang-vat-the()` prints the catalogue.
+  For counting and probability, `anh-vat("hop-cau", so: 7)` prints a standalone picture
+  (numbered balls and cards, playing cards, clothes, food, books, rows of people).
 - **One source, three PDFs.** The same question file renders as a printable exam,
   a solution key, or 16:9 lecture slides. Nine question types, including matching
   columns (`nc`), automatic answer keys and answer tables.
@@ -655,10 +657,45 @@ lệnh theo tên, vật tự co giãn theo điểm đã dựng. Hai lối đặt
 | Công trình | `toa-nha` `nha-ngoi` `truong-hoc` `thap` `lau-dai` `hai-dang` `cot-co` `cot-den` `cot-dien` `ang-ten` `tuong-dai` `tuong-gach` `cau` `hang-rao` `leu` |
 | Thiên nhiên | `nui` `vach-da` `tang-da` `ho` `rung` `song` `song-bien` `may` `mat-troi` `mat-trang` |
 | Đồ vật | `coc` `cot` `thang` `guong` `giac-ke` `qua-bong` `dieu` `khung-thanh` `co-cam-tay` `vien-gach` `can` `dong-ho` `nhiet-ke` `dong-xu` `dong-xu-sap` `dong-xu-ngua` `xuc-xac` `hop-qua` `ban-ghe` `ti-vi` |
+| Quần áo | `mu` `giay` `quan-dai` `ao-so-mi` `ao-thun` |
+| Thẻ, bài, cầu | `the-so` `ong-the` `la-bai` `quat-bai` `qua-cau` `hop-cau` |
+| Đồ ăn, thức uống | `tra-sua` `to-pho` `dia-com` `banh-mi` `hamburger` `banh-kem` `kem-oc-que` `banh-flan` `ly-che` |
+| Trái cây | `qua-tao` `qua-cam` `qua-chuoi` `dua-hau` `chum-nho` `dau-tay` `qua-xoai` `qua-thom` |
+| Bút, sách | `but-chi` `but-bi` `hop-but` `quyen-sach` `ke-sach` |
+| Xếp hàng | `hang-vat` `bo-mu` `bo-giay` `bo-quan-dai` `bo-ao-so-mi` `bo-ao-thun` `bo-tra-sua` `bo-mon-an` `bo-trang-mieng` `bo-trai-cay` |
 
 Tên gọi khác cũng nhận: `flycam`, `nguoi-xe-may`, `toa-thap`, `nha`, `tau-thuy`,
-`xe-hoi`, `gach`, `da`, `bong`, `con-kien`, `beo`, `luc-binh`, `ao-ca`. File thử:
-`thu-vat-the.typ`, `thu-duoi-nuoc.typ`.
+`xe-hoi`, `gach`, `da`, `bong`, `con-kien`, `beo`, `luc-binh`, `ao-ca`, `non`, `doi-giay`,
+`quan`, `ao`, `bai`, `vien-bi`, `hop-bi`, `sach`, `qua-dua`. File thử:
+`thu-vat-the.typ`, `thu-duoi-nuoc.typ`, `thu-to-hop.typ`.
+
+#### `anh-vat` — tranh minh hoạ đứng riêng, cho bài tổ hợp – xác suất (0.4.4)
+
+Bài rút thẻ, rút bài, chọn áo quần, xếp hàng chỉ cần tranh, không cần dựng hình: gọi
+`#anh-vat("tên", rong: …)`, khung ôm sát vật, KHÔNG cần `#hinh`. Đặt thẳng ở `fig:` được.
+
+```typst
+#anh-vat("bo-mu", rong: 7cm)                             // 5 chiếc mũ 5 màu
+#anh-vat("bo-ao-thun", mau: (red, red, blue))            // 2 áo đỏ, 1 áo xanh
+#anh-vat("ong-the", so: 9, rong: 3cm)                    // ống đựng thẻ số 1 đến 9
+#anh-vat("quat-bai", quan: ("A", "K", "Q", "J"), chat: "co")
+#anh-vat("hop-cau", so: 7, rong: 3cm)                    // 7 quả cầu đánh số
+#anh-vat("hop-cau", so: none, mau: (red,) * 4 + (blue,) * 3)   // 4 bi đỏ, 3 bi xanh
+#anh-vat("ke-sach", so: (7, 6))                          // ngăn trên 7, ngăn dưới 6 quyển
+#anh-vat("hang-vat", vat: "nguoi", so: 6)                // 6 người xếp hàng ngang
+#anh-vat("hang-vat", vat: ("qua-tao", "qua-cam", "dau-tay"))
+```
+
+- `so:` là số lượng, hoặc mảng số ghi trên từng vật: `so: (3, 8, 12)` (`ong-the`, `hop-cau`,
+  và `hang-vat` với `vat: "the-so"`, `"qua-cau"`). `the-so`, `qua-cau` đứng riêng: `so: 5`.
+- `mau:` là một màu hoặc mảng màu cho từng vật (không khai: người, áo quần, thẻ, cầu, bút, sách
+  tự đổi 5 màu; vật khác giữ màu thật). Riêng `ke-sach`, `hop-but`, `ong-the`: một màu
+  là màu kệ, hộp, ống; mảng màu là màu sách, bút, thẻ.
+- `quan:` là quân bài, `chat:` là `"co"`, `"ro"`, `"chuon"`, `"bich"` (một chất hoặc mảng).
+- `hang-vat` xếp MỌI vật trong bảng tên thành hàng ngang; `cach: 0.5` là khoảng hở (cm).
+  Các bộ `bo-…` là hàng xếp sẵn, cũng nhận `so:`, `mau:`, `vat:`, `cach:`.
+- Cỡ: `rong:` hoặc `cao:`; bỏ trống thì lấy cỡ sẵn. Mọi tên dùng được với `vat-the` trong
+  `#hinh` và ngược lại; trong `#hinh`, các hàng và bộ đặt tại MỘT điểm (giữa đáy hàng).
 
 ## 3. Hình phẳng (hinh-phang.typ)
 
