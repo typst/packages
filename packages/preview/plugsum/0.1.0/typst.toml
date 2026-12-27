@@ -1,0 +1,12 @@
+[package]
+name = "plugsum"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Buiciai.lt <https://buiciai.lt/>"]
+license = "MIT"
+description = "Yearly running costs of electric appliances in a table."
+repository = "https://github.com/ello-lithuania/typst-planners"
+keywords = ["electricity", "energy", "appliance", "cost", "household"]
+categories = ["visualization", "utility"]
+compiler = "0.13.0"
+exclude = ["example.png"]
