@@ -1,14 +1,12 @@
 // Lithuanian name days (vardadieniai). Data: https://dovanasuvardu.lt/vardadieniai/ (CC BY-SA 4.0), code: MIT.
 #let calendar = json("vardadieniai.json")
 
-#let _key(month, day) = {
-  let p(n) = if n < 10 { "0" + str(n) } else { str(n) }
-  p(month) + "-" + p(day)
-}
-
 /// Names celebrated on the given month (1-12) and day.
 /// -> array
-#let names-on(month, day) = calendar.at(_key(month, day), default: ())
+#let names-on(month, day) = {
+  let pad(n) = if n < 10 { "0" + str(n) } else { str(n) }
+  calendar.at(pad(month) + "-" + pad(day), default: ())
+}
 
 /// Names celebrated on a `datetime` (today by default).
 /// -> array
