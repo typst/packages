@@ -790,8 +790,9 @@
       let huong = if hx > 0.35 { "right" } else if hx < -0.35 { "left" }
         else if hy > 0 { "above" } else { "below" }
       let c = chu-cua(i, phan)
-      // quạt bé: tên + chữ gộp chung bên ngoài
-      let nd = if phan >= 0.08 or c == none { [#m.at(0)] } else { [#m.at(0) (#c)] }
+      // quạt bé: tên + chữ gộp chung bên ngoài; có chú giải thì chỉ còn chữ
+      let nd = if chu-thich != none { if phan < 0.08 { c } else { none } }
+        else if phan >= 0.08 or c == none { [#m.at(0)] } else { [#m.at(0) (#c)] }
       ra.push(((hx * 1.06, hy * 1.06), nd, huong))
       g -= phan * 360deg
     }
@@ -808,15 +809,35 @@
       let gm = g - phan * 180deg
       let (hx, hy) = (calc.cos(gm), calc.sin(gm))
       let c = chu-cua(i, phan)
-      if c != none and (phan >= 0.08 or chu-thich != none) {
-        // chữ trắng đậm trong quạt; có chú giải thì quạt bé cũng ghi bên trong
-        let r = if phan >= 0.08 { 0.62 } else { 0.8 }
-        nhan(ctx, (hx * r, hy * r), text(fill: white, weight: "bold", c), huong: "center")
+      if c != none and phan >= 0.08 {
+        // chữ trắng đậm trong quạt
+        let chu-dam = text(fill: white, weight: "bold", c)
+        if chu-thich == none and bk == auto {
+          nhan(ctx, (hx * 0.62, hy * 0.62), chu-dam, huong: "center")
+        } else {
+          // hình nhỏ: dời chữ ra gần viền, rồi mới thu nhỏ, cho nằm gọn trong quạt
+          context {
+            let s = measure(chu-dam)
+            let (a, b) = (s.width / ctx.sx / 2, s.height / ctx.sy / 2)
+            let vua(ti, ra) = (((1, 1), (1, -1), (-1, 1), (-1, -1)).all(((u, v)) => {
+              let (x, y) = (hx * ra + u * a * ti, hy * ra + v * b * ti)
+              let doc = x * hx + y * hy
+              let ngang = calc.abs(x * hy - y * hx)
+              (phan >= 0.5 or calc.atan2(doc, ngang) < phan * 180deg - 1deg) and x * x + y * y < 0.95
+            }))
+            let chon = none
+            for ti in (1, 0.9, 0.8, 0.7) {
+              for ra in (0.62, 0.68, 0.74, 0.8) {
+                if chon == none and vua(ti, ra) { chon = (ti, ra) }
+              }
+            }
+            let (ti, ra) = if chon == none { (0.7, 0.8) } else { chon }
+            nhan(ctx, (hx * ra, hy * ra), text(size: ti * 1em, chu-dam), huong: "center")
+          }
+        }
       }
-      if chu-thich == none {
-        let (neo, nd, huong) = cac-ten.at(i)
-        nhan(ctx, neo, nd, huong: huong, cach: 4pt)
-      }
+      let (neo, nd, huong) = cac-ten.at(i)
+      if nd != none { nhan(ctx, neo, nd, huong: huong, cach: 4pt) }
       g = g2
     }
     if them != none { them(ctx) }
@@ -831,21 +852,20 @@
       let t = nb-he-so-hinh(nb-ti-le-hinh.get())
       let rt = r * t
       let (trai, phai, tren, duoi) = (rt, rt, rt, rt).map(x => x + 1pt)
-      if chu-thich == none {
-        for ((x, y), nd, huong) in cac-ten {
-          let s = measure(text(size: co-chu, nd))
-          let (x, y) = (x * rt, y * rt)
-          let (x1, x2) = if huong == "right" { (x, x + 4pt + s.width) }
-            else if huong == "left" { (x - 4pt - s.width, x) }
-            else { (x - s.width / 2, x + s.width / 2) }
-          let (y1, y2) = if huong == "above" { (y, y + 4pt + s.height) }
-            else if huong == "below" { (y - 4pt - s.height, y) }
-            else { (y - s.height / 2, y + s.height / 2) }
-          trai = calc.max(trai, 2pt - x1)
-          phai = calc.max(phai, x2 + 2pt)
-          tren = calc.max(tren, y2 + 2pt)
-          duoi = calc.max(duoi, 3pt - y1)
-        }
+      for ((x, y), nd, huong) in cac-ten {
+        if nd == none { continue }
+        let s = measure(text(size: co-chu, nd))
+        let (x, y) = (x * rt, y * rt)
+        let (x1, x2) = if huong == "right" { (x, x + 4pt + s.width) }
+          else if huong == "left" { (x - 4pt - s.width, x) }
+          else { (x - s.width / 2, x + s.width / 2) }
+        let (y1, y2) = if huong == "above" { (y, y + 4pt + s.height) }
+          else if huong == "below" { (y - 4pt - s.height, y) }
+          else { (y - s.height / 2, y + s.height / 2) }
+        trai = calc.max(trai, 2pt - x1)
+        phai = calc.max(phai, x2 + 2pt)
+        tren = calc.max(tren, y2 + 2pt)
+        duoi = calc.max(duoi, 3pt - y1)
       }
       let bd = hinh(
         w: (trai + phai) / t, h: (tren + duoi) / t,
