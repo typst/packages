@@ -2296,12 +2296,21 @@ Cỡ chữ mặc định dùng đơn vị tương đối nên tự đi theo hồ
   ten-x: [Lớp], ten-y: [Số học sinh],
 )
 
+// BIỂU ĐỒ ĐOẠN THẲNG — một đường: mảng số; nhiều đường: (tên, số liệu[, màu])
+#bieu-do-doan-thang((120, 180, 90, 240), gia-tri: ([2020], [2021], [2022], [2023]),
+  ten-x: [Năm], ten-y: [Số xe (chiếc)])
+#bieu-do-doan-thang(([Cửa hàng A], (32, 45, 38)), ([Cửa hàng B], (40, 41, 44)),
+  gia-tri: ([1], [2], [3]), ten-x: [Tháng], ten-y: [Doanh thu (triệu đồng)])
+
 // BIỂU ĐỒ HỘP (box plot) — tứ phân vị Toán 10, gióng nét đứt xuống trục số
 #bieu-do-hop(du-lieu: (3, 4, 4, 5, 6, 7, 8, 9, 10), ten: [Điểm])  // tự tính
 #bieu-do-hop(tom-tat: (150, 158, 163, 168, 175))  // (min, Q1, Q2, Q3, max)
 
 // BIỂU ĐỒ QUẠT TRÒN — chia góc theo %, bắt đầu 12 giờ, chiều kim đồng hồ
 #bieu-do-quat(([Đi bộ], 25), ([Xe đạp], 30), ([Xe máy], 35), ([Khác], 10))
+// chu: chữ riêng từng quạt; bk: bán kính, khung ôm vừa tên; chu-thich: chú giải màu
+#bieu-do-quat(([Đi bộ], 25), ([Xe đạp], 30), ([Khác], 45), chu: (auto, [?], auto), bk: 1.4cm)
+#bieu-do-quat(([Đi bộ], 25), ([Xe đạp], 30), ([Khác], 45), chu-thich: "phai", bk: 1.4cm)
 ```
 
 Tham số chung biểu đồ cột/gấp khúc: `w`, `h`, `mau`, `vien`, `ten-x`/`ten-y`,
@@ -2312,6 +2321,12 @@ Cột kép: nhận hai dãy trở lên, số liệu của mỗi dãy phải đ�
 `gia-tri:` (mục thiếu số liệu ghi `none`); `chu-thich:` đặt chú giải màu ở `"duoi"`
 (mặc định), `"tren"` hoặc `none`; `rong:` là bề rộng cả nhóm cột (mặc định 0.7).
 Tên mục dài tự xuống dòng.
+Quạt: `chu:` là mảng chữ thay cho % (`auto` = ghi %, `none` = bỏ trống); `bk:` đặt bán
+kính hình tròn và cho khung ôm vừa tên các quạt; `chu-thich:` là `"duoi"`, `"phai"` hoặc
+`none` (mặc định, tên ghi cạnh quạt), với `"duoi"` thì `w:` là bề rộng chú giải.
+Đoạn thẳng: `gia-tri:` là tên các mốc (năm viết `[2023]`), số liệu thiếu ghi `none` thì
+đường bị ngắt; `goc-y:` số ở gốc trục tung, `giong: true` gióng nét đứt xuống trục hoành,
+`so-dinh: false` bỏ số cạnh điểm; `chu-thich:` tự có khi vẽ từ hai đường.
 
 Hai hàm TRẢ GIÁ TRỊ (không vẽ, dùng thẳng trong lời giải):
 

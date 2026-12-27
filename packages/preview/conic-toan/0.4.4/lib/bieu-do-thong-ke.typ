@@ -3,13 +3,14 @@
 //
 //   #import "bieu-do-thong-ke.typ": *
 //
-// 6 biểu đồ dựng sẵn (KHÔNG nhận ctx — tự dựng khung như truc-so;
+// 7 biểu đồ dựng sẵn (KHÔNG nhận ctx — tự dựng khung như truc-so;
 // vẽ chồng qua `them: ctx => ...` như mọi hình khác):
 //   bieu-do-tan-so   : HISTOGRAM tần số ghép nhóm — cột DÍNH SÁT nhau
 //                      (kèm `gap-khuc: true` vẽ chồng đường gấp khúc tần số)
 //   da-giac-tan-so   : đường gấp khúc tần số (ogive) đứng riêng
 //   bieu-do-cot      : biểu đồ cột RỜI cho giá trị rời rạc (số hoặc chữ)
 //   bieu-do-cot-kep  : biểu đồ cột KÉP — nhiều dãy số liệu đứng cạnh nhau
+//   bieu-do-doan-thang: biểu đồ đoạn thẳng — một hay nhiều đường gấp khúc
 //   bieu-do-hop      : biểu đồ hộp (box plot) — tứ phân vị Toán 10
 //   bieu-do-quat     : biểu đồ quạt tròn (pie chart) — chia góc theo %
 //
@@ -415,6 +416,224 @@
 }
 
 // =====================================================================
+// BIỂU ĐỒ ĐOẠN THẲNG — một, hai (hay nhiều) đường gấp khúc theo thời gian.
+// Mỗi dãy positional: (số, số, ...) hoặc (tên, số-liệu) hoặc (tên, số-liệu, màu).
+//   gia-tri  : tên các mốc trên trục hoành (chữ hoặc số), đặt cách đều;
+//              NĂM viết dạng chữ ([2019]) để khỏi bị tách hàng nghìn
+//   goc-y    : số ghi ở gốc trục tung (auto = 0, có số âm thì tự hạ xuống)
+//   so-dinh  : ghi số liệu cạnh điểm, tự chọn chỗ không đè lên đường
+//   giong    : gióng nét đứt từ điểm xuống trục hoành
+//   chu-thich: auto (từ hai dãy trở lên thì "duoi") | "duoi" | "tren" | none
+//   số liệu `none` = mốc đó không có số liệu, đường bị ngắt
+// =====================================================================
+// Đủ đậm để số ghi cùng màu với đường vẫn đọc rõ khi in.
+#let nb-mau-duong = (rgb("#1f5fa8"), rgb("#c55a11"), rgb("#2e7d32"), rgb("#8e3a9d"))
+
+/// bieu-do-doan-thang((25, 40, 35), gia-tri: ([T1], [T2], [T3]))
+/// bieu-do-doan-thang(([Nam], (25, 40)), ([Nữ], (30, 28)), gia-tri: ([T1], [T2]))
+/// Biểu đồ đoạn thẳng một hoặc nhiều đường.
+#let bieu-do-doan-thang(
+  ..day-so,
+  gia-tri: (),
+  w: 9cm, h: 5cm,
+  ten-x: none,
+  ten-y: none,
+  so-dinh: true,
+  so-truc: true,
+  buoc-y: auto,
+  goc-y: auto,
+  luoi-ngang: true,
+  giong: false,
+  chu-thich: auto,
+  co-chu: 10em / 11,
+  them: none,
+) = {
+  assert(day-so.named().len() == 0,
+    message: "bieu-do-doan-thang: không có tham số " + day-so.named().keys().join(", "))
+  let ds = day-so.pos().map(d => {
+    assert(type(d) == array, message: "bieu-do-doan-thang: mỗi dãy phải viết (số, số, ...) hoặc ([tên], (số, số, ...))")
+    if d.len() >= 2 and type(d.at(1)) == array { d } else { (none, d) }
+  })
+  let n = gia-tri.len()
+  let sd = ds.len()
+  assert(sd > 0 and n > 1,
+    message: "bieu-do-doan-thang: cần `gia-tri:` (từ hai mốc) và ít nhất một dãy số liệu")
+  for (i, d) in ds.enumerate() {
+    assert(d.at(1).len() == n,
+      message: "bieu-do-doan-thang: dãy thứ " + str(i + 1) + " có " + str(d.at(1).len())
+        + " số liệu nhưng `gia-tri` có " + str(n) + " mốc")
+  }
+  assert(chu-thich in (auto, "duoi", "tren", none),
+    message: "bieu-do-doan-thang: `chu-thich` là auto, \"duoi\", \"tren\" hoặc none")
+  let vi-tri-cg = if chu-thich != auto { chu-thich } else if sd > 1 { "duoi" } else { none }
+  let mau-cua(i) = if ds.at(i).len() >= 3 { ds.at(i).at(2) }
+    else { nb-mau-duong.at(calc.rem(i, nb-mau-duong.len())) }
+  // dãy thứ chẵn chấm rỗng: in đen trắng vẫn phân biệt được hai đường
+  let cham(i) = circle(radius: 2.3pt, stroke: 1.2pt + mau-cua(i),
+    fill: if calc.odd(i) { white } else { mau-cua(i) })
+  let tat-ca = ds.map(d => d.at(1)).flatten().filter(f => f != none)
+  assert(tat-ca.len() > 0, message: "bieu-do-doan-thang: chưa có số liệu nào")
+  let (fmin, fmax) = (calc.min(..tat-ca), calc.max(..tat-ca))
+  let day-tam = if goc-y == auto { calc.min(0, fmin) } else { goc-y }
+  let by = if buoc-y == auto { nb-buoc-dep(fmax - day-tam) } else { buoc-y }
+  let goc = if goc-y != auto { goc-y } else { by * calc.floor(day-tam / by) }
+  assert(fmin >= goc,
+    message: "bieu-do-doan-thang: `goc-y` phải không lớn hơn số liệu nhỏ nhất (" + str(fmin) + ")")
+  let so-vach = calc.max(1, calc.ceil((fmax - goc) / by - 0.000001))
+  let x0 = 0.45
+  let xb = n + 0.6
+  _phong-to(context {
+    // `ti-le-hinh` nhân vào hình nhưng không nhân vào chữ: tính theo cỡ thật
+    let t = nb-he-so-hinh(nb-ti-le-hinh.get())
+    let (wt, ht) = ((w * t).to-absolute(), (h * t).to-absolute())
+    // dấu phẩy thập phân (bản tiếng Anh giữ dấu chấm)
+    let phay = if text.lang == "en" { "." } else { "," }
+    let so(v) = [#so-dep(v).replace(".", phay).replace("-", sym.minus)]
+    let do(nd) = measure(text(size: co-chu, nd))
+    let trai = if so-truc {
+      calc.max(..range(so-vach + 1).map(k => do(so(goc + k * by)).width)) + 7pt
+    } else { 4pt }
+    let phai = if ten-x == none { 4pt } else { do(ten-x).width + 7pt }
+    let mot = (wt - trai - phai) / (xb - x0)
+    assert(mot > 6pt, message: "bieu-do-doan-thang: `w` quá nhỏ so với số mốc")
+    let ten-muc = gia-tri.map(v => {
+      let nd = if type(v) in (int, float) { so(v) } else { [#v] }
+      box(width: mot - 3pt, align(center, par(justify: false, nd)))
+    })
+    let duoi = if so-truc { calc.max(..ten-muc.map(m => do(m).height)) + 9pt } else { 5pt }
+    let tren = if ten-y == none { 6pt } else { do(ten-y).height + 8pt }
+    let cao-so = do([0]).height
+    // từ gốc tới vạch cao nhất; trên đó chừa chỗ cho số ghi trên điểm + mũi tên
+    let dinh = goc + so-vach * by
+    let du = if so-dinh {
+      calc.max(0pt, cao-so + 9pt - (dinh - fmax) / (dinh - goc) * (ht - duoi - tren))
+    } else { 0pt }
+    let sy = (ht - duoi - tren - du - 8pt) / (dinh - goc)
+    let ytop = dinh + (du + 8pt) / sy
+    let bd = hinh(
+      w: w, h: h,
+      xmin: x0 - trai / mot, xmax: xb + phai / mot,
+      ymin: goc - duoi / sy, ymax: ytop + tren / sy,
+      co-chu: co-chu,
+      ctx => {
+        for k in range(so-vach + 1) {
+          let y = goc + k * by
+          if k > 0 and luoi-ngang { doan(ctx, (x0, y), (xb - 0.2, y), mau: luma(82%), day: 0.5pt) }
+          if k > 0 { doan(ctx, (x0 - 2.6pt / ctx.sx, y), (x0 + 2.6pt / ctx.sx, y), day: 0.8pt) }
+          if so-truc { nhan(ctx, (x0, y), so(y), huong: "left", cach: 5pt) }
+        }
+        if giong {
+          for j in range(n) {
+            let cao = ds.map(d => d.at(1).at(j)).filter(f => f != none)
+            if cao.len() > 0 {
+              doan(ctx, (j + 1, goc), (j + 1, calc.max(..cao)), mau: luma(45%), day: 0.6pt, dut: true)
+            }
+          }
+        }
+        doan(ctx, (x0, goc), (xb, goc), day: 0.9pt)
+        dau-mui-ten(ctx, (x0, goc), (xb, goc))
+        doan(ctx, (x0, goc), (x0, ytop), day: 0.9pt)
+        dau-mui-ten(ctx, (x0, goc), (x0, ytop))
+        if ten-x != none { nhan(ctx, (xb, goc), ten-x, huong: "right", cach: 5pt) }
+        if ten-y != none {
+          // tên trục tung bắt đầu từ mép trái khung, nằm hẳn trên đầu mũi tên
+          nhan(ctx, (ctx.xmin, ytop + tren / sy / 2), ten-y, huong: "right", cach: 0pt)
+        }
+        for (j, m) in ten-muc.enumerate() {
+          doan(ctx, (j + 1, goc - 2.6pt / ctx.sy), (j + 1, goc + 2.6pt / ctx.sy), day: 0.8pt)
+          if so-truc { nhan(ctx, (j + 1, goc), m, huong: "below", cach: 5pt) }
+        }
+        for i in range(sd) {
+          let v = ds.at(i).at(1)
+          for j in range(n - 1) {
+            if v.at(j) != none and v.at(j + 1) != none {
+              doan(ctx, (j + 1, v.at(j)), (j + 2, v.at(j + 1)), mau: mau-cua(i), day: 1.4pt)
+            }
+          }
+        }
+        for i in range(sd) {
+          for (j, f) in ds.at(i).at(1).enumerate() {
+            if f != none { nhan(ctx, (j + 1, f), cham(i), huong: "center") }
+          }
+        }
+        if so-dinh {
+          context {
+            // Toạ độ trang (pt) của điểm; thử 16 hướng quanh điểm rồi lấy chỗ
+            // xa các đoạn thẳng, các điểm và các số đã đặt nhất.
+            let vt(i, j) = {
+              if j < 0 or j >= n { return none }
+              let f = ds.at(i).at(1).at(j)
+              if f == none { none } else { toa-pt(ctx, (j + 1, f)) }
+            }
+            let (ox, oy) = toa-pt(ctx, (x0, goc))
+            let da-dat = ()
+            for j in range(n) {
+              let gan = ()               // các điểm mẫu trên những đoạn ở gần mốc j
+              for i in range(sd) {
+                for k in (j - 1, j) {
+                  let (a, b) = (vt(i, k), vt(i, k + 1))
+                  if a != none and b != none {
+                    gan += range(25).map(u => (a.at(0) + (b.at(0) - a.at(0)) * u / 24,
+                      a.at(1) + (b.at(1) - a.at(1)) * u / 24))
+                  }
+                }
+                if vt(i, j) != none { gan.push(vt(i, j)) }
+              }
+              for i in range(sd) {
+                let p = vt(i, j)
+                if p == none { continue }
+                let nd = text(fill: mau-cua(i), so(ds.at(i).at(1).at(j)))
+                let s = measure(nd)
+                let (a, b) = (s.width.pt() / 2, s.height.pt() / 2)
+                let tot = none
+                for k in range(16) {
+                  let g = 90deg + k * 22.5deg
+                  let (ux, uy) = (calc.cos(g), -calc.sin(g))
+                  let r = 4.5 + calc.min(
+                    if calc.abs(ux) > 0.001 { a / calc.abs(ux) } else { 1000 },
+                    if calc.abs(uy) > 0.001 { b / calc.abs(uy) } else { 1000 })
+                  let (cx, cy) = (p.at(0) + r * ux, p.at(1) + r * uy)
+                  let kc = 1000
+                  for q in gan {
+                    let (dx, dy) = (calc.max(calc.abs(q.at(0) - cx) - a, 0), calc.max(calc.abs(q.at(1) - cy) - b, 0))
+                    kc = calc.min(kc, calc.sqrt(dx * dx + dy * dy))
+                  }
+                  for q in da-dat {
+                    let (dx, dy) = (calc.max(calc.abs(q.at(0) - cx) - a - q.at(2), 0), calc.max(calc.abs(q.at(1) - cy) - b - q.at(3), 0))
+                    kc = calc.min(kc, calc.sqrt(dx * dx + dy * dy))
+                  }
+                  // chạm trục hoành, trục tung thì loại; gần như nhau thì ưu tiên phía trên
+                  if cy + b > oy - 1.5 or cx - a < ox + 1.5 { kc = kc - 100 }
+                  let diem-so = calc.min(kc, 4) - 0.6 * uy
+                  if tot == none or diem-so > tot.at(0) + 0.001 { tot = (diem-so, cx, cy) }
+                }
+                da-dat.push((tot.at(1), tot.at(2), a, b))
+                place(dx: tot.at(1) * 1pt - s.width / 2, dy: tot.at(2) * 1pt - s.height / 2, nd)
+              }
+            }
+          }
+        }
+        if them != none { them(ctx) }
+      },
+    )
+    if vi-tri-cg == none { return bd }
+    let chu-giai = block(width: w * t, above: 0pt, below: 0pt, align(center, {
+      set text(size: co-chu)
+      set par(justify: false)
+      ds.enumerate().map(((i, d)) => box(inset: (x: 0.7em), {
+        box(width: 1.8em, height: 0.6em, {
+          place(horizon, line(length: 100%, stroke: 1.4pt + mau-cua(i)))
+          place(center + horizon, cham(i))
+        })
+        [~#d.at(0)]
+      })).join(sym.zws)
+    }))
+    box(stack(dir: ttb, spacing: 6pt,
+      ..if vi-tri-cg == "tren" { (chu-giai, bd) } else { (bd, chu-giai) }))
+  })
+}
+
+// =====================================================================
 // TỨ PHÂN VỊ (số liệu KHÔNG ghép nhóm — SGK Toán 10):
 // sắp xếp tăng; Q2 = trung vị; Q1/Q3 = trung vị nửa dưới/nửa trên
 // (n lẻ thì KHÔNG kể Q2 vào hai nửa).
@@ -524,50 +743,134 @@
 // Mỗi mục positional: (tên, số-liệu) hoặc (tên, số-liệu, màu).
 // Bắt đầu từ 12 giờ, quay theo chiều kim đồng hồ (kiểu SGK).
 //   phan-tram: true -> ghi % trong quạt (quạt bé thì ghi kèm tên ngoài)
+//   chu      : chữ riêng cho từng quạt thay cho %, vd (auto, [?], none)
+//              auto = ghi % · none = bỏ trống
+//   chu-thich: none (tên ghi cạnh quạt) | "duoi" | "phai" (chú giải màu)
+//   bk       : bán kính hình tròn. Khai `bk` thì khung ÔM VỪA hình và tên
+//              (tên dài không tràn ra chữ bên cạnh), `w` không còn tác dụng;
+//              riêng chu-thich "duoi" thì `w` là bề rộng của chú giải.
+//   Không khai `chu-thich`, `bk` -> khung cố định theo `w` như trước 0.4.4.
 // =====================================================================
+/// bieu-do-quat(([Đi bộ], 25), ([Xe đạp], 30), ([Khác], 45), chu: (auto, [?], auto), bk: 1.4cm)
+/// Biểu đồ quạt tròn: mỗi mục là (tên, số liệu) hoặc (tên, số liệu, màu).
 #let bieu-do-quat(
   ..muc,
   w: 7.5cm,
   phan-tram: true,
+  chu: auto,
+  chu-thich: none,
+  bk: auto,
   vien: white,          // màu đường phân cách các quạt
   co-chu: 10em / 11,
   them: none,
 ) = {
   let ms = muc.pos()
+  assert(chu == auto or (type(chu) == array and chu.len() == ms.len()),
+    message: "bieu-do-quat: `chu` là auto hoặc mảng đủ " + str(ms.len()) + " mục, vd (auto, [?], none)")
+  assert(chu-thich in ("duoi", "phai", none),
+    message: "bieu-do-quat: `chu-thich` là \"duoi\", \"phai\" hoặc none")
   let tong = ms.map(m => m.at(1)).sum()
-  _phong-to(hinh(
-    w: w, xmin: -1.8, xmax: 1.8, ymin: -1.45, ymax: 1.45, co-chu: co-chu,
-    ctx => {
-      let g = 90deg                       // bắt đầu 12 giờ
-      for (i, m) in ms.enumerate() {
-        let phan = m.at(1) / tong
-        let g2 = g - phan * 360deg        // chiều kim đồng hồ
-        let mq = if m.len() >= 3 { m.at(2) } else { nb-mau-bd.at(calc.rem(i, nb-mau-bd.len())) }
-        let pts = ((0, 0),) + diem-cung((0, 0), 1, 1, g2, g, n: calc.max(int(phan * 72), 2))
-        da-giac(ctx, pts, to: mq, mau: vien, day: 1.2pt)
-        // nhãn tại tia phân giác của quạt
-        let gm = g - phan * 180deg
-        let (hx, hy) = (calc.cos(gm), calc.sin(gm))
-        let pc = [#so-dep(calc.round(phan * 100, digits: 1))%]
-        let huong = if hx > 0.35 { "right" } else if hx < -0.35 { "left" }
-          else if hy > 0 { "above" } else { "below" }
-        if phan >= 0.08 {
-          // % trắng đậm trong quạt, tên ngoài
-          if phan-tram {
-            nhan(ctx, (hx * 0.62, hy * 0.62), text(fill: white, weight: "bold", pc),
-              huong: "center")
-          }
-          nhan(ctx, (hx * 1.06, hy * 1.06), [#m.at(0)], huong: huong, cach: 4pt)
-        } else {
-          // quạt bé: tên + % gộp chung bên ngoài
-          let nd = if phan-tram { [#m.at(0) (#pc)] } else { [#m.at(0)] }
-          nhan(ctx, (hx * 1.06, hy * 1.06), nd, huong: huong, cach: 4pt)
-        }
-        g = g2
+  let mau-cua(i) = if ms.at(i).len() >= 3 { ms.at(i).at(2) }
+    else { nb-mau-bd.at(calc.rem(i, nb-mau-bd.len())) }
+  // chữ ghi cho quạt thứ i (none = không ghi)
+  let chu-cua(i, phan) = {
+    let c = if chu == auto { auto } else { chu.at(i) }
+    if c != auto { c }
+    else if phan-tram { [#so-dep(calc.round(phan * 100, digits: 1))%] }
+    else { none }
+  }
+  // Tên ngoài hình tròn: (điểm neo, nội dung, hướng) của từng quạt.
+  let cac-ten = {
+    let g = 90deg
+    let ra = ()
+    for (i, m) in ms.enumerate() {
+      let phan = m.at(1) / tong
+      let gm = g - phan * 180deg
+      let (hx, hy) = (calc.cos(gm), calc.sin(gm))
+      let huong = if hx > 0.35 { "right" } else if hx < -0.35 { "left" }
+        else if hy > 0 { "above" } else { "below" }
+      let c = chu-cua(i, phan)
+      // quạt bé: tên + chữ gộp chung bên ngoài
+      let nd = if phan >= 0.08 or c == none { [#m.at(0)] } else { [#m.at(0) (#c)] }
+      ra.push(((hx * 1.06, hy * 1.06), nd, huong))
+      g -= phan * 360deg
+    }
+    ra
+  }
+  let ve(ctx) = {
+    let g = 90deg                       // bắt đầu 12 giờ
+    for (i, m) in ms.enumerate() {
+      let phan = m.at(1) / tong
+      let g2 = g - phan * 360deg        // chiều kim đồng hồ
+      let pts = ((0, 0),) + diem-cung((0, 0), 1, 1, g2, g, n: calc.max(int(phan * 72), 2))
+      da-giac(ctx, pts, to: mau-cua(i), mau: vien, day: 1.2pt)
+      // nhãn tại tia phân giác của quạt
+      let gm = g - phan * 180deg
+      let (hx, hy) = (calc.cos(gm), calc.sin(gm))
+      let c = chu-cua(i, phan)
+      if c != none and (phan >= 0.08 or chu-thich != none) {
+        // chữ trắng đậm trong quạt; có chú giải thì quạt bé cũng ghi bên trong
+        let r = if phan >= 0.08 { 0.62 } else { 0.8 }
+        nhan(ctx, (hx * r, hy * r), text(fill: white, weight: "bold", c), huong: "center")
       }
-      if them != none { them(ctx) }
-    },
-  ))
+      if chu-thich == none {
+        let (neo, nd, huong) = cac-ten.at(i)
+        nhan(ctx, neo, nd, huong: huong, cach: 4pt)
+      }
+      g = g2
+    }
+    if them != none { them(ctx) }
+  }
+  _phong-to(if chu-thich == none and bk == auto {
+    hinh(w: w, xmin: -1.8, xmax: 1.8, ymin: -1.45, ymax: 1.45, co-chu: co-chu, ve)
+  } else {
+    context {
+      let r = if bk == auto { w / 3.6 } else { bk }
+      let r = r.to-absolute()
+      // `ti-le-hinh` nhân vào hình nhưng không nhân vào chữ
+      let t = nb-he-so-hinh(nb-ti-le-hinh.get())
+      let rt = r * t
+      let (trai, phai, tren, duoi) = (rt, rt, rt, rt).map(x => x + 1pt)
+      if chu-thich == none {
+        for ((x, y), nd, huong) in cac-ten {
+          let s = measure(text(size: co-chu, nd))
+          let (x, y) = (x * rt, y * rt)
+          let (x1, x2) = if huong == "right" { (x, x + 4pt + s.width) }
+            else if huong == "left" { (x - 4pt - s.width, x) }
+            else { (x - s.width / 2, x + s.width / 2) }
+          let (y1, y2) = if huong == "above" { (y, y + 4pt + s.height) }
+            else if huong == "below" { (y - 4pt - s.height, y) }
+            else { (y - s.height / 2, y + s.height / 2) }
+          trai = calc.max(trai, 2pt - x1)
+          phai = calc.max(phai, x2 + 2pt)
+          tren = calc.max(tren, y2 + 2pt)
+          duoi = calc.max(duoi, 3pt - y1)
+        }
+      }
+      let bd = hinh(
+        w: (trai + phai) / t, h: (tren + duoi) / t,
+        xmin: -trai / rt, xmax: phai / rt, ymin: -duoi / rt, ymax: tren / rt,
+        co-chu: co-chu, ve)
+      if chu-thich == none { bd } else {
+        set text(size: co-chu)
+        set par(justify: false)
+        let o = ms.enumerate().map(((i, m)) => grid(
+          columns: 2, column-gutter: 0.4em, align: horizon,
+          box(width: 0.8em, height: 0.8em, fill: mau-cua(i)), [#m.at(0)]))
+        let rong-o = calc.max(..o.map(x => measure(x).width))
+        let cot = if chu-thich == "phai" { 1 } else {
+          // số cột nhiều nhất còn vừa bề rộng `w`
+          calc.max(1, calc.min(o.len(), calc.floor((w.to-absolute() + 1em.to-absolute()) / (rong-o + 1em.to-absolute()))))
+        }
+        let cg = grid(columns: (rong-o,) * cot, column-gutter: 1em, row-gutter: 0.55em, align: left + horizon, ..o)
+        box(if chu-thich == "phai" {
+          grid(columns: 2, column-gutter: 0.9em, align: horizon, bd, cg)
+        } else {
+          grid(columns: 1, row-gutter: 6pt, align: center, bd, cg)
+        })
+      }
+    }
+  })
 }
 
 // =====================================================================
