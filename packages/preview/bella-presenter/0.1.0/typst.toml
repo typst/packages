@@ -1,0 +1,12 @@
+[package]
+name = "bella-presenter"
+version = "0.1.0"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["tschinz <@tschinz>"]
+license = "MIT"
+description = "Embed GIFs and videos in slides, played by bella-presenter."
+homepage = "https://bellatola.zahno.dev/en/bella-presenter/"
+repository = "https://github.com/tschinz/bella-presenter"
+keywords = ["slides", "animation", "gif", "video", "mp4", "media", "presenter", "touying"]
+categories = ["presentation", "integration", "components"]
