@@ -1,0 +1,13 @@
+[package]
+name = "youngst"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["nomis <https://github.com/simo899t>"]
+license = "MIT"
+description = "Draw Young tableaux by writing their rows as bullet lists."
+repository = "https://github.com/simo899t/youngst"
+keywords = ["young tableau", "young diagram", "partition", "combinatorics"]
+categories = ["visualization"]
+disciplines = ["mathematics"]
+compiler = "0.15.0"
+exclude = ["demo.typ", "demo.png"]
