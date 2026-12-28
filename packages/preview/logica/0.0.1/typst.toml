@@ -1,0 +1,21 @@
+[package]
+name = "logica"
+version = "0.0.1"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+authors = ["MaxChang3"]
+license = "MIT"
+description = "Add logic notation and optional math shorthands."
+repository = "https://github.com/maxchang3/logica"
+keywords = ["logic", "notation", "modal-logic", "shorthands"]
+categories = ["utility"]
+disciplines = ["mathematics", "philosophy", "computer-science"]
+exclude = [".github/**", "assets/**", "examples/**", "tests/**", "scripts/**"]
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [
+  "Box",
+  "Diamond",
+  "Boxright",
+  "Diamondright",
+] }

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 20.448 18.928" width="20.448pt" height="18.928pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:h5="http://www.w3.org/1999/xhtml"><style>
+  :root { color: #000000; }
+  @media (prefers-color-scheme: dark) {
+    :root { color: #f0f6fc; }
+  }
+</style><g transform="matrix(1 0 0 -1 4 14.928)"><use xlink:href="#g24C8B81260CF2A6DACBEA462678FDE9E" x="0" y="0" fill="currentColor" fill-rule="nonzero"/></g><defs><symbol id="g24C8B81260CF2A6DACBEA462678FDE9E" overflow="visible"><path d="M 0 0m 11.168 -1.328c 0.256 0 0.384 0.128 0.384 0.384v 9.888c 0 0.256 -0.128 0.384 -0.384 0.384h -9.888c -0.256 0 -0.384 -0.128 -0.384 -0.384v -9.888c 0 -0.256 0.128 -0.384 0.384 -0.384Z m -0.368 9.904v -9.152h -9.152v 9.152Z "/></symbol></defs></svg>
