@@ -8,7 +8,7 @@ license = "GPL-2.0-only"
 repository = "https://gitlab.com/kneeclass/fau-touying"
 keywords = ["FAU", "Friedrich-Alexander-Universität", "Erlangen", "Nürnberg", "presentation", "slides"]
 categories = ["presentation", "layout", "components"]
-exclude = ["/examples/*", "/sections/*"]
+exclude = ["/examples/*", "/sections/*", "/assets/fau-animation.gif"]
 
 [dependencies]
 touying = "0.6.3"
