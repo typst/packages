@@ -1,0 +1,16 @@
+[package]
+name = "touying-deck-fau"
+version = "0.1.0"
+entrypoint = "fau/lib.typ"
+description = "Create slides in the FAU corporate design."
+authors = ["Niklas Paul @KneeClass03"]
+license = "GPL-2.0-only"
+repository = "https://gitlab.com/kneeclass/fau-touying"
+keywords = ["FAU", "Friedrich-Alexander-Universität", "Erlangen", "Nürnberg", "presentation", "slides"]
+categories = ["presentation", "layout", "components"]
+exclude = ["/examples/*", "/sections/*", "/assets/fau-animation.gif", "/bibliography.bib"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
