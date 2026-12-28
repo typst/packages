@@ -1,0 +1,6 @@
+# Export from measuring program v2.1
+# Date: 2026-12-04
+Sample,Temperature (°C),Pressure (bar),Status
+A1,21.5,1.013,"ok"
+A2,22.0,1.020,"ok"
+A3,35.7,1.250,"warning: too warm"
