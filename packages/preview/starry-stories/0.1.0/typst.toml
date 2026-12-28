@@ -1,0 +1,18 @@
+[package]
+name = "starry-stories"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Quiet Intelligence <https://interviewwhisperer.app>"]
+license = "MIT-0"
+description = "Job interview stories in STAR form, each with its speaking time."
+homepage = "https://interviewwhisperer.app/star-method-worksheet"
+repository = "https://github.com/QuietIntelligenceLLC/starry-stories"
+keywords = ["interview", "job interview", "star method", "behavioral interview", "cue cards", "preparation"]
+categories = ["cv", "office", "utility"]
+compiler = "0.13.0"
+exclude = ["docs/"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
