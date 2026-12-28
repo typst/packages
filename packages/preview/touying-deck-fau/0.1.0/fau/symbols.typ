@@ -13,9 +13,9 @@
 #let X = $cal(X)$
 #let Y = $cal(Y)$
 #let V = $cal(V)$
-#let calN = $cal(N)$
-#let calA = $cal(A)$
-#let calJ = $cal(J)$
+#let cal-n = $cal(N)$
+#let cal-a = $cal(A)$
+#let cal-j = $cal(J)$
 #let sg = $zeta$
 #let tex = $T_"ex"$
 #let red(x) = text(fill: red, x)
