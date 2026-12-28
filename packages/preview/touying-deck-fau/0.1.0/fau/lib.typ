@@ -2,7 +2,8 @@
 #import "dims.typ"
 #import "fonts.typ"
 #import "symbols.typ"
-#import "elements.typ": fau-block
+#import "symbols.typ": *
+#import "elements.typ": fau-block, fau-palette
 #import "theme.typ": (
   blank-slide, fau-theme, outline-slide, plain-slide, slide, title-frame, title-slide,
   titleimage-frame,

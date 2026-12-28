@@ -1,4 +1,4 @@
-#import "@preview/touying:0.6.3": (
+#import "@preview/touying:0.8.1": (
   components, config-colors, config-common, config-methods, config-page, config-store, touying-slide,
   touying-slide-wrapper, touying-slides, utils,
 )

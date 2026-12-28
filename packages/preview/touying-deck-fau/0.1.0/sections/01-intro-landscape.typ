@@ -1,7 +1,5 @@
-#import "../fau/lib.typ": *
-#import "../fau/symbols.typ": *
-#import "../fau/elements.typ": fau-palette
-#import "@preview/touying:0.6.3": item-by-item, pause
+#import "@preview/touying-deck-fau:0.1.0": *
+#import "@preview/touying:0.8.1": item-by-item, pause
 
 // Port of sections/01_Intro_Landscape.tex (landscape demo of the fau-beamer
 // template). The \switchinstitute demo frames are replaced by a note slide:

@@ -1,14 +1,16 @@
 # Examples
 
-Minimal working examples for the ported features of the `fau` theme. Compile from
-the repository root:
+Minimal working examples for the ported features of the `fau` theme. The
+examples import the theme as `@preview/touying-deck-fau:0.1.0`, so the package
+must be installed first (e.g. via `typst init` or a local package override).
+Compile from the repository root:
 
 ```sh
-typst compile --root . --font-path fonts examples/<name>.typ examples/<name>.pdf
+typst compile --root . examples/<name>.typ examples/<name>.pdf
 ```
 
-(`--font-path fonts` makes the bundled Arimo font available; without it the
-theme falls back to the system default font.)
+Install Arimo from [Google Fonts](https://fonts.google.com/specimen/Arimo) for
+the intended look; without it the theme falls back to the system default font.
 
 - `minimal.typ` — smallest deck: title bar with separation line, sidebar margin,
   footline with `n / total` (`total-foot: true`), and an explicit

@@ -1,5 +1,5 @@
-#import "fau/lib.typ": *
-#import "@preview/touying:0.6.3": config-info
+#import "@preview/touying-deck-fau:0.1.0": *
+#import "@preview/touying:0.8.1": config-info
 
 // Port of main.tex: demo deck of the fau-beamer template using the Typst
 // (touying) `fau` theme.

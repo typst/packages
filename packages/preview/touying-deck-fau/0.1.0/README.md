@@ -21,9 +21,16 @@ author and `institute` there, then compile with `typst compile main.typ`.
 
 ## Manual setup
 
+### Arimo font
+
+The theme's primary font is Arimo (Arial-metric). Download it from
+[Google Fonts](https://fonts.google.com/specimen/Arimo) and install it
+system-wide; without it the theme falls back to Liberation Sans, Arial or
+Helvetica.
+
 ```typst
-#import "fau/lib.typ": *
-#import "@preview/touying:0.6.3": config-info
+#import "@preview/touying-deck-fau:0.1.0": *
+#import "@preview/touying:0.8.1": config-info, alert
 
 #show: fau-theme.with(
   config-info(
@@ -48,17 +55,13 @@ author and `institute` there, then compile with `typst compile main.typ`.
 Hello #alert[world]!
 ```
 
-When installed from Typst Universe, replace the first line with
-`#import "@preview/touying-deck-fau:0.1.0": *`.
-
 Build the demo deck from the repository root:
 
 ```sh
-typst compile --root . --font-path fonts main.typ main.pdf
+typst compile --root . main.typ main.pdf
 ```
 
-`--font-path fonts` makes the bundled Arimo font available; the theme font chain
-is `("Arimo", "Liberation Sans", "Arial", "Helvetica")`.
+The theme font chain is `("Arimo", "Liberation Sans", "Arial", "Helvetica")`.
 
 General options: `aspect-ratio: "16-9"` (338.7×190.5mm) or `"4-3"`
 (254×190.5mm), `scale: 1.0` scales paper, margins and base font, and

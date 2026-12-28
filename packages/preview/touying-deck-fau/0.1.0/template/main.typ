@@ -1,5 +1,5 @@
 #import "@preview/touying-deck-fau:0.1.0": *
-#import "@preview/touying:0.6.3": config-info, alert
+#import "@preview/touying:0.8.1": config-info, alert
 
 #show: fau-theme.with(
   config-info(

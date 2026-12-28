@@ -1,5 +1,5 @@
-#import "../fau/lib.typ": *
-#import "@preview/touying:0.6.3": config-info, pause, uncover, alert, speaker-note, touying-equation
+#import "@preview/touying-deck-fau:0.1.0": *
+#import "@preview/touying:0.8.1": config-info, pause, uncover, alert, speaker-note
 
 #show: fau-theme.with(
   config-info(
@@ -53,7 +53,8 @@ Pythagoras: $a^2 + b^2 = c^2$. With our symbols: $norm(x) = sqrt(x^2)$, $x in R$
 
 == Equations and speaker notes
 
-#touying-equation(`E = m c^2`, numbering: "(1)") <eq:emc2>
+#set math.equation(numbering: "(1)")
+$ E = m c^2 $ <eq:emc2>
 As shown in @eq:emc2, mass and energy are equivalent.
 
 #speaker-note[Remember to mention the pause behavior on the previous slide.]
