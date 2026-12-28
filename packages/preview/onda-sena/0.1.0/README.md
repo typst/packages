@@ -46,7 +46,7 @@ typst compile main.typ
 #split-imagen(
   [Panorama actual],
   [Descripción breve acompañada de una fotografía vertical.],
-  imagen: image("mi-foto.jpg"), // omit or set to `none` for a placeholder
+  imagen: none, // replace with `image("mi-foto.jpg")`
 )
 
 #contenido(

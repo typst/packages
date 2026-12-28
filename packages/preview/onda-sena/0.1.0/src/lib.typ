@@ -22,92 +22,16 @@
 #let slide-w = 960pt
 #let slide-h = 540pt
 
-// --- Assets por defecto (resueltos dentro del paquete) -----------------------
-#let _default-logo-verde = image("assets/sena-logo-verde.svg", height: 55pt)
-#let _default-logo-blanco = image("assets/sena-logo-blanco.svg", height: 55pt)
-#let _default-escudo = image("assets/escudo-colombia.png", height: 42pt)
-
-// --- Helpers internos --------------------------------------------------------
-#let _render-marca(marca, max-w: 155pt, max-h: 58pt) = {
-  if marca == none { none } else {
-    set image(width: auto, height: max-h, fit: "contain")
-    box(width: max-w, height: max-h, align(right + bottom, marca))
-  }
-}
-
-#let _render-logo(logo, height) = {
-  set image(width: auto, height: height, fit: "contain")
-  logo
-}
-
-#let _redes-sena(
-  blanco: false,
-  web: "www.sena.edu.co",
-  usuario: "@SENAComunica",
-  usa-x: false,
-  separacion-web: 20pt,
-) = {
-  let carpeta = if blanco { "assets/icons/white" } else { "assets/icons/gray" }
-  let color-txt = if blanco { white } else { sena-gris-icono }
-  let color-web = if blanco { white } else { sena-verde }
-  let icono-tw = if usa-x { "x" } else { "twitter" }
-  let tam = 14pt
-
-  grid(
-    columns: (auto, auto),
-    column-gutter: separacion-web,
-    align: (left + horizon, left + horizon),
-    stack(
-      dir: ttb,
-      spacing: 4.5pt,
-      stack(
-        dir: ltr,
-        spacing: 8pt,
-        image(carpeta + "/instagram.svg", width: tam, height: tam),
-        image(carpeta + "/facebook.svg", width: tam, height: tam),
-        image(carpeta + "/" + icono-tw + ".svg", width: tam, height: tam),
-        image(carpeta + "/youtube.svg", width: tam, height: tam),
-        image(carpeta + "/linkedin.svg", width: tam, height: tam),
-      ),
-      text(
-        size: 8.5pt,
-        weight: "semibold",
-        fill: color-txt,
-        tracking: 0.9pt,
-        usuario,
-      ),
-    ),
-    text(
-      size: 9.5pt,
-      weight: "semibold",
-      fill: color-web,
-      tracking: 0.8pt,
-      web,
-    ),
-  )
-}
-
-#let _icono-imagen(color: sena-gris-suave, size: 32pt) = {
-  box(
-    width: size,
-    height: size * 0.8,
-    stroke: 1.5pt + color,
-    radius: 3pt,
-    inset: 0pt,
-    place(top + left, dx: size * 0.18, dy: size * 0.16, circle(radius: size * 0.08, fill: color)) +
-    place(
-      bottom + left,
-      polygon(
-        fill: color,
-        (size * 0.08, size * 0.72),
-        (size * 0.34, size * 0.38),
-        (size * 0.56, size * 0.62),
-        (size * 0.72, size * 0.44),
-        (size * 0.92, size * 0.72),
-      ),
-    ),
-  )
-}
+// --- Helpers internos (importados de src/helpers.typ, no re-exportados) -----
+#import "helpers.typ": (
+  default-logo-verde,
+  default-logo-blanco,
+  default-escudo,
+  render-marca,
+  render-logo,
+  redes-sena,
+  icono-imagen,
+)
 
 // =============================================================================
 // Helpers públicos reutilizables
@@ -135,7 +59,7 @@
       #stack(
         dir: ttb,
         spacing: 10pt,
-        align(center, _icono-imagen(color: fg, size: 34pt)),
+        align(center, icono-imagen(color: fg, size: 34pt)),
         text(size: 13pt, weight: "medium", fill: fg, etiqueta),
         ..if subetiqueta != none {
           (text(size: 10pt, fill: fg.transparentize(25%), subetiqueta),)
@@ -211,7 +135,7 @@
   usuario-redes: "@SENAComunica",
   usa-x: false,
   marca-externa: none,
-  logo: _default-logo-verde,
+  logo: default-logo-verde,
   primera: false,
 ) = {
   if not primera { pagebreak() }
@@ -241,7 +165,7 @@
     dx: card-x,
     dy: card-y,
     rect(width: card-w, height: card-h, fill: white, inset: 0pt)[
-      #place(top + left, dx: 30pt, dy: 28pt, _render-logo(logo, 76pt))
+      #place(top + left, dx: 30pt, dy: 28pt, render-logo(logo, 76pt))
 
       #if titulo != none or subtitulo != none or metadatos != none {
         place(
@@ -280,7 +204,7 @@
           bottom + left,
           dx: 30pt,
           dy: -24pt,
-          _redes-sena(blanco: false, web: web, usuario: usuario-redes, usa-x: usa-x),
+          redes-sena(blanco: false, web: web, usuario: usuario-redes, usa-x: usa-x),
         )
       }
 
@@ -289,7 +213,7 @@
           bottom + right,
           dx: -30pt,
           dy: -24pt,
-          _render-marca(marca-externa, max-w: 170pt, max-h: 64pt),
+          render-marca(marca-externa, max-w: 170pt, max-h: 64pt),
         )
       }
     ],
@@ -310,8 +234,8 @@
   web: "www.sena.edu.co",
   usuario-redes: "@SENAComunica",
   usa-x: false,
-  escudo: _default-escudo,
-  logo: _default-logo-verde,
+  escudo: default-escudo,
+  logo: default-logo-verde,
   primera: false,
 ) = {
   if not primera { pagebreak() }
@@ -372,11 +296,11 @@
           bottom + left,
           dx: 30pt,
           dy: -24pt,
-          _redes-sena(blanco: false, web: web, usuario: usuario-redes, usa-x: usa-x),
+          redes-sena(blanco: false, web: web, usuario: usuario-redes, usa-x: usa-x),
         )
       }
 
-      #place(bottom + right, dx: -30pt, dy: -22pt, _render-logo(logo, 76pt))
+      #place(bottom + right, dx: -30pt, dy: -22pt, render-logo(logo, 76pt))
     ],
   )
 
@@ -394,7 +318,7 @@
           columns: (auto, 1fr),
           column-gutter: 12pt,
           align: (center + horizon, left + horizon),
-          _render-logo(escudo, 42pt),
+          render-logo(escudo, 42pt),
           text(
             size: 13pt,
             weight: "bold",
@@ -414,11 +338,11 @@
 #let separador(
   titulo,
   descripcion: none,
-  logo: _default-logo-verde,
+  logo: default-logo-verde,
 ) = {
   pagebreak()
   place(top + left, image("assets/bg-light.svg", width: slide-w, height: slide-h, fit: "cover"))
-  place(top + right, dx: -32pt, dy: 28pt, _render-logo(logo, 55pt))
+  place(top + right, dx: -32pt, dy: 28pt, render-logo(logo, 55pt))
 
   place(
     center + horizon,
@@ -552,11 +476,11 @@
   marca-externa: none,
   margen-x: 45pt,
   pie: none,
-  logo: _default-logo-verde,
+  logo: default-logo-verde,
 ) = {
   pagebreak()
   place(top + left, image("assets/bg-light.svg", width: slide-w, height: slide-h, fit: "cover"))
-  place(top + right, dx: -32pt, dy: 28pt, _render-logo(logo, 55pt))
+  place(top + right, dx: -32pt, dy: 28pt, render-logo(logo, 55pt))
 
   place(
     top + left,
@@ -588,7 +512,7 @@
   }
 
   if marca-externa != none {
-    place(bottom + right, dx: -margen-x, dy: -28pt, _render-marca(marca-externa))
+    place(bottom + right, dx: -margen-x, dy: -28pt, render-marca(marca-externa))
   }
 }
 
@@ -605,13 +529,13 @@
   padding-celda: (x: 8pt, y: 9pt),
   nota: none,
   marca-externa: none,
-  logo: _default-logo-blanco,
+  logo: default-logo-blanco,
 ) = {
   pagebreak()
   let band-h = 114pt
 
   place(top + left, rect(width: slide-w, height: band-h, fill: sena-verde))
-  place(top + right, dx: -32pt, dy: 28pt, _render-logo(logo, 55pt))
+  place(top + right, dx: -32pt, dy: 28pt, render-logo(logo, 55pt))
   place(
     top + left,
     dx: 45pt,
@@ -652,7 +576,7 @@
   )
 
   if marca-externa != none {
-    place(bottom + right, dx: -45pt, dy: -28pt, _render-marca(marca-externa))
+    place(bottom + right, dx: -45pt, dy: -28pt, render-marca(marca-externa))
   }
 }
 
@@ -666,11 +590,11 @@
   tamano-texto: 16.5pt,
   marca-externa: none,
   margen-x: 45pt,
-  logo: _default-logo-blanco,
+  logo: default-logo-blanco,
 ) = {
   pagebreak()
   place(top + left, image("assets/bg-green.svg", width: slide-w, height: slide-h, fit: "cover"))
-  place(top + right, dx: -32pt, dy: 28pt, _render-logo(logo, 55pt))
+  place(top + right, dx: -32pt, dy: 28pt, render-logo(logo, 55pt))
 
   place(
     top + left,
@@ -695,7 +619,7 @@
   )
 
   if marca-externa != none {
-    place(bottom + right, dx: -margen-x, dy: -28pt, _render-marca(marca-externa))
+    place(bottom + right, dx: -margen-x, dy: -28pt, render-marca(marca-externa))
   }
 }
 
@@ -712,7 +636,7 @@
   mostrar-redes: true,
   usa-x: false,
   mensaje-extra: none,
-  logo: _default-logo-blanco,
+  logo: default-logo-blanco,
 ) = {
   pagebreak()
   place(top + left, image("assets/bg-green.svg", width: slide-w, height: slide-h, fit: "cover"))
@@ -723,7 +647,7 @@
     stack(
       dir: ttb,
       spacing: 42pt,
-      align(center, _render-logo(logo, 74pt)),
+      align(center, render-logo(logo, 74pt)),
       align(
         center,
         text(
@@ -759,7 +683,7 @@
       bottom + right,
       dx: -92pt,
       dy: -70pt,
-      _redes-sena(blanco: true, web: web, usuario: usuario-redes, usa-x: usa-x),
+      redes-sena(blanco: true, web: web, usuario: usuario-redes, usa-x: usa-x),
     )
   }
 }
