@@ -1,0 +1,3 @@
+Function,Description,Value
+"$f(x, y) = x^2 + y^2$","*Paraboloid*, rotationally symmetric","$f(1, 2) = 5$"
+"$g(x) = sum_(k=0)^n x^k$","_geometric_ series","$g(2) = 2^(n+1) - 1$"

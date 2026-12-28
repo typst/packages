@@ -1,0 +1,5 @@
+Function;Derivative;Value at $x = 2$
+$x^2$;$2 x$;$4$
+$sin(x)$;$cos(x)$;$0.91$
+$e^x$;$e^x$;$7.39$
+$1 / x$;$-1 / x^2$;$0.5$

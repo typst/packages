@@ -1,0 +1,16 @@
+[package]
+name = "fearless-booktabs"
+version = "0.1.0"
+entrypoint = "lib.typ"
+compiler = "0.13.0"
+authors = ["Koetsen"]
+license = "MIT"
+description = "Typeset booktabs-style tables from content, CSV or Excel."
+keywords = ["table", "booktabs", "latex", "csv", "excel", "xlsx", "rules"]
+categories = ["components", "layout", "integration"]
+exclude = ["/docs"]
+repository = "https://github.com/koetsen/fearless-booktabs"
+
+[tool.package-check.lints]
+# Private helpers are marked with a leading underscore; `lib.typ` does not export them.
+"src/kebab-case" = { allow.matches = ["_.*"] }
