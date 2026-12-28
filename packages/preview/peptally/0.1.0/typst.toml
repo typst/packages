@@ -1,0 +1,13 @@
+[package]
+name = "peptally"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Peptide Assistant <https://peptideassistant.com>"]
+license = "MIT"
+description = "Calculate peptide formulas, masses and m/z from sequences."
+homepage = "https://peptideassistant.com/go/peptidemass"
+repository = "https://github.com/peptideassistant/peptide-mass"
+keywords = ["peptide", "protein", "amino acid", "molecular weight", "mass spectrometry", "proteomics"]
+categories = ["scripting", "utility"]
+disciplines = ["biology", "chemistry"]
+compiler = "0.12.0"
