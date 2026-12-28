@@ -48,7 +48,7 @@
 /// Traditional tilde negation (∼), with ordinary-symbol spacing.
 ///
 /// #example(`$ oldneg phi $`)
-#let oldneg = math.class("normal", sym.tilde.op)
+#let oldneg = math.class("normal", sym.tilde)
 
 #import "corner.typ": corner
 

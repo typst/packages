@@ -149,7 +149,7 @@
         size: em,
         top-edge: "bounds",
         bottom-edge: "bounds",
-        math.equation(block: false, numbering: none, math.inline(math.class("large", sym.bar.v))),
+        math.equation(block: false, numbering: none, math.inline(math.class("large", sym.bar))),
       )
       let extent(baseline) = {
         let strut = box(width: 0pt, height: 2 * em, baseline: baseline)

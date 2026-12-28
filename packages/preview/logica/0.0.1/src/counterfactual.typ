@@ -10,7 +10,7 @@
   // Center the shape on the math axis; suppress spacing inside the composite.
   math.class("normal", math.class("large", shape))
   h(-overlap)
-  math.class("normal", sym.arrow.r)
+  math.class("normal", sym.arrow)
 })
 
 /// Lewis would-counterfactual, composed from □ and → with relation spacing.
