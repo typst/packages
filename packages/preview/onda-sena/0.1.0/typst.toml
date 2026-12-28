@@ -1,0 +1,29 @@
+[package]
+name = "onda-sena"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Mauricio <@fruzciant>"]
+license = "MIT-0"
+description = "Presentations following SENA corporate identity."
+repository = "https://github.com/fruzciant/onda-sena"
+keywords = [
+  "SENA",
+  "Servicio Nacional de Aprendizaje",
+  "Colombia",
+  "GC-F-004",
+  "slides",
+  "presentation",
+  "diapositivas",
+]
+categories = ["presentation"]
+disciplines = []
+compiler = "0.13.0"
+exclude = [
+  "/docs/",
+  "/.gitignore",
+]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
