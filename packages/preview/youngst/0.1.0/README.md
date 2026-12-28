@@ -2,7 +2,7 @@
 
 Draw Young tableaux in Typst by writing each row as a list item.
 
-![examples](https://raw.githubusercontent.com/simo899t/youngst/main/demo.png)
+![Five example Young tableaux: a standard tableau, an empty shape, a skew tableau, a tableau with red-filled cells, and one with dots](https://raw.githubusercontent.com/simo899t/youngst/ece2fe797235a7e881b2e7ff59640f4624100659/demo.png)
 
 ```typst
 #import "@preview/youngst:0.1.0": *
@@ -23,6 +23,8 @@ Draw Young tableaux in Typst by writing each row as a list item.
 - Math works in entries: `- 1, $n$`.
 
 ```typst
+#import "@preview/youngst:0.1.0": *
+
 #youngtableaux(cellsize: 2em, fontsize: 1.8em)[
 - 1, #yc($dots.c$, stroke: none), $n$
 - #yc($dots.v$, stroke: none)
