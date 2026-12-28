@@ -10,9 +10,6 @@ keywords = ["FAU", "Friedrich-Alexander-Universität", "Erlangen", "Nürnberg", 
 categories = ["presentation", "layout", "components"]
 exclude = ["/examples/*", "/sections/*", "/assets/fau-animation.gif", "/bibliography.bib"]
 
-[dependencies]
-touying = "0.6.3"
-
 [template]
 path = "template"
 entrypoint = "main.typ"
