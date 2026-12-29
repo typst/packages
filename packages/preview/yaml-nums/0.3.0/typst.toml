@@ -1,0 +1,37 @@
+# For a description of available keys, see https://github.com/typst/packages/?tab=readme-ov-file#package-format
+
+[package]
+name = "yaml-nums"
+version = "0.3.0"
+entrypoint = "lib.typ"
+authors = ["Abraham Mendoza"]
+license = "MIT OR Apache-2.0"
+description = "Number compounds and label figures in chemistry papers."
+repository = "https://github.com/amlab-icmol/yaml-nums"
+keywords = ["chemistry", "compounds", "numbering", "labels", "svg", "figures"]
+categories = ["text"]
+disciplines = ["chemistry"]
+compiler = "0.15.0"
+exclude = [
+  # Documentation files: committed to the registry, viewable on Universe,
+  # but not downloaded when users install the package.
+  "examples",
+  # Remaining dev files are listed here as a safety net.
+  "CHANGELOG.md",
+]
+
+# Note: compound_numbers.yaml and figure.svg at the package root are demo
+# assets for the README examples. They are deliberately NOT excluded: the
+# package check compiles examples in a world where excluded files cannot be
+# read, and both files are tiny.
+
+[tool.package-check.lints]
+# The YAML schema keys are PascalCase by design (they name the top-level
+# sections of the user's label file), and the underscore-prefixed helpers
+# are private by convention; both are intentional deviations from
+# kebab-case.
+"src/kebab-case" = { allow.matches = [
+  "CompoundNumbers",
+  "GeneralProcedures",
+  "_[a-z-]+",
+] }

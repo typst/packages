@@ -1,0 +1,21 @@
+# Exclusions guide for the Typst Universe submission.
+#
+# Guidelines: https://github.com/typst/packages/blob/main/docs/tips.md#what-to-commit-what-to-exclude
+#
+# Three groups of files:
+# 1. Required   — needed at runtime (NOT listed here)
+#    typst.toml, lib.typ, README.md, LICENSE, LICENSE-MIT, LICENSE-APACHE
+#
+# 2. Documentation — viewable on Typst Universe, excluded from the download
+#    archive via typst.toml exclude: (NOT listed here)
+#    examples/*, CHANGELOG.md
+#
+# 3. Other — not needed by end users and not linked from the README
+#    (listed below; these will not be committed to the registry repo at all)
+#
+# Currently nothing falls into group 3. List any development-only files
+# added here as they appear, e.g.:
+#
+# .github
+# scripts
+# Justfile
