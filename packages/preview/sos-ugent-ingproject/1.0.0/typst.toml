@@ -1,0 +1,25 @@
+[package]
+name = "sos-ugent-ingproject"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = [
+  "Leen Brouns <leen.brouns@ugent.be>",
+  "Thijs Paelman",
+]
+license = "GPL-3.0-only"
+keywords = ["UGent", "Universiteit Gent", "Ghent University",
+"ingenieursproject", "industriëel ingenieur"]
+categories = ["report"]
+compiler = "0.15.0"
+# Very lightweight & useful offline: LICENSES
+exclude = ["/docs", "/examples"]
+description = "Officiële template voor het ingenieursproject 1ste jaar industriëel ingenieur."
+repository = "https://codeberg.org/th1j5/typst-sos-ugent-style"
+
+[template]
+path = "template"
+entrypoint = "ingenieursproject.typ"
+thumbnail = "examples/compiled/thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["function.*python"] }
