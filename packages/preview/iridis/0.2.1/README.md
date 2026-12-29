@@ -16,7 +16,7 @@ If the symbols are single characters, they are interpreted as normal strings but
 
 ## Exemples
 
-````typ
+````typ no-run
 #show: iridis.iridis-show
 
 ```rs
@@ -55,7 +55,7 @@ if __name__ == "__main__":
 
 ![example of code coloration](https://raw.githubusercontent.com/Robotechnic/iridis/0.2.1/tests/code/ref/1.png)
 
-```typ
+```typ no-run
 #show: iridis.iridis-show
 
 $
