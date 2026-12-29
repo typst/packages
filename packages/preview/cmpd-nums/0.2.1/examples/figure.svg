@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200'>
+  <rect width='600' height='200' fill='white'/>
+  <!-- substrate: hexagon -->
+  <polygon points='120,85 100,119.6 60,119.6 40,85 60,50.4 100,50.4' fill='none' stroke='black' stroke-width='2'/>
+  <text x='80' y='150' font-family='sans-serif' font-size='18' font-weight='bold' text-anchor='middle' fill='black'>##RAE##</text>
+  <!-- plus -->
+  <text x='144' y='95' font-family='sans-serif' font-size='22' text-anchor='middle' fill='black'>+</text>
+  <!-- reagent: smaller hexagon -->
+  <polygon points='232,85 216,112.7 184,112.7 168,85 184,57.3 216,57.3' fill='none' stroke='black' stroke-width='2'/>
+  <text x='200' y='150' font-family='sans-serif' font-size='18' font-weight='bold' text-anchor='middle' fill='black'>##RBpin##</text>
+  <!-- reaction arrow with catalyst label -->
+  <line x1='268' y1='85' x2='392' y2='85' stroke='black' stroke-width='2'/>
+  <polygon points='392,85 380,79 380,91' fill='black'/>
+  <text x='330' y='70' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='black'>##B2cat2##</text>
+  <!-- product: hexagon -->
+  <polygon points='520,85 500,119.6 460,119.6 440,85 460,50.4 500,50.4' fill='none' stroke='black' stroke-width='2'/>
+  <text x='480' y='150' font-family='sans-serif' font-size='18' font-weight='bold' text-anchor='middle' fill='black'>##RAE.bicy##</text>
+</svg>

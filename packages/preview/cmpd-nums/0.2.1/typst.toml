@@ -1,0 +1,21 @@
+# For a description of available keys, see https://github.com/typst/packages/?tab=readme-ov-file#package-format
+
+[package]
+name = "cmpd-nums"
+version = "0.2.1"
+entrypoint = "lib.typ"
+authors = ["Abraham Mendoza"]
+license = "MIT OR Apache-2.0"
+description = "Number compounds and label figures in chemistry papers."
+repository = "https://github.com/amlab-icmol/cmpd-nums"
+keywords = ["chemistry", "compounds", "numbering", "labels", "svg", "figures"]
+categories = ["text"]
+disciplines = ["chemistry"]
+compiler = "0.15.0"
+exclude = [
+  # Documentation files: committed to the registry, viewable on Universe,
+  # but not downloaded when users install the package.
+  "examples",
+  # Remaining dev files are listed here as a safety net.
+  "CHANGELOG.md",
+]
