@@ -1,0 +1,19 @@
+[package]
+name        = "feyndrawgram"
+version     = "2.0.0"
+entrypoint  = "src/lib.typ"
+authors     = ["Martino Barbieri <https://mbarbieri.it>", "Luigi de Gennaro"]
+license     = "GPL-3.0-or-later"
+description = "Render Feynman diagrams drawn in the FeynDrawGram web app."
+homepage    = "https://mbarbieri.it/feyndrawgram/"
+repository  = "https://github.com/mbar02/FeynDrawGram"
+keywords    = ["feynman", "diagram", "physics", "qft", "cetz", "cosmological", "correlator"]
+categories  = ["integration", "visualization"]
+disciplines = ["physics"]
+compiler    = "0.15.0"
+# Shown on the Universe page, not needed to use the package.
+exclude     = ["/examples"]
+
+[tool.package-check.lints]
+# "_" marks private helpers; the other names are in the v1 source.
+"src/kebab-case" = { allow.matches = ["_.*", "APP_VERSION", "Rn", "pat_[wh]", "c[xy]A"] }

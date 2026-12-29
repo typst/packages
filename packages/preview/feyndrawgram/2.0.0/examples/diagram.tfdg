@@ -1,0 +1,557 @@
+{
+  "format": "feyndrawgram",
+  "version": 2,
+  "objects": [
+    {
+      "type": "edge",
+      "id": "edge#1",
+      "visible": true,
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "x": 45,
+        "y": 45
+      },
+      "curvature": {
+        "kind": "arc",
+        "sagitta": 0
+      },
+      "angle": 0,
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "lineType": {
+        "kind": "straight"
+      },
+      "multiplicity": {
+        "kind": "single"
+      },
+      "markers": [
+        {
+          "shape": {
+            "kind": "arrow",
+            "width": 9,
+            "height": 6
+          },
+          "stroke": {
+            "kind": "none"
+          },
+          "filling": {
+            "kind": "color",
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          },
+          "position": 50,
+          "orientToTangent": true,
+          "angleOffset": 0,
+          "shiftX": 0,
+          "shiftY": 0
+        }
+      ]
+    },
+    {
+      "type": "edge",
+      "id": "edge#2",
+      "visible": true,
+      "start": {
+        "x": 45,
+        "y": 45
+      },
+      "end": {
+        "x": 0,
+        "y": 90
+      },
+      "curvature": {
+        "kind": "arc",
+        "sagitta": 0
+      },
+      "angle": 0,
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "lineType": {
+        "kind": "straight"
+      },
+      "multiplicity": {
+        "kind": "single"
+      },
+      "markers": [
+        {
+          "shape": {
+            "kind": "arrow",
+            "width": 9,
+            "height": 6
+          },
+          "stroke": {
+            "kind": "none"
+          },
+          "filling": {
+            "kind": "color",
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          },
+          "position": 50,
+          "orientToTangent": true,
+          "angleOffset": 0,
+          "shiftX": 0,
+          "shiftY": 0
+        }
+      ]
+    },
+    {
+      "type": "edge",
+      "id": "edge#3",
+      "visible": true,
+      "start": {
+        "x": 45,
+        "y": 45
+      },
+      "end": {
+        "x": 115,
+        "y": 45
+      },
+      "curvature": {
+        "kind": "arc",
+        "sagitta": 0
+      },
+      "angle": 0,
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "lineType": {
+        "kind": "wavy",
+        "amplitude": 2.5,
+        "phaseStart": 0,
+        "phaseEnd": 0,
+        "wavelength": 7
+      },
+      "multiplicity": {
+        "kind": "single"
+      },
+      "markers": []
+    },
+    {
+      "type": "edge",
+      "id": "edge#4",
+      "visible": true,
+      "start": {
+        "x": 128,
+        "y": 45
+      },
+      "end": {
+        "x": 180,
+        "y": 0
+      },
+      "curvature": {
+        "kind": "arc",
+        "sagitta": 0
+      },
+      "angle": 0,
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "lineType": {
+        "kind": "straight"
+      },
+      "multiplicity": {
+        "kind": "single"
+      },
+      "markers": [
+        {
+          "shape": {
+            "kind": "arrow",
+            "width": 9,
+            "height": 6
+          },
+          "stroke": {
+            "kind": "none"
+          },
+          "filling": {
+            "kind": "color",
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          },
+          "position": 62,
+          "orientToTangent": true,
+          "angleOffset": 0,
+          "shiftX": 0,
+          "shiftY": 0
+        }
+      ]
+    },
+    {
+      "type": "edge",
+      "id": "edge#5",
+      "visible": true,
+      "start": {
+        "x": 180,
+        "y": 90
+      },
+      "end": {
+        "x": 128,
+        "y": 45
+      },
+      "curvature": {
+        "kind": "arc",
+        "sagitta": 0
+      },
+      "angle": 0,
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "lineType": {
+        "kind": "straight"
+      },
+      "multiplicity": {
+        "kind": "single"
+      },
+      "markers": [
+        {
+          "shape": {
+            "kind": "arrow",
+            "width": 9,
+            "height": 6
+          },
+          "stroke": {
+            "kind": "none"
+          },
+          "filling": {
+            "kind": "color",
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          },
+          "position": 38,
+          "orientToTangent": true,
+          "angleOffset": 0,
+          "shiftX": 0,
+          "shiftY": 0
+        }
+      ]
+    },
+    {
+      "type": "edge",
+      "id": "edge#6",
+      "visible": true,
+      "start": {
+        "x": 151.29879806237838,
+        "y": 24.837578599864873
+      },
+      "end": {
+        "x": 150.76848298506596,
+        "y": 64.70349489092247
+      },
+      "curvature": {
+        "kind": "arc",
+        "sagitta": -7.429736788605261
+      },
+      "angle": 90.76213032344717,
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "lineType": {
+        "kind": "springy",
+        "amplitudeX": 2.5,
+        "amplitudeY": 2.5,
+        "phaseStart": 180,
+        "phaseEnd": 0,
+        "wavelength": 7
+      },
+      "multiplicity": {
+        "kind": "single"
+      },
+      "markers": []
+    },
+    {
+      "type": "node",
+      "id": "node#7",
+      "visible": true,
+      "shape": {
+        "kind": "ellipse",
+        "rx": 1.75,
+        "ry": 1.75
+      },
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "filling": {
+        "kind": "color",
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "center": {
+        "x": 45,
+        "y": 45
+      },
+      "direction": 0
+    },
+    {
+      "type": "node",
+      "id": "node#8",
+      "visible": true,
+      "shape": {
+        "kind": "ellipse",
+        "rx": 14,
+        "ry": 14
+      },
+      "stroke": {
+        "kind": "line",
+        "width": 1,
+        "style": {
+          "kind": "solid"
+        },
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "cap": "round"
+      },
+      "filling": {
+        "kind": "pattern",
+        "pattern": {
+          "kind": "lines",
+          "background": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 1
+          },
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 1
+          },
+          "size": 0.75,
+          "spacing": 3,
+          "angle": -45
+        }
+      },
+      "center": {
+        "x": 128,
+        "y": 45
+      },
+      "direction": 0
+    },
+    {
+      "type": "text",
+      "id": "text#9",
+      "visible": true,
+      "position": {
+        "x": -3,
+        "y": 0
+      },
+      "alignX": "right",
+      "alignY": "center",
+      "content": "$e^-$",
+      "mode": "sourceCode",
+      "fontSize": 12,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": "text#10",
+      "visible": true,
+      "position": {
+        "x": -3,
+        "y": 90
+      },
+      "alignX": "right",
+      "alignY": "center",
+      "content": "$e^+$",
+      "mode": "sourceCode",
+      "fontSize": 12,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": "text#11",
+      "visible": true,
+      "position": {
+        "x": 80,
+        "y": 37
+      },
+      "alignX": "center",
+      "alignY": "bottom",
+      "content": "$gamma^*$",
+      "mode": "sourceCode",
+      "fontSize": 12,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": "text#12",
+      "visible": true,
+      "position": {
+        "x": 183,
+        "y": 0
+      },
+      "alignX": "left",
+      "alignY": "center",
+      "content": "$q$",
+      "mode": "sourceCode",
+      "fontSize": 12,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": "text#13",
+      "visible": true,
+      "position": {
+        "x": 183,
+        "y": 90
+      },
+      "alignX": "left",
+      "alignY": "center",
+      "content": "$macron(q)$",
+      "mode": "sourceCode",
+      "fontSize": 12,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    {
+      "type": "text",
+      "id": "text#14",
+      "visible": true,
+      "position": {
+        "x": 170,
+        "y": 45
+      },
+      "alignX": "left",
+      "alignY": "center",
+      "content": "$g$",
+      "mode": "sourceCode",
+      "fontSize": 12,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    }
+  ]
+}
