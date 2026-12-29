@@ -1,0 +1,16 @@
+[package]
+name = "bar-point"
+version = "0.2.0"
+entrypoint = "src/lib.typ"
+authors = [ "H Mort <@mismatchtea>" ]
+license = "MIT"
+description = "create backgammon diagrams and show checker movement from XGID, OGID, or GNUID strings"
+repository = "https://github.com/mismatchtea/bar-point/"
+keywords = [ "game", "backgammon", "checkers", "board", "xgid" ]
+categories = [ "fun", "visualization" ]
+disciplines = [ ]
+compiler = "0.15.0"
+exclude = [ "/tests/*", "/examples/*", ".git", ".gitignore" ]
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }

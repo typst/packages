@@ -1,0 +1,12 @@
+[package]
+name = "causal-uni-tesis"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Grupo de Estudio de Inferencia Causal — UNI (Perú) <https://github.com/jelincovil>"]
+license = "MIT"
+description = "Thesis template for Universidad Nacional de Ingeniería (Perú): classic book composition, numbered math environments, running headers, booktabs tables and APA bibliography in Spanish."
+repository = "https://github.com/jelincovil/grupo_estudio_inferencia_causal_uni_peru"
+keywords = ["tesis", "thesis-template", "apa", "uni", "peru", "posgrado", "universidad", "plantilla", "causal-inference"]
+categories = ["thesis", "layout"]
+disciplines = ["engineering", "mathematics", "education"]
+compiler = "0.15.0"

@@ -1,0 +1,17 @@
+[package]
+name = "semi-report"
+version = "0.1.0"
+compiler = "0.15.0"
+entrypoint = "src/lib.typ"
+repository = "https://github.com/1837634311/SemiReport"
+authors = ["Semibyte <@1837634311>"]
+license = "MIT-0"
+description = "A clean Chinese report template for course notes and lab reports."
+keywords = ["notes", "report", "documents", "lecture", "student", "chinese"]
+categories = ["report"]
+exclude = ["guide.pdf"]
+
+[template]
+path = "template"
+entrypoint = "template.typ"
+thumbnail = "assets/thumbnail.png"

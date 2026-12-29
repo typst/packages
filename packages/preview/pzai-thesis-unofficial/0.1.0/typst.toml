@@ -1,0 +1,15 @@
+[package]
+name = "pzai-thesis-unofficial"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Simon Mederer <https://github.com/MedSim9906>"]
+license = "MIT"
+description = "Unofficial template for PHD thesis for the Promotionszentrum Angewandte Informatik."
+repository = "https://github.com/MedSim9906/pzai-thesis-typst"
+keywords = ["phd", "thesis", "computer science", "outline"]
+categories = ["thesis"]
+
+[template]
+path = "template"
+entrypoint = "thesis.typ"
+thumbnail = "thumbnail.png"

@@ -1,0 +1,12 @@
+[package]
+name = "smooth-pandoc"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["bri <@112345brian>"]
+license = "MIT"
+repository = "https://github.com/112345brian/smooth-pandoc"
+description = "Bring Pandoc's citation features with you from Quarto."
+keywords = ["citation", "pandoc", "quarto", "migration", "csl", "bibliography"]
+compiler = "0.15.0"
+categories = ["model", "integration"]
+exclude = ["tests", "examples"]

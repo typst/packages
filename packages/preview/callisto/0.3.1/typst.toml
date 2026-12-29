@@ -1,0 +1,23 @@
+[package]
+name = "callisto"
+version = "0.3.1"
+entrypoint = "callisto.typ"
+authors = ["Jeremie Knuesel <@sijow>"]
+license = "MIT"
+description = "Read Jupyter notebooks and execute code blocks"
+repository = "https://github.com/sijow/callisto"
+keywords = ["jupyter", "notebook", "import", "execute"]
+categories = ["integration", "utility"]
+exclude = ["/tests/", "/docs/"]
+compiler = "0.15.0"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [
+  "Cell",
+  "In",
+  "Out",
+  "placeholder-Cell",
+  "placeholder-In",
+  "placeholder-Out",
+  "_[a-z][a-z0-9]*(?:-[a-z0-9]+)*", # Allow kebab-case with leading underscore
+] }

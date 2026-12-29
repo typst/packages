@@ -1,0 +1,16 @@
+[package]
+name = "laurea-thesis-unofficial"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Mikko Tuomikoski"]
+license = "MIT AND MIT-0"
+description = "Theses at Laurea University of Applied Sciences, matching its Word template."
+repository = "https://github.com/Snoozyman/laurea-templates"
+keywords = ["thesis", "laurea", "Laurea University of Applied Sciences", "university", "applied-sciences", "finland"]
+categories = ["thesis"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

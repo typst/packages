@@ -1,0 +1,355 @@
+#import "frame.typ": fail, expect-frame, expect-columns, make, build, key-of, key-ids, all-missing, label-of, numeric, sortable, no-named, expect-unique
+#import "agg.typ": present, quantile-sorted, variance-of
+#import "verbs.typ": verb
+
+#let expect-numeric(fn, t, names) = for n in names {
+  if t.schema.at(n) not in numeric and not all-missing(t.cols.at(n)) {
+    fail(fn, "column " + repr(n) + " has type " + repr(t.schema.at(n)) + ", but a number column is needed")
+  }
+}
+
+// A number column's values as floats (missing values kept as none), rejecting
+// infinities and NaN, which have no place in these statistics.
+// Frames never hold NaN (`build` rejects it), so only infinities are looked for.
+#let floats(fn, name, values) = {
+  for x in (float.inf, -float.inf) {
+    if x in values { fail(fn, "column " + repr(name) + " contains " + repr(x) + "; statistics need finite numbers") }
+  }
+  if int not in values.map(type) { return values }
+  let out = ()
+  for v in values { out.push(if v == none { v } else { float(v) }) }
+  out
+}
+
+#let mean-of(p) = {
+  if p.len() == 0 { return none }
+  let m = p.sum() / p.len()
+  // the sum can overflow for values near the float limit; dividing first avoids that
+  if calc.abs(m) == float.inf { p.map(v => v / p.len()).sum() } else { m }
+}
+
+/// Summary statistics, one row per column: type, count of present and missing
+/// values, number of distinct values and, for number columns, mean, sd (n − 1),
+/// min, quartiles (type 7) and max. Names columns to describe, or all by default.
+#let describe = verb("describe", (t, ..names) => {
+  no-named("describe", names)
+  let names = if names.pos().len() == 0 { t.cols.keys() } else { names.pos() }
+  expect-columns("describe", t, names)
+  expect-unique("describe", names)
+  let stats = ("column", "type", "count", "missing", "unique", "mean", "sd", "min", "q1", "median", "q3", "max")
+  let out = stats.map(s => (s, ())).to-dict()
+  for n in names {
+    let p = present(t.cols.at(n))
+    let ty = t.schema.at(n)
+    let s = if ty in numeric { p.map(float).sorted() } else { () }
+    if s.len() > 0 and calc.max(-s.first(), s.last()) == float.inf {
+      fail("describe", "column " + repr(n) + " contains " + repr(if s.last() == float.inf { s.last() } else { s.first() }) + "; statistics need finite numbers")
+    }
+    // distinct values via native repr keys; -0.0 and 0.0 are one value
+    let ks = p.map(repr)
+    let uniq = ks.zip(ks).to-dict()
+    let var = variance-of(s)
+    let row = (
+      column: n,
+      type: repr(ty),
+      count: p.len(),
+      missing: t.n - p.len(),
+      unique: uniq.len() - if "0.0" in uniq and "-0.0" in uniq { 1 } else { 0 },
+      mean: mean-of(s),
+      sd: if var == none { none } else { calc.sqrt(var) },
+      min: s.at(0, default: none),
+      q1: quantile-sorted(s, 0.25),
+      median: quantile-sorted(s, 0.5),
+      q3: quantile-sorted(s, 0.75),
+      max: s.at(-1, default: none),
+    )
+    for k in stats { out.at(k).push(row.at(k)) }
+  }
+  let result = build("describe", out, names.len())
+  // fixed types, also when a statistic is missing for every column (or there are none)
+  for (k, ty) in (column: str, type: str, count: int, missing: int, unique: int) { result.schema.insert(k, ty) }
+  for k in stats.slice(5) { result.schema.insert(k, float) }
+  result
+})
+
+// Pearson correlation of two float arrays (none for missing), over the rows where
+// both are present; two passes over centred values, so large offsets don't lose precision.
+#let pearson(x, y) = {
+  let (a, b) = ((), ())
+  for (u, v) in x.zip(y) { if u != none and v != none { a.push(u); b.push(v) } }
+  if a.len() < 2 { return none }
+  // checked exactly: a centred constant like 0.1 can be 1e-17 instead of 0
+  if a.all(v => v == a.first()) or b.all(v => v == b.first()) { return none }
+  let (ma, mb) = (mean-of(a), mean-of(b))
+  let (saa, sbb, sab) = (0.0, 0.0, 0.0)
+  for (u, v) in a.zip(b) {
+    let (du, dv) = (u - ma, v - mb)
+    saa += du * du; sbb += dv * dv; sab += du * dv
+  }
+  if saa == float.inf or sbb == float.inf { fail("corr", "values are too large to correlate (their squares overflow)") }
+  if saa <= 0 or sbb <= 0 { return none }
+  calc.max(-1.0, calc.min(1.0, sab / (if saa * sbb < float.inf { calc.sqrt(saa * sbb) } else { calc.sqrt(saa) * calc.sqrt(sbb) })))
+}
+
+/// Pearson correlations between number columns (all of them by default), as a
+/// frame with a `column` column and one column per variable. Each pair uses the
+/// rows where both values are present; `none` when there are fewer than two or a
+/// column doesn't vary.
+#let corr = verb("corr", (t, ..names) => {
+  no-named("corr", names)
+  let names = if names.pos().len() == 0 { t.cols.keys().filter(n => t.schema.at(n) in numeric) } else { names.pos() }
+  expect-columns("corr", t, names)
+  expect-unique("corr", names)
+  expect-numeric("corr", t, names)
+  if "column" in names { fail("corr", "a column named \"column\" clashes with the label column; rename it first") }
+  let cols = names.map(n => floats("corr", n, t.cols.at(n)))
+  // the matrix is symmetric: compute each pair once
+  let k = names.len()
+  let m = range(k).map(_ => range(k).map(_ => none))
+  for i in range(k) {
+    for j in range(i, k) {
+      let v = pearson(cols.at(i), cols.at(j))
+      if i == j and v != none { v = 1.0 }
+      m.at(i).at(j) = v
+      m.at(j).at(i) = v
+    }
+  }
+  let out = (column: names) + names.zip(m).to-dict()
+  let result = build("corr", out, names.len())
+  for n in names { result.schema.insert(n, float) }
+  result
+})
+
+// Solves the symmetric positive semi-definite system `a x = b` by Gauss-Jordan
+// elimination; returns the solution and the inverse of `a`, or none if `a` is
+// singular. No row swaps are needed for such matrices, so each pivot can be checked
+// against its own diagonal entry: a tiny ratio means that predictor is almost
+// entirely explained by the ones before it.
+#let solve(a, b) = {
+  let k = a.len()
+  let m = range(k).map(i => a.at(i) + range(k).map(j => if i == j { 1.0 } else { 0.0 }) + (b.at(i),))
+  for c in range(k) {
+    let pivot = m.at(c).at(c)
+    if pivot <= 1e-12 * a.at(c).at(c) or a.at(c).at(c) <= 0 { return none }
+    m.at(c) = m.at(c).map(v => v / pivot)
+    for i in range(k) {
+      if i == c { continue }
+      let f = m.at(i).at(c)
+      if f != 0 { m.at(i) = m.at(i).zip(m.at(c)).map(((u, v)) => u - f * v) }
+    }
+  }
+  (x: m.map(row => row.last()), inverse: m.map(row => row.slice(k, 2 * k)))
+}
+
+/// Ordinary least squares: `ols(t, "y", "x1", "x2")` fits y = intercept + b1 x1 + b2 x2
+/// on the rows where every value is present. Returns a dictionary:
+/// - coef: the estimates by name, e.g. `fit.coef.x1` (and `fit.coef.intercept`);
+/// - summary: a frame with columns term, estimate, std-error, t-value;
+/// - r2, adj-r2: the (adjusted) coefficient of determination (`none` for a constant y
+///   when there is an intercept, or a y of all zeros without one);
+///   without an intercept they use the uncentred total sum of squares, as R and statsmodels do;
+/// - sigma: the residual standard error; n: the rows used.
+#let ols(t, y, ..xs, intercept: true) = {
+  expect-frame("ols", t)
+  no-named("ols", xs)
+  let xs = xs.pos()
+  if type(intercept) != bool { fail("ols", "intercept must be true or false") }
+  if xs.len() == 0 { fail("ols", "name at least one predictor column, e.g. ols(t, \"y\", \"x\")") }
+  expect-columns("ols", t, (y,) + xs)
+  if y in xs { fail("ols", "a column is listed twice") }
+  expect-unique("ols", xs)
+  expect-numeric("ols", t, (y,) + xs)
+  if "intercept" in xs and intercept { fail("ols", "a predictor named \"intercept\" clashes with the intercept term") }
+
+  // the complete rows, column by column (loops, not per-row closures: see CONTRIBUTING.md)
+  let ycol = floats("ols", y, t.cols.at(y))
+  let xcols = xs.map(n => floats("ols", n, t.cols.at(n)))
+  let keep = ()
+  for (i, row) in array.zip(ycol, ..xcols).enumerate() { if none not in row { keep.push(i) } }
+  let gather(c) = { let o = (); for i in keep { o.push(c.at(i)) }; o }
+  let (yv, xv) = (gather(ycol), xcols.map(gather))
+  let n = keep.len()
+  let p = xs.len()
+  let k = p + if intercept { 1 } else { 0 }
+  if n <= k { fail("ols", "needs more complete rows (" + str(n) + ") than terms (" + str(k) + ")") }
+  // checked exactly, for the same reason as in `pearson`
+  let constant(vs) = calc.min(..vs) == calc.max(..vs)
+  if intercept {
+    for (j, name) in xs.enumerate() {
+      if constant(xv.at(j)) { fail("ols", "predictor " + repr(name) + " is constant, so it can't be told apart from the intercept") }
+    }
+  }
+  let y-constant = constant(yv)
+
+  // With an intercept, centre y and the predictors first: the same fit, but far
+  // better conditioned when values sit far from zero (years, timestamps).
+  let ybar = if intercept { mean-of(yv) } else { 0.0 }
+  let xbar = xv.map(c => if intercept { mean-of(c) } else { 0.0 })
+  let centre(c, m) = { let o = (); for v in c { o.push(v - m) }; o }
+  let dot(a, b) = { let s = 0.0; for (u, v) in a.zip(b) { s += u * v }; s }
+  let dy = centre(yv, ybar)
+  let dx = xv.zip(xbar).map(((c, m)) => centre(c, m))
+  let xtx = dx.map(a => dx.map(b => dot(a, b)))
+  let xty = dx.map(c => dot(c, dy))
+  if range(p).any(j => xtx.at(j).at(j) == float.inf) { fail("ols", "values are too large to fit (their squares overflow)") }
+  let sol = solve(xtx, xty)
+  if sol == none { fail("ols", "the predictors are collinear (or one is constant), so the fit is not unique") }
+  let beta = sol.x
+  let b0 = ybar - beta.zip(xbar).map(((b, m)) => b * m).sum()
+
+  let rss = 0.0
+  for (i, yi) in yv.enumerate() {
+    let fit = 0.0
+    for j in range(p) { fit += xv.at(j).at(i) * beta.at(j) }
+    let e = yi - b0 - fit
+    rss += e * e
+  }
+  let tss = dot(dy, dy)
+  if (rss, tss).any(v => v != v or v == float.inf) { fail("ols", "values are too large to fit (their squares overflow)") }
+  let sigma2 = rss / (n - k)
+  let se = range(p).map(j => calc.sqrt(calc.max(0.0, sigma2 * sol.inverse.at(j).at(j))))
+  let terms = xs
+  let est = beta
+  if intercept {
+    // var(b0) = σ²(1/n + x̄ᵀ S⁻¹ x̄)
+    let q = range(p).map(a => range(p).map(b => xbar.at(a) * sol.inverse.at(a).at(b) * xbar.at(b)).sum()).sum()
+    terms = ("intercept",) + xs
+    est = (b0,) + beta
+    se = (calc.sqrt(calc.max(0.0, sigma2 * (1 / n + q))),) + se
+  }
+  let r2 = if tss > 0 and not (intercept and y-constant) { 1 - rss / tss } else { none }
+  let dof = if intercept { n - 1 } else { n }
+  let summary = build("ols", (
+    term: terms,
+    estimate: est,
+    std-error: se,
+    t-value: est.zip(se).map(((b, s)) => if s > 0 { b / s } else { none }),
+  ), k)
+  for c in ("estimate", "std-error", "t-value") { summary.schema.insert(c, float) }
+  (
+    coef: terms.zip(est).to-dict(),
+    summary: summary,
+    r2: r2,
+    adj-r2: if r2 == none { none } else { 1 - (1 - r2) * dof / (n - k) },
+    sigma: calc.sqrt(sigma2),
+    n: n,
+  )
+}
+
+/// Histogram counts of a number column, as a frame with columns start, end and count.
+/// - bins: a number of equal-width bins between the smallest and largest value
+///   (default 10; a constant column gets bins over value ± 0.5, as in NumPy, wider
+///   for very large values), or an
+///   ascending array of bin edges. Bins include their start; the last also includes
+///   its end. Values outside the edges and missing values are not counted.
+/// Plot with Lilaq: `lq.bar(..bb.col(h, ("start", "count")), align: left, width: w)`,
+/// where `w` is the bin width.
+#let hist = verb("hist", (t, ..args, bins: 10) => {
+  no-named("hist", args)
+  if args.pos().len() != 1 { fail("hist", "name one column, e.g. hist(t, \"price\")") }
+  let name = args.pos().first()
+  expect-columns("hist", t, (name,))
+  expect-numeric("hist", t, (name,))
+  let vals = present(floats("hist", name, t.cols.at(name)))
+  let edges = if type(bins) == int {
+    if bins < 1 { fail("hist", "bins must be at least 1") }
+    if vals.len() == 0 { () } else {
+      let (lo, hi) = (calc.min(..vals), calc.max(..vals))
+      // ± 0.5, unless that vanishes in rounding (huge values): then relative to the magnitude
+      if lo == hi {
+        let half = if lo - 0.5 == lo or hi + 0.5 == hi { calc.abs(lo) * 1e-9 } else { 0.5 }
+        // kept finite at the float limit, where the widening would overflow
+        (lo, hi) = (calc.max(lo - half, -1.7976931348623157e308), calc.min(hi + half, 1.7976931348623157e308))
+      }
+      let width = hi - lo
+      range(bins + 1).map(i => if i == bins { hi }
+        else if width != float.inf { i * (width / bins) + lo } // as NumPy's linspace, so counts match
+        else { lo * (1 - i / bins) + hi * (i / bins) }) // the range overflows near the float limit
+    }
+  } else if type(bins) == array {
+    if bins.len() < 2 or bins.any(e => type(e) not in numeric or e != e or calc.abs(e) == float.inf) {
+      fail("hist", "bins must be a number or an array of at least two finite numbers")
+    }
+    for i in range(1, bins.len()) { if bins.at(i) <= bins.at(i - 1) { fail("hist", "bin edges must be strictly increasing") } }
+    bins.map(float)
+  } else { fail("hist", "bins must be a whole number of bins or an array of edges, found " + repr(bins)) }
+
+  let nb = calc.max(0, edges.len() - 1)
+  let counts = range(nb).map(_ => 0)
+  for v in vals {
+    if nb == 0 or v < edges.first() or v > edges.last() { continue }
+    // binary search for the last edge <= v; the top edge belongs to the last bin
+    let (lo, hi) = (0, nb)
+    while hi - lo > 1 {
+      let mid = calc.quo(lo + hi, 2)
+      if edges.at(mid) <= v { lo = mid } else { hi = mid }
+    }
+    counts.at(lo) += 1
+  }
+  make((start: float, end: float, count: int), (start: edges.slice(0, nb), end: edges.slice(calc.min(1, edges.len())), count: counts), nb)
+})
+
+// Box statistics of a sorted, non-empty array, with Lilaq's key names. Whiskers
+// never end inside the box (Tukey's definition, as matplotlib and Lilaq draw it).
+#let box-of(s, whisker) = {
+  let (q1, q3) = (quantile-sorted(s, 0.25), quantile-sorted(s, 0.75))
+  // whisker 0 reaches 0 and whisker ∞ reaches everything, even when the box's width is
+  // ∞ or 0 (0 × ∞ is NaN)
+  // (a width that overflows is halved first, so a whisker below 1 still reaches a finite
+  // distance; halving otherwise would lose bits for tiny subnormal values)
+  let w = q3 - q1
+  let reach = if whisker == 0 { 0.0 } else if whisker == float.inf { float.inf }
+    else if w == float.inf { whisker * (q3 / 2 - q1 / 2) * 2 } else { whisker * w }
+  let (lo, hi) = (q1 - reach, q3 + reach)
+  // one loop, not filters: a closure call per value costs memory (see CONTRIBUTING)
+  let (inside, outliers) = ((), ())
+  for v in s { if v < lo or v > hi { outliers.push(v) } else { inside.push(v) } }
+  (
+    median: quantile-sorted(s, 0.5),
+    q1: q1,
+    q3: q3,
+    whisker-low: calc.min(q1, inside.at(0, default: q1)),
+    whisker-high: calc.max(q3, inside.at(-1, default: q3)),
+    mean: mean-of(s),
+    outliers: outliers,
+  )
+}
+
+/// Box-plot statistics of a number column (type-7 quartiles; whiskers reach the
+/// furthest values within `whisker` × IQR of the box), in the form `lq.boxplot` accepts.
+/// Without `by`, returns one dictionary: `lq.boxplot(bb.box-stats(t, "price"))`.
+/// With `by`, returns a dictionary of group label to statistics, sorted by group when
+/// the groups can be sorted (otherwise in first-seen order):
+/// `let b = bb.box-stats(t, "price", by: "region")`, then `lq.boxplot(..b.values())`.
+/// Rows with a missing group or value are left out, so groups without values don't appear.
+#let box-stats(t, name, by: none, whisker: 1.5) = {
+  expect-frame("box-stats", t)
+  expect-columns("box-stats", t, (name,))
+  expect-numeric("box-stats", t, (name,))
+  if type(whisker) not in numeric or whisker != whisker or whisker < 0 { fail("box-stats", "whisker must be a non-negative number") }
+  let col = floats("box-stats", name, t.cols.at(name))
+  let no-values() = fail("box-stats", "column " + repr(name) + " has no values")
+  if by == none {
+    let s = present(col).sorted()
+    if s.len() == 0 { no-values() }
+    return box-of(s, whisker)
+  }
+  expect-columns("box-stats", t, (by,))
+  // group the values by key in one pass, then label groups in sorted key order
+  let groups = (:)
+  let keys = (:)
+  for (k, v, id) in array.zip(t.cols.at(by), col, key-ids(t, (by,))) {
+    if k == none or v == none { continue }
+    if id in groups { groups.at(id).push(v) } else { groups.insert(id, (v,)); keys.insert(id, k) }
+  }
+  if groups.len() == 0 { no-values() }
+  let ids = groups.keys()
+  if keys.values().all(k => type(k) in sortable) { ids = ids.sorted(key: id => keys.at(id)) }
+  let out = (:)
+  for id in ids {
+    let l = label-of(keys.at(id))
+    if l in out { fail("box-stats", "two groups would both be labelled " + repr(l)) }
+    out.insert(l, box-of(groups.at(id).sorted(), whisker))
+  }
+  out
+}

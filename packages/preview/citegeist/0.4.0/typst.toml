@@ -1,0 +1,11 @@
+
+[package]
+name = "citegeist"
+version = "0.4.0"
+compiler = "0.13.0"
+entrypoint = "lib.typ"
+authors = ["Alexander Koller <akoller@gmail.com>"]
+license = "MIT"
+description = "Parse BibTeX bibliographies into dictionaries with structured names and dates."
+repository = "https://github.com/alexanderkoller/typst-citegeist"
+

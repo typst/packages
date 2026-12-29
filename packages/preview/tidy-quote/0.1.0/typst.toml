@@ -1,0 +1,15 @@
+[package]
+name = "tidy-quote"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["faasss <@faasss>"]
+license = "MIT"
+description = "Quote, invoice, and follow-up plan documents for freelancers."
+repository = "https://github.com/faasss/tidy-quote"
+keywords = ["quote", "invoice", "freelancer", "follow-up"]
+categories = ["office"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

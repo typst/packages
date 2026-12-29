@@ -1,0 +1,16 @@
+[package]
+name = "notosaurus-atlas"
+version = "0.25.1"
+entrypoint = "lib.typ"
+authors = ["Chabanois Cédric"]
+license = "MIT AND Unicode-3.0 AND CC0-1.0"
+description = "Draw maps of countries, cities and seas from their names."
+repository = "https://github.com/cchabanois/notosaurus-atlas"
+keywords = ["map", "atlas", "geography", "cartography", "countries", "cities", "school", "natural earth"]
+categories = ["visualization"]
+disciplines = ["geography", "education"]
+# (the least Typst that draws every example: 0.14.0; 0.13.1 refuses a `default:` it lacks)
+compiler = "0.14.0"
+homepage = "https://cchabanois.github.io/notosaurus-atlas/"
+# The documentation's examples and their images: shown by the README, never imported
+exclude = ["examples/"]

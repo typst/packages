@@ -1,0 +1,16 @@
+[package]
+name = "pocket8zines"
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/IsawU/pocket8zines"
+entrypoint = "src/lib.typ"
+description = "Create tiny 8‑page zines from a single sheet of paper."
+categories = [ "layout", "flyer", "fun" ]
+keywords = [ "booklet", "fold", "pocketmod", "zine" ]
+authors = [ "IsawU" ]
+exclude = [ "/banner", "/examples", "/guide" ]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
