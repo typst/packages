@@ -1,0 +1,36 @@
+[package]
+name = "keisen"
+version = "0.4.0"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["Mickaël Canouil <https://mickael.canouil.fr>"]
+license = "MIT"
+description = "Create elegant display tables from tabular data."
+repository = "https://github.com/mcanouil/keisen"
+homepage = "https://m.canouil.dev/keisen"
+keywords = ["table", "display-table", "formatting", "reporting"]
+# Functional categories, from the list upstream publishes in docs/CATEGORIES.md.
+# "report" was a publication category, which upstream describes as mattering to
+# template packages: this is a library a document uses.
+categories = ["visualization", "components"]
+exclude = [
+  ".claude-plugin",
+  ".editorconfig",
+  ".github",
+  ".gitignore",
+  "docs",
+  "examples",
+  "skills",
+  "tests",
+  "tools",
+  "ARCHITECTURE.md",
+  "CHANGELOG.md",
+  "CITATION.cff",
+  "CONTRIBUTING.md",
+  "GLOSSARY.md",
+]
+
+# typst-package-check 0.8.0 flags a name with a leading underscore as not kebab case.
+# The underscore marks a module-private name.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_[a-z0-9-]+", "_[A-Z0-9-]+"] }
