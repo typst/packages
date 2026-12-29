@@ -1,0 +1,23 @@
+[package]
+name = "sos-ugent-doc"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = [
+  "Thijs Paelman",
+]
+license = "GPL-3.0-only"
+keywords = [
+  "UGent", "Universiteit Gent", "Ghent University",
+  "document",
+]
+categories = ["report", "office"]
+compiler = "0.15.0"
+# Very lightweight & useful offline: LICENSES
+exclude = ["/docs", "/examples"]
+description = "Write UGent documents in the uniform UGent style. Unofficial template."
+repository = "https://codeberg.org/th1j5/typst-sos-ugent-style"
+
+[template]
+path = "template"
+entrypoint = "doc.typ"
+thumbnail = "examples/compiled/thumbnail.png"

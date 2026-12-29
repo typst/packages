@@ -1,0 +1,7 @@
+# This is to kickstart version control on you document. Even if you know git,
+# you should look into using Jujutsu. And even if your not familiar with
+# version control, I encourage you to try it:
+# https://jj-for-everyone.github.io/
+# (Please don't use version, final-version, final_final-version1, final2, ...)
+
+*.pdf

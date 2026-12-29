@@ -1,0 +1,17 @@
+[package]
+name = "sos-ugent-style"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Thijs Paelman"]
+license = "GPL-3.0-only"
+keywords = ["UGent", "Universiteit Gent", "Ghent University",
+"thesis", "educatieve", "masterproef", "MPP", "presentation"]
+categories = ["components", "layout", "utility"]
+compiler = "0.15.0"
+# Very lightweight & useful offline: LICENSES
+exclude = ["/docs", "logos/README.md", "/src/utils/README.md", "/utils/README.md"]
+description = "Core library for the SOS-UGent-* template suite to obtain the same, uniform UGent style. Unofficial."
+repository = "https://codeberg.org/th1j5/typst-sos-ugent-style"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [".*"] }
