@@ -16,13 +16,14 @@ exclude = [
   # Documentation files: committed to the registry, viewable on Universe,
   # but not downloaded when users install the package.
   "examples",
-  # Demo assets for the README examples (read directly when the package
-  # check compiles examples, but not part of the installed bundle).
-  "compound_numbers.yaml",
-  "figure.svg",
   # Remaining dev files are listed here as a safety net.
   "CHANGELOG.md",
 ]
+
+# Note: compound_numbers.yaml and figure.svg at the package root are demo
+# assets for the README examples. They are deliberately NOT excluded: the
+# package check compiles examples in a world where excluded files cannot be
+# read, and both files are tiny.
 
 [tool.package-check.lints]
 # The YAML schema keys are PascalCase by design (they name the top-level

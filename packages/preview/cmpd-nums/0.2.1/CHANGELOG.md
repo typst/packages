@@ -19,8 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and a link to the package README under `typst-universe/`.
 - Package README code examples import `@preview/cmpd-nums:0.2.1`.
 - Demo assets (`compound_numbers.yaml`, `figure.svg`) ship at the package
-  root so the README examples compile in the package-check environment;
-  they are excluded from the installed bundle.
+  root so the README examples compile in the package-check environment.
 - Non-self-contained README fragments are tagged `no-run`; the
   `image-replace-dict-base.with()` recipe is self-contained.
 - Intentional kebab-case deviations (PascalCase YAML schema keys,
