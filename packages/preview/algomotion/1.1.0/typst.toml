@@ -1,0 +1,18 @@
+[package]
+name = "algomotion"
+version = "1.1.0"
+entrypoint = "lib.typ"
+compiler = "0.15.0"
+authors = ["EY2234 <@Eryc123Y>"]
+repository = "https://github.com/Eryc123Y/algorithm-visualizer"
+description = "Draw step-by-step figures of algorithms and data structures."
+keywords = ["algorithm", "data structure", "visualization", "CLRS", "graph", "tree", "sorting", "figure"]
+categories = ["visualization"]
+disciplines = ["computer-science", "education"]
+# The code is under the GPL (LICENSE). The outlines of the bundled fonts,
+# which the engine draws text with, are under the OFL (OFL.txt).
+license = "GPL-3.0-or-later AND OFL-1.1"
+
+[tool.package-check.lints]
+"size/large" = { allow.files = ["engine.bc"] }
+"src/kebab-case" = { allow.matches = ["_.*"] }
