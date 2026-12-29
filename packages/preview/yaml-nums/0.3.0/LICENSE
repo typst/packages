@@ -1,0 +1,17 @@
+yaml-nums licensing
+=======================
+
+Original yaml-nums code is licensed, at your option, under either the
+MIT License (LICENSE-MIT) or the Apache License, Version 2.0
+(LICENSE-APACHE). The SPDX expression for this choice is:
+
+    MIT OR Apache-2.0
+
+This package depends on the `symbolx` package, which is distributed under
+its own license (MIT-0) and is not bundled with this package; using this
+package does not change the terms of that dependency.
+
+Choosing a license for original yaml-nums code does not remove
+obligations under the licenses of third-party material. Preserve the
+applicable copyright notices, license texts, and disclaimers when
+redistributing source.

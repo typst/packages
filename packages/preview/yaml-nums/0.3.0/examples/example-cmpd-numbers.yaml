@@ -1,0 +1,81 @@
+## YAML file for compound numbering and labels
+# Definition of general procedure labels
+GeneralProcedures:
+  RBcat: "A"
+  methylene_cBu: "B"
+
+# Definition of compound numbers and labels in a YAML file for easier editing and versioning
+CompoundNumbers:
+  RAE:
+    main: "1"
+    Cp: "a,b"
+    CpAr: "a"
+    CpAlk: "b"
+    Cy: "c"
+    C7: "d"
+    CyCH2: "e"
+    PhCH4: "f"
+    biotin: "g"
+    oleic: "h"
+    C12: "i"
+    ind: "j"
+    bicy: "k"
+    ph1: "m"
+    C7ester: "n"
+    adamantyl: "l"
+  
+  RBpin:
+    main: "2"
+    Cp: "a,b"
+    Cy: "c"
+    C7: "d"
+    CyCH2: "e"
+    PhC4: "f"
+    biotin: "g"
+    oleic: "h"
+    C12: "i"
+    ind: "j"
+    bicy: "k"
+    ph1: "m"
+    C7ester: "n"
+    adamantyl: "l"
+  
+  RBcat:
+    main: "3"
+    Cp: "a,b"
+    Cy: "c"
+  
+  Rad:
+    main: "4"
+    Cp: "a,b"
+    Cy: "c"
+  
+  B2cat2: "5"
+  boryl: "6"
+  IP: "7"
+  catBNPhth: "8"
+  PhthNH: "9"
+  catBBOH2: "10"
+  
+  cat:
+    main: "11"
+    H2: "a"
+    thio: "b"
+    OMe: "c"
+    DOPA: "d"
+    nap: "e"
+    DTBC: "f"
+    quin: "g"
+  
+  BFBCT: "90x"
+  PEBCT: "91x"
+  BF:
+    main: "199"
+    MeO: "a"
+    BCT: "b"
+  FPA: "200"
+  NHPI_DA: "12"
+  acetate_Phth: "13"
+  diazo_CH2CF3: "14"
+  acetate_CH2CF3: "15"
+  Hel: "16"
