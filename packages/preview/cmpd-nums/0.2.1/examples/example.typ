@@ -2,9 +2,9 @@
 //
 // Run from this directory:  typst compile example.typ
 // (once published, the @preview import resolves; before publication, swap
-//  "@preview/cmpd-nums:0.2.0" for a local deployment to test.)
+//  "@preview/cmpd-nums:0.2.1" for a local deployment to test.)
 
-#import "@preview/cmpd-nums:0.2.0": *
+#import "@preview/cmpd-nums:0.2.1": *
 
 // One-call setup: load the YAML label file, build every dictionary
 // internally, and hand back only what the document flow needs — the

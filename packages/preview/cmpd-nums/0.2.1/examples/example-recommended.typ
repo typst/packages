@@ -9,10 +9,10 @@
 // reused downstream.
 //
 // Run from this directory:  typst compile example-recommended.typ
-// (before publication, swap "@preview/cmpd-nums:0.2.0" for a local
+// (before publication, swap "@preview/cmpd-nums:0.2.1" for a local
 //  deployment to test.)
 
-#import "@preview/cmpd-nums:0.2.0": *
+#import "@preview/cmpd-nums:0.2.1": *
 
 // c: symbols for labels in the text; cmpd: the plain flattened compound
 // dictionary — feed it to reshikist as its cmpd-dict (e.g.

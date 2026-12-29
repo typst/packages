@@ -16,6 +16,21 @@ exclude = [
   # Documentation files: committed to the registry, viewable on Universe,
   # but not downloaded when users install the package.
   "examples",
+  # Demo assets for the README examples (read directly when the package
+  # check compiles examples, but not part of the installed bundle).
+  "compound_numbers.yaml",
+  "figure.svg",
   # Remaining dev files are listed here as a safety net.
   "CHANGELOG.md",
 ]
+
+[tool.package-check.lints]
+# The YAML schema keys are PascalCase by design (they name the top-level
+# sections of the user's label file), and the underscore-prefixed helpers
+# are private by convention; both are intentional deviations from
+# kebab-case.
+"src/kebab-case" = { allow.matches = [
+  "CompoundNumbers",
+  "GeneralProcedures",
+  "_[a-z-]+",
+] }

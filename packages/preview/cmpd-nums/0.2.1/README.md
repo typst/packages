@@ -23,7 +23,7 @@ version: `examples/example-recommended.typ`.
 // placeholders in reshikist-rendered figures; image-replace-dict:
 // pre-configured figure replacement; setup-cmpd-nums: the show rule.
 #let (c, cmpd, image-replace-dict, setup-cmpd-nums) = compound-init(
-  path("example-cmpd-numbers.yaml"),
+  path("compound_numbers.yaml"),
   image-settings: (
     width: 90%, // forwarded to image() via ..args
   ),
@@ -200,7 +200,7 @@ configured** — useful where the symbol rule does not reach (inside certain
 functions, fields, or embedded contexts), or whenever you need proof that
 the labels are just text.
 
-```typst
+```typst no-run
 // family members stay separate pieces: main is "2", bicy is "k"
 #cmpd-bold.RBpin.main
 
@@ -225,7 +225,7 @@ Placeholder replacement runs on the SVG **string**, so the dictionary must
 hold plain strings: pass the plain `flattened` dictionary. The bold variant
 (`flattened-bold`) holds content, which `str.replace` rejects:
 
-```typst
+```typst no-run
 #repr(flattened.RBpin.bicy)
 // "2k" — a string: accepted by image-replace-dict-base
 
@@ -265,7 +265,7 @@ them relative to your document. To keep writing plain strings, define a
 one-line wrapper in your document — `path()` is then evaluated at the
 call site and resolves against your document:
 
-```typst
+```typst no-run
 #let fig = f => image-replace-dict(path(f))
 
 #fig("images/mechanism.svg")   // plain string, document-relative
@@ -331,6 +331,8 @@ bound once via `.with()` at the start of the document, leaving only the
 file per call:
 
 ```typst
+#import "@preview/cmpd-nums:0.2.1": create-compound-dictionaries, image-replace-dict-base
+#let (cmpd-bold, flattened, flattened-bold, map, c) = create-compound-dictionaries(yaml("compound_numbers.yaml").CompoundNumbers)
 #let labeled-figure = image-replace-dict-base.with(cmpd-dict: flattened, width: 90%)
 #labeled-figure(path("figure.svg"))
 ```
