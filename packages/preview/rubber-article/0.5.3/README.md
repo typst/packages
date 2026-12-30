@@ -99,6 +99,9 @@ Questions, suggestions and feature requests are always welcome.
 
 ## Local Installation
 
+You only need a local installation for development, for example to try out unreleased changes in your own
+documents before they are published. To just use the template, import it from the `@preview` namespace.
+
 To install this template locally, install [gotpm] and run
 
 ```bash
