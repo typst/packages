@@ -1,0 +1,14 @@
+[package]
+name = "anthorum-diagram"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["BerlogaBob <@berlogabob>"]
+license = "MIT"
+description = "Draw boards of cards, records, people and arrows from data."
+homepage = "https://anthorum.org"
+repository = "https://github.com/anthorum/anthorum"
+keywords = ["diagram", "board", "whiteboard", "entity relationship", "flowchart"]
+compiler = "0.15.0"
+exclude = ["/examples/"]
+categories = ["visualization"]
+disciplines = ["computer-science"]
