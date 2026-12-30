@@ -7,6 +7,31 @@
 #import "src/edges.typ": draw-edge
 #import "src/shapes.typ": draw-node
 
+// A pen stroke: a line through its points, a dot when there is one.
+#let draw-ink(s) = {
+  let paint = rgb(s.color)
+  if s.highlight { paint = paint.transparentize(65%) }
+  let points = s.points.map(p => (p.at(0) * 1pt, p.at(1) * 1pt))
+  if points.len() == 1 {
+    let (x, y) = points.first()
+    let r = s.width * 0.5pt
+    place(top + left, dx: x - r, dy: y - r, circle(radius: r, fill: paint, stroke: none))
+  } else {
+    let pen = (
+      paint: paint,
+      thickness: s.width * 1pt,
+      cap: "round",
+      join: "round",
+      dash: if s.dash { (array: (s.width * 3pt, s.width * 2pt), phase: 0pt) } else { none },
+    )
+    place(top + left, curve(
+      stroke: pen,
+      curve.move(points.first()),
+      ..points.slice(1).map(p => curve.line(p)),
+    ))
+  }
+}
+
 #let board(data, ..args) = {
   let page-option = args.named().at("page", default: auto)
   // compact: true packs the blocks of a too-big board onto as few pages as
@@ -18,10 +43,15 @@
   // size, so a print dialog can scale it to any paper. none (default) keeps
   // the readable multi-page print below.
   let fit-option = args.named().at("fit", default: none)
-  let nodes = data.at("nodes", default: ())
+  // pictures: the bytes of a picture by node id, drawn over that node.
+  let pictures = args.named().at("pictures", default: (:))
+  let nodes = data.at("nodes", default: ()).map(n => {
+    if n.id in pictures { n + (picture: pictures.at(n.id), title: "", body: "") } else { n }
+  })
   let edges = data.at("edges", default: ())
   let frames = data.at("frames", default: ())
-  let b = bounds(nodes, frames)
+  let strokes = data.at("strokes", default: ())
+  let b = bounds(nodes, frames + strokes)
   let fit = page-fit(b)
 
   let by-id = (:)
@@ -34,8 +64,16 @@
     height: (b.y1 - b.y0) * 1pt,
     move(dx: -b.x0 * 1pt, dy: -b.y0 * 1pt, [
       #for f in frames { draw-frame(f) }
+      #for g in data.at("guides", default: ()) {
+        place(top + left, line(
+          start: (g.x1 * 1pt, g.y1 * 1pt),
+          end: (g.x2 * 1pt, g.y2 * 1pt),
+          stroke: (paint: rgb("#bbbbbb"), thickness: if g.strong { 1.5pt } else { 0.6pt }, dash: "dotted"),
+        ))
+      }
       #for e in edges { draw-edge(e, by-id) }
       #for n in nodes { draw-node(n) }
+      #for s in strokes { draw-ink(s) }
     ]),
   )
   let bw = calc.max(1, b.x1 - b.x0)
@@ -44,7 +82,8 @@
   let down = bh >= bw
   // Blocks and their sheets for a w x h area, or none.
   let compacted(w, h) = {
-    if not compact { return none }
+    // Packing moves blocks apart, which would tear the ink off them.
+    if not compact or strokes.len() > 0 { return none }
     // At the readable scale, or a little smaller (about 6.5 pt text) when
     // one rank is just too wide for the page.
     for k in (min-scale, 0.6) {
@@ -98,7 +137,7 @@
           ]
         }
       } else {
-        let tiles = tiles-for(b, nodes, avail-w, avail-h - 30, min-scale)
+        let tiles = tiles-for(b, nodes + strokes, avail-w, avail-h - 30, min-scale)
         let label(n) = [part #n]
         block(breakable: false, overview(drawing, b, tiles, s, label))
         for (k, t) in tiles.enumerate() {
@@ -138,8 +177,8 @@
       // Too big for one readable page: an overview, then parts at a readable
       // size in the orientation that needs fewer pages.
       let head = 40
-      let tp = tiles-for(b, nodes, pw - 2 * margin, ph - 2 * margin - head, min-scale)
-      let tl = tiles-for(b, nodes, ph - 2 * margin, pw - 2 * margin - head, min-scale)
+      let tp = tiles-for(b, nodes + strokes, pw - 2 * margin, ph - 2 * margin - head, min-scale)
+      let tl = tiles-for(b, nodes + strokes, ph - 2 * margin, pw - 2 * margin - head, min-scale)
       let (tw, th, tiles) = if tl.len() < tp.len() { (ph, pw, tl) } else { (pw, ph, tp) }
       let label(n) = [p. #(n + 1)]
       page(width: w * 1pt, height: h * 1pt, margin: margin * 1pt)[

@@ -17,5 +17,8 @@
       card-shape(n)
     }
     place(top + left, dx: n.x * 1pt, dy: n.y * 1pt, shape)
+    if "picture" in n {
+      place(top + left, dx: n.x * 1pt, dy: n.y * 1pt, image(n.picture, width: n.w * 1pt, height: n.h * 1pt))
+    }
   }
 }

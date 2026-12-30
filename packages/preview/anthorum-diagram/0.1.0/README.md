@@ -40,6 +40,11 @@ The data can also come from a file: `#board(json("board.json"), page: none)`.
   a grid of parts.
 - `fit: "a4"` or `"a3"` forces everything onto one sheet; `"poster"` makes one
   page as large as the board.
+- `pictures: ("node id": bytes)` draws an image over that node, at its size.
+  Read the files in your own document: the package cannot.
+
+The package also exports `tree(rows)`, which draws a folder tree from
+`(depth, name, comment, is-dir)` rows.
 
 ## The data
 
@@ -48,15 +53,22 @@ Positions are in points from the top left, y downwards.
 | Part | Required | Optional |
 | --- | --- | --- |
 | `title` | | heading of a board on its own pages |
-| `nodes` | `id`, `x`, `y`, `w`, `h` | `title`, `body`, `color` (`"#RRGGBB"`), `shape`, `outline`, `rows`, `sections` |
-| `edges` | `from`, `to` (node ids) | `label`, `head`, `tail`, `style`, `via`, `label-at` |
+| `nodes` | `id`, `x`, `y`, `w`, `h` | `title`, `body`, `color` (`"#RRGGBB"`), `shape`, `outline`, `stroke`, `stroke-width`, `rows`, `sections`, `sex`, `lines`, `adopted` |
+| `edges` | `from`, `to` (node ids) | `label`, `head`, `tail`, `style`, `via`, `label-at`, `sign` |
+| `guides` | `x1`, `y1`, `x2`, `y2`, `strong` | |
 | `frames` | `id`, `x`, `y`, `w`, `h` | `title` |
+| `strokes` | `x`, `y`, `w`, `h`, `points` (`[x, y]`), `width`, `color`, `highlight`, `dash` | |
 
 - `shape`: `card` (default), `record` (a title and `rows`, with a line above
   each row index in `sections`), `person`, `text` (no border) or `point`
   (invisible, to end a line anywhere).
-- `outline` of a card: `box` (default), `round`, `stadium`, `circle` or
-  `diamond`.
+- `outline` of a card: `box` (default), `round`, `stadium`, `circle`,
+  `diamond`, `rect`, `ellipse` or `triangle`. `stroke` (`#rrggbb`) and
+  `stroke-width` (0 is none) set the outline by hand.
+- A `person` can give `sex` (`male` or `female`; other values draw a diamond),
+  `lines` (text under the name, in place of `body`) and `adopted` (brackets).
+  An edge `sign` draws the couple's rings (`partners`, `divorced`, or another
+  value for joined rings). `guides` are dotted helper lines.
 - `head` and `tail`: `none` (default), `arrow`, `open`, `inherit`, `compose`,
   `aggregate`, `crow-one`, `crow-many`, `zero-one` or `zero-many`, so entity
   and class diagrams work too.
