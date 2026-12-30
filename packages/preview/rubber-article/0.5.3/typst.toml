@@ -1,0 +1,31 @@
+[package]
+  authors = ["Niko Pikall"]
+  categories = ["paper", "report"]
+  compiler = "0.13.0"
+  description = "A simple template recreating the look of the classic LaTeX article."
+  disciplines = ["biology", "chemistry", "engineering", "geography", "mathematics", "physics"]
+  entrypoint = "src/lib.typ"
+  exclude = [
+    ".github",
+    "docs",
+    "scripts",
+    "tests",
+    "justfile",
+    "CONTRIBUTING.md",
+    ".pre-commit-config.yaml",
+  ]
+  keywords = ["template", "article"]
+  license = "MIT"
+  name = "rubber-article"
+  repository = "https://github.com/npikall/rubber-article.git"
+  version = "0.5.3"
+
+[template]
+  entrypoint = "main.typ"
+  path = "template"
+  thumbnail = "thumbnail.png"
+
+[tool.gotpm]
+  compiler-pin = "0.15.1"
+  post-publish-hook = ["rm -f thumbnail.png"]
+  pre-publish-hook = ["just thumbnail"]
