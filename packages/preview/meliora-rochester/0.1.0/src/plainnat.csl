@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="never" default-locale="en-US">
+  <info>
+    <title>natbib plainnat (round, author-year)</title>
+    <id>meliora-rochester-plainnat</id>
+    <summary>Reproduces BibTeX's plainnat.bst with natbib's round author-year citations.</summary>
+    <category citation-format="author-date"/>
+    <updated>2026-11-07T00:00:00+00:00</updated>
+    <rights license="https://opensource.org/licenses/MIT">MIT</rights>
+  </info>
+  <locale xml:lang="en">
+    <terms>
+      <term name="and">and</term>
+      <term name="et-al">et al.</term>
+      <term name="editor" form="short"><single>editor</single><multiple>editors</multiple></term>
+    </terms>
+  </locale>
+  <!-- Names in the bibliography: "Donald E. Knuth", "A and B", "A, B, and C";
+       editors stand in for missing authors: "Eve Editor, editor". -->
+  <macro name="author">
+    <names variable="author">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize="false"/>
+      <substitute>
+        <names variable="editor">
+          <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize="false"/>
+          <label form="long" prefix=", "/>
+        </names>
+      </substitute>
+    </names>
+  </macro>
+  <!-- "In Paul Green and Rita Black, editors, The Book" (format.in.ed.booktitle). -->
+  <macro name="in-booktitle">
+    <group delimiter=", ">
+      <group delimiter=" ">
+        <text value="In"/>
+        <names variable="editor">
+          <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize="false"/>
+          <label form="long" prefix=", "/>
+        </names>
+      </group>
+      <text variable="container-title" font-style="italic"/>
+    </group>
+  </macro>
+  <!-- Names in citations: "Knuth", "Knuth and Lamport", "Knuth et al.". -->
+  <macro name="author-short">
+    <names variable="author">
+      <name form="short" and="text" delimiter=", " et-al-min="3" et-al-use-first="1"/>
+      <substitute>
+        <names variable="editor"/>
+        <text variable="title" form="short"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+  <!-- "June 2001b": the year with natbib's suffix for same author and year. -->
+  <macro name="date">
+    <group delimiter=" ">
+      <date variable="issued">
+        <date-part name="month" form="long"/>
+      </date>
+      <group>
+        <text macro="year"/>
+        <text variable="year-suffix"/>
+      </group>
+    </group>
+  </macro>
+  <!-- Titles of articles and other parts are lowercased after the first
+       letter (change.case$ "t"); titles of books are italic. -->
+  <macro name="title-plain">
+    <text variable="title" text-case="sentence"/>
+  </macro>
+  <macro name="title-emph">
+    <text variable="title" font-style="italic"/>
+  </macro>
+  <!-- "volume 7 of Lecture Notes" (format.bvolume). -->
+  <macro name="bvolume">
+    <group delimiter=" ">
+      <text term="volume"/>
+      <text variable="volume"/>
+      <text value="of"/>
+      <text variable="collection-title" font-style="italic"/>
+    </group>
+  </macro>
+  <!-- "number 3 in Series" or "Series" (format.number.series, no volume). -->
+  <macro name="number-series">
+    <choose>
+      <if variable="volume" match="none">
+        <choose>
+          <if variable="collection-number">
+            <group delimiter=" ">
+              <text value="number"/>
+              <text variable="collection-number"/>
+              <text value="in"/>
+              <text variable="collection-title"/>
+            </group>
+          </if>
+          <else>
+            <text variable="collection-title"/>
+          </else>
+        </choose>
+      </if>
+    </choose>
+  </macro>
+  <macro name="edition">
+    <group delimiter=" ">
+      <text variable="edition" text-case="lowercase"/>
+      <text value="edition"/>
+    </group>
+  </macro>
+  <macro name="pages">
+    <group delimiter=" ">
+      <text value="pages"/>
+      <text variable="page"/>
+    </group>
+  </macro>
+  <macro name="links">
+    <group delimiter=". ">
+      <text variable="DOI" prefix="doi: "/>
+      <text variable="URL" prefix="URL "/>
+    </group>
+  </macro>
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" collapse="year">
+    <sort>
+      <key macro="author-short"/>
+      <key macro="year"/>
+    </sort>
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=", ">
+        <text macro="author-short"/>
+        <group>
+          <text macro="year"/>
+          <text variable="year-suffix"/>
+        </group>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography entry-spacing="0">
+    <sort>
+      <key macro="author"/>
+      <key macro="year"/>
+      <key variable="title"/>
+    </sort>
+    <layout suffix=".">
+      <group delimiter=". ">
+        <text macro="author"/>
+        <choose>
+          <if type="book" match="any">
+            <!-- Title, volume of series. Series. Publisher, address, edition, date. -->
+            <group delimiter=", ">
+              <text macro="title-emph"/>
+              <choose>
+                <if variable="volume collection-title" match="all">
+                  <text macro="bvolume"/>
+                </if>
+              </choose>
+            </group>
+            <text macro="number-series"/>
+            <group delimiter=", ">
+              <text variable="publisher"/>
+              <text variable="publisher-place"/>
+              <text macro="edition"/>
+              <text macro="date"/>
+            </group>
+          </if>
+          <else-if type="article-journal article-magazine article-newspaper article" match="any">
+            <!-- Title. Journal, volume(number):pages, date. -->
+            <text macro="title-plain"/>
+            <group delimiter=", ">
+              <text variable="container-title" font-style="italic"/>
+              <!-- plainnat allows a line break (\penalty0) before the number and
+                   after the colon: zero-width spaces. -->
+              <group>
+                <text variable="volume"/>
+                <text variable="issue" prefix="&#8203;(" suffix=")"/>
+                <text variable="page" prefix=":&#8203;"/>
+              </group>
+              <text macro="date"/>
+            </group>
+          </else-if>
+          <else-if type="paper-conference" match="any">
+            <!-- Title. In editors, Booktitle, pages, address, date. Publisher.
+                 Without an address: ..., pages. Publisher, date. -->
+            <text macro="title-plain"/>
+            <choose>
+              <if variable="publisher-place">
+                <group delimiter=", ">
+                  <text macro="in-booktitle"/>
+                  <text macro="pages"/>
+                  <text variable="publisher-place"/>
+                  <text macro="date"/>
+                </group>
+                <text variable="publisher"/>
+              </if>
+              <else>
+                <group delimiter=", ">
+                  <text macro="in-booktitle"/>
+                  <text macro="pages"/>
+                </group>
+                <group delimiter=", ">
+                  <text variable="publisher"/>
+                  <text macro="date"/>
+                </group>
+              </else>
+            </choose>
+          </else-if>
+          <else-if type="chapter" match="any">
+            <!-- Title. In editors, Booktitle, pages. Publisher, address, edition, date. -->
+            <text macro="title-plain"/>
+            <group delimiter=", ">
+              <text macro="in-booktitle"/>
+              <text macro="pages"/>
+            </group>
+            <group delimiter=", ">
+              <text variable="publisher"/>
+              <text variable="publisher-place"/>
+              <text macro="edition"/>
+              <text macro="date"/>
+            </group>
+          </else-if>
+          <else-if type="report" match="any">
+            <!-- Title. Type number, institution, address, date. -->
+            <text macro="title-plain"/>
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <choose>
+                  <if variable="genre">
+                    <text variable="genre" text-case="capitalize-all"/>
+                  </if>
+                  <else>
+                    <text value="Technical Report"/>
+                  </else>
+                </choose>
+                <text variable="number"/>
+              </group>
+              <text variable="authority"/>
+              <text variable="publisher-place"/>
+              <text macro="date"/>
+            </group>
+          </else-if>
+          <else-if type="thesis" match="any">
+            <!-- Title (italic for PhD theses, see show-bibliography). Type, school, date. -->
+            <text macro="title-plain"/>
+            <group delimiter=", ">
+              <text variable="genre"/>
+              <text variable="authority"/>
+              <text variable="publisher-place"/>
+              <text macro="date"/>
+            </group>
+          </else-if>
+          <else-if type="manuscript" match="any">
+            <!-- Title. Note, date. -->
+            <text macro="title-plain"/>
+            <group delimiter=", ">
+              <text variable="note"/>
+              <text macro="date"/>
+            </group>
+          </else-if>
+          <else>
+            <!-- misc: Title. Howpublished, date. -->
+            <text macro="title-plain"/>
+            <group delimiter=", ">
+              <text variable="note"/>
+              <text variable="publisher"/>
+              <text variable="publisher-place"/>
+              <text macro="date"/>
+            </group>
+          </else>
+        </choose>
+        <choose>
+          <if type="manuscript webpage document" match="none">
+            <text variable="note"/>
+          </if>
+        </choose>
+        <text macro="links"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>

@@ -1,0 +1,20 @@
+# for a description of available keys, see https://github.com/typst/packages/?tab=readme-ov-file#package-format
+
+[package]
+name = "bamboo"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Alex Anderson"]
+license = "MIT"
+repository = "https://github.com/Alpha9463/bamboo"
+description = "Load, transform and summarise tabular data."
+keywords = ["dataframe", "data", "csv", "statistics", "table"]
+categories = ["scripting", "integration"]
+compiler = "0.15.0"
+# Dev-only files are already left out by .typstignore (scripts/package); these are
+# left out of what users download from Universe. Anchored to the package root.
+exclude = [
+  "/docs",
+  "/thumbnail-dark.svg",
+  "/thumbnail-light.svg",
+]

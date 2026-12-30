@@ -1,0 +1,18 @@
+[package]
+name = "crisp-econ"
+version = "0.2.0"
+entrypoint = "lib.typ"
+authors = ["Xiyan Zhou <@xiyanzhou>"]
+license = "MIT AND MIT-0"
+description = "Working papers and submissions in economics and business."
+repository = "https://github.com/xiyanzhou/crisp-econ"
+keywords = ["economics", "finance", "management", "working-paper", "econometrics", "manuscript"]
+categories = ["paper"]
+disciplines = ["economics", "finance", "business"]
+compiler = "0.15.0"
+exclude = ["preview.png"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

@@ -1,0 +1,12 @@
+[package]
+name = "nlpict"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Jan Michel"]
+license = "MIT"
+description = "Draw NLP teaching diagrams with selective highlighting."
+keywords = ["nlp", "tokenization", "annotations", "dependencies", "word2vec", "attention", "embeddings", "neural-network", "teaching", "transformer", "rotary", "kv-cache"]
+categories = ["visualization"]
+disciplines = ["computer-science", "linguistics", "education"]
+compiler = "0.15.0"
+exclude = ["/tests/", "/scripts/", "/build/", "/docs/", "/examples/", "Makefile"]

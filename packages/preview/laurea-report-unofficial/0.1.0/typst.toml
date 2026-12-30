@@ -1,0 +1,16 @@
+[package]
+name = "laurea-report-unofficial"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Mikko Tuomikoski"]
+license = "MIT AND MIT-0"
+description = "Reports and long assignments at Laurea University of Applied Sciences (SFS 2487)."
+repository = "https://github.com/Snoozyman/laurea-templates"
+keywords = ["report", "laurea", "Laurea University of Applied Sciences", "university", "SFS 2487", "finland"]
+categories = ["report"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

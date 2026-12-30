@@ -1,0 +1,11 @@
+/* thyme / blog: components above the breakpoint. `theme.breakpoint` sets the width; Typst writes the media query. */
+
+/* A table cell has no margin to float into: the offset of a narrow
+   cell lands on the next column. Show the note under its text instead. */
+:is(td, th) :is(.sidenote, .marginnote) {
+  float: none;
+  display: block;
+  width: auto;
+  margin: calc(var(--space) * 0.3) 0 0;
+  text-align: left;
+}

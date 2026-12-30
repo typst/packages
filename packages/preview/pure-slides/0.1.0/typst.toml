@@ -1,0 +1,20 @@
+[package]
+name = "pure-slides"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Martin Rouxel <@happizy>"]
+license = "MIT-0"
+description = "Create slides with speaker notes and dark mode."
+keywords = ["slides", "speaker notes", "solarized"]
+categories = ["presentation"]
+compiler = "0.15.1"
+exclude = [
+  "/assets/",
+  "/theme/fonts/",
+  "/theme/theme-assets/",
+  "/model/",
+  ".DS_Store",
+  "/refs.bib",
+  "/slides.pdf",
+  "/slides.typ",
+]

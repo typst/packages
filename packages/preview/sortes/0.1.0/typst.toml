@@ -1,0 +1,11 @@
+[package]
+name = "sortes"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Agustinus Kristiadi <@wiseodd>"]
+license = "MIT"
+description = "Sample balanced exam versions from a question bank."
+repository = "https://github.com/wiseodd/sortes"
+keywords = ["exam", "quiz", "question bank", "multiple choice", "gradescope"]
+categories = ["integration", "components"]
+compiler = "0.14.0"
