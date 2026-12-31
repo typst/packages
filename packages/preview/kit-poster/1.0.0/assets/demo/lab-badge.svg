@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="demoLeafDark" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00552B"/>
+      <stop offset="100%" stop-color="#1E824C"/>
+    </linearGradient>
+    <linearGradient id="demoLeafBright" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7EB832"/>
+      <stop offset="100%" stop-color="#C4D032"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="114" fill="#FFFFFF"/>
+  <circle cx="120" cy="120" r="98" fill="none" stroke="#006835" stroke-width="2.6" stroke-dasharray="5 5" opacity="0.32"/>
+  <!-- Abstract geometric twin sprout leaves (original open-source demo emblem) -->
+  <path d="M118 174 C118 134, 88 98, 52 92 C58 134, 86 160, 118 164 Z" fill="url(#demoLeafDark)"/>
+  <path d="M122 168 C122 124, 152 82, 190 74 C186 122, 158 156, 122 162 Z" fill="url(#demoLeafBright)"/>
+  <path d="M120 182 L120 106" stroke="#006835" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="120" cy="86" r="10.5" fill="#C4D032" stroke="#141414" stroke-width="3.2"/>
+  <text x="120" y="202" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="3.2" fill="#006835">DEMO LAB</text>
+</svg>
