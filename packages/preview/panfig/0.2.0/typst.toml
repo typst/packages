@@ -1,0 +1,26 @@
+[package]
+name = "panfig"
+version = "0.2.0"
+authors = ["Xuelin Yang <xuelin@adamanteye.cc>"]
+license = "MIT"
+compiler = "0.15.0"
+categories = ["visualization", "utility"]
+entrypoint = "lib.typ"
+description = "Import PGF, TikZ, SVG and EPS figures with native text and math."
+repository = "https://github.com/adamanteye/panfig"
+exclude = [
+    "examples",
+    ".github",
+    "src",
+    "eps",
+    "image",
+    "tests",
+    "Makefile",
+    "tex",
+    "target",
+    "AGENTS.md*",
+    "Cargo.*",
+    "*.nix",
+    "flake.lock",
+    "rust-toolchain.toml",
+]
