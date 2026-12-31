@@ -3,6 +3,12 @@
 The graph and the complete study of a function of `x`, without giving ranges, domains or sample points.
 The maths is done by a WebAssembly plugin written in Rust; the drawing uses Typst's own `curve`.
 
+**Automatic and fast come first.** One formula is enough: the window, ticks, asymptotes, notable points and
+label positions are decided for you, and every option is just that, optional. The heavy work is done once in
+compiled code, the plain graph skips the search for exact forms that it does not show, and curves are drawn as
+a few Bézier segments instead of hundreds of sampled points, so that a document with many graphs stays quick
+to preview.
+
 This page is the manual: every option, with its result.
 
 - [How it works](#how-it-works) · [Basics](#basics) · [The study](#the-study) · [Several functions](#several-functions)
