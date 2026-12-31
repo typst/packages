@@ -8,7 +8,7 @@
 #import "../utils/text-config.typ": *
 #import "../utils/unpairs.typ": unpairs
 #import "@preview/numbly:0.1.0": numbly
-#import "@preview/hydra:0.6.2": hydra
+#import "@preview/hydra:0.6.3": hydra
 
 #let mainmatter(
   // documentclass 传入参数
