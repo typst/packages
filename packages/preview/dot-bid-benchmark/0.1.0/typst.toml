@@ -1,0 +1,9 @@
+[package]
+name = "dot-bid-benchmark"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["DeepVelocity, Inc. <@deep-velocity>"]
+license = "MIT"
+description = "Compare unit bids with quartile bands in an estimate."
+keywords = ["construction", "procurement", "quartiles", "estimation"]
+compiler = "0.14.0"
