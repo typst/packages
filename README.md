@@ -44,13 +44,16 @@ Importing a cached package does not result in network access.
 ## Local packages
 
 Want to install a package locally on your system without publishing it or
-experiment with it before publishing? You can store packages in
-`{data-dir}/typst/packages/{namespace}/{name}/{version}` to make them available
-locally on your system. Here, `{data-dir}` is
+experiment with it before publishing? By default, Typst looks for packages in
+`{data-dir}/typst/packages/{namespace}/{name}/{version}`, where `{data-dir}` is
 
 - `$XDG_DATA_HOME` or `~/.local/share` on Linux
 - `~/Library/Application Support` on macOS
 - `%APPDATA%` on Windows
+
+If you set `--package-path` or `TYPST_PACKAGE_PATH`, the directory you specify
+replaces `{data-dir}/typst/packages`. Store packages directly under it as
+`{namespace}/{name}/{version}`.
 
 You may also run `typst info` and check _Package path_ for the actual path. This
 would be helpful if you have installed the Typst compiler from Snap or are using
@@ -59,10 +62,11 @@ special environment variables.
 You can create an arbitrary `{namespace}`. A good namespace for system-local
 packages is `local`. Using this namespace:
 
-- Store a package in `{data-dir}/typst/packages/local/mypkg/1.0.0`
+- With the default path, store a package in
+  `{data-dir}/typst/packages/local/mypkg/1.0.0`
 - Import from it with `#import "@local/mypkg:1.0.0": *`.
 
-Packages in the data directory have precedence over ones in the cache directory.
+Local packages have precedence over packages in the cache directory.
 
 Note that future iterations of Typst's package management may change/break this
 local setup.
