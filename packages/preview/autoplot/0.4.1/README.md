@@ -5,11 +5,36 @@ The maths is done by a WebAssembly plugin written in Rust; the drawing uses Typs
 
 This page is the manual: every option, with its result.
 
-- [Basics](#basics) · [The study](#the-study) · [Several functions](#several-functions)
+- [How it works](#how-it-works) · [Basics](#basics) · [The study](#the-study) · [Several functions](#several-functions)
 - [Window, size and ticks](#window-size-and-ticks) · [Axes](#axes) · [Grid and frame](#grid-and-frame)
 - [Notable points and labels](#notable-points-and-labels) · [Strokes, colours and legend](#strokes-colours-and-legend)
 - [Extra elements](#extra-elements) · [Text size](#text-size) · [Languages](#languages)
 - [All arguments](#all-arguments) · [Limitations](#limitations)
+
+### How it works
+
+You write the function as you would write it on paper, as a Typst equation (`$(x^2 - 1)/(x + 2)$`,
+`$abs(x) e^(-x)$`, `$cases(..)$`). autoplot reads the equation itself, so there is no second syntax to learn
+and what you see in the title of the study is what was analysed. A plain string (`"x^2 - 1"`) works too.
+
+The analysis runs in a **WebAssembly plugin** written in Rust, so it needs no external program or server and
+works wherever Typst does. It is **symbolic first**, not a sampling of the function:
+
+1. The expression is parsed into a tree and simplified. The domain comes from the expression as written
+   (a cancelled factor still leaves its hole).
+2. The first and second derivatives are obtained by symbolic differentiation.
+3. Zeros of the function and its derivatives, and the edges of the domain, are located: all the roots of
+   polynomials, and interval arithmetic with bisection for everything else, which also proves where there can
+   be *no* zero. When it cannot be sure that all were found, the output says so.
+4. Limits at the edges of the domain and at infinity are estimated numerically to find holes and asymptotes;
+   the sign of each derivative on each piece gives monotonicity and concavity.
+5. Numbers are written in exact form when they are recognised as fractions, roots, or multiples of π or e,
+   and as approximations (≈) otherwise.
+6. From all of this the plugin chooses the window and returns the curve as Bézier segments, which Typst draws
+   with `curve`. Labels are then placed so that they do not cover each other.
+
+It is not a general computer algebra system: it is built for the functions of one variable found in secondary
+school and first year calculus.
 
 ### Basics
 
