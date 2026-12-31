@@ -633,35 +633,19 @@
       title-el
     }
   ]
-  v(21mm * s)
+  v(17mm * s)
 
-  // 7. Tier 2 & Multi-Column Body
+  // 7. Tier 2 & Unified Multi-Column Body (all columns share one continuous flow)
   let col-w = (text-w - (columns - 1) * col-sep) / columns
   let right-w = if columns >= 3 { col-w } else { text-w * 0.36 }
   let left-w = text-w - right-w - col-sep
 
-  let flatten-seq(c) = {
-    if c.func() == [].func() { c.children.map(flatten-seq).flatten() } else { (c,) }
-  }
-  let split-col3(content) = {
-    let kids = flatten-seq(content)
-    let breaks = 0
-    let cut = none
-    for (i, ch) in kids.enumerate() {
-      if ch.func() == colbreak {
-        breaks += 1
-        if breaks == 2 {
-          cut = i
-          break
-        }
-      }
-    }
-    if cut == none { return none }
-    (kids.slice(0, cut).join(), kids.slice(cut + 1).join())
-  }
-
   if takeaways.len() > 0 {
     let t-lbl = if takeaways-label != auto { takeaways-label } else if lang == "zh" { [核心發現 · KEY TAKEAWAYS] } else { [KEY TAKEAWAYS] }
+    let n-tk = takeaways.len()
+    let tk-scale = if n-tk <= 3 { 1.05 } else if n-tk == 4 { 0.96 } else { 0.90 }
+    let tk-gap = (if n-tk <= 3 { 3.8mm } else if n-tk == 4 { 2.6mm } else { 2.0mm }) * s
+    let tk-badge = if n-tk <= 3 { 1.08em } else if n-tk == 4 { 1.02em } else { 0.96em }
 
     let left-hdr = [
       #set par(leading: 0.44em, spacing: 0pt, first-line-indent: 0pt, justify: false)
@@ -676,18 +660,18 @@
     let left-body = [
       #show super: set text(size: 0.64em)
       #for (i, pt) in takeaways.enumerate() [
-        #block(width: 100%, above: 0pt, below: if i < takeaways.len() - 1 { 3.8mm * s } else { 0pt })[
+        #block(width: 100%, above: 0pt, below: if i < n-tk - 1 { tk-gap } else { 0pt })[
           #grid(
             columns: (auto, 1fr),
             align: (left + top, left + top),
             gutter: 4.4mm * s,
             move(dy: 0.08em)[
-              #box(width: 1.08em, height: 1.08em, radius: 50%, fill: pal.accent, stroke: 1.7pt * s + ink-color)[
-                #std.align(center + horizon)[#text(font: active-fonts, size: 0.66 * base-pt, weight: "bold", fill: ink-color)[#(i + 1)]]
+              #box(width: tk-badge, height: tk-badge, radius: 50%, fill: pal.accent, stroke: 1.7pt * s + ink-color)[
+                #std.align(center + horizon)[#text(font: active-fonts, size: 0.66 * base-pt * (tk-scale / 1.05), weight: "bold", fill: ink-color)[#(i + 1)]]
               ]
             ],
             [
-              #set text(size: 1.05 * base-pt)
+              #set text(size: tk-scale * base-pt)
               #set par(leading: if is-zh { 0.72em } else { 0.50em }, spacing: 0pt)
               #pt
             ],
@@ -746,39 +730,21 @@
       ]
     ]
 
-    let split = if columns == 3 { split-col3(body) } else { none }
-    if split != none {
-      let (col12, col3) = split
-      grid(
-        columns: (left-w, right-w),
-        gutter: col-sep,
-        align: (left + top, left + top),
-        [
-          #brite-card(s: s, tint: pal.primary, rad: pal.radius, header: left-hdr, above: 0pt, below: 8.5mm * s)[#left-body]
-          #std.columns(2, gutter: col-sep)[#col12]
-        ],
-        [
-          #brite-card(s: s, tint: pal.tint, rad: pal.radius, header: right-hdr, above: 0pt, below: 8.5mm * s)[#right-body]
-          #col3
-        ],
-      )
-    } else {
-      context {
-        let sh = 4.4pt * s
-        let probe-l = brite-card(s: s, tint: pal.primary, rad: pal.radius, header: left-hdr, shadow: false)[#left-body]
-        let probe-r = brite-card(s: s, tint: pal.tint, rad: pal.radius, header: right-hdr, shadow: false)[#right-body]
-        let row-h = calc.max(measure(width: left-w - sh, probe-l).height, measure(width: right-w - sh, probe-r).height)
-        block(width: 100%, above: 0pt, below: 9.5mm * s)[
-          #grid(
-            columns: (left-w, right-w),
-            gutter: col-sep,
-            brite-card(s: s, tint: pal.primary, rad: pal.radius, header: left-hdr, height: row-h, center-body: true)[#left-body],
-            brite-card(s: s, tint: pal.tint, rad: pal.radius, header: right-hdr, height: row-h, center-body: true)[#right-body],
-          )
-        ]
-      }
-      std.columns(columns, gutter: col-sep)[#body]
+    context {
+      let sh = 4.4pt * s
+      let probe-l = brite-card(s: s, tint: pal.primary, rad: pal.radius, header: left-hdr, shadow: false)[#left-body]
+      let probe-r = brite-card(s: s, tint: pal.tint, rad: pal.radius, header: right-hdr, shadow: false)[#right-body]
+      let row-h = calc.max(measure(width: left-w - sh, probe-l).height, measure(width: right-w - sh, probe-r).height)
+      block(width: 100%, above: 0pt, below: 7.5mm * s)[
+        #grid(
+          columns: (left-w, right-w),
+          gutter: col-sep,
+          brite-card(s: s, tint: pal.primary, rad: pal.radius, header: left-hdr, height: row-h, center-body: true)[#left-body],
+          brite-card(s: s, tint: pal.tint, rad: pal.radius, header: right-hdr, height: row-h, center-body: true)[#right-body],
+        )
+      ]
     }
+    std.columns(columns, gutter: col-sep)[#body]
   } else {
     block(width: 100%, fill: rgb("#f3f2eb"), stroke: (bottom: 1pt * s + line-color), inset: (x: 8mm * s, y: 4.5mm * s), below: 8.5mm * s)[
       #show super: set text(fill: pal.primary, weight: "bold")
