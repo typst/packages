@@ -1,0 +1,13 @@
+[package]
+name = "skip-the-rest"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Skip The Rest <https://skiptherest.com>"]
+license = "MIT AND CC-BY-4.0"
+description = "Show what online software costs a team, with sources."
+homepage = "https://skiptherest.com/guides/free-plans"
+repository = "https://github.com/LaunchYay/skip-the-rest-typst"
+keywords = ["software", "saas", "pricing", "subscriptions", "budget"]
+categories = ["office", "components"]
+compiler = "0.12.0"
+exclude = ["docs"]
