@@ -30,9 +30,11 @@
 /// - parsed (dictionary): a parsed format string.
 /// - cycle (bool): a flag indicating whether we should use pattern cycling
 ///   if the length of `nums` is bigger than the size of a pattern.
+/// - cycle-prefix (str): a prefix to be used before the first pattern
+///   if `cycle` is set to `true`.
 /// - nums (arguments): numbers to format.
 /// -> content
-#let process-format(parsed, cycle: false, ..nums) = {
+#let process-format(parsed, cycle: false, cycle-prefix: ".", ..nums) = {
   let front = ()
   let first-loop = true
   let nums = nums.pos()
@@ -43,9 +45,7 @@
 
     for (i, n) in front.enumerate() {
       let (prefix, style) = parsed.pieces.at(i)
-      if i == 0 and not first-loop {
-        parsed.pieces.last().prefix
-      } else { prefix }
+      if i == 0 and not first-loop { cycle-prefix } else { prefix }
       format-number(style, n)
     }
 
@@ -91,16 +91,25 @@
 ///   The format must comply with the output of `parse-style-spec`.
 /// - cycle (bool): a flag indicating whether we should use pattern cycling
 ///   if the length of `nums` is begger than the size of a pattern.
+/// - cycle-prefix (str): a prefix to be used before the first pattern
+///   if `cycle` is set to `true`.
 /// - is-list (bool): a flag indicating whether we should treat `nums`
 ///   as numbering of a numbered or bulleted list.
 /// - nums (arguments): numbers to format.
 /// -> content
-#let format(fmt, styles: (:), cycle: false, is-list: false, ..nums) = {
+#let format(
+  fmt,
+  styles: (:),
+  cycle: false,
+  cycle-prefix: ".",
+  is-list: false,
+  ..nums,
+) = {
   let parsed = parse-format-to-styles(fmt, builtin-styles + styles)
   if is-list and nums.pos().len() == 1 {
     process-list-notfull(parsed, cycle: cycle, ..nums)
   } else {
-    process-format(parsed, cycle: cycle, ..nums)
+    process-format(parsed, cycle: cycle, cycle-prefix: cycle-prefix, ..nums)
   }
 }
 
@@ -110,11 +119,26 @@
 ///   The format must comply with the output of `parse-style-spec`.
 /// - cycle (bool): a flag indicating whether we should use pattern cycling
 ///   if the length of `nums` is begger than the size of a pattern.
+/// - cycle-prefix (str): a prefix to be used before the first pattern
+///   if `cycle` is set to `true`.
 /// - is-list (bool): a flag indicating whether we should treat `nums`
 ///   as numbering of a numbered or bulleted list.
 /// -> function
-#let formatter(fmt, styles: (:), cycle: false, is-list: false) = (..nums) => {
-  format(fmt, styles: styles, cycle: cycle, is-list: is-list, ..nums)
+#let formatter(
+  fmt,
+  styles: (:),
+  cycle: false,
+  cycle-prefix: ".",
+  is-list: false,
+) = (..nums) => {
+  format(
+    fmt,
+    styles: styles,
+    cycle: cycle,
+    cycle-prefix: cycle-prefix,
+    is-list: is-list,
+    ..nums,
+  )
 }
 
 /// A wrapper function aimed to update a state controlling for the depth of nested lists.

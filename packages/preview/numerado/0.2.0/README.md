@@ -73,9 +73,9 @@ patterns. This way, `"{upper-roman}.{decimal})"` can be shortened to
 
 numerado exposes three functions, `format`, `formatter`, and `numerado-wrap-it`.
 
-```typst
-format(fmt, styles: (:), cycle: false, is-list: false, ..nums)
-formatter(fmt, styles: (:), cycle: false, is-list: false)
+```typst ignore
+format(fmt, styles: (:), cycle: false, cycle-prefix: ".", is-list: false, ..nums)
+formatter(fmt, styles: (:), cycle: false, cycle-prefix: ".", is-list: false)
 ```
 
 This functions use the same api as typst's `numbering()` and take the pattern
@@ -87,8 +87,7 @@ Optional arguments are as follows:
 - An optional `cycle` argument defines what to do when patterns provide less
   elements than nums has: if `false` then standard typst behaviour is applied i.e.
   the last pattern is repeated; if `true` the whole pattern string is cycled.
-  If pattern is cycled and `full` is true then the prefix of the last pattern is
-  used for the first one.
+  If pattern is cycled and `full` is true then the `cycle-prefix` is used for the first one.
 - An optional `is-list` argument is aimed to solve a limitation of enumerated list numbering.
   While headings have proper tools to handle the numbering of nested headings, i.e.
   the heading counter returns an array of numbers for nested headings, so custom
