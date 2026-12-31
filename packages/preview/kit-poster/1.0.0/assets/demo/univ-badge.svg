@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <circle cx="120" cy="120" r="114" fill="#FFFFFF"/>
+  <circle cx="120" cy="120" r="100" fill="none" stroke="#1F3B5C" stroke-width="4.5"/>
+  <circle cx="120" cy="120" r="91" fill="none" stroke="#1F3B5C" stroke-width="1.5" opacity="0.55"/>
+  <!-- Original open-source geometric academic shield + open book motif -->
+  <path d="M76 68 L164 68 L164 126 C164 158, 120 178, 120 178 C120 178, 76 158, 76 126 Z"
+        fill="#1F3B5C" stroke="#141414" stroke-width="3"/>
+  <path d="M90 92 C102 88, 113 92, 120 99 C127 92, 138 88, 150 92 L150 134 C138 130, 127 134, 120 141 C113 134, 102 130, 90 134 Z"
+        fill="#FFFFFF"/>
+  <line x1="120" y1="99" x2="120" y2="141" stroke="#1F3B5C" stroke-width="2.6"/>
+  <polygon points="120,74 124,83 134,83 126,89 129,98 120,92 111,98 114,89 106,83 116,83" fill="#C4D032"/>
+  <text x="120" y="198" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="2.6" fill="#1F3B5C">FFU · 2026</text>
+</svg>
