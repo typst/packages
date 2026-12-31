@@ -1,0 +1,299 @@
+% ============================================================
+%  Alex Morgan — Resume
+%  LaTeX version of the cv layout of pepe-resume (exported by PepeResume)
+%  (same layout, fonts and colors as the Typst PDF)
+%  Works unchanged on Overleaf with pdfLaTeX, XeLaTeX or LuaLaTeX.
+% ============================================================
+\documentclass[10pt]{article} % exact sizes are set below
+
+\usepackage[a4paper, left=28.3465bp, right=28.3465bp, top=2.2639bp, bottom=8.5039bp, headheight=0bp, headsep=0bp, footskip=0bp]{geometry}
+\usepackage{iftex}
+\usepackage{xcolor}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{libertinus-type1}
+  \usepackage{DejaVuSansMono}
+  \usepackage[protrusion=false, expansion=false]{microtype}
+\else
+  \usepackage{fontspec}
+  \setmainfont{LibertinusSerif}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+  \setmonofont{DejaVuSansMono.ttf}
+\fi
+\usepackage[hidelinks, pdfauthor={Alex Morgan}, pdftitle={cv}]{hyperref}
+
+% ---------------- Colors ----------------
+\definecolor{accent}{HTML}{000080} % name, titles and links
+\definecolor{sgrey}{HTML}{444444}  % section titles
+\definecolor{ink}{HTML}{000000}    % all other text
+
+% ============================================================
+%  FONT SIZE CONTROL PANEL
+%  Change a value once and it updates everywhere.
+%  (1bp is exactly one Typst point.)
+% ============================================================
+\newlength{\nameFontSize}         \setlength{\nameFontSize}{20bp}          % name at the top
+\newlength{\sectionTitleFontSize} \setlength{\sectionTitleFontSize}{10.5bp}  % section titles
+\newlength{\entryTitleFontSize}   \setlength{\entryTitleFontSize}{10.5bp}    % entry titles
+\newlength{\bodyFontSize}         \setlength{\bodyFontSize}{9.6bp}           % everything else
+\newlength{\skillFontSize}        \setlength{\skillFontSize}{10bp}           % technical skills
+\newlength{\codeFontSize}         \setlength{\codeFontSize}{7.68bp}          % `code` words
+\newcommand{\nameLetterSpacing}{100}     % in 1/1000 of the font size
+\newcommand{\sectionLetterSpacing}{95}
+
+% ============================================================
+%  SPACING CONTROL PANEL
+%  Vertical values are distances from one baseline to the next.
+% ============================================================
+\newlength{\bodyLineHeight}    \setlength{\bodyLineHeight}{12.5568bp}     % between two lines of text or bullets
+\newlength{\nameTopSpace}      \setlength{\nameTopSpace}{20.14bp}       % page margin to the name
+\newlength{\secTopSpace}       \setlength{\secTopSpace}{13.429bp}         % last line of a section to the next section title
+\newlength{\secTitleRuleGap}   \setlength{\secTitleRuleGap}{-4.24bp}      % section title to the line beside or under it
+\newlength{\secRuleGap}        \setlength{\secRuleGap}{19.0768bp}          % section title to the first line of its content
+\newlength{\secContentPad}     \setlength{\secContentPad}{8bp}       % left and right padding of the content
+\newlength{\entryGap}          \setlength{\entryGap}{14.2925bp}            % last bullet of an entry to the next entry title
+\newlength{\entryEndSpace}     \setlength{\entryEndSpace}{-1bp}       % extra space after the last entry of a section
+\newlength{\bulletIndent}      \setlength{\bulletIndent}{8.1696bp}       % bullet to its text
+\newlength{\bulletLeft}        \setlength{\bulletLeft}{0bp}       % left edge to the bullet
+\newlength{\bulletLineHeight}  \setlength{\bulletLineHeight}{12.5568bp}     % between two bullets
+\newlength{\eduGap}            \setlength{\eduGap}{2.28bp}             % extra space between two schools
+\newlength{\skillTopSpace}     \setlength{\skillTopSpace}{1.2632bp}       % extra space above the skills table
+\newlength{\skillRowSep}       \setlength{\skillRowSep}{14.08bp}         % between two rows of the skills table
+
+% ============================================================
+%  COMMANDS — no need to edit for content changes
+% ============================================================
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\setlength{\topskip}{\bodyLineHeight}\maxdepth=\maxdimen
+\raggedbottom\frenchspacing
+\hyphenpenalty=10000 \exhyphenpenalty=0 \clubpenalty=10000 \widowpenalty=10000
+\tolerance=9999 \emergencystretch=0pt
+\newcommand{\size}[1]{\fontsize{#1}{\bodyLineHeight}\selectfont}
+\renewcommand{\normalsize}{\size{\bodyFontSize}}
+\newcommand{\code}[1]{{\ttfamily\size{\codeFontSize}#1}}
+\newcommand{\ital}[1]{{\itshape #1}}
+\ifXeTeX \newcommand{\spaced}[2]{{\addfontfeatures{LetterSpace=\fpeval{#1/10}}#2}}
+\else \ifLuaTeX \newcommand{\spaced}[2]{{\addfontfeatures{LetterSpace=\fpeval{#1/10}}#2}}
+\else \newcommand{\spaced}[2]{\textls[#1]{#2}}\fi\fi
+
+% Lines sit on fixed baselines. Boxes use {{...}} so colors never leak out.
+\newcommand{\grid}{\lineskiplimit=-\maxdimen \baselineskip=\bodyLineHeight\relax}
+\newcommand{\down}[1]{\par\vskip\dimexpr#1\relax}
+\newsavebox{\boxL}\newsavebox{\boxR}
+\newcommand{\fullline}[2]{\par{\grid\leftskip=0pt\rightskip=0pt
+  \setbox\boxL=\hbox to\hsize{{#2}}\ht\boxL=\dimexpr#1\relax\dp\boxL=0pt\noindent\box\boxL\par}}
+
+% ---------------- Header ----------------
+\newcommand{\resumename}[1]{\fullline{\nameTopSpace}{\hfil\size{\nameFontSize}\bfseries\color{accent}\spaced{\nameLetterSpacing}{#1}\hfil}}
+\newcommand{\contactline}[1]{\fullline{\bodyLineHeight}{\hfil#1\hfil}}
+\newcommand{\headersep}{\ \ \textbar\ \ }
+
+% ---------------- Links ----------------
+% \textlink{color}{text}{url}   \iconlink{color}{icon}{text}{url}   \boldlink{text}{url}
+\newcommand{\textlink}[3]{\href{#3}{\textcolor{#1}{#2}}}
+\newcommand{\iconlink}[4]{\textcolor{#1}{#2}\hspace{4bp}\href{#4}{#3}}
+\newcommand{\boldlink}[2]{\href{#2}{\leavevmode\setbox\boxR=\hbox{{\bfseries\color{accent}#1}}%
+  \rlap{\raisebox{-2.24bp}[0pt][0pt]{\color{accent}\rule{\wd\boxR}{0.48bp}}}\box\boxR}}
+
+% ---------------- Section title and body ----------------
+\newif\iffirstentry \newif\ifhasentry
+\newlength{\sectionTail}
+\newcommand{\sectiontitle}[1]{\down{\secTopSpace-\bodyLineHeight+\sectionTail}\global\sectionTail=0pt
+  \fullline{\secTopSpace}{\rlap{\raisebox{\dimexpr\secTitleRuleGap-0.5bp\relax}[0pt][0pt]{\color{black}\rule{\hsize}{1bp}}}\size{\sectionTitleFontSize}\color{sgrey}\scshape\spaced{\sectionLetterSpacing}{#1}\hfil}%
+  \nobreak\down{\secRuleGap-\bodyLineHeight}}
+% \untitledsection: starts a section whose title and line are hidden
+\newcommand{\untitledsection}{\down{5.28bp+\sectionTail}\global\sectionTail=0pt}
+\newenvironment{secbody}{\par\global\firstentrytrue\global\hasentryfalse
+  \grid\leftskip=\secContentPad\rightskip=\dimexpr\secContentPad\relax plus 1fil\relax}
+  {\par\ifhasentry\global\sectionTail=\entryEndSpace\fi}
+\newcommand{\paragraphgap}{\down{5.28bp}}
+% The dot between two highlights. It disappears where the line breaks
+\newcommand{\tagsep}{\unskip\setbox\boxR=\hbox{\ \hspace*{1.5bp}\textbullet\hspace*{1.5bp}\ }\penalty0\cleaders\copy\boxR\hskip\wd\boxR\relax\ignorespaces}
+% \splitrow{left}{right}: one line with text on both sides
+\newcommand{\splitrow}[2]{\fullline{\bodyLineHeight}{\hskip\secContentPad#1\hfil#2\hskip\secContentPad}}
+
+% ---------------- Entry heading: title + links ..... date range ----------------
+% #1 title  #2 links and tools  #3 date range  #4 subtitle (bold)
+\newcommand{\entryheading}[4]{\par
+  \iffirstentry\down{0.4557bp}\else\down{\entryGap-\bodyLineHeight}\fi
+  \global\firstentryfalse\global\hasentrytrue
+  \setbox\boxL=\hbox{{{\size{\entryTitleFontSize}\bfseries\color{accent}#1}\hspace*{3bp}#2}}\setbox\boxR=\hbox{{#3}}%
+  \ifdim\dimexpr\wd\boxL+\wd\boxR+2\secContentPad\relax>\hsize
+    \noindent{\size{\entryTitleFontSize}\bfseries\color{accent}#1}\hspace*{3bp}#2\unskip\hfill\hbox{{#3}}\par
+  \else\fullline{13.0125bp}{\hskip\secContentPad\box\boxL\hfil\box\boxR\hskip\secContentPad}\fi
+  \if\relax\detokenize{#4}\relax\else\down{-0.1248bp}\textbf{#4}\par\fi}
+\newcommand{\entrylink}[2]{\textbar\hspace*{3bp}\boldlink{#1}{#2}\hspace*{3bp}}
+\newcommand{\entryicon}[2]{\textbar\hspace*{3bp}\href{#2}{\textcolor{accent}{#1}}\hspace*{3bp}}
+\newcommand{\entrytools}[1]{\textbar\hspace*{4bp}\ital{#1}}
+
+% ---------------- Tight bullet list ----------------
+\newif\iffirstitem
+% The optional value is the extra gap above the first bullet
+\newenvironment{tightlist}[1][\bulletLineHeight-\bodyLineHeight]{\down{#1}\firstitemtrue\def\item{\par\iffirstitem\firstitemfalse\else\down{\bulletLineHeight-\bodyLineHeight}\fi
+  \hangindent=\dimexpr\bulletLeft+\bulletIndent\relax\hangafter=1
+  \noindent\hbox to\hangindent{\hskip\bulletLeft\textbullet\hfil}\ignorespaces}}{\par}
+
+% ---------------- Technical skills ----------------
+\newlength{\skillLabelWidth}\newcount\skillLines
+\newcommand{\measureskill}[2]{\settowidth{\dimen0}{\size{\skillFontSize}#1}\ifdim\dimen0>\skillLabelWidth\global\skillLabelWidth=\dimen0\fi}
+\newcommand{\printskill}[2]{\iffirstentry\global\firstentryfalse\else\down{\skillRowSep-\bodyLineHeight}\fi
+  {\size{\skillFontSize}\grid\leftskip=0pt\rightskip=0pt
+  \setbox\boxR=\vtop{\hsize=\dimexpr\hsize-2\secContentPad-20bp-\skillLabelWidth\relax\rightskip=0pt plus 1fil
+    \baselineskip=13.08bp\noindent{\bfseries\color{accent}#2\par}\global\skillLines=\prevgraf}%
+  \setbox\boxL=\hbox to\hsize{\hskip\dimexpr\secContentPad+5bp\relax\hbox to\dimexpr\skillLabelWidth+10bp\relax{#1\hfil}\raise0.13bp\box\boxR\hfil}%
+  \ht\boxL=\bodyLineHeight\dp\boxL=0pt\noindent\box\boxL\par}%
+  \nobreak\vskip\dimexpr5bp+13.08bp*\skillLines-13.08bp\relax\penalty0\vskip-5bp\relax}
+\NewDocumentEnvironment{skilltable}{+b}{\global\skillLabelWidth=0pt \let\skill\measureskill #1%
+  \par\down{\skillTopSpace}\let\skill\printskill #1}{\down{5bp}}
+
+\begin{document}\color{ink}
+\normalsize\grid
+% Fixed word spaces, so lines break where Typst breaks them
+\newcommand{\fixspaces}[1]{{\size{#1}\fontdimen3\font=0pt \fontdimen4\font=0pt \bfseries\fontdimen3\font=0pt \fontdimen4\font=0pt
+  \itshape\fontdimen3\font=0pt \fontdimen4\font=0pt \mdseries\fontdimen3\font=0pt \fontdimen4\font=0pt }}
+\fixspaces{\bodyFontSize}\fixspaces{\entryTitleFontSize}\fixspaces{\skillFontSize}
+
+% ============================================================
+%  HEADER
+% ============================================================
+\resumename{Alex Morgan}
+\contactline{%
+  \textlink{accent}{+1 555 010 0199}{tel:+15550100199}\headersep
+  \textlink{accent}{alex@example.com}{mailto:alex@example.com}\headersep
+  \textlink{accent}{alexmorgan.example.com}{https://alexmorgan.example.com}}
+\contactline{%
+  \textlink{accent}{linkedin.com/in/example}{https://linkedin.com/in/example}\headersep
+  \textlink{accent}{github.com/example}{https://github.com/example}}
+
+% ============================================================
+%  HIGHLIGHTS
+% ============================================================
+\sectiontitle{Highlights}
+\begin{secbody}
+\mbox{Final year Computer Science}\tagsep
+\mbox{\textbf{9 merges} in an open-source RTOS}\tagsep
+\mbox{Rust / C}\tagsep
+\mbox{Backend \& Cloud}
+\end{secbody}
+
+% ============================================================
+%  SUMMARY
+% ============================================================
+\sectiontitle{Summary}
+\begin{secbody}
+A \textbf{systems programmer} with \textbf{3 years} of experience in \textbf{C and Rust}, focusing on \textbf{performance} and \textbf{memory safety}. Writes about it at \boldlink{alexmorgan.example.com}{https://alexmorgan.example.com}.
+\end{secbody}
+
+% ============================================================
+%  EDUCATION
+% ============================================================
+\sectiontitle{Education}
+\begin{secbody}
+\splitrow{\textbf{Example Institute of Technology}}{Aug 2023 – May 2027}
+\splitrow{B.Tech. in Computer Science}{\textbf{\ital{CGPA - 8.9/10}}}
+\down{\eduGap}
+\splitrow{\textbf{Example High School}}{Jun 2021 – May 2023}
+\splitrow{Higher Secondary Certificate}{\textbf{\ital{93\%}}}
+\end{secbody}
+
+% ============================================================
+%  WORK EXPERIENCE
+% ============================================================
+\sectiontitle{Work Experience}
+\begin{secbody}
+\entryheading{\href{https://example.com/acme}{Backend Intern @ Acme Cloud}}%
+  {\entrylink{Case study}{https://example.com/case-study}%
+   \entrytools{Go, PostgreSQL, Kafka}}%
+  {May 2026 – Present}%
+  {Usage metering for a multi-tenant storage product}
+\begin{tightlist}
+  \item Built a \textbf{metering pipeline} on \textbf{Kafka} that counts storage use per tenant and replaces a nightly batch job.
+  \item Reduced \textbf{p99 query time} from \textbf{840 ms} to \textbf{95 ms} by partitioning the \code{usage\_events} table by month.
+\end{tightlist}
+\end{secbody}
+
+% ============================================================
+%  OPEN SOURCE CONTRIBUTIONS
+% ============================================================
+\sectiontitle{Open Source Contributions}
+\begin{secbody}
+\entryheading{\href{https://example.com/rtos}{Example RTOS}}%
+  {\entrylink{Commits}{https://github.com/example/rtos/commits}%
+   \entrylink{Merges}{https://gitlab.com/example/rtos}%
+   \entrytools{Embedded C, GDB, QEMU}}%
+  {Jan 2026 – Present}%
+  {}
+\begin{tightlist}
+  \item Fixed a \textbf{stack checker fault} on \textbf{x86\_64} by separating section flags from optimization flags, see \boldlink{the report}{https://example.com/issue/42}.
+  \item Replaced \textbf{four copies} of the interrupt controller definitions with one \textbf{shared header}.
+\end{tightlist}
+\end{secbody}
+
+% ============================================================
+%  RUST PROJECTS
+% ============================================================
+\sectiontitle{Rust Projects}
+\begin{secbody}
+\entryheading{TinyEdit}%
+  {\entrylink{GitHub}{https://github.com/example/tinyedit}%
+   \entrytools{Rust, Crossterm}}%
+  {}%
+  {A terminal text editor with incremental rendering.}
+\begin{tightlist}
+  \item Implemented \textbf{incremental rendering} that redraws only changed lines, removing visible flicker.
+  \item Added \textbf{wrap-around search} with live highlighting and correct handling of \textbf{Unicode graphemes}.
+\end{tightlist}
+\end{secbody}
+
+% ============================================================
+%  BACKEND PROJECTS
+% ============================================================
+\sectiontitle{Backend Projects}
+\begin{secbody}
+\entryheading{Ledgerline}%
+  {\entrylink{GitHub}{https://github.com/example/ledgerline}%
+   \entrylink{Live}{https://ledgerline.example.com}%
+   \entrytools{Axum, Tokio, PostgreSQL}}%
+  {}%
+  {A double-entry ledger service with role-based access.}
+\begin{tightlist}
+  \item Built \textbf{transaction APIs} with filtering and pagination, protected by \textbf{JWT} and \textbf{three roles}.
+  \item Hashed passwords with \code{Argon2} and checked every balance change inside one database transaction.
+\end{tightlist}
+\end{secbody}
+
+% ============================================================
+%  ACHIEVEMENTS
+% ============================================================
+\sectiontitle{Achievements}
+\begin{secbody}
+\begin{tightlist}[0bp]
+  \item \textbf{First place} in the \textbf{Example Hackathon 2025} among 45 teams.
+  \item Solved \textbf{300+ problems} on LeetCode and other platforms.
+\end{tightlist}
+\end{secbody}
+
+% ============================================================
+%  POSITIONS OF RESPONSIBILITY
+% ============================================================
+\sectiontitle{Positions of Responsibility}
+\begin{secbody}
+\begin{tightlist}[0bp]
+  \item \textbf{Technical Lead}, Student Developer Club - Ran a two-day \textbf{Rust workshop} for \textbf{60 students}.\hspace*{3bp}\boldlink{Slides}{https://example.com/workshop}
+  \item \textbf{Mentor}, Winter of Code 2025.
+\end{tightlist}
+\end{secbody}
+
+% ============================================================
+%  TECHNICAL SKILLS
+% ============================================================
+\sectiontitle{Technical Skills}
+\begin{secbody}
+\begin{skilltable}
+  \skill{Languages}{Rust, C, Go, Python, SQL}
+  \skill{Backend}{Axum, Tokio, PostgreSQL, Kafka, Redis}
+  \skill{Tools}{Git, Docker, GDB, QEMU, CMake, Linux}
+\end{skilltable}
+\end{secbody}
+
+\end{document}

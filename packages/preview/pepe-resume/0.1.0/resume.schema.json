@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "pepe-resume",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "contact": {"type": "array", "items": {"anyOf": [{"$ref": "#/definitions/contact"}, {"type": "array", "items": {"$ref": "#/definitions/contact"}}]}},
+    "highlights": {"$ref": "#/definitions/lines"},
+    "summary": {"type": "string"},
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["institution"],
+        "properties": {
+          "institution": {"type": "string"},
+          "degree": {"type": "string"},
+          "score": {"type": ["string", "number"]},
+          "from": {"$ref": "#/definitions/date"},
+          "to": {"$ref": "#/definitions/date"},
+          "visible": {"type": "boolean"}
+        }
+      }
+    },
+    "experience": {"$ref": "#/definitions/entries"},
+    "open_source": {"$ref": "#/definitions/entries"},
+    "projects": {"$ref": "#/definitions/entries"},
+    "achievements": {"$ref": "#/definitions/lines"},
+    "positions": {"$ref": "#/definitions/lines"},
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "items"],
+        "properties": {
+          "category": {"type": "string"},
+          "items": {"type": "array", "items": {"type": "string"}},
+          "visible": {"type": "boolean"}
+        }
+      }
+    },
+    "other": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {"title": {"type": "string"}, "bullets": {"$ref": "#/definitions/lines"}, "visible": {"type": "boolean"}}
+      }
+    },
+    "hide": {"type": "array", "items": {"type": "string"}, "description": "Sections or parts to leave out, e.g. \"summary\", \"highlights.title\", \"projects.tech\""}
+  },
+  "definitions": {
+    "date": {"type": ["string", "null"], "pattern": "^\\d{4}(-\\d{1,2}){0,2}$", "description": "\"2026-05\" or \"2026\". A null \"to\" prints Present."},
+    "contact": {
+      "anyOf": [
+        {"type": "string"},
+        {"type": "object", "required": ["label"], "properties": {"label": {"type": "string"}, "href": {"type": "string"}, "icon": {"type": "string"}, "visible": {"type": "boolean"}}}
+      ]
+    },
+    "link": {
+      "type": "object",
+      "required": ["href"],
+      "properties": {"label": {"type": "string"}, "href": {"type": "string"}, "icon": {"type": "string"}, "visible": {"type": "boolean"}}
+    },
+    "lines": {
+      "type": "array",
+      "description": "*bold*, `code` and [words](url) work in the text",
+      "items": {
+        "anyOf": [
+          {"type": "string"},
+          {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "text": {"type": "string"},
+              "href": {"type": "string"},
+              "label": {"type": "string"},
+              "icon": {"type": "string"},
+              "links": {"type": "array", "items": {"$ref": "#/definitions/link"}},
+              "visible": {"type": "boolean"}
+            }
+          }
+        ]
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {"type": "string"},
+          "type": {"type": "string", "description": "Projects only: the group it is printed under in the cv layout"},
+          "href": {"type": "string"},
+          "subtitle": {"type": "string"},
+          "from": {"$ref": "#/definitions/date"},
+          "to": {"$ref": "#/definitions/date"},
+          "location": {"type": "string", "description": "Kept in the file, not printed"},
+          "links": {"type": "array", "items": {"$ref": "#/definitions/link"}},
+          "tech": {"type": "array", "items": {"type": "string"}},
+          "bullets": {"$ref": "#/definitions/lines"},
+          "visible": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}
