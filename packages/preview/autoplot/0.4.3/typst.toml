@@ -1,0 +1,17 @@
+[package]
+name = "autoplot"
+version = "0.4.3"
+entrypoint = "lib.typ"
+authors = ["Manuel Llorens <@ManuelLlorens>"]
+license = "MIT"
+description = "Graph and study any function, with no ranges or domains to give."
+repository = "https://github.com/ManuelLlorens/autoplot"
+keywords = ["plot", "function", "graph", "calculus", "asymptote", "school"]
+categories = ["visualization", "integration"]
+disciplines = ["mathematics", "education"]
+compiler = "0.15.0"
+exclude = ["/docs"]
+
+# Internal helpers start with "_" on purpose
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }
