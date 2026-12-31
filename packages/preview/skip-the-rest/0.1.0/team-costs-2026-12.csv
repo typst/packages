@@ -1,0 +1,921 @@
+tool,maker_site,people,answer,cost_a_month,currency,plan,source_page,source_seen_on
+Jibble,https://jibble.io,1,free,0,,Free,https://www.jibble.io,2026-12-24
+Jibble,https://jibble.io,5,free,0,,Free,https://www.jibble.io,2026-12-24
+Jibble,https://jibble.io,10,free,0,,Free,https://www.jibble.io,2026-12-24
+Jibble,https://jibble.io,25,free,0,,Free,https://www.jibble.io,2026-12-24
+Jibble,https://jibble.io,50,free,0,,Free,https://www.jibble.io,2026-12-24
+Clockify,https://clockify.me,1,free,0,,Free,https://clockify.me/llms.txt,2026-12-24
+Clockify,https://clockify.me,5,free,0,,Free,https://clockify.me/llms.txt,2026-12-24
+Clockify,https://clockify.me,10,sum,49.9,USD,Basic,https://clockify.me/help/administration/subscription-plans,2026-12-24
+Clockify,https://clockify.me,25,sum,124.75,USD,Basic,https://clockify.me/help/administration/subscription-plans,2026-12-24
+Clockify,https://clockify.me,50,sum,249.5,USD,Basic,https://clockify.me/help/administration/subscription-plans,2026-12-24
+My Hours,https://myhours.com,1,free,0,,Free,https://myhours.com/pricing,2026-12-24
+My Hours,https://myhours.com,5,free,0,,Free,https://myhours.com/pricing,2026-12-24
+My Hours,https://myhours.com,10,sum,50,USD,Basic,https://myhours.com/pricing,2026-12-24
+My Hours,https://myhours.com,25,sum,125,USD,Basic,https://myhours.com/pricing,2026-12-24
+My Hours,https://myhours.com,50,sum,250,USD,Basic,https://myhours.com/pricing,2026-12-24
+RescueTime,https://rescuetime.com,1,free,0,,Lite,https://help.rescuetime.com/article/81-what-are-the-differences-between-premium-and-lite-accounts,2026-12-24
+RescueTime,https://rescuetime.com,5,sum,60,USD,Team,https://www.rescuetime.com/pricing,2026-12-24
+RescueTime,https://rescuetime.com,10,sum,120,USD,Team,https://www.rescuetime.com/pricing,2026-12-24
+RescueTime,https://rescuetime.com,25,sum,300,USD,Team,https://www.rescuetime.com/pricing,2026-12-24
+RescueTime,https://rescuetime.com,50,sum,600,USD,Team,https://www.rescuetime.com/pricing,2026-12-24
+Connecteam,https://connecteam.com,1,free,0,,Small Business,https://connecteam.com/pricing/,2026-12-24
+Connecteam,https://connecteam.com,5,free,0,,Small Business,https://connecteam.com/pricing/,2026-12-24
+Connecteam,https://connecteam.com,10,free,0,,Small Business,https://connecteam.com/pricing/,2026-12-24
+Connecteam,https://connecteam.com,25,free,0,,Limited,https://help.connecteam.com/en/articles/6398250-operations-hub-the-limited-plan,2026-12-24
+Connecteam,https://connecteam.com,50,sum,55,USD,Basic,https://connecteam.com/pricing/,2026-12-24
+Homebase,https://joinhomebase.com,1,free,0,,Basic,https://www.joinhomebase.com/pricing,2026-12-24
+Homebase,https://joinhomebase.com,5,free,0,,Basic,https://www.joinhomebase.com/pricing,2026-12-24
+Homebase,https://joinhomebase.com,10,free,0,,Basic,https://www.joinhomebase.com/pricing,2026-12-24
+Homebase,https://joinhomebase.com,25,sum,30,USD,Essentials,https://support.joinhomebase.com/s/article/What-happens-after-my-free-trial-ends,2026-12-24
+Homebase,https://joinhomebase.com,50,sum,30,USD,Essentials,https://support.joinhomebase.com/s/article/What-happens-after-my-free-trial-ends,2026-12-24
+Kimai,https://kimai.org,1,sum,3.99,EUR,Standard,https://www.kimai.org/en/pricing,2026-12-24
+Kimai,https://kimai.org,5,sum,19.95,EUR,Standard,https://www.kimai.org/en/pricing,2026-12-24
+Kimai,https://kimai.org,10,sum,39.9,EUR,Standard,https://www.kimai.org/en/pricing,2026-12-24
+Kimai,https://kimai.org,25,sum,99.75,EUR,Standard,https://www.kimai.org/en/pricing,2026-12-24
+Kimai,https://kimai.org,50,sum,199.5,EUR,Standard,https://www.kimai.org/en/pricing,2026-12-24
+Apploye,https://apploye.com,1,free,0,,Starter,https://apploye.com/pricing,2026-12-24
+Apploye,https://apploye.com,5,free,0,,Starter,https://apploye.com/pricing,2026-12-24
+Apploye,https://apploye.com,10,free,0,,Starter,https://apploye.com/pricing,2026-12-24
+Apploye,https://apploye.com,25,sum,168,USD,Elite,https://apploye.com/ai-info,2026-12-24
+Apploye,https://apploye.com,50,sum,343,USD,Elite,https://apploye.com/ai-info,2026-12-24
+Hubstaff,https://hubstaff.com,1,sum,14,USD,Starter,https://hubstaff.com/pricing,2026-12-24
+Hubstaff,https://hubstaff.com,5,sum,35,USD,Starter,https://hubstaff.com/pricing,2026-12-24
+Hubstaff,https://hubstaff.com,10,sum,70,USD,Starter,https://hubstaff.com/pricing,2026-12-24
+Hubstaff,https://hubstaff.com,25,sum,175,USD,Starter,https://hubstaff.com/pricing,2026-12-24
+Hubstaff,https://hubstaff.com,50,sum,350,USD,Starter,https://hubstaff.com/pricing,2026-12-24
+TimeCamp,https://timecamp.com,1,free,0,,Free,https://www.timecamp.com/,2026-12-24
+TimeCamp,https://timecamp.com,5,free,0,,Free,https://www.timecamp.com/,2026-12-24
+TimeCamp,https://timecamp.com,10,free,0,,Free,https://www.timecamp.com/,2026-12-24
+TimeCamp,https://timecamp.com,25,free,0,,Free,https://www.timecamp.com/,2026-12-24
+TimeCamp,https://timecamp.com,50,free,0,,Free,https://www.timecamp.com/,2026-12-24
+Everhour,https://everhour.com,1,free,0,,Free,https://everhour.com/pricing,2026-12-24
+Everhour,https://everhour.com,5,free,0,,Free,https://everhour.com/pricing,2026-12-24
+Everhour,https://everhour.com,10,sum,100,USD,Team,https://everhour.com/pricing,2026-12-24
+Everhour,https://everhour.com,25,sum,250,USD,Team,https://everhour.com/pricing,2026-12-24
+Everhour,https://everhour.com,50,sum,500,USD,Team,https://everhour.com/pricing,2026-12-24
+DeskTime,https://desktime.com,1,sum,7,USD,Pro,https://desktime.com/pricing,2026-12-24
+DeskTime,https://desktime.com,5,sum,35,USD,Pro,https://desktime.com/pricing,2026-12-24
+DeskTime,https://desktime.com,10,sum,70,USD,Pro,https://desktime.com/pricing,2026-12-24
+DeskTime,https://desktime.com,25,sum,175,USD,Pro,https://desktime.com/pricing,2026-12-24
+DeskTime,https://desktime.com,50,sum,350,USD,Pro,https://desktime.com/pricing,2026-12-24
+Harvest,https://getharvest.com,1,free,0,,Free,https://www.getharvest.com/pricing,2026-12-24
+Harvest,https://getharvest.com,5,sum,55,USD,Teams,https://www.getharvest.com/pricing,2026-12-24
+Harvest,https://getharvest.com,10,sum,110,USD,Teams,https://www.getharvest.com/pricing,2026-12-24
+Harvest,https://getharvest.com,25,sum,275,USD,Teams,https://www.getharvest.com/pricing,2026-12-24
+Harvest,https://getharvest.com,50,sum,550,USD,Teams,https://www.getharvest.com/pricing,2026-12-24
+Time Doctor,https://timedoctor.com,1,sum,14,USD,Time Doctor,https://www.timedoctor.com/faq,2026-12-24
+Time Doctor,https://timedoctor.com,5,sum,70,USD,Time Doctor,https://www.timedoctor.com/faq,2026-12-24
+Time Doctor,https://timedoctor.com,10,sum,140,USD,Time Doctor,https://www.timedoctor.com/faq,2026-12-24
+Time Doctor,https://timedoctor.com,25,sum,350,USD,Time Doctor,https://www.timedoctor.com/faq,2026-12-24
+Time Doctor,https://timedoctor.com,50,sum,700,USD,Time Doctor,https://www.timedoctor.com/faq,2026-12-24
+Timely,https://timely.com,1,sum,11,USD,Starter,https://www.timely.com/pricing/,2026-12-24
+Timely,https://timely.com,5,sum,55,USD,Starter,https://www.timely.com/pricing/,2026-12-24
+Timely,https://timely.com,10,sum,200,USD,Premium,https://www.timely.com/pricing/,2026-12-24
+Timely,https://timely.com,25,sum,500,USD,Premium,https://www.timely.com/pricing/,2026-12-24
+Timely,https://timely.com,50,sum,1000,USD,Premium,https://www.timely.com/pricing/,2026-12-24
+Toggl,https://toggl.com,1,free,0,,Free,https://toggl.com/pricing,2026-12-24
+Toggl,https://toggl.com,5,sum,60,USD,Starter,https://toggl.com/pricing,2026-12-24
+Toggl,https://toggl.com,10,sum,120,USD,Starter,https://toggl.com/pricing,2026-12-24
+Toggl,https://toggl.com,25,sum,300,USD,Starter,https://toggl.com/pricing,2026-12-24
+Toggl,https://toggl.com,50,sum,600,USD,Starter,https://toggl.com/pricing,2026-12-24
+Memtime,https://memtime.com,1,sum,12,EUR,Basic,https://www.memtime.com/pricing,2026-12-24
+Memtime,https://memtime.com,5,sum,60,EUR,Basic,https://www.memtime.com/pricing,2026-12-24
+Memtime,https://memtime.com,10,sum,120,EUR,Basic,https://www.memtime.com/pricing,2026-12-24
+Memtime,https://memtime.com,25,sum,300,EUR,Basic,https://www.memtime.com/pricing,2026-12-24
+Memtime,https://memtime.com,50,sum,600,EUR,Basic,https://www.memtime.com/pricing,2026-12-24
+solidtime,https://solidtime.io,1,free,0,,Solo,https://www.solidtime.io/pricing,2026-12-24
+solidtime,https://solidtime.io,5,sum,45,EUR,Professional,https://www.solidtime.io/pricing,2026-12-24
+solidtime,https://solidtime.io,10,sum,90,EUR,Professional,https://www.solidtime.io/pricing,2026-12-24
+solidtime,https://solidtime.io,25,sum,225,EUR,Professional,https://www.solidtime.io/pricing,2026-12-24
+solidtime,https://solidtime.io,50,sum,450,EUR,Professional,https://www.solidtime.io/pricing,2026-12-24
+actiTIME,https://actitime.com,1,free,0,,Free,https://www.actitime.com/pricing,2026-12-24
+actiTIME,https://actitime.com,5,sum,35,USD,"Online, 1–40 users",https://www.actitime.com/pricing,2026-12-24
+actiTIME,https://actitime.com,10,sum,70,USD,"Online, 1–40 users",https://www.actitime.com/pricing,2026-12-24
+actiTIME,https://actitime.com,25,sum,175,USD,"Online, 1–40 users",https://www.actitime.com/pricing,2026-12-24
+actiTIME,https://actitime.com,50,sum,300,USD,"Online, 41–200 users",https://www.actitime.com/pricing,2026-12-24
+Buddy Punch,https://buddypunch.com,1,sum,24.99,USD,Starter,https://buddypunch.com/pricing/,2026-12-24
+Buddy Punch,https://buddypunch.com,5,sum,48.95,USD,Starter,https://buddypunch.com/pricing/,2026-12-24
+Buddy Punch,https://buddypunch.com,10,sum,78.9,USD,Starter,https://buddypunch.com/pricing/,2026-12-24
+Buddy Punch,https://buddypunch.com,25,sum,168.75,USD,Starter,https://buddypunch.com/pricing/,2026-12-24
+Buddy Punch,https://buddypunch.com,50,sum,318.5,USD,Starter,https://buddypunch.com/pricing/,2026-12-24
+Chatwoot,https://chatwoot.com,1,free,0,,Hacker,https://www.chatwoot.com/pricing,2026-12-24
+Chatwoot,https://chatwoot.com,5,sum,95,USD,Startups,https://www.chatwoot.com/pricing,2026-12-24
+Chatwoot,https://chatwoot.com,10,sum,190,USD,Startups,https://www.chatwoot.com/pricing,2026-12-24
+Chatwoot,https://chatwoot.com,25,sum,475,USD,Startups,https://www.chatwoot.com/pricing,2026-12-24
+Chatwoot,https://chatwoot.com,50,sum,950,USD,Startups,https://www.chatwoot.com/pricing,2026-12-24
+HelpDesk,https://helpdesk.com,1,sum,25,USD,Essential,https://www.helpdesk.com/pricing/,2026-12-24
+HelpDesk,https://helpdesk.com,5,sum,125,USD,Essential,https://www.helpdesk.com/pricing/,2026-12-24
+HelpDesk,https://helpdesk.com,10,sum,250,USD,Essential,https://www.helpdesk.com/pricing/,2026-12-24
+HelpDesk,https://helpdesk.com,25,sum,625,USD,Essential,https://www.helpdesk.com/pricing/,2026-12-24
+HelpDesk,https://helpdesk.com,50,sum,1250,USD,Essential,https://www.helpdesk.com/pricing/,2026-12-24
+Zendesk,https://zendesk.com,1,sum,25,USD,Support Team,https://www.zendesk.com/pricing/,2026-12-24
+Zendesk,https://zendesk.com,5,sum,125,USD,Support Team,https://www.zendesk.com/pricing/,2026-12-24
+Zendesk,https://zendesk.com,10,sum,250,USD,Support Team,https://www.zendesk.com/pricing/,2026-12-24
+Zendesk,https://zendesk.com,25,sum,625,USD,Support Team,https://www.zendesk.com/pricing/,2026-12-24
+Zendesk,https://zendesk.com,50,sum,1250,USD,Support Team,https://www.zendesk.com/pricing/,2026-12-24
+Substack,https://substack.com,1,free,0,,Free,https://substack.com/pricing,2026-12-24
+Substack,https://substack.com,5,not known,,,,,
+Substack,https://substack.com,10,not known,,,,,
+Substack,https://substack.com,25,not known,,,,,
+Substack,https://substack.com,50,not known,,,,,
+Zoho Campaigns,https://zoho.com/campaigns,1,free,0,,Free,https://www.zoho.com/campaigns/,2026-12-24
+Zoho Campaigns,https://zoho.com/campaigns,5,free,0,,Free,https://www.zoho.com/campaigns/,2026-12-24
+Zoho Campaigns,https://zoho.com/campaigns,10,sum,4,USD,"Standard, up to 500 people on your list",https://www.zoho.com/campaigns/pricing.html?zredirect=f,2026-12-25
+Zoho Campaigns,https://zoho.com/campaigns,25,not sold,,,,,
+Zoho Campaigns,https://zoho.com/campaigns,50,not sold,,,,,
+Buttondown,https://buttondown.com,1,free,0,,Free,https://buttondown.com/llms.txt,2026-12-24
+Buttondown,https://buttondown.com,5,sum,79,USD,"Up to 10,000",https://buttondown.com/llms.txt,2026-12-24
+Buttondown,https://buttondown.com,10,sum,79,USD,"Up to 10,000",https://buttondown.com/llms.txt,2026-12-24
+Buttondown,https://buttondown.com,25,sum,79,USD,"Up to 10,000",https://buttondown.com/llms.txt,2026-12-24
+Buttondown,https://buttondown.com,50,sum,79,USD,"Up to 10,000",https://buttondown.com/llms.txt,2026-12-24
+CoSchedule,https://coschedule.com,1,free,0,,Free,https://coschedule.com/support/account-and-billing/plans/what-the-free-plan-includes,2026-12-24
+CoSchedule,https://coschedule.com,5,not known,,,,,
+CoSchedule,https://coschedule.com,10,not known,,,,,
+CoSchedule,https://coschedule.com,25,not known,,,,,
+CoSchedule,https://coschedule.com,50,not known,,,,,
+Pallyy,https://pallyy.com,1,free,0,,Free,https://pallyy.com/ai-info,2026-12-24
+Pallyy,https://pallyy.com,5,sum,119,USD,Agency,https://pallyy.com/pricing,2026-12-24
+Pallyy,https://pallyy.com,10,sum,169,USD,Agency,https://pallyy.com/pricing,2026-12-24
+Pallyy,https://pallyy.com,25,not known,,,,,
+Pallyy,https://pallyy.com,50,not known,,,,,
+Metricool,https://metricool.com,1,free,0,,Free,https://metricool.com/pricing/,2026-12-24
+Metricool,https://metricool.com,5,sum,67,USD,"Advanced, Up to 15 brands",https://metricool.com/pricing/,2026-12-24
+Metricool,https://metricool.com,10,sum,67,USD,"Advanced, Up to 15 brands",https://metricool.com/pricing/,2026-12-24
+Metricool,https://metricool.com,25,sum,67,USD,"Advanced, Up to 15 brands",https://metricool.com/pricing/,2026-12-24
+Metricool,https://metricool.com,50,sum,67,USD,"Advanced, Up to 15 brands",https://metricool.com/pricing/,2026-12-24
+Sling,https://getsling.com,1,free,0,,Free,https://getsling.com/pricing/,2026-12-25
+Sling,https://getsling.com,5,free,0,,Free,https://getsling.com/pricing/,2026-12-25
+Sling,https://getsling.com,10,free,0,,Free,https://getsling.com/pricing/,2026-12-25
+Sling,https://getsling.com,25,free,0,,Free,https://getsling.com/pricing/,2026-12-25
+Sling,https://getsling.com,50,sum,100,USD,Premium,https://getsling.com/pricing/,2026-12-25
+7shifts,https://7shifts.com,1,free,0,,Comp,https://www.7shifts.com/pricing/,2026-12-25
+7shifts,https://7shifts.com,5,free,0,,Comp,https://www.7shifts.com/pricing/,2026-12-25
+7shifts,https://7shifts.com,10,free,0,,Comp,https://www.7shifts.com/pricing/,2026-12-25
+7shifts,https://7shifts.com,25,sum,44.99,USD,Essentials,https://www.7shifts.com/pricing/,2026-12-25
+7shifts,https://7shifts.com,50,sum,89.99,USD,Pro,https://www.7shifts.com/pricing/,2026-12-25
+Tiemdo,https://tiemdo.com/us,1,sum,1.5,USD,Scheduling,https://www.tiemdo.com/us/pricing,2026-12-25
+Tiemdo,https://tiemdo.com/us,5,sum,7.5,USD,Scheduling,https://www.tiemdo.com/us/pricing,2026-12-25
+Tiemdo,https://tiemdo.com/us,10,sum,15,USD,Scheduling,https://www.tiemdo.com/us/pricing,2026-12-25
+Tiemdo,https://tiemdo.com/us,25,sum,37.5,USD,Scheduling,https://www.tiemdo.com/us/pricing,2026-12-25
+Tiemdo,https://tiemdo.com/us,50,sum,75,USD,Scheduling,https://www.tiemdo.com/us/pricing,2026-12-25
+Google Calendar,https://workspace.google.com/resources/appointment-scheduling,1,free,0,,Personal Google Account,https://support.google.com/calendar/answer/16287038?hl=en,2026-12-24
+Google Calendar,https://workspace.google.com/resources/appointment-scheduling,5,sum,42,USD,Business Starter,https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans,2026-12-24
+Google Calendar,https://workspace.google.com/resources/appointment-scheduling,10,sum,84,USD,Business Starter,https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans,2026-12-24
+Google Calendar,https://workspace.google.com/resources/appointment-scheduling,25,sum,210,USD,Business Starter,https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans,2026-12-24
+Google Calendar,https://workspace.google.com/resources/appointment-scheduling,50,sum,420,USD,Business Starter,https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans,2026-12-24
+QuickBooks,https://quickbooks.intuit.com,1,free,0,,Free,https://quickbooks.intuit.com/payments/,2026-12-29
+QuickBooks,https://quickbooks.intuit.com,5,sum,140,USD,Plus,https://quickbooks.intuit.com/pricing/,2026-12-29
+QuickBooks,https://quickbooks.intuit.com,10,sum,340,USD,Advanced,https://quickbooks.intuit.com/pricing/,2026-12-29
+QuickBooks,https://quickbooks.intuit.com,25,sum,340,USD,Advanced,https://quickbooks.intuit.com/pricing/,2026-12-29
+QuickBooks,https://quickbooks.intuit.com,50,not sold,,,,,
+Wave,https://waveapps.com,1,free,0,,Starter,https://www.waveapps.com/pricing,2026-12-28
+Wave,https://waveapps.com,5,sum,19,USD,Pro,https://www.waveapps.com/receipts,2026-12-28
+Wave,https://waveapps.com,10,sum,19,USD,Pro,https://www.waveapps.com/receipts,2026-12-28
+Wave,https://waveapps.com,25,sum,19,USD,Pro,https://www.waveapps.com/receipts,2026-12-28
+Wave,https://waveapps.com,50,sum,19,USD,Pro,https://www.waveapps.com/receipts,2026-12-28
+Xero,https://xero.com/us,1,sum,27,USD,Early,https://www.xero.com/us/pricing-plans/,2026-12-28
+Xero,https://xero.com/us,5,sum,27,USD,Early,https://www.xero.com/us/pricing-plans/,2026-12-28
+Xero,https://xero.com/us,10,sum,27,USD,Early,https://www.xero.com/us/pricing-plans/,2026-12-28
+Xero,https://xero.com/us,25,sum,27,USD,Early,https://www.xero.com/us/pricing-plans/,2026-12-28
+Xero,https://xero.com/us,50,sum,27,USD,Early,https://www.xero.com/us/pricing-plans/,2026-12-28
+Zapier,https://zapier.com,1,free,0,,Free,https://zapier.com/pricing,2026-12-25
+Zapier,https://zapier.com,5,sum,103.5,USD,"Team, 2,000 tasks",https://zapier.com/pricing,2026-12-25
+Zapier,https://zapier.com,10,sum,103.5,USD,"Team, 2,000 tasks",https://zapier.com/pricing,2026-12-25
+Zapier,https://zapier.com,25,sum,103.5,USD,"Team, 2,000 tasks",https://zapier.com/pricing,2026-12-25
+Zapier,https://zapier.com,50,on request,,,Enterprise,https://zapier.com/pricing,2026-12-25
+Zoho Books,https://zoho.com/books,1,free,0,,Free,https://www.zoho.com/us/books/pricing/,2026-12-28
+Zoho Books,https://zoho.com/books,5,sum,26,USD,Standard,https://www.zoho.com/us/books/pricing/,2026-12-28
+Zoho Books,https://zoho.com/books,10,sum,41,USD,Standard,https://www.zoho.com/us/books/pricing/,2026-12-28
+Zoho Books,https://zoho.com/books,25,sum,86,USD,Standard,https://www.zoho.com/us/books/pricing/,2026-12-28
+Zoho Books,https://zoho.com/books,50,sum,161,USD,Standard,https://www.zoho.com/us/books/pricing/,2026-12-28
+Freshdesk,https://freshworks.com/freshdesk,1,sum,23,USD,Growth,https://www.freshworks.com/freshdesk/pricing/,2026-12-25
+Freshdesk,https://freshworks.com/freshdesk,5,sum,115,USD,Growth,https://www.freshworks.com/freshdesk/pricing/,2026-12-25
+Freshdesk,https://freshworks.com/freshdesk,10,sum,230,USD,Growth,https://www.freshworks.com/freshdesk/pricing/,2026-12-25
+Freshdesk,https://freshworks.com/freshdesk,25,sum,575,USD,Growth,https://www.freshworks.com/freshdesk/pricing/,2026-12-25
+Freshdesk,https://freshworks.com/freshdesk,50,sum,1150,USD,Growth,https://www.freshworks.com/freshdesk/pricing/,2026-12-25
+Help Scout,https://helpscout.com,1,free,0,,Free,https://www.helpscout.com/pricing/,2026-12-24
+Help Scout,https://helpscout.com,5,free,0,,Free,https://www.helpscout.com/pricing/,2026-12-24
+Help Scout,https://helpscout.com,10,sum,300,USD,Standard,https://www.helpscout.com/pricing/,2026-12-24
+Help Scout,https://helpscout.com,25,sum,750,USD,Standard,https://www.helpscout.com/pricing/,2026-12-24
+Help Scout,https://helpscout.com,50,sum,2700,USD,Plus,https://www.helpscout.com/pricing/,2026-12-24
+Paymo,https://paymoapp.com,1,free,0,,Free,https://www.paymoapp.com/pricing/,2026-12-29
+Paymo,https://paymoapp.com,5,sum,79.5,USD,Plus,https://www.paymoapp.com/pricing/,2026-12-29
+Paymo,https://paymoapp.com,10,sum,159,USD,Plus,https://www.paymoapp.com/pricing/,2026-12-29
+Paymo,https://paymoapp.com,25,sum,397.5,USD,Plus,https://www.paymoapp.com/pricing/,2026-12-29
+Paymo,https://paymoapp.com,50,sum,795,USD,Plus,https://www.paymoapp.com/pricing/,2026-12-29
+Odoo (CRM),https://odoo.com,1,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (CRM),https://odoo.com,5,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (CRM),https://odoo.com,10,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (CRM),https://odoo.com,25,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (CRM),https://odoo.com,50,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Pipedrive,https://pipedrive.com,1,sum,24,USD,Lite,https://www.pipedrive.com/en/blog/pipedrive-vs-infusionsoft-keap,2026-12-29
+Pipedrive,https://pipedrive.com,5,sum,120,USD,Lite,https://www.pipedrive.com/en/blog/pipedrive-vs-infusionsoft-keap,2026-12-29
+Pipedrive,https://pipedrive.com,10,sum,240,USD,Lite,https://www.pipedrive.com/en/blog/pipedrive-vs-infusionsoft-keap,2026-12-29
+Pipedrive,https://pipedrive.com,25,sum,600,USD,Lite,https://www.pipedrive.com/en/blog/pipedrive-vs-infusionsoft-keap,2026-12-29
+Pipedrive,https://pipedrive.com,50,sum,1200,USD,Lite,https://www.pipedrive.com/en/blog/pipedrive-vs-infusionsoft-keap,2026-12-29
+Intercom,https://intercom.com,1,sum,39,USD,Essential,https://www.intercom.com/help/en/articles/9061614-fin-and-intercom-plans-explained,2026-12-24
+Intercom,https://intercom.com,5,sum,195,USD,Essential,https://www.intercom.com/help/en/articles/9061614-fin-and-intercom-plans-explained,2026-12-24
+Intercom,https://intercom.com,10,sum,390,USD,Essential,https://www.intercom.com/help/en/articles/9061614-fin-and-intercom-plans-explained,2026-12-24
+Intercom,https://intercom.com,25,sum,975,USD,Essential,https://www.intercom.com/help/en/articles/9061614-fin-and-intercom-plans-explained,2026-12-24
+Intercom,https://intercom.com,50,sum,1950,USD,Essential,https://www.intercom.com/help/en/articles/9061614-fin-and-intercom-plans-explained,2026-12-24
+Square Appointments,https://squareup.com/us/en/appointments,1,free,0,,Free,https://squareup.com/us/en/appointments/pricing,2026-12-24
+Square Appointments,https://squareup.com/us/en/appointments,5,free,0,,Free,https://squareup.com/us/en/appointments/pricing,2026-12-24
+Square Appointments,https://squareup.com/us/en/appointments,10,free,0,,Free,https://squareup.com/us/en/appointments/pricing,2026-12-24
+Square Appointments,https://squareup.com/us/en/appointments,25,free,0,,Free,https://squareup.com/us/en/appointments/pricing,2026-12-24
+Square Appointments,https://squareup.com/us/en/appointments,50,free,0,,Free,https://squareup.com/us/en/appointments/pricing,2026-12-24
+Picktime,https://picktime.com,1,free,0,,Free,https://www.picktime.com/pricing,2026-12-24
+Picktime,https://picktime.com,5,sum,30,USD,Pro,https://www.picktime.com/pricing,2026-12-24
+Picktime,https://picktime.com,10,sum,30,USD,Pro,https://www.picktime.com/pricing,2026-12-24
+Picktime,https://picktime.com,25,sum,75,USD,Pro,https://www.picktime.com/pricing,2026-12-24
+Picktime,https://picktime.com,50,sum,150,USD,Pro,https://www.picktime.com/pricing,2026-12-24
+Setmore,https://setmore.com,1,free,0,,Free,https://www.setmore.com/pricing,2026-12-24
+Setmore,https://setmore.com,5,sum,49.99,USD,"Mobile Plans, Pro+",https://support.setmore.com/en/articles/4679607-setmore-mobile-plans-ios-android,2026-12-24
+Setmore,https://setmore.com,10,sum,89.99,USD,"Mobile Plans, Pro Max",https://support.setmore.com/en/articles/4679607-setmore-mobile-plans-ios-android,2026-12-24
+Setmore,https://setmore.com,25,sum,300,USD,Pro,https://support.setmore.com/en/articles/4475815-setmore-pro-web-desktop,2026-12-24
+Setmore,https://setmore.com,50,sum,600,USD,Pro,https://support.setmore.com/en/articles/4475815-setmore-pro-web-desktop,2026-12-24
+Trafft,https://trafft.com,1,free,0,,Free,https://trafft.com,2026-12-24
+Trafft,https://trafft.com,5,sum,17.97,USD,Mini,https://trafft.com/beauty-salons/,2026-12-24
+Trafft,https://trafft.com,10,sum,39.99,USD,Professional,https://trafft.com/beauty-salons/,2026-12-24
+Trafft,https://trafft.com,25,sum,64.99,USD,Business,https://trafft.com/beauty-salons/,2026-12-24
+Trafft,https://trafft.com,50,sum,242.52,USD,Mini,https://trafft.com/beauty-salons/,2026-12-24
+SuperSaaS,https://supersaas.com,1,sum,9,USD,"Paid, 100 future appointments",https://www.supersaas.com/info/pricing,2026-12-24
+SuperSaaS,https://supersaas.com,5,sum,9,USD,"Paid, 100 future appointments",https://www.supersaas.com/info/pricing,2026-12-24
+SuperSaaS,https://supersaas.com,10,sum,9,USD,"Paid, 100 future appointments",https://www.supersaas.com/info/pricing,2026-12-24
+SuperSaaS,https://supersaas.com,25,sum,9,USD,"Paid, 100 future appointments",https://www.supersaas.com/info/pricing,2026-12-24
+SuperSaaS,https://supersaas.com,50,sum,9,USD,"Paid, 100 future appointments",https://www.supersaas.com/info/pricing,2026-12-24
+TidyCal,https://tidycal.com,1,free,0,,Free,https://tidycal.com/pricing,2026-12-24
+TidyCal,https://tidycal.com,5,sum,12,USD,Pro,https://tidycal.com/pricing,2026-12-24
+TidyCal,https://tidycal.com,10,sum,12,USD,Pro,https://tidycal.com/pricing,2026-12-24
+TidyCal,https://tidycal.com,25,sum,12,USD,Pro,https://tidycal.com/pricing,2026-12-24
+TidyCal,https://tidycal.com,50,sum,12,USD,Pro,https://tidycal.com/pricing,2026-12-24
+SimplyBook.me,https://simplybook.me,1,free,0,,Free,https://simplybook.me/en/pricing,2026-12-24
+SimplyBook.me,https://simplybook.me,5,sum,13.9,USD,Basic,https://simplybook.me/en/pricing,2026-12-24
+SimplyBook.me,https://simplybook.me,10,sum,29.9,USD,Standard,https://simplybook.me/en/pricing,2026-12-24
+SimplyBook.me,https://simplybook.me,25,sum,59.9,USD,Premium,https://simplybook.me/en/pricing,2026-12-24
+SimplyBook.me,https://simplybook.me,50,on request,,,Enterprise,https://simplybook.me/en/pricing,2026-12-24
+Zoho Bookings,https://zoho.com/bookings,1,free,0,,Free,https://www.zoho.com/bookings/pricing.html,2026-12-24
+Zoho Bookings,https://zoho.com/bookings,5,sum,40,USD,Basic,https://www.zoho.com/bookings/pricing.html,2026-12-24
+Zoho Bookings,https://zoho.com/bookings,10,sum,80,USD,Basic,https://www.zoho.com/bookings/pricing.html,2026-12-24
+Zoho Bookings,https://zoho.com/bookings,25,sum,200,USD,Basic,https://www.zoho.com/bookings/pricing.html,2026-12-24
+Zoho Bookings,https://zoho.com/bookings,50,sum,400,USD,Basic,https://www.zoho.com/bookings/pricing.html,2026-12-24
+Koalendar,https://koalendar.com,1,free,0,,Free Forever,https://help.koalendar.com/article/127-how-does-koalendar-pricing-work,2026-12-24
+Koalendar,https://koalendar.com,5,sum,49.95,USD,Pro,https://help.koalendar.com/article/127-how-does-koalendar-pricing-work,2026-12-24
+Koalendar,https://koalendar.com,10,sum,99.9,USD,Pro,https://help.koalendar.com/article/127-how-does-koalendar-pricing-work,2026-12-24
+Koalendar,https://koalendar.com,25,sum,249.75,USD,Pro,https://help.koalendar.com/article/127-how-does-koalendar-pricing-work,2026-12-24
+Koalendar,https://koalendar.com,50,sum,499.5,USD,Pro,https://help.koalendar.com/article/127-how-does-koalendar-pricing-work,2026-12-24
+zcal,https://zcal.co,1,free,0,,Free,https://zcal.co/pricing,2026-12-24
+zcal,https://zcal.co,5,sum,52.5,USD,Pro,https://zcal.co/pricing,2026-12-24
+zcal,https://zcal.co,10,sum,105,USD,Pro,https://zcal.co/pricing,2026-12-24
+zcal,https://zcal.co,25,sum,262.5,USD,Pro,https://zcal.co/pricing,2026-12-24
+zcal,https://zcal.co,50,sum,525,USD,Pro,https://zcal.co/pricing,2026-12-24
+Acuity Scheduling,https://acuityscheduling.com,1,sum,20,USD,Starter,https://acuityscheduling.com/pricing,2026-12-24
+Acuity Scheduling,https://acuityscheduling.com,5,sum,34,USD,Standard,https://acuityscheduling.com/pricing,2026-12-24
+Acuity Scheduling,https://acuityscheduling.com,10,sum,69,USD,Premium,https://acuityscheduling.com/pricing,2026-12-24
+Acuity Scheduling,https://acuityscheduling.com,25,sum,69,USD,Premium,https://acuityscheduling.com/pricing,2026-12-24
+Acuity Scheduling,https://acuityscheduling.com,50,on request,,,Enterprise,https://acuityscheduling.com/pricing,2026-12-24
+Calendly,https://calendly.com,1,free,0,,Free,https://calendly.com/help/choose-the-right-calendly-plan-for-your-team,2026-12-27
+Calendly,https://calendly.com,5,sum,60,USD,Standard,https://calendly.com/pricing,2026-12-27
+Calendly,https://calendly.com,10,sum,120,USD,Standard,https://calendly.com/pricing,2026-12-27
+Calendly,https://calendly.com,25,sum,300,USD,Standard,https://calendly.com/pricing,2026-12-27
+Calendly,https://calendly.com,50,sum,600,USD,Standard,https://calendly.com/pricing,2026-12-27
+OnceHub,https://oncehub.com,1,free,0,,Basic,https://www.oncehub.com/pricing,2026-12-24
+OnceHub,https://oncehub.com,5,sum,60,USD,Schedule,https://www.oncehub.com/pricing,2026-12-24
+OnceHub,https://oncehub.com,10,sum,120,USD,Schedule,https://www.oncehub.com/pricing,2026-12-24
+OnceHub,https://oncehub.com,25,sum,300,USD,Schedule,https://www.oncehub.com/pricing,2026-12-24
+OnceHub,https://oncehub.com,50,sum,600,USD,Schedule,https://www.oncehub.com/pricing,2026-12-24
+SavvyCal,https://savvycal.com,1,sum,12,USD,Basic,https://savvycal.com/pricing,2026-12-24
+SavvyCal,https://savvycal.com,5,sum,60,USD,Basic,https://savvycal.com/pricing,2026-12-24
+SavvyCal,https://savvycal.com,10,sum,120,USD,Basic,https://savvycal.com/pricing,2026-12-24
+SavvyCal,https://savvycal.com,25,sum,300,USD,Basic,https://savvycal.com/pricing,2026-12-24
+SavvyCal,https://savvycal.com,50,sum,600,USD,Basic,https://savvycal.com/pricing,2026-12-24
+Fresha,https://fresha.com,1,sum,19.95,USD,Independent,https://www.fresha.com/entitymap.html,2026-12-24
+Fresha,https://fresha.com,5,sum,74.75,USD,Team,https://www.fresha.com/entitymap.html,2026-12-24
+Fresha,https://fresha.com,10,sum,149.5,USD,Team,https://www.fresha.com/entitymap.html,2026-12-24
+Fresha,https://fresha.com,25,sum,373.75,USD,Team,https://www.fresha.com/entitymap.html,2026-12-24
+Fresha,https://fresha.com,50,sum,747.5,USD,Team,https://www.fresha.com/entitymap.html,2026-12-24
+Cal.com,https://cal.com,1,free,0,,Individuals,https://cal.com/pricing,2026-12-24
+Cal.com,https://cal.com,5,sum,80,USD,Teams,https://cal.com/pricing,2026-12-24
+Cal.com,https://cal.com,10,sum,160,USD,Teams,https://cal.com/pricing,2026-12-24
+Cal.com,https://cal.com,25,sum,400,USD,Teams,https://cal.com/pricing,2026-12-24
+Cal.com,https://cal.com,50,sum,800,USD,Teams,https://cal.com/pricing,2026-12-24
+YouCanBookMe,https://youcanbook.me,1,free,0,,Free,https://youcanbook.me/pricing,2026-12-24
+YouCanBookMe,https://youcanbook.me,5,sum,90,USD,Team,https://youcanbook.me/pricing,2026-12-24
+YouCanBookMe,https://youcanbook.me,10,sum,180,USD,Team,https://youcanbook.me/pricing,2026-12-24
+YouCanBookMe,https://youcanbook.me,25,sum,450,USD,Team,https://youcanbook.me/pricing,2026-12-24
+YouCanBookMe,https://youcanbook.me,50,sum,900,USD,Team,https://youcanbook.me/pricing,2026-12-24
+Doodle,https://doodle.com,1,free,0,,Free,https://help.doodle.com/en/articles/9457366-how-much-does-doodle-cost,2026-12-24
+Doodle,https://doodle.com,5,sum,105,USD,"Team, 2-5 Seats",https://help.doodle.com/en/articles/13038481-team-plan-benefits-and-pricing-options,2026-12-24
+Doodle,https://doodle.com,10,sum,190,USD,"Team, 6-20 Seats",https://help.doodle.com/en/articles/13038481-team-plan-benefits-and-pricing-options,2026-12-24
+Doodle,https://doodle.com,25,sum,425,USD,"Team, 21+ Seats",https://help.doodle.com/en/articles/13038481-team-plan-benefits-and-pricing-options,2026-12-24
+Doodle,https://doodle.com,50,sum,850,USD,"Team, 21+ Seats",https://help.doodle.com/en/articles/13038481-team-plan-benefits-and-pricing-options,2026-12-24
+Booksy,https://biz.booksy.com,1,sum,34.99,USD,Booksy Biz,https://biz.booksy.com/features,2026-12-24
+Booksy,https://biz.booksy.com,5,sum,114.99,USD,Booksy Biz,https://biz.booksy.com/features,2026-12-24
+Booksy,https://biz.booksy.com,10,sum,214.99,USD,Booksy Biz,https://biz.booksy.com/features,2026-12-24
+Booksy,https://biz.booksy.com,25,sum,514.99,USD,Booksy Biz,https://biz.booksy.com/features,2026-12-24
+Booksy,https://biz.booksy.com,50,sum,1014.99,USD,Booksy Biz,https://biz.booksy.com/features,2026-12-24
+EmailOctopus,https://emailoctopus.com,1,free,0,,Starter,https://emailoctopus.com/pricing,2026-12-24
+EmailOctopus,https://emailoctopus.com,5,sum,10,USD,"Pro, up to 500 people on your list",https://emailoctopus.com/pricing.md,2026-12-24
+EmailOctopus,https://emailoctopus.com,10,sum,10,USD,"Pro, up to 500 people on your list",https://emailoctopus.com/pricing.md,2026-12-24
+EmailOctopus,https://emailoctopus.com,25,sum,10,USD,"Pro, up to 500 people on your list",https://emailoctopus.com/pricing.md,2026-12-24
+EmailOctopus,https://emailoctopus.com,50,sum,10,USD,"Pro, up to 500 people on your list",https://emailoctopus.com/pricing.md,2026-12-24
+Brevo,https://brevo.com,1,free,0,,Free,https://www.brevo.com/pricing/see-all-features/,2026-12-24
+Brevo,https://brevo.com,5,sum,499,USD,Professional,https://www.brevo.com/pricing.md,2026-12-24
+Brevo,https://brevo.com,10,sum,499,USD,Professional,https://www.brevo.com/pricing.md,2026-12-24
+Brevo,https://brevo.com,25,on request,,,Enterprise,https://www.brevo.com/pricing.md,2026-12-24
+Brevo,https://brevo.com,50,on request,,,Enterprise,https://www.brevo.com/pricing.md,2026-12-24
+Sender,https://sender.net,1,free,0,,Free Forever,https://www.sender.net/pricing.md,2026-12-24
+Sender,https://sender.net,5,sum,15,USD,"Professional, up to 500 people on your list",https://www.sender.net/pricing.md,2026-12-24
+Sender,https://sender.net,10,sum,15,USD,"Professional, up to 500 people on your list",https://www.sender.net/pricing.md,2026-12-24
+Sender,https://sender.net,25,on request,,,Enterprise,https://www.sender.net/pricing.md,2026-12-24
+Sender,https://sender.net,50,on request,,,Enterprise,https://www.sender.net/pricing.md,2026-12-24
+Flodesk,https://flodesk.com,1,sum,46,USD,Email,https://flodesk.com/pricing,2026-12-24
+Flodesk,https://flodesk.com,5,not sold,,,,,
+Flodesk,https://flodesk.com,10,not sold,,,,,
+Flodesk,https://flodesk.com,25,not sold,,,,,
+Flodesk,https://flodesk.com,50,not sold,,,,,
+Moosend,https://moosend.com,1,sum,9,USD,"Pro, 0 – 500 people on your list",https://moosend.com/moosend-vs-mailerlite/,2026-12-24
+Moosend,https://moosend.com,5,sum,9,USD,"Pro, 0 – 500 people on your list",https://moosend.com/moosend-vs-mailerlite/,2026-12-24
+Moosend,https://moosend.com,10,not known,,,,,
+Moosend,https://moosend.com,25,not known,,,,,
+Moosend,https://moosend.com,50,not known,,,,,
+MailerLite,https://mailerlite.com,1,free,0,,Free,https://www.mailerlite.com/pricing.md,2026-12-24
+MailerLite,https://mailerlite.com,5,sum,25,USD,"Power, up to 500 people on your list",https://www.mailerlite.com/pricing.md,2026-12-24
+MailerLite,https://mailerlite.com,10,sum,25,USD,"Power, up to 500 people on your list",https://www.mailerlite.com/pricing.md,2026-12-24
+MailerLite,https://mailerlite.com,25,sum,25,USD,"Power, up to 500 people on your list",https://www.mailerlite.com/pricing.md,2026-12-24
+MailerLite,https://mailerlite.com,50,sum,25,USD,"Power, up to 500 people on your list",https://www.mailerlite.com/pricing.md,2026-12-24
+Loops,https://loops.so,1,free,0,,Free,https://loops.so/pricing,2026-12-24
+Loops,https://loops.so,5,free,0,,Free,https://loops.so/pricing,2026-12-24
+Loops,https://loops.so,10,free,0,,Free,https://loops.so/pricing,2026-12-24
+Loops,https://loops.so,25,free,0,,Free,https://loops.so/pricing,2026-12-24
+Loops,https://loops.so,50,free,0,,Free,https://loops.so/pricing,2026-12-24
+Benchmark Email,https://benchmarkemail.com,1,free,0,,Free,https://www.benchmarkemail.com/pricing/,2026-12-24
+Benchmark Email,https://benchmarkemail.com,5,sum,72,USD,"Pro, up to 500 people on your list",https://www.benchmarkemail.com/pricing/,2026-12-24
+Benchmark Email,https://benchmarkemail.com,10,sum,147,USD,"Pro, up to 500 people on your list",https://www.benchmarkemail.com/pricing/,2026-12-24
+Benchmark Email,https://benchmarkemail.com,25,sum,372,USD,"Pro, up to 500 people on your list",https://www.benchmarkemail.com/pricing/,2026-12-24
+Benchmark Email,https://benchmarkemail.com,50,sum,747,USD,"Pro, up to 500 people on your list",https://www.benchmarkemail.com/pricing/,2026-12-24
+GetResponse,https://getresponse.com,1,free,0,,Free,https://www.getresponse.com/help/can-i-try-getresponse-before-i-buy.html,2026-12-24
+GetResponse,https://getresponse.com,5,at most,59,USD,"Marketer, up to 1,000 people on your list",https://www.getresponse.com/pricing,2026-12-25
+GetResponse,https://getresponse.com,10,not known,,,,,
+GetResponse,https://getresponse.com,25,not known,,,,,
+GetResponse,https://getresponse.com,50,not known,,,,,
+AWeber,https://aweber.com,1,free,0,,Free,https://www.aweber.com/email-marketing-features.htm,2026-12-24
+AWeber,https://aweber.com,5,sum,30,USD,"Plus, up to 500 people on your list",https://www.aweber.com/pricing.htm,2026-12-24
+AWeber,https://aweber.com,10,sum,30,USD,"Plus, up to 500 people on your list",https://www.aweber.com/pricing.htm,2026-12-24
+AWeber,https://aweber.com,25,sum,30,USD,"Plus, up to 500 people on your list",https://www.aweber.com/pricing.htm,2026-12-24
+AWeber,https://aweber.com,50,sum,30,USD,"Plus, up to 500 people on your list",https://www.aweber.com/pricing.htm,2026-12-24
+Ghost,https://ghost.org,1,sum,18,USD,Starter,https://ghost.org/pricing/,2026-12-24
+Ghost,https://ghost.org,5,sum,239,USD,"Business, 10,000 members",https://ghost.org/pricing/,2026-12-24
+Ghost,https://ghost.org,10,sum,239,USD,"Business, 10,000 members",https://ghost.org/pricing/,2026-12-24
+Ghost,https://ghost.org,25,on request,,,Custom,https://ghost.org/pricing/,2026-12-24
+Ghost,https://ghost.org,50,on request,,,Custom,https://ghost.org/pricing/,2026-12-24
+Mailchimp,https://mailchimp.com,1,free,0,,Free,https://mailchimp.com/en/pricing/marketing/compare-plans/?currency=USD,2026-12-26
+Mailchimp,https://mailchimp.com,5,sum,20,USD,"Standard, up to 500 people on your list",https://mailchimp.com/en/pricing/marketing/compare-plans/?currency=USD,2026-12-24
+Mailchimp,https://mailchimp.com,10,sum,350,USD,"Premium, up to 10,000 people on your list",https://mailchimp.com/en/pricing/marketing/compare-plans/?currency=USD,2026-12-24
+Mailchimp,https://mailchimp.com,25,sum,350,USD,"Premium, up to 10,000 people on your list",https://mailchimp.com/en/pricing/marketing/compare-plans/?currency=USD,2026-12-24
+Mailchimp,https://mailchimp.com,50,sum,350,USD,"Premium, up to 10,000 people on your list",https://mailchimp.com/en/pricing/marketing/compare-plans/?currency=USD,2026-12-24
+Campaign Monitor,https://campaignmonitor.com,1,sum,13,USD,"Lite, up to 500 people on your list",https://www.campaignmonitor.com/pricing/,2026-12-25
+Campaign Monitor,https://campaignmonitor.com,5,sum,13,USD,"Lite, up to 500 people on your list",https://www.campaignmonitor.com/pricing/,2026-12-25
+Campaign Monitor,https://campaignmonitor.com,10,sum,13,USD,"Lite, up to 500 people on your list",https://www.campaignmonitor.com/pricing/,2026-12-25
+Campaign Monitor,https://campaignmonitor.com,25,sum,13,USD,"Lite, up to 500 people on your list",https://www.campaignmonitor.com/pricing/,2026-12-25
+Campaign Monitor,https://campaignmonitor.com,50,sum,13,USD,"Lite, up to 500 people on your list",https://www.campaignmonitor.com/pricing/,2026-12-25
+Omnisend,https://omnisend.com,1,free,0,,Free,https://www.omnisend.com/pricing/,2026-12-24
+Omnisend,https://omnisend.com,5,free,0,,Free,https://www.omnisend.com/pricing/,2026-12-24
+Omnisend,https://omnisend.com,10,free,0,,Free,https://www.omnisend.com/pricing/,2026-12-24
+Omnisend,https://omnisend.com,25,free,0,,Free,https://www.omnisend.com/pricing/,2026-12-24
+Omnisend,https://omnisend.com,50,free,0,,Free,https://www.omnisend.com/pricing/,2026-12-24
+Klaviyo,https://klaviyo.com,1,free,0,,Free,https://www.klaviyo.com/uk/pricing,2026-12-24
+Klaviyo,https://klaviyo.com,5,free,0,,Free,https://www.klaviyo.com/uk/pricing,2026-12-24
+Klaviyo,https://klaviyo.com,10,free,0,,Free,https://www.klaviyo.com/uk/pricing,2026-12-24
+Klaviyo,https://klaviyo.com,25,free,0,,Free,https://www.klaviyo.com/uk/pricing,2026-12-24
+Klaviyo,https://klaviyo.com,50,free,0,,Free,https://www.klaviyo.com/uk/pricing,2026-12-24
+beehiiv,https://beehiiv.com,1,free,0,,"Free, up to 2,500 people on your list",https://www.beehiiv.com/pricing,2026-12-24
+beehiiv,https://beehiiv.com,5,sum,109,USD,"Pro, up to 1,000 people on your list",https://www.beehiiv.com/pricing.md,2026-12-24
+beehiiv,https://beehiiv.com,10,sum,109,USD,"Pro, up to 1,000 people on your list",https://www.beehiiv.com/pricing.md,2026-12-24
+beehiiv,https://beehiiv.com,25,on request,,,Enterprise,https://www.beehiiv.com/pricing,2026-12-24
+beehiiv,https://beehiiv.com,50,on request,,,Enterprise,https://www.beehiiv.com/pricing,2026-12-24
+ActiveCampaign,https://activecampaign.com,1,sum,19,USD,"Starter, 1,000 contacts",https://www.activecampaign.com/about/faq,2026-12-24
+ActiveCampaign,https://activecampaign.com,5,at most,179,USD,"Enterprise, 1,000 contacts",https://www.activecampaign.com/about/faq,2026-12-24
+ActiveCampaign,https://activecampaign.com,10,not known,,,,,
+ActiveCampaign,https://activecampaign.com,25,not known,,,,,
+ActiveCampaign,https://activecampaign.com,50,not known,,,,,
+EngageBay,https://engagebay.com,1,free,0,,Free,https://www.engagebay.com/pricing/sales,2026-12-29
+EngageBay,https://engagebay.com,5,free,0,,Free,https://www.engagebay.com/pricing/sales,2026-12-29
+EngageBay,https://engagebay.com,10,free,0,,Free,https://www.engagebay.com/pricing/sales,2026-12-29
+EngageBay,https://engagebay.com,25,sum,324.75,USD,Basic,https://www.engagebay.com/pricing/sales,2026-12-29
+EngageBay,https://engagebay.com,50,sum,649.5,USD,Basic,https://www.engagebay.com/pricing/sales,2026-12-29
+Bigin,https://bigin.com,1,free,0,,Free,https://www.bigin.com/pricing.html?source_from=bgn_new_home_pge&zredirect=f,2026-12-28
+Bigin,https://bigin.com,5,sum,45,USD,Express,https://www.bigin.com/articles/faqs-about-bigin.html,2026-12-28
+Bigin,https://bigin.com,10,sum,90,USD,Express,https://www.bigin.com/articles/faqs-about-bigin.html,2026-12-28
+Bigin,https://bigin.com,25,sum,225,USD,Express,https://www.bigin.com/articles/faqs-about-bigin.html,2026-12-28
+Bigin,https://bigin.com,50,sum,450,USD,Express,https://www.bigin.com/articles/faqs-about-bigin.html,2026-12-28
+Freshsales,https://freshworks.com/crm/sales,1,free,0,,Free,https://www.freshworks.com/crm/pricing-compare/,2026-12-29
+Freshsales,https://freshworks.com/crm/sales,5,sum,55,USD,Growth,https://www.freshworks.com/crm/pricing-compare/,2026-12-29
+Freshsales,https://freshworks.com/crm/sales,10,sum,110,USD,Growth,https://www.freshworks.com/crm/pricing-compare/,2026-12-29
+Freshsales,https://freshworks.com/crm/sales,25,sum,275,USD,Growth,https://www.freshworks.com/crm/pricing-compare/,2026-12-29
+Freshsales,https://freshworks.com/crm/sales,50,sum,550,USD,Growth,https://www.freshworks.com/crm/pricing-compare/,2026-12-29
+Twenty,https://twenty.com,1,sum,12,USD,Pro,https://twenty.com/pricing,2026-12-28
+Twenty,https://twenty.com,5,sum,60,USD,Pro,https://twenty.com/pricing,2026-12-28
+Twenty,https://twenty.com,10,sum,120,USD,Pro,https://twenty.com/pricing,2026-12-28
+Twenty,https://twenty.com,25,sum,300,USD,Pro,https://twenty.com/pricing,2026-12-28
+Twenty,https://twenty.com,50,sum,600,USD,Pro,https://twenty.com/pricing,2026-12-28
+Less Annoying CRM,https://lessannoyingcrm.com,1,sum,15,USD,Everything included,https://www.lessannoyingcrm.com/pricing,2026-12-28
+Less Annoying CRM,https://lessannoyingcrm.com,5,sum,75,USD,Everything included,https://www.lessannoyingcrm.com/pricing,2026-12-28
+Less Annoying CRM,https://lessannoyingcrm.com,10,sum,150,USD,Everything included,https://www.lessannoyingcrm.com/pricing,2026-12-28
+Less Annoying CRM,https://lessannoyingcrm.com,25,sum,375,USD,Everything included,https://www.lessannoyingcrm.com/pricing,2026-12-28
+Less Annoying CRM,https://lessannoyingcrm.com,50,sum,750,USD,Everything included,https://www.lessannoyingcrm.com/pricing,2026-12-28
+OnePageCRM,https://onepagecrm.com,1,sum,15,USD,Professional,https://www.onepagecrm.com/llms.txt,2026-12-29
+OnePageCRM,https://onepagecrm.com,5,sum,75,USD,Professional,https://www.onepagecrm.com/llms.txt,2026-12-29
+OnePageCRM,https://onepagecrm.com,10,sum,150,USD,Professional,https://www.onepagecrm.com/llms.txt,2026-12-29
+OnePageCRM,https://onepagecrm.com,25,sum,375,USD,Professional,https://www.onepagecrm.com/llms.txt,2026-12-29
+OnePageCRM,https://onepagecrm.com,50,sum,750,USD,Professional,https://www.onepagecrm.com/llms.txt,2026-12-29
+monday CRM,https://mondaycrm.ai,1,sum,54,USD,Basic,https://mondaycrm.ai/llms.txt,2026-12-29
+monday CRM,https://mondaycrm.ai,5,sum,90,USD,Basic,https://mondaycrm.ai/llms.txt,2026-12-29
+monday CRM,https://mondaycrm.ai,10,sum,180,USD,Basic,https://mondaycrm.ai/llms.txt,2026-12-29
+monday CRM,https://mondaycrm.ai,25,sum,450,USD,Basic,https://mondaycrm.ai/llms.txt,2026-12-29
+monday CRM,https://mondaycrm.ai,50,not known,,,,,
+Nutshell,https://nutshell.com,1,sum,19,USD,Foundation,https://www.nutshell.com/pricing,2026-12-29
+Nutshell,https://nutshell.com,5,sum,95,USD,Foundation,https://www.nutshell.com/pricing,2026-12-29
+Nutshell,https://nutshell.com,10,sum,190,USD,Foundation,https://www.nutshell.com/pricing,2026-12-29
+Nutshell,https://nutshell.com,25,sum,475,USD,Foundation,https://www.nutshell.com/pricing,2026-12-29
+Nutshell,https://nutshell.com,50,sum,950,USD,Foundation,https://www.nutshell.com/pricing,2026-12-29
+Zoho CRM,https://zoho.com/crm,1,free,0,,Free,https://www.zoho.com/crm/zohocrm-pricing.md,2026-12-28
+Zoho CRM,https://zoho.com/crm,5,sum,100,USD,Standard,https://www.zoho.com/crm/zohocrm-pricing-calculator.html,2026-12-28
+Zoho CRM,https://zoho.com/crm,10,sum,200,USD,Standard,https://www.zoho.com/crm/zohocrm-pricing-calculator.html,2026-12-28
+Zoho CRM,https://zoho.com/crm,25,sum,500,USD,Standard,https://www.zoho.com/crm/zohocrm-pricing-calculator.html,2026-12-28
+Zoho CRM,https://zoho.com/crm,50,sum,1000,USD,Standard,https://www.zoho.com/crm/zohocrm-pricing-calculator.html,2026-12-28
+HubSpot CRM,https://hubspot.com/products/crm,1,free,0,,Free,https://www.hubspot.com/products/crm,2026-12-28
+HubSpot CRM,https://hubspot.com/products/crm,5,sum,100,USD,Starter,https://www.hubspot.com/products/crm/starter,2026-12-28
+HubSpot CRM,https://hubspot.com/products/crm,10,sum,200,USD,Starter,https://www.hubspot.com/products/crm/starter,2026-12-28
+HubSpot CRM,https://hubspot.com/products/crm,25,not known,,,,,
+HubSpot CRM,https://hubspot.com/products/crm,50,not known,,,,,
+Capsule CRM,https://capsulecrm.com,1,free,0,,Free,https://capsulecrm.com/signup/,2026-12-29
+Capsule CRM,https://capsulecrm.com,5,sum,110,USD,Starter,https://capsulecrm.com/signup/,2026-12-29
+Capsule CRM,https://capsulecrm.com,10,sum,220,USD,Starter,https://capsulecrm.com/signup/,2026-12-29
+Capsule CRM,https://capsulecrm.com,25,sum,550,USD,Starter,https://capsulecrm.com/signup/,2026-12-29
+Capsule CRM,https://capsulecrm.com,50,sum,1100,USD,Starter,https://capsulecrm.com/signup/,2026-12-29
+Salesforce for Small Business,https://salesforce.com/small-business,1,free,0,,Free Suite,https://www.salesforce.com/small-business/?bc=DB,2026-12-28
+Salesforce for Small Business,https://salesforce.com/small-business,5,sum,125,USD,Starter Suite,https://www.salesforce.com/small-business/pricing/?bc=DB,2026-12-28
+Salesforce for Small Business,https://salesforce.com/small-business,10,sum,250,USD,Starter Suite,https://www.salesforce.com/small-business/pricing/?bc=DB,2026-12-28
+Salesforce for Small Business,https://salesforce.com/small-business,25,sum,625,USD,Starter Suite,https://www.salesforce.com/small-business/pricing/?bc=DB,2026-12-28
+Salesforce for Small Business,https://salesforce.com/small-business,50,sum,1250,USD,Starter Suite,https://www.salesforce.com/small-business/pricing/?bc=DB,2026-12-28
+Copper,https://copper.com,1,sum,29,USD,Basic,https://www.copper.com/pricing,2026-12-28
+Copper,https://copper.com,5,sum,145,USD,Basic,https://www.copper.com/pricing,2026-12-28
+Copper,https://copper.com,10,sum,290,USD,Basic,https://www.copper.com/pricing,2026-12-28
+Copper,https://copper.com,25,sum,725,USD,Basic,https://www.copper.com/pricing,2026-12-28
+Copper,https://copper.com,50,sum,1450,USD,Basic,https://www.copper.com/pricing,2026-12-28
+folk,https://folk.app,1,sum,30,USD,Standard,https://help.folk.app/en/articles/6600210-pricing-plans,2026-12-28
+folk,https://folk.app,5,sum,150,USD,Standard,https://help.folk.app/en/articles/6600210-pricing-plans,2026-12-28
+folk,https://folk.app,10,sum,300,USD,Standard,https://help.folk.app/en/articles/6600210-pricing-plans,2026-12-28
+folk,https://folk.app,25,sum,750,USD,Standard,https://help.folk.app/en/articles/6600210-pricing-plans,2026-12-28
+folk,https://folk.app,50,sum,1500,USD,Standard,https://help.folk.app/en/articles/6600210-pricing-plans,2026-12-28
+Salesflare,https://salesflare.com,1,sum,39,USD,Growth,https://salesflare.com/pricing.md,2026-12-28
+Salesflare,https://salesflare.com,5,sum,195,USD,Growth,https://salesflare.com/pricing.md,2026-12-28
+Salesflare,https://salesflare.com,10,sum,390,USD,Growth,https://salesflare.com/pricing.md,2026-12-28
+Salesflare,https://salesflare.com,25,sum,975,USD,Growth,https://salesflare.com/pricing.md,2026-12-28
+Salesflare,https://salesflare.com,50,sum,1950,USD,Growth,https://salesflare.com/pricing.md,2026-12-28
+Close,https://close.com,1,sum,19,USD,Solo,https://close.com/pricing,2026-12-28
+Close,https://close.com,5,sum,245,USD,Essentials,https://close.com/pricing,2026-12-28
+Close,https://close.com,10,sum,490,USD,Essentials,https://close.com/pricing,2026-12-28
+Close,https://close.com,25,sum,1225,USD,Essentials,https://close.com/pricing,2026-12-28
+Close,https://close.com,50,sum,2450,USD,Essentials,https://close.com/pricing,2026-12-28
+Streak,https://streak.com,1,sum,59,USD,Pro,https://www.streak.com/pricing,2026-12-28
+Streak,https://streak.com,5,sum,295,USD,Pro,https://www.streak.com/pricing,2026-12-28
+Streak,https://streak.com,10,sum,590,USD,Pro,https://www.streak.com/pricing,2026-12-28
+Streak,https://streak.com,25,sum,1475,USD,Pro,https://www.streak.com/pricing,2026-12-28
+Streak,https://streak.com,50,sum,2950,USD,Pro,https://www.streak.com/pricing,2026-12-28
+tawk.to,https://tawk.to,1,free,0,,Free,https://www.tawk.to/add-ons/,2026-12-24
+tawk.to,https://tawk.to,5,free,0,,Free,https://www.tawk.to/add-ons/,2026-12-24
+tawk.to,https://tawk.to,10,free,0,,Free,https://www.tawk.to/add-ons/,2026-12-24
+tawk.to,https://tawk.to,25,free,0,,Free,https://www.tawk.to/add-ons/,2026-12-24
+tawk.to,https://tawk.to,50,free,0,,Free,https://www.tawk.to/add-ons/,2026-12-24
+Zoho Desk,https://zoho.com/desk,1,free,0,,Free,https://www.zoho.com/desk/zendesk-alternative.html?sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-24
+Zoho Desk,https://zoho.com/desk,5,sum,45,USD,Express,https://www.zoho.com/desk/express/,2026-12-24
+Zoho Desk,https://zoho.com/desk,10,sum,200,USD,Standard,https://www.zoho.com/desk/pricing.html?source_from=zdesk_homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Zoho Desk,https://zoho.com/desk,25,sum,500,USD,Standard,https://www.zoho.com/desk/pricing.html?source_from=zdesk_homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Zoho Desk,https://zoho.com/desk,50,sum,1000,USD,Standard,https://www.zoho.com/desk/pricing.html?source_from=zdesk_homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Re:amaze,https://reamaze.com,1,sum,29,USD,Basic,https://www.reamaze.com/pricing,2026-12-24
+Re:amaze,https://reamaze.com,5,sum,59,USD,Starter,https://www.reamaze.com/pricing,2026-12-24
+Re:amaze,https://reamaze.com,10,sum,59,USD,Starter,https://www.reamaze.com/pricing,2026-12-24
+Re:amaze,https://reamaze.com,25,sum,59,USD,Starter,https://www.reamaze.com/pricing,2026-12-24
+Re:amaze,https://reamaze.com,50,sum,59,USD,Starter,https://www.reamaze.com/pricing,2026-12-24
+osTicket,https://osticket.com,1,sum,12,USD,Basic,https://supportsystem.com/pricing/,2026-12-24
+osTicket,https://osticket.com,5,sum,60,USD,Basic,https://supportsystem.com/pricing/,2026-12-24
+osTicket,https://osticket.com,10,sum,120,USD,Basic,https://supportsystem.com/pricing/,2026-12-24
+osTicket,https://osticket.com,25,sum,300,USD,Basic,https://supportsystem.com/pricing/,2026-12-24
+osTicket,https://osticket.com,50,sum,600,USD,Basic,https://supportsystem.com/pricing/,2026-12-24
+Desk365,https://desk365.io,1,free,0,,Free,https://www.desk365.io/pricing/,2026-12-24
+Desk365,https://desk365.io,5,sum,80,USD,Standard,https://www.desk365.io/pricing/,2026-12-24
+Desk365,https://desk365.io,10,sum,160,USD,Standard,https://www.desk365.io/pricing/,2026-12-24
+Desk365,https://desk365.io,25,sum,400,USD,Standard,https://www.desk365.io/pricing/,2026-12-24
+Desk365,https://desk365.io,50,sum,800,USD,Standard,https://www.desk365.io/pricing/,2026-12-24
+Missive,https://missiveapp.com,1,sum,18,USD,Starter,https://missiveapp.com/docs/administration/billing-and-plans,2026-12-24
+Missive,https://missiveapp.com,5,sum,90,USD,Starter,https://missiveapp.com/docs/administration/billing-and-plans,2026-12-24
+Missive,https://missiveapp.com,10,sum,300,USD,Productive,https://missiveapp.com/docs/administration/billing-and-plans,2026-12-24
+Missive,https://missiveapp.com,25,sum,750,USD,Productive,https://missiveapp.com/docs/administration/billing-and-plans,2026-12-24
+Missive,https://missiveapp.com,50,sum,1500,USD,Productive,https://missiveapp.com/docs/administration/billing-and-plans,2026-12-24
+Crisp,https://crisp.chat/en,1,free,0,,Free,https://crisp.chat/en/pricing/,2026-12-24
+Crisp,https://crisp.chat/en,5,sum,95,USD,Essentials,https://crisp.chat/en/pricing/,2026-12-24
+Crisp,https://crisp.chat/en,10,sum,95,USD,Essentials,https://crisp.chat/en/pricing/,2026-12-24
+Crisp,https://crisp.chat/en,25,sum,345,USD,Plus,https://crisp.chat/en/pricing/,2026-12-24
+Crisp,https://crisp.chat/en,50,sum,595,USD,Plus,https://crisp.chat/en/pricing/,2026-12-24
+LiveAgent,https://liveagent.com,1,sum,19,USD,Starter,https://www.liveagent.com/pricing/,2026-12-24
+LiveAgent,https://liveagent.com,5,sum,95,USD,Starter,https://www.liveagent.com/pricing/,2026-12-24
+LiveAgent,https://liveagent.com,10,sum,190,USD,Starter,https://www.liveagent.com/pricing/,2026-12-24
+LiveAgent,https://liveagent.com,25,sum,875,USD,Team,https://www.liveagent.com/pricing/,2026-12-24
+LiveAgent,https://liveagent.com,50,sum,2950,USD,Business,https://www.liveagent.com/pricing/,2026-12-24
+Tidio,https://tidio.com,1,free,0,,Free,https://help.tidio.com/articles/pricing/,2026-12-24
+Tidio,https://tidio.com,5,free,0,,Free,https://help.tidio.com/articles/pricing/,2026-12-24
+Tidio,https://tidio.com,10,free,0,,Free,https://help.tidio.com/articles/pricing/,2026-12-24
+Tidio,https://tidio.com,25,not known,,,,,
+Tidio,https://tidio.com,50,not known,,,,,
+Gorgias,https://gorgias.com,1,sum,10,USD,"Starter, Helpdesk",https://www.gorgias.com/pricing?lang=en,2026-12-24
+Gorgias,https://gorgias.com,5,sum,60,USD,"Basic, Helpdesk",https://www.gorgias.com/pricing?lang=en,2026-12-24
+Gorgias,https://gorgias.com,10,sum,60,USD,"Basic, Helpdesk",https://www.gorgias.com/pricing?lang=en,2026-12-24
+Gorgias,https://gorgias.com,25,sum,60,USD,"Basic, Helpdesk",https://www.gorgias.com/pricing?lang=en,2026-12-24
+Gorgias,https://gorgias.com,50,sum,60,USD,"Basic, Helpdesk",https://www.gorgias.com/pricing?lang=en,2026-12-24
+Hiver,https://hiverhq.com,1,sum,70,USD,Growth,https://hiverhq.com/hiver-facts,2026-12-24
+Hiver,https://hiverhq.com,5,sum,175,USD,Growth,https://hiverhq.com/hiver-facts,2026-12-24
+Hiver,https://hiverhq.com,10,sum,350,USD,Growth,https://hiverhq.com/hiver-facts,2026-12-24
+Hiver,https://hiverhq.com,25,sum,1625,USD,Pro,https://hiverhq.com/hiver-facts,2026-12-24
+Hiver,https://hiverhq.com,50,sum,3250,USD,Pro,https://hiverhq.com/hiver-facts,2026-12-24
+Front,https://front.com,1,sum,25,USD,Starter,https://front.com/pricing,2026-12-24
+Front,https://front.com,5,sum,125,USD,Starter,https://front.com/pricing,2026-12-24
+Front,https://front.com,10,sum,250,USD,Starter,https://front.com/pricing,2026-12-24
+Front,https://front.com,25,sum,1625,USD,Professional,https://front.com/pricing,2026-12-24
+Front,https://front.com,50,sum,3250,USD,Professional,https://front.com/pricing,2026-12-24
+FreeScout,https://freescout.net,1,free,0,,FreeScout,https://freescout.net,2026-12-24
+FreeScout,https://freescout.net,5,free,0,,FreeScout,https://freescout.net,2026-12-24
+FreeScout,https://freescout.net,10,free,0,,FreeScout,https://freescout.net,2026-12-24
+FreeScout,https://freescout.net,25,free,0,,FreeScout,https://freescout.net,2026-12-24
+FreeScout,https://freescout.net,50,free,0,,FreeScout,https://freescout.net,2026-12-24
+Planoly,https://planoly.com,1,free,0,,Free,https://www.planoly.com/pricing,2026-12-24
+Planoly,https://planoly.com,5,sum,63,USD,Growth,https://www.planoly.com/llms.txt,2026-12-24
+Planoly,https://planoly.com,10,sum,88,USD,Growth,https://www.planoly.com/llms.txt,2026-12-24
+Planoly,https://planoly.com,25,sum,136,USD,Pro,https://www.planoly.com/llms.txt,2026-12-24
+Planoly,https://planoly.com,50,sum,211,USD,Pro,https://www.planoly.com/llms.txt,2026-12-24
+Later,https://later.com,1,free,0,,Free,https://help.later.com/en/articles/14691969,2026-12-24
+Later,https://later.com,5,sum,65,USD,Growth,https://later.com/pricing/,2026-12-24
+Later,https://later.com,10,sum,90,USD,Growth,https://later.com/pricing/,2026-12-24
+Later,https://later.com,25,sum,165,USD,Growth,https://later.com/pricing/,2026-12-24
+Later,https://later.com,50,sum,290,USD,Growth,https://later.com/pricing/,2026-12-24
+Zoho Social,https://zoho.com/social,1,sum,15,USD,Standard,https://www.zoho.com/social/pricing.html?sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Zoho Social,https://zoho.com/social,5,sum,88,USD,Professional,https://www.zoho.com/social/pricing.html?sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Zoho Social,https://zoho.com/social,10,sum,148,USD,Professional,https://www.zoho.com/social/pricing.html?sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Zoho Social,https://zoho.com/social,25,sum,328,USD,Professional,https://www.zoho.com/social/pricing.html?sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Zoho Social,https://zoho.com/social,50,sum,628,USD,Professional,https://www.zoho.com/social/pricing.html?sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-25
+Publer,https://publer.com,1,free,0,,Free,https://publer.com/plans,2026-12-24
+Publer,https://publer.com,5,sum,13,USD,Professional,https://publer.com/plans,2026-12-24
+Publer,https://publer.com,10,sum,23,USD,Professional,https://publer.com/plans,2026-12-24
+Publer,https://publer.com,25,sum,49,USD,Professional,https://publer.com/plans,2026-12-24
+Publer,https://publer.com,50,sum,95,USD,Professional,https://publer.com/plans,2026-12-24
+ContentStudio,https://contentstudio.io,1,sum,29,USD,Standard,https://contentstudio.io/pricing.md,2026-12-24
+ContentStudio,https://contentstudio.io,5,sum,99,USD,Advanced,https://contentstudio.io/pricing.md,2026-12-24
+ContentStudio,https://contentstudio.io,10,sum,139,USD,Agency Unlimited,https://contentstudio.io/pricing.md,2026-12-24
+ContentStudio,https://contentstudio.io,25,sum,139,USD,Agency Unlimited,https://contentstudio.io/pricing.md,2026-12-24
+ContentStudio,https://contentstudio.io,50,sum,139,USD,Agency Unlimited,https://contentstudio.io/pricing.md,2026-12-24
+SocialBee,https://socialbee.com,1,sum,29,USD,Bootstrap,https://socialbee.com/pricing/,2026-12-24
+SocialBee,https://socialbee.com,5,sum,69,USD,Bootstrap,https://socialbee.com/pricing/,2026-12-24
+SocialBee,https://socialbee.com,10,sum,119,USD,Bootstrap,https://socialbee.com/pricing/,2026-12-24
+SocialBee,https://socialbee.com,25,sum,269,USD,Bootstrap,https://socialbee.com/pricing/,2026-12-24
+SocialBee,https://socialbee.com,50,sum,519,USD,Bootstrap,https://socialbee.com/pricing/,2026-12-24
+Postiz,https://postiz.com,1,sum,29,USD,Standard,https://postiz.com/pricing,2026-12-24
+Postiz,https://postiz.com,5,sum,39,USD,Team,https://postiz.com/pricing,2026-12-24
+Postiz,https://postiz.com,10,sum,39,USD,Team,https://postiz.com/pricing,2026-12-24
+Postiz,https://postiz.com,25,sum,39,USD,Team,https://postiz.com/pricing,2026-12-24
+Postiz,https://postiz.com,50,sum,39,USD,Team,https://postiz.com/pricing,2026-12-24
+Buffer,https://buffer.com,1,free,0,,Free,https://buffer.com/pricing.md,2026-12-24
+Buffer,https://buffer.com,5,sum,12,USD,Team,https://buffer.com/pricing.md,2026-12-24
+Buffer,https://buffer.com,10,sum,12,USD,Team,https://buffer.com/pricing.md,2026-12-24
+Buffer,https://buffer.com,25,sum,12,USD,Team,https://buffer.com/pricing.md,2026-12-24
+Buffer,https://buffer.com,50,sum,12,USD,Team,https://buffer.com/pricing.md,2026-12-24
+Sendible,https://sendible.com,1,sum,35,USD,Core,https://www.sendible.com/pricing,2026-12-24
+Sendible,https://sendible.com,5,sum,35,USD,Core,https://www.sendible.com/pricing,2026-12-24
+Sendible,https://sendible.com,10,sum,35,USD,Core,https://www.sendible.com/pricing,2026-12-24
+Sendible,https://sendible.com,25,sum,35,USD,Core,https://www.sendible.com/pricing,2026-12-24
+Sendible,https://sendible.com,50,sum,35,USD,Core,https://www.sendible.com/pricing,2026-12-24
+Planable,https://planable.io,1,sum,39,USD,Basic,https://planable.io/wp-content/uploads/downloads/planable-pricing.md,2026-12-24
+Planable,https://planable.io,5,sum,39,USD,Basic,https://planable.io/wp-content/uploads/downloads/planable-pricing.md,2026-12-24
+Planable,https://planable.io,10,sum,39,USD,Basic,https://planable.io/wp-content/uploads/downloads/planable-pricing.md,2026-12-24
+Planable,https://planable.io,25,sum,39,USD,Basic,https://planable.io/wp-content/uploads/downloads/planable-pricing.md,2026-12-24
+Planable,https://planable.io,50,sum,39,USD,Basic,https://planable.io/wp-content/uploads/downloads/planable-pricing.md,2026-12-24
+Loomly,https://loomly.com,1,sum,65,USD,Starter,https://www.loomly.com/pricing,2026-12-24
+Loomly,https://loomly.com,5,sum,332,USD,Beyond,https://www.loomly.com/pricing,2026-12-24
+Loomly,https://loomly.com,10,sum,332,USD,Beyond,https://www.loomly.com/pricing,2026-12-24
+Loomly,https://loomly.com,25,sum,332,USD,Beyond,https://www.loomly.com/pricing,2026-12-24
+Loomly,https://loomly.com,50,sum,332,USD,Beyond,https://www.loomly.com/pricing,2026-12-24
+Vista Social,https://vistasocial.com,1,sum,99,USD,Professional,https://vistasocial.com/llms.txt,2026-12-24
+Vista Social,https://vistasocial.com,5,not known,,,,,
+Vista Social,https://vistasocial.com,10,not known,,,,,
+Vista Social,https://vistasocial.com,25,not known,,,,,
+Vista Social,https://vistasocial.com,50,not known,,,,,
+Agorapulse,https://agorapulse.com,1,sum,99,USD,Standard,https://www.agorapulse.com/pricing/,2026-12-24
+Agorapulse,https://agorapulse.com,5,sum,495,USD,Standard,https://www.agorapulse.com/pricing/,2026-12-24
+Agorapulse,https://agorapulse.com,10,sum,990,USD,Standard,https://www.agorapulse.com/pricing/,2026-12-24
+Agorapulse,https://agorapulse.com,25,sum,2475,USD,Standard,https://www.agorapulse.com/pricing/,2026-12-24
+Agorapulse,https://agorapulse.com,50,sum,4950,USD,Standard,https://www.agorapulse.com/pricing/,2026-12-24
+Sprout Social,https://sproutsocial.com,1,sum,99,USD,Essentials,https://sproutsocial.com/insights/social-media-management-cost/,2026-12-24
+Sprout Social,https://sproutsocial.com,5,sum,495,USD,Essentials,https://sproutsocial.com/insights/social-media-management-cost/,2026-12-24
+Sprout Social,https://sproutsocial.com,10,sum,990,USD,Essentials,https://sproutsocial.com/insights/social-media-management-cost/,2026-12-24
+Sprout Social,https://sproutsocial.com,25,sum,2475,USD,Essentials,https://sproutsocial.com/insights/social-media-management-cost/,2026-12-24
+Sprout Social,https://sproutsocial.com,50,sum,4950,USD,Essentials,https://sproutsocial.com/insights/social-media-management-cost/,2026-12-24
+Eclincher,https://eclincher.com,1,sum,149,USD,Standard,https://www.eclincher.com/pricing,2026-12-24
+Eclincher,https://eclincher.com,5,sum,349,USD,Professional,https://www.eclincher.com/pricing,2026-12-24
+Eclincher,https://eclincher.com,10,not known,,,,,
+Eclincher,https://eclincher.com,25,on request,,,Enterprise,https://www.eclincher.com/pricing,2026-12-24
+Eclincher,https://eclincher.com,50,on request,,,Enterprise,https://www.eclincher.com/pricing,2026-12-24
+Hootsuite,https://hootsuite.com,1,sum,69,USD,Essentials,https://www.hootsuite.com/plans,2026-12-24
+Hootsuite,https://hootsuite.com,5,sum,495,USD,Standard,https://www.hootsuite.com/plans,2026-12-24
+Hootsuite,https://hootsuite.com,10,sum,990,USD,Standard,https://www.hootsuite.com/plans,2026-12-24
+Hootsuite,https://hootsuite.com,25,sum,2475,USD,Standard,https://www.hootsuite.com/plans,2026-12-24
+Hootsuite,https://hootsuite.com,50,sum,4950,USD,Standard,https://www.hootsuite.com/plans,2026-12-24
+BoldSign,https://boldsign.com,1,free,0,,Essential,https://boldsign.com/electronic-signature-pricing/,2026-12-28
+BoldSign,https://boldsign.com,5,sum,75,USD,Growth,https://boldsign.com/electronic-signature-pricing/,2026-12-28
+BoldSign,https://boldsign.com,10,sum,138,USD,Premium,https://boldsign.com/electronic-signature-pricing/,2026-12-28
+BoldSign,https://boldsign.com,25,sum,138,USD,Premium,https://boldsign.com/electronic-signature-pricing/,2026-12-28
+BoldSign,https://boldsign.com,50,sum,138,USD,Premium,https://boldsign.com/electronic-signature-pricing/,2026-12-28
+eSignatures.com,https://esignatures.com,1,by use,,,Pay-per-use,https://esignatures.com/docs/mcp,2026-12-28
+eSignatures.com,https://esignatures.com,5,by use,,,Pay-per-use,https://esignatures.com/docs/mcp,2026-12-28
+eSignatures.com,https://esignatures.com,10,by use,,,Pay-per-use,https://esignatures.com/docs/mcp,2026-12-28
+eSignatures.com,https://esignatures.com,25,by use,,,Pay-per-use,https://esignatures.com/docs/mcp,2026-12-28
+eSignatures.com,https://esignatures.com,50,by use,,,Pay-per-use,https://esignatures.com/docs/mcp,2026-12-28
+SignWell,https://signwell.com,1,free,0,,Free,https://www.signwell.com/,2026-12-28
+SignWell,https://signwell.com,5,sum,60,USD,Light,https://www.signwell.com/,2026-12-28
+SignWell,https://signwell.com,10,sum,120,USD,Light,https://www.signwell.com/,2026-12-28
+SignWell,https://signwell.com,25,sum,300,USD,Light,https://www.signwell.com/,2026-12-28
+SignWell,https://signwell.com,50,sum,600,USD,Light,https://www.signwell.com/,2026-12-28
+Zoho Sign,https://zoho.com/sign,1,free,0,,Free,https://www.zoho.com/sign/pricing.html?src=homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-28
+Zoho Sign,https://zoho.com/sign,5,sum,60,USD,Standard,https://www.zoho.com/sign/pricing.html?src=homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-28
+Zoho Sign,https://zoho.com/sign,10,sum,120,USD,Standard,https://www.zoho.com/sign/pricing.html?src=homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-28
+Zoho Sign,https://zoho.com/sign,25,sum,300,USD,Standard,https://www.zoho.com/sign/pricing.html?src=homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-28
+Zoho Sign,https://zoho.com/sign,50,sum,600,USD,Standard,https://www.zoho.com/sign/pricing.html?src=homepage&sredirect=true&zredirect=f&zsrc=langdropdown&lb=de,2026-12-28
+DocuSeal,https://docuseal.com,1,free,0,,Basic,https://www.docuseal.com/pricing,2026-12-28
+DocuSeal,https://docuseal.com,5,at most,100,USD,Pro,https://www.docuseal.com/pricing,2026-12-28
+DocuSeal,https://docuseal.com,10,at most,200,USD,Pro,https://www.docuseal.com/pricing,2026-12-28
+DocuSeal,https://docuseal.com,25,at most,500,USD,Pro,https://www.docuseal.com/pricing,2026-12-28
+DocuSeal,https://docuseal.com,50,at most,1000,USD,Pro,https://www.docuseal.com/pricing,2026-12-28
+Xodo Sign,https://eversign.com,1,free,0,,Free,https://eversign.com/pricing,2026-12-29
+Xodo Sign,https://eversign.com,5,sum,100,USD,Basic,https://eversign.com/pricing,2026-12-29
+Xodo Sign,https://eversign.com,10,sum,200,USD,Basic,https://eversign.com/pricing,2026-12-29
+Xodo Sign,https://eversign.com,25,sum,500,USD,Basic,https://eversign.com/pricing,2026-12-29
+Xodo Sign,https://eversign.com,50,sum,1000,USD,Basic,https://eversign.com/pricing,2026-12-29
+Dropbox Sign,https://sign.dropbox.com,1,free,0,,Free,https://help.dropbox.com/plans/dropbox-sign-free-plan,2026-12-28
+Dropbox Sign,https://sign.dropbox.com,5,not known,,,,,
+Dropbox Sign,https://sign.dropbox.com,10,not known,,,,,
+Dropbox Sign,https://sign.dropbox.com,25,not known,,,,,
+Dropbox Sign,https://sign.dropbox.com,50,not known,,,,,
+Adobe Acrobat,https://adobe.com/acrobat/business/sign.html,1,free,0,,Acrobat Reader,https://www.adobe.com/acrobat/pricing/compare-versions.html?akamaiLocale=US,2026-12-26
+Adobe Acrobat,https://adobe.com/acrobat/business/sign.html,5,at most,84.95,USD,Acrobat Standard for teams,https://www.adobe.com/acrobat/plans.html?akamaiLocale=US,2026-12-26
+Adobe Acrobat,https://adobe.com/acrobat/business/sign.html,10,at most,169.9,USD,Acrobat Standard for teams,https://www.adobe.com/acrobat/plans.html?akamaiLocale=US,2026-12-26
+Adobe Acrobat,https://adobe.com/acrobat/business/sign.html,25,at most,424.75,USD,Acrobat Standard for teams,https://www.adobe.com/acrobat/plans.html?akamaiLocale=US,2026-12-26
+Adobe Acrobat,https://adobe.com/acrobat/business/sign.html,50,at most,849.5,USD,Acrobat Standard for teams,https://www.adobe.com/acrobat/plans.html?akamaiLocale=US,2026-12-26
+GetAccept,https://getaccept.com,1,sum,25,USD,eSign,https://www.getaccept.com/pricing,2026-12-28
+GetAccept,https://getaccept.com,5,sum,125,USD,eSign,https://www.getaccept.com/pricing,2026-12-28
+GetAccept,https://getaccept.com,10,sum,490,USD,Professional,https://www.getaccept.com/pricing,2026-12-28
+GetAccept,https://getaccept.com,25,sum,1225,USD,Professional,https://www.getaccept.com/pricing,2026-12-28
+GetAccept,https://getaccept.com,50,sum,2450,USD,Professional,https://www.getaccept.com/pricing,2026-12-28
+Better Proposals,https://betterproposals.io,1,sum,19,USD,Starter,https://betterproposals.io/pricing,2026-12-28
+Better Proposals,https://betterproposals.io,5,sum,145,USD,Premium,https://betterproposals.io/pricing,2026-12-28
+Better Proposals,https://betterproposals.io,10,sum,290,USD,Premium,https://betterproposals.io/pricing,2026-12-28
+Better Proposals,https://betterproposals.io,25,sum,725,USD,Premium,https://betterproposals.io/pricing,2026-12-28
+Better Proposals,https://betterproposals.io,50,sum,1450,USD,Premium,https://betterproposals.io/pricing,2026-12-28
+SignNow,https://signnow.com,1,sum,20,USD,Business,https://snseats.signnow.com/purchase/business_plans/pricing,2026-12-29
+SignNow,https://signnow.com,5,sum,20,USD,Business,https://snseats.signnow.com/purchase/business_plans/pricing,2026-12-29
+SignNow,https://signnow.com,10,sum,20,USD,Business,https://snseats.signnow.com/purchase/business_plans/pricing,2026-12-29
+SignNow,https://signnow.com,25,sum,20,USD,Business,https://snseats.signnow.com/purchase/business_plans/pricing,2026-12-29
+SignNow,https://signnow.com,50,sum,20,USD,Business,https://snseats.signnow.com/purchase/business_plans/pricing,2026-12-29
+OpenSign,https://opensignlabs.com,1,free,0,,Free,https://app.opensignlabs.com/subscription,2026-12-28
+OpenSign,https://opensignlabs.com,5,sum,199.95,USD,Teams,https://app.opensignlabs.com/subscription,2026-12-28
+OpenSign,https://opensignlabs.com,10,sum,399.9,USD,Teams,https://app.opensignlabs.com/subscription,2026-12-28
+OpenSign,https://opensignlabs.com,25,sum,999.75,USD,Teams,https://app.opensignlabs.com/subscription,2026-12-28
+OpenSign,https://opensignlabs.com,50,sum,1999.5,USD,Teams,https://app.opensignlabs.com/subscription,2026-12-28
+Signeasy,https://signeasy.com,1,sum,15,USD,Personal,https://signeasy.com/pricing/esignature,2026-12-28
+Signeasy,https://signeasy.com,5,sum,150,USD,Business,https://signeasy.com/pricing/esignature,2026-12-28
+Signeasy,https://signeasy.com,10,sum,300,USD,Business,https://signeasy.com/pricing/esignature,2026-12-28
+Signeasy,https://signeasy.com,25,sum,750,USD,Business,https://signeasy.com/pricing/esignature,2026-12-28
+Signeasy,https://signeasy.com,50,sum,1500,USD,Business,https://signeasy.com/pricing/esignature,2026-12-28
+Documenso,https://documenso.com,1,free,0,,Free,https://documenso.com/pricing,2026-12-29
+Documenso,https://documenso.com,5,at most,50,USD,Teams,https://documenso.com/pricing,2026-12-29
+Documenso,https://documenso.com,10,at most,100,USD,Teams,https://documenso.com/pricing,2026-12-29
+Documenso,https://documenso.com,25,at most,250,USD,Teams,https://documenso.com/pricing,2026-12-29
+Documenso,https://documenso.com,50,at most,300,USD,Platform,https://documenso.com/pricing,2026-12-29
+Youtrust,https://youtrust.com,1,free,0,,Free,https://youtrust.com/pricing-application,2026-12-29
+Youtrust,https://youtrust.com,5,sum,175,USD,Plus,https://youtrust.com/pricing-application,2026-12-29
+Youtrust,https://youtrust.com,10,sum,350,USD,Plus,https://youtrust.com/pricing-application,2026-12-29
+Youtrust,https://youtrust.com,25,sum,875,USD,Plus,https://youtrust.com/pricing-application,2026-12-29
+Youtrust,https://youtrust.com,50,sum,1750,USD,Plus,https://youtrust.com/pricing-application,2026-12-29
+PandaDoc,https://pandadoc.com,1,free,0,,Free eSign,https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features,2026-12-28
+PandaDoc,https://pandadoc.com,5,free,0,,Free eSign,https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features,2026-12-28
+PandaDoc,https://pandadoc.com,10,free,0,,Free eSign,https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features,2026-12-28
+PandaDoc,https://pandadoc.com,25,free,0,,Free eSign,https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features,2026-12-28
+PandaDoc,https://pandadoc.com,50,free,0,,Free eSign,https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features,2026-12-28
+Signaturely,https://signaturely.com,1,free,0,,Free,https://signaturely.com/pricing/,2026-12-29
+Signaturely,https://signaturely.com,5,at most,250,USD,Business,https://signaturely.com/pricing/,2026-12-29
+Signaturely,https://signaturely.com,10,at most,500,USD,Business,https://signaturely.com/pricing/,2026-12-29
+Signaturely,https://signaturely.com,25,at most,1250,USD,Business,https://signaturely.com/pricing/,2026-12-29
+Signaturely,https://signaturely.com,50,at most,2500,USD,Business,https://signaturely.com/pricing/,2026-12-29
+Docusign,https://docusign.com,1,sum,15,USD,Personal,https://ecom.docusign.com/en-US/plans-and-pricing/esignature,2026-12-29
+Docusign,https://docusign.com,5,sum,225,USD,Standard,https://ecom.docusign.com/en-US/plans-and-pricing/esignature,2026-12-29
+Docusign,https://docusign.com,10,sum,450,USD,Standard,https://ecom.docusign.com/en-US/plans-and-pricing/esignature,2026-12-29
+Docusign,https://docusign.com,25,sum,1125,USD,Standard,https://ecom.docusign.com/en-US/plans-and-pricing/esignature,2026-12-29
+Docusign,https://docusign.com,50,sum,2250,USD,Standard,https://ecom.docusign.com/en-US/plans-and-pricing/esignature,2026-12-29
+Scrive,https://scrive.com,1,sum,21,EUR,Essential,https://www.scrive.com/pricing/esign-online,2026-12-28
+Scrive,https://scrive.com,5,sum,105,EUR,Essential,https://www.scrive.com/pricing/esign-online,2026-12-28
+Scrive,https://scrive.com,10,sum,210,EUR,Essential,https://www.scrive.com/pricing/esign-online,2026-12-28
+Scrive,https://scrive.com,25,sum,525,EUR,Essential,https://www.scrive.com/pricing/esign-online,2026-12-28
+Scrive,https://scrive.com,50,sum,1050,EUR,Essential,https://www.scrive.com/pricing/esign-online,2026-12-28
+Odoo (invoicing),https://odoo.com/app/accounting,1,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (invoicing),https://odoo.com/app/accounting,5,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (invoicing),https://odoo.com/app/accounting,10,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (invoicing),https://odoo.com/app/accounting,25,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Odoo (invoicing),https://odoo.com/app/accounting,50,free,0,,One App Free,https://www.odoo.com/pricing,2026-12-28
+Square Invoices,https://squareup.com/us/en/invoices,1,free,0,,Square Free,https://squareup.com/us/en/invoices/pricing,2026-12-28
+Square Invoices,https://squareup.com/us/en/invoices,5,free,0,,Square Free,https://squareup.com/us/en/invoices/pricing,2026-12-28
+Square Invoices,https://squareup.com/us/en/invoices,10,free,0,,Square Free,https://squareup.com/us/en/invoices/pricing,2026-12-28
+Square Invoices,https://squareup.com/us/en/invoices,25,free,0,,Square Free,https://squareup.com/us/en/invoices/pricing,2026-12-28
+Square Invoices,https://squareup.com/us/en/invoices,50,free,0,,Square Free,https://squareup.com/us/en/invoices/pricing,2026-12-28
+invoicely,https://invoicely.com,1,free,0,,Free Plan,https://invoicely.com/pricing,2026-12-28
+invoicely,https://invoicely.com,5,sum,19.99,USD,Professional Plan,https://invoicely.com/pricing,2026-12-28
+invoicely,https://invoicely.com,10,sum,19.99,USD,Professional Plan,https://invoicely.com/pricing,2026-12-28
+invoicely,https://invoicely.com,25,sum,29.99,USD,Enterprise Plan,https://invoicely.com/pricing,2026-12-28
+invoicely,https://invoicely.com,50,not sold,,,,,
+Hiveage,https://hiveage.com,1,free,0,,Free,https://www.hiveage.com/pricing/,2026-12-28
+Hiveage,https://hiveage.com,5,sum,29,USD,Pro,https://www.hiveage.com/pricing/,2026-12-28
+Hiveage,https://hiveage.com,10,sum,49,USD,Plus,https://www.hiveage.com/pricing/,2026-12-28
+Hiveage,https://hiveage.com,25,on request,,,"Plus, more than 1,000 clients",https://www.hiveage.com/pricing/,2026-12-28
+Hiveage,https://hiveage.com,50,on request,,,"Plus, more than 1,000 clients",https://www.hiveage.com/pricing/,2026-12-28
+Kashoo,https://kashoo.com,1,sum,30,USD,Kashoo,https://kashoo.com/pricing/,2026-12-28
+Kashoo,https://kashoo.com,5,sum,30,USD,Kashoo,https://kashoo.com/pricing/,2026-12-28
+Kashoo,https://kashoo.com,10,sum,30,USD,Kashoo,https://kashoo.com/pricing/,2026-12-28
+Kashoo,https://kashoo.com,25,sum,30,USD,Kashoo,https://kashoo.com/pricing/,2026-12-28
+Kashoo,https://kashoo.com,50,sum,30,USD,Kashoo,https://kashoo.com/pricing/,2026-12-28
+Invoice Ninja,https://invoiceninja.com,1,free,0,,Free,https://invoiceninja.com/pricing-plans/,2026-12-28
+Invoice Ninja,https://invoiceninja.com,5,sum,32,USD,"Enterprise, 3–5 Users",https://invoiceninja.com/pricing-plans/,2026-12-28
+Invoice Ninja,https://invoiceninja.com,10,sum,54,USD,"Enterprise, 6–10 Users",https://invoiceninja.com/pricing-plans/,2026-12-28
+Invoice Ninja,https://invoiceninja.com,25,sum,120,USD,"Enterprise, 21–30 Users",https://invoiceninja.com/pricing-plans/,2026-12-28
+Invoice Ninja,https://invoiceninja.com,50,sum,160,USD,"Enterprise, 31–50 Users",https://invoiceninja.com/pricing-plans/,2026-12-28
+Dubsado,https://dubsado.com,1,sum,35,USD,Starter,https://www.dubsado.com/pricing,2026-12-24
+Dubsado,https://dubsado.com,5,sum,60,USD,Starter,https://www.dubsado.com/pricing,2026-12-24
+Dubsado,https://dubsado.com,10,sum,60,USD,Starter,https://www.dubsado.com/pricing,2026-12-24
+Dubsado,https://dubsado.com,25,sum,95,USD,Starter,https://www.dubsado.com/pricing,2026-12-24
+Dubsado,https://dubsado.com,50,on request,,,"Premier, 30+ users",https://www.dubsado.com/pricing,2026-12-28
+Akaunting,https://akaunting.com,1,sum,12,USD,Standard Cloud,https://akaunting.com/plans,2026-12-28
+Akaunting,https://akaunting.com,5,sum,36,USD,Premium Cloud,https://akaunting.com/plans,2026-12-28
+Akaunting,https://akaunting.com,10,sum,36,USD,Premium Cloud,https://akaunting.com/plans,2026-12-28
+Akaunting,https://akaunting.com,25,sum,84,USD,Elite Cloud,https://akaunting.com/plans,2026-12-28
+Akaunting,https://akaunting.com,50,sum,218,USD,Ultimate Cloud,https://akaunting.com/plans,2026-12-28
+Moneybird,https://moneybird.com,1,sum,4,EUR,Compact,https://www.moneybird.nl/helpcenter/nl/articles/207464-pakketten-in-moneybird,2026-12-28
+Moneybird,https://moneybird.com,5,sum,35,EUR,Growth,https://www.moneybird.com/pricing/,2026-12-28
+Moneybird,https://moneybird.com,10,sum,49,EUR,Complete,https://www.moneybird.com/pricing/,2026-12-28
+Moneybird,https://moneybird.com,25,sum,49,EUR,Complete,https://www.moneybird.com/pricing/,2026-12-28
+Moneybird,https://moneybird.com,50,sum,49,EUR,Complete,https://www.moneybird.com/pricing/,2026-12-28
+Moxie,https://withmoxie.com,1,sum,12,USD,Starter,https://www.withmoxie.com/product-pages/invoicing-for-freelancers,2026-12-28
+Moxie,https://withmoxie.com,5,sum,40,USD,Teams,https://www.withmoxie.com/product-pages/invoicing-for-freelancers,2026-12-28
+Moxie,https://withmoxie.com,10,not sold,,,,,
+Moxie,https://withmoxie.com,25,not sold,,,,,
+Moxie,https://withmoxie.com,50,not sold,,,,,
+Manager,https://manager.io,1,free,0,,Desktop edition,https://www.manager.io/,2026-12-29
+Manager,https://manager.io,5,sum,59,USD,Cloud Edition,https://www.manager.io/,2026-12-29
+Manager,https://manager.io,10,sum,59,USD,Cloud Edition,https://www.manager.io/,2026-12-29
+Manager,https://manager.io,25,sum,59,USD,Cloud Edition,https://www.manager.io/,2026-12-29
+Manager,https://manager.io,50,sum,59,USD,Cloud Edition,https://www.manager.io/,2026-12-29
+Bonsai,https://hellobonsai.com,1,sum,25,USD,Essentials,https://www.hellobonsai.com/pricing,2026-12-28
+Bonsai,https://hellobonsai.com,5,sum,125,USD,Essentials,https://www.hellobonsai.com/pricing,2026-12-28
+Bonsai,https://hellobonsai.com,10,sum,250,USD,Essentials,https://www.hellobonsai.com/pricing,2026-12-28
+Bonsai,https://hellobonsai.com,25,sum,625,USD,Essentials,https://www.hellobonsai.com/pricing,2026-12-28
+Bonsai,https://hellobonsai.com,50,sum,1250,USD,Essentials,https://www.hellobonsai.com/pricing,2026-12-28
+Zoho Invoice,https://zoho.com/invoice,1,free,0,,Zoho Invoice,https://www.zoho.com/invoice/pricing/,2026-12-28
+Zoho Invoice,https://zoho.com/invoice,5,not sold,,,,,
+Zoho Invoice,https://zoho.com/invoice,10,not sold,,,,,
+Zoho Invoice,https://zoho.com/invoice,25,not sold,,,,,
+Zoho Invoice,https://zoho.com/invoice,50,not sold,,,,,
+Tally,https://tally.so,1,free,0,,Free,https://tally.so/help/file-uploads,2026-12-25
+Tally,https://tally.so,5,sum,29,USD,Pro,https://tally.so/features,2026-12-24
+Tally,https://tally.so,10,sum,29,USD,Pro,https://tally.so/features,2026-12-24
+Tally,https://tally.so,25,sum,29,USD,Pro,https://tally.so/features,2026-12-24
+Tally,https://tally.so,50,sum,29,USD,Pro,https://tally.so/features,2026-12-24
+Fillout,https://fillout.com,1,free,0,,Free,https://www.fillout.com/pricing,2026-12-25
+Fillout,https://fillout.com,5,free,0,,Free,https://www.fillout.com/pricing,2026-12-25
+Fillout,https://fillout.com,10,free,0,,Free,https://www.fillout.com/pricing,2026-12-25
+Fillout,https://fillout.com,25,free,0,,Free,https://www.fillout.com/pricing,2026-12-25
+Fillout,https://fillout.com,50,free,0,,Free,https://www.fillout.com/pricing,2026-12-25
+Youform,https://youform.com,1,free,0,,Free,https://youform.com/pricing/,2026-12-25
+Youform,https://youform.com,5,sum,89,USD,Business,https://youform.com/pricing/,2026-12-25
+Youform,https://youform.com,10,sum,139,USD,Business,https://youform.com/pricing/,2026-12-25
+Youform,https://youform.com,25,sum,289,USD,Business,https://youform.com/pricing/,2026-12-25
+Youform,https://youform.com,50,sum,539,USD,Business,https://youform.com/pricing/,2026-12-25
+Zoho Forms,https://zoho.com/forms,1,free,0,,Free,https://www.zoho.com/forms/pricing.html?zredirect=f,2026-12-25
+Zoho Forms,https://zoho.com/forms,5,sum,30,USD,STANDARD,https://www.zoho.com/forms/pricing.html?zredirect=f,2026-12-25
+Zoho Forms,https://zoho.com/forms,10,sum,30,USD,STANDARD,https://www.zoho.com/forms/pricing.html?zredirect=f,2026-12-25
+Zoho Forms,https://zoho.com/forms,25,sum,60,USD,PROFESSIONAL,https://www.zoho.com/forms/pricing.html?zredirect=f,2026-12-25
+Zoho Forms,https://zoho.com/forms,50,sum,110,USD,PREMIUM,https://www.zoho.com/forms/pricing.html?zredirect=f,2026-12-25
+Cognito Forms,https://cognitoforms.com,1,free,0,,Individual,https://www.cognitoforms.com/pricing,2026-12-25
+Cognito Forms,https://cognitoforms.com,5,sum,44,USD,Pro,https://www.cognitoforms.com/pricing,2026-12-25
+Cognito Forms,https://cognitoforms.com,10,sum,69,USD,Pro,https://www.cognitoforms.com/pricing,2026-12-25
+Cognito Forms,https://cognitoforms.com,25,sum,144,USD,Pro,https://www.cognitoforms.com/pricing,2026-12-25
+Cognito Forms,https://cognitoforms.com,50,sum,269,USD,Pro,https://www.cognitoforms.com/pricing,2026-12-25
+Jotform,https://jotform.com,1,free,0,,Starter,https://www.jotform.com/online-payments/pricing/,2026-12-25
+Jotform,https://jotform.com,5,on request,,,Enterprise,https://www.jotform.com/online-payments/pricing/,2026-12-25
+Jotform,https://jotform.com,10,on request,,,Enterprise,https://www.jotform.com/online-payments/pricing/,2026-12-25
+Jotform,https://jotform.com,25,on request,,,Enterprise,https://www.jotform.com/online-payments/pricing/,2026-12-25
+Jotform,https://jotform.com,50,on request,,,Enterprise,https://www.jotform.com/online-payments/pricing/,2026-12-25
+Paperform,https://paperform.com,1,free,0,,Free,https://paperform.com/medical-forms/,2026-12-25
+Paperform,https://paperform.com,5,free,0,,Free,https://paperform.com/medical-forms/,2026-12-25
+Paperform,https://paperform.com,10,free,0,,Free,https://paperform.com/medical-forms/,2026-12-25
+Paperform,https://paperform.com,25,free,0,,Free,https://paperform.com/medical-forms/,2026-12-25
+Paperform,https://paperform.com,50,free,0,,Free,https://paperform.com/medical-forms/,2026-12-25
+Typeform,https://typeform.com,1,free,0,,Free,https://www.typeform.com/pricing,2026-12-25
+Typeform,https://typeform.com,5,at most,129,USD,Business,https://www.typeform.com/pricing,2026-12-25
+Typeform,https://typeform.com,10,not known,,,,,
+Typeform,https://typeform.com,25,not known,,,,,
+Typeform,https://typeform.com,50,not known,,,,,
+SurveyMonkey,https://surveymonkey.com,1,free,0,,Basic,https://www.surveymonkey.com/pricing/individual/,2026-12-25
+SurveyMonkey,https://surveymonkey.com,5,sum,150,USD,Team Advantage,https://www.surveymonkey.com/pricing.md,2026-12-25
+SurveyMonkey,https://surveymonkey.com,10,sum,300,USD,Team Advantage,https://www.surveymonkey.com/pricing.md,2026-12-25
+SurveyMonkey,https://surveymonkey.com,25,sum,750,USD,Team Advantage,https://www.surveymonkey.com/pricing.md,2026-12-25
+SurveyMonkey,https://surveymonkey.com,50,sum,1500,USD,Team Advantage,https://www.surveymonkey.com/pricing.md,2026-12-25
+Findmyshift,https://findmyshift.com,1,free,0,,Free,https://www.findmyshift.com/pricing,2026-12-25
+Findmyshift,https://findmyshift.com,5,free,0,,Free,https://www.findmyshift.com/pricing,2026-12-25
+Findmyshift,https://findmyshift.com,10,sum,28,USD,Starter,https://www.findmyshift.com/pricing,2026-12-25
+Findmyshift,https://findmyshift.com,25,sum,44,USD,Business,https://www.findmyshift.com/pricing,2026-12-25
+Findmyshift,https://findmyshift.com,50,sum,44,USD,Business,https://www.findmyshift.com/pricing,2026-12-25
+Roosted,https://roostedhr.com,1,sum,50,USD,Starter,https://www.roostedhr.com/plans,2026-12-25
+Roosted,https://roostedhr.com,5,sum,50,USD,Starter,https://www.roostedhr.com/plans,2026-12-25
+Roosted,https://roostedhr.com,10,sum,50,USD,Starter,https://www.roostedhr.com/plans,2026-12-25
+Roosted,https://roostedhr.com,25,sum,50,USD,Starter,https://www.roostedhr.com/plans,2026-12-25
+Roosted,https://roostedhr.com,50,sum,50,USD,Starter,https://www.roostedhr.com/plans,2026-12-25
+ZoomShift,https://zoomshift.com,1,free,0,,Essentials,https://www.zoomshift.com/pricing,2026-12-25
+ZoomShift,https://zoomshift.com,5,free,0,,Essentials,https://www.zoomshift.com/pricing,2026-12-25
+ZoomShift,https://zoomshift.com,10,free,0,,Essentials,https://www.zoomshift.com/pricing,2026-12-25
+ZoomShift,https://zoomshift.com,25,sum,62.5,USD,Starter,https://www.zoomshift.com/employee-scheduling-software,2026-12-25
+ZoomShift,https://zoomshift.com,50,sum,125,USD,Starter,https://www.zoomshift.com/employee-scheduling-software,2026-12-25
+When I Work,https://wheniwork.com,1,sum,12.5,USD,Single location or schedule,https://wheniwork.com/pricing,2026-12-26
+When I Work,https://wheniwork.com,5,sum,12.5,USD,Single location or schedule,https://wheniwork.com/pricing,2026-12-26
+When I Work,https://wheniwork.com,10,sum,25,USD,Single location or schedule,https://wheniwork.com/pricing,2026-12-26
+When I Work,https://wheniwork.com,25,sum,62.5,USD,Single location or schedule,https://wheniwork.com/pricing,2026-12-26
+When I Work,https://wheniwork.com,50,sum,125,USD,Single location or schedule,https://wheniwork.com/pricing,2026-12-26
+Droppah,https://droppah.com,1,free,0,,Free,https://www.droppah.com/pricing,2026-12-25
+Droppah,https://droppah.com,5,free,0,,Free,https://www.droppah.com/pricing,2026-12-25
+Droppah,https://droppah.com,10,free,0,,Free,https://www.droppah.com/pricing,2026-12-25
+Droppah,https://droppah.com,25,sum,100,USD,The Works,https://www.droppah.com/pricing,2026-12-25
+Droppah,https://droppah.com,50,sum,200,USD,The Works,https://www.droppah.com/pricing,2026-12-25
+MeetGeek,https://meetgeek.ai,1,free,0,,Basic,https://meetgeek.ai/pricing,2026-12-25
+MeetGeek,https://meetgeek.ai,5,free,0,,Basic,https://meetgeek.ai/pricing,2026-12-25
+MeetGeek,https://meetgeek.ai,10,free,0,,Basic,https://meetgeek.ai/pricing,2026-12-25
+MeetGeek,https://meetgeek.ai,25,free,0,,Basic,https://meetgeek.ai/pricing,2026-12-25
+MeetGeek,https://meetgeek.ai,50,free,0,,Basic,https://meetgeek.ai/pricing,2026-12-25
+Otter,https://otter.ai,1,free,0,,Basic,https://otter.ai/pricing,2026-12-25
+Otter,https://otter.ai,5,free,0,,Basic,https://otter.ai/pricing,2026-12-25
+Otter,https://otter.ai,10,sum,300,USD,Business,https://otter.ai/pricing.md,2026-12-25
+Otter,https://otter.ai,25,sum,750,USD,Business,https://otter.ai/pricing.md,2026-12-25
+Otter,https://otter.ai,50,on request,,,Enterprise,https://otter.ai/pricing,2026-12-25
+Granola,https://granola.ai,1,free,0,,Basic,https://www.granola.ai/pricing,2026-12-25
+Granola,https://granola.ai,5,free,0,,Basic,https://www.granola.ai/pricing,2026-12-25
+Granola,https://granola.ai,10,free,0,,Basic,https://www.granola.ai/pricing,2026-12-25
+Granola,https://granola.ai,25,free,0,,Basic,https://www.granola.ai/pricing,2026-12-25
+Granola,https://granola.ai,50,free,0,,Basic,https://www.granola.ai/pricing,2026-12-25
+Fireflies.ai,https://fireflies.ai,1,free,0,,Free,https://fireflies.ai/pricing,2026-12-25
+Fireflies.ai,https://fireflies.ai,5,at most,90,USD,Pro,https://fireflies.ai/pricing,2026-12-25
+Fireflies.ai,https://fireflies.ai,10,at most,180,USD,Pro,https://fireflies.ai/pricing,2026-12-25
+Fireflies.ai,https://fireflies.ai,25,at most,450,USD,Pro,https://fireflies.ai/pricing,2026-12-25
+Fireflies.ai,https://fireflies.ai,50,at most,900,USD,Pro,https://fireflies.ai/pricing,2026-12-25
+Fathom,https://fathom.ai,1,free,0,,Free,https://www.fathom.ai/pricing,2026-12-25
+Fathom,https://fathom.ai,5,sum,95,USD,Team,https://www.fathom.ai/pricing,2026-12-25
+Fathom,https://fathom.ai,10,sum,190,USD,Team,https://www.fathom.ai/pricing,2026-12-25
+Fathom,https://fathom.ai,25,sum,475,USD,Team,https://www.fathom.ai/pricing,2026-12-25
+Fathom,https://fathom.ai,50,sum,950,USD,Team,https://www.fathom.ai/pricing,2026-12-25
+Read AI,https://read.ai,1,free,0,,Free,https://www.read.ai/plans-pricing,2026-12-25
+Read AI,https://read.ai,5,sum,98.75,USD,Pro,https://www.read.ai/plans-pricing,2026-12-25
+Read AI,https://read.ai,10,sum,197.5,USD,Pro,https://www.read.ai/plans-pricing,2026-12-25
+Read AI,https://read.ai,25,sum,493.75,USD,Pro,https://www.read.ai/plans-pricing,2026-12-25
+Read AI,https://read.ai,50,sum,987.5,USD,Pro,https://www.read.ai/plans-pricing,2026-12-25
+Sembly,https://sembly.ai,1,free,0,,Free,https://www.sembly.ai/pricing/,2026-12-25
+Sembly,https://sembly.ai,5,sum,145,USD,Pro,https://www.sembly.ai/pricing/,2026-12-25
+Sembly,https://sembly.ai,10,sum,290,USD,Pro,https://www.sembly.ai/pricing/,2026-12-25
+Sembly,https://sembly.ai,25,sum,725,USD,Pro,https://www.sembly.ai/pricing/,2026-12-25
+Sembly,https://sembly.ai,50,sum,1950,USD,MAX,https://www.sembly.ai/pricing/,2026-12-25
+Activepieces,https://activepieces.com,1,free,0,,Free,https://www.activepieces.com/pricing,2026-12-25
+Activepieces,https://activepieces.com,5,free,0,,Free,https://www.activepieces.com/pricing,2026-12-25
+Activepieces,https://activepieces.com,10,sum,200,USD,Team,https://www.activepieces.com/pricing,2026-12-25
+Activepieces,https://activepieces.com,25,sum,200,USD,Team,https://www.activepieces.com/pricing,2026-12-25
+Activepieces,https://activepieces.com,50,on request,,,Ultimate,https://www.activepieces.com/pricing,2026-12-25
+Make,https://make.com,1,free,0,,Free,https://www.make.com/pricing,2026-12-25
+Make,https://make.com,5,free,0,,Free,https://www.make.com/pricing,2026-12-25
+Make,https://make.com,10,free,0,,Free,https://www.make.com/pricing,2026-12-25
+Make,https://make.com,25,free,0,,Free,https://www.make.com/pricing,2026-12-25
+Make,https://make.com,50,free,0,,Free,https://www.make.com/pricing,2026-12-25
+Pabbly Connect,https://pabbly.com/connect,1,free,0,,free,https://www.pabbly.com/connect,2026-12-26
+Pabbly Connect,https://pabbly.com/connect,5,at most,16,USD,STANDARD,https://www.pabbly.com/connect,2026-12-25
+Pabbly Connect,https://pabbly.com/connect,10,at most,16,USD,STANDARD,https://www.pabbly.com/connect,2026-12-25
+Pabbly Connect,https://pabbly.com/connect,25,at most,16,USD,STANDARD,https://www.pabbly.com/connect,2026-12-25
+Pabbly Connect,https://pabbly.com/connect,50,at most,16,USD,STANDARD,https://www.pabbly.com/connect,2026-12-25
+Zoho Flow,https://zoho.com/flow,1,free,0,,Free,https://www.zoho.com/flow/,2026-12-25
+Zoho Flow,https://zoho.com/flow,5,not known,,,,,
+Zoho Flow,https://zoho.com/flow,10,not known,,,,,
+Zoho Flow,https://zoho.com/flow,25,not known,,,,,
+Zoho Flow,https://zoho.com/flow,50,not known,,,,,
+n8n,https://n8n.io,1,sum,24,USD,Starter,https://n8n.io/pricing/,2026-12-25
+n8n,https://n8n.io,5,sum,24,USD,Starter,https://n8n.io/pricing/,2026-12-25
+n8n,https://n8n.io,10,sum,24,USD,Starter,https://n8n.io/pricing/,2026-12-25
+n8n,https://n8n.io,25,sum,24,USD,Starter,https://n8n.io/pricing/,2026-12-25
+n8n,https://n8n.io,50,sum,24,USD,Starter,https://n8n.io/pricing/,2026-12-25
