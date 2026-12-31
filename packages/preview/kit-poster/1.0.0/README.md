@@ -58,4 +58,4 @@ For the **Quarto extension** (`quarto use template jiewenTsai/kitPoster`), **edi
 
 ## License
 
-The core library (`lib.typ` and `assets/`) is licensed under the **MIT License** (see `LICENSE`). All starter files inside `template/` are licensed under **MIT-0** (MIT No Attribution), so you may freely use, modify, and distribute posters created from the template without attribution.
+The core library (`lib.typ`, `src/`, and `assets/`) is licensed under the **MIT License** (see `LICENSE`). All starter files inside `template/` are licensed under **MIT-0** (MIT No Attribution), so you may freely use, modify, and distribute posters created from the template without attribution.
