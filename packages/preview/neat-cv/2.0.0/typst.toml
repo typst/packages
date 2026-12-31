@@ -15,3 +15,7 @@ exclude = ["assets"]
 path = "template"
 entrypoint = "cv.typ"
 thumbnail = "assets/cv_p1.webp"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [".*"] }
+"manifest/package/compiler/patch" = { allow = true }

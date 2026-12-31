@@ -29,7 +29,7 @@
       ),
     ),
   ),
-  profile-picture: image("profile.png"),
+  profile-picture: image("photo.png"),
   accent-color: rgb("#4682b4"),
   // font-color: rgb("#222222"),
   header-color: rgb("#35414d"),

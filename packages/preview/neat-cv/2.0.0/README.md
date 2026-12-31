@@ -71,7 +71,7 @@ If you are using the webapp (https://typst.app/), upload the entire `otf/` direc
 
 Here is a basic usage example:
 
-```typst
+```typst no-run
 #import "@preview/neat-cv:2.0.0": cv, cv-with-side, entry, skill, contact-info, social-links
 
 #show: cv.with(
@@ -128,7 +128,7 @@ Here is a basic usage example:
 
 For pages with a thin decorative sidebar (e.g. a publications section), use `cv-thin-side`:
 
-```typst
+```typst no-run
 #import "@preview/neat-cv:2.0.0": cv-thin-side, thin-label, thin-metrics, publications
 
 // Use #pagebreak() to switch layout between pages
@@ -160,7 +160,7 @@ For a complete example, see the `template/cv.typ` file in the repository.
 
 `contact-info()` shows email, phone and address. To add rows after them, use `author.custom-contact`. Each entry takes `label` plus optional `url` and `icon`.
 
-```typst
+```typst no-run
 #show: cv.with(
   author: (
     firstname: "John",
@@ -182,7 +182,7 @@ For a complete example, see the `template/cv.typ` file in the repository.
 
 You can also create a matching cover letter. `letter` takes the same arguments as `cv`, plus `recipient` and `contact-title`:
 
-```typst
+```typst no-run
 #import "@preview/neat-cv:2.0.0": letter
 
 #show: letter.with(
@@ -229,7 +229,7 @@ Keep the common arguments in one file and spread them in both documents:
 )
 ```
 
-```typst
+```typst no-run
 #import "profile.typ": profile
 
 #show: cv.with(..profile)
