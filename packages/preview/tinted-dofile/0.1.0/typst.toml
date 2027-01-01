@@ -1,0 +1,11 @@
+[package]
+name = "tinted-dofile"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Daniel Sanchez"]
+license = "MIT"
+description = "Highlight Stata code in raw blocks."
+keywords = ["stata", "syntax highlighting", "do-file"]
+categories = ["text"]
+compiler = "0.15.1"
+exclude = ["example.typ"]
