@@ -1,0 +1,69 @@
+%YAML 1.2
+---
+name: Stata
+file_extensions: [do, ado, stata]
+scope: source.stata
+
+contexts:
+  main:
+    - match: '^\s*\*'
+      scope: comment.line.star.stata
+      push: line_comment
+    - match: '(^|\s)//'
+      scope: comment.line.double-slash.stata
+      push: line_comment
+    - match: '/\*'
+      scope: comment.block.stata
+      push: block_comment
+
+    # Compound quotes first, so their inner double quote does not open a string
+    - match: '`"'
+      scope: string.quoted.other.stata
+      push: compound_string
+    - match: '"'
+      scope: string.quoted.double.stata
+      push: string
+    - include: macros
+
+    - match: '\b(if|else|foreach|forvalues|while|continue|in|of|using|by|bysort)\b'
+      scope: keyword.control.stata
+    - match: '\b(quietly|qui|capture|cap|noisily|noi|program|define|end|mata|python)\b'
+      scope: keyword.other.stata
+    - match: '\b(use|save|clear|import|export|merge|append|reshape|collapse|egen|generate|gen|replace|drop|keep|rename|recode|label|sort|gsort|order|local|global|scalar|matrix|tempfile|tempvar|preserve|restore|set|sysuse|webuse|log|do|run)\b'
+      scope: support.function.data.stata
+    - match: '\b(summarize|sum|su|tabulate|tab|tabstat|describe|list|count|display|di|regress|reg|areg|reghdfe|logit|probit|poisson|ivregress|xtreg|xtset|svyset|svy|predict|margins|test|lincom|estimates|esttab|twoway|scatter|line|histogram|graph)\b'
+      scope: support.function.analysis.stata
+    - match: '\b[A-Za-z_]\w*(?=\()'
+      scope: entity.name.function.stata
+    - match: '\b\d+(\.\d+)?\b'
+      scope: constant.numeric.stata
+    - match: '==|!=|~=|>=|<=|[-+*/^=<>&|!~]'
+      scope: keyword.operator.stata
+
+  macros:
+    - match: "`[^'`\"]*'"
+      scope: variable.other.local.stata
+    - match: '\$(\{\w+\}|\w+)'
+      scope: variable.other.global.stata
+
+  line_comment:
+    - meta_scope: comment.line.stata
+    - match: '$'
+      pop: true
+
+  block_comment:
+    - meta_scope: comment.block.stata
+    - match: '\*/'
+      pop: true
+
+  string:
+    - meta_scope: string.quoted.double.stata
+    - include: macros
+    - match: '"|$'
+      pop: true
+
+  compound_string:
+    - meta_scope: string.quoted.other.stata
+    - match: '"'''
+      pop: true
+    - include: macros
