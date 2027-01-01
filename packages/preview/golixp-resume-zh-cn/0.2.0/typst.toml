@@ -1,0 +1,17 @@
+[package]
+name = "golixp-resume-zh-cn"
+version = "0.2.0"
+entrypoint = "lib.typ"
+authors = ["lixp"]
+license = "MIT"
+description = "简体中文简历模板，提供时间轴、侧边栏等七种主题。"
+repository = "https://github.com/golixp/typst-resume-zh-cn"
+keywords = ["resume", "chinese", "cv", "template", "zh-cn"]
+categories = ["cv"]
+compiler = "0.15.0"
+exclude = ["docs/*.webp"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

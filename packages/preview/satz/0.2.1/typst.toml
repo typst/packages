@@ -1,0 +1,44 @@
+[package]
+name = "satz"
+version = "0.2.1"
+compiler = "0.15.0"
+entrypoint = "lib.typ"
+authors = ["Kyle Kahraman <kylekahraman@gmail.com>"]
+description = "A unified document class for everyday documents — letters, invoices, reports, journals, and grant proposals. Inspired by KOMA-Script."
+license = "MIT"
+repository = "https://github.com/kylekahraman/satz"
+keywords = ["letter", "invoice", "report", "journal", "cover", "koma-script", "class"]
+categories = ["components", "layout", "text"]
+disciplines = ["communication", "education"]
+exclude = [".DS_Store", ".edist", "testing", "examples/**", "dfg-proposal/example.typ", "dfg-proposal/example-de.typ", "proposal/example.typ", "nwo-proposal/veni.typ", "nwo-proposal/vidi.typ", "nwo-proposal/vici.typ", "nwo-proposal/vici-full.typ", "tools/**", "workbook-conversion/**", "AGENTS.md", "TODO.md", "letter/heading-test.typ", "*.pdf", "letter/example.typ", "journal/example.typ", "report/example.typ", "docs/site/**", "docs/archive/**", "astro.config.mjs", "package.json", "package-lock.json", "tsconfig.json", "src/**", "node_modules/**", ".astro/**", "site/**", ".github/**"]
+
+# Keep legacy named arguments callable in existing German documents.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = [
+  "absender_anzeigen",
+  "anlagen_max_pages",
+  "anlagen_pdf_path",
+  "beklagter_plz",
+  "beklagter_str",
+  "betreff_anzeigen",
+  "betreff_groesse",
+  "buyout_pro_person",
+  "datum_anzeigen",
+  "datum_label_anzeigen",
+  "datum_rechts",
+  "digitaler_absender",
+  "digitaler_absender_hoehe",
+  "empfaenger_anzeigen",
+  "gage_typ",
+  "gericht_ort",
+  "klagerin_plz",
+  "klagerin_str",
+  "kuenstler_anschrift",
+  "kuenstler_vertreter",
+  "signatur_zusatz",
+  "sonstiges_betrag",
+  "sonstiges_text",
+  "techniker_honorar",
+  "transport_km",
+  "transport_satz",
+] }

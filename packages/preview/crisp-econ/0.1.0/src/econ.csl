@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl"
+       class="in-text"
+       version="1.0"
+       demote-non-dropping-particle="sort-only"
+       default-locale="en-US">
+  <info>
+    <title>Crisp Econ (Economics Author-Year)</title>
+    <title-short>crisp-econ</title-short>
+    <id>https://github.com/xiyanzhou/crisp-econ/blob/main/src/econ.csl</id>
+    <link href="https://github.com/xiyanzhou/crisp-econ" rel="self"/>
+    <link href="https://github.com/xiyanzhou/crisp-econ" rel="documentation"/>
+    <author>
+      <name>Xiyan Zhou</name>
+    </author>
+    <category citation-format="author-date"/>
+    <category field="social_science"/>
+    <summary>Original MIT-licensed economics author-year CSL 1.0.2 stylesheet for crisp-econ, matching standard economics working paper citation and bibliography conventions.</summary>
+    <updated>2026-12-14T05:10:00+00:00</updated>
+    <rights license="https://opensource.org/licenses/MIT">This work is licensed under the MIT License.</rights>
+  </info>
+
+  <locale xml:lang="en">
+    <style-options punctuation-in-quote="true"/>
+    <terms>
+      <term name="and">and</term>
+      <term name="et-al">et al.</term>
+      <term name="in">in</term>
+      <term name="accessed">accessed</term>
+      <term name="no date" form="short">n.d.</term>
+      <term name="editor" form="short">
+        <single>ed.</single>
+        <multiple>eds.</multiple>
+      </term>
+      <term name="translator" form="short">
+        <single>trans.</single>
+        <multiple>trans.</multiple>
+      </term>
+      <term name="edition" form="short">ed.</term>
+      <term name="volume" form="short">
+        <single>Vol.</single>
+        <multiple>Vols.</multiple>
+      </term>
+      <term name="chapter" form="short">
+        <single>Ch.</single>
+        <multiple>Chs.</multiple>
+      </term>
+      <term name="page" form="short">
+        <single>p.</single>
+        <multiple>pp.</multiple>
+      </term>
+    </terms>
+  </locale>
+
+  <!-- Primary author block for bibliography: First author "Last, First", others "First Last",
+       "and" for 2 authors (no Oxford comma), ", and" for 3+ authors. -->
+  <macro name="author">
+    <names variable="author">
+      <name name-as-sort-order="first"
+            and="text"
+            sort-separator=", "
+            delimiter=", "
+            delimiter-precedes-last="contextual"
+            delimiter-precedes-et-al="never"/>
+      <label form="short" prefix=" "/>
+      <substitute>
+        <names variable="editor">
+          <name name-as-sort-order="first"
+                and="text"
+                sort-separator=", "
+                delimiter=", "
+                delimiter-precedes-last="contextual"
+                delimiter-precedes-et-al="never"/>
+          <label form="short" prefix=" "/>
+        </names>
+        <names variable="translator">
+          <name name-as-sort-order="first"
+                and="text"
+                sort-separator=", "
+                delimiter=", "
+                delimiter-precedes-last="contextual"
+                delimiter-precedes-et-al="never"/>
+          <label form="short" prefix=" "/>
+        </names>
+        <text variable="title"/>
+      </substitute>
+    </names>
+  </macro>
+
+  <!-- Sort-only author key: all authors inverted so secondary authors sort by family name. -->
+  <macro name="author-sort">
+    <names variable="author">
+      <name name-as-sort-order="all"
+            and="text"
+            sort-separator=", "
+            delimiter=", "
+            delimiter-precedes-last="contextual"/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text variable="title"/>
+      </substitute>
+    </names>
+  </macro>
+
+  <!-- Short author names for in-text citations. -->
+  <macro name="author-short">
+    <names variable="author">
+      <name form="short"
+            and="text"
+            delimiter=", "
+            delimiter-precedes-last="contextual"
+            delimiter-precedes-et-al="never"/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text variable="title" form="short"/>
+      </substitute>
+    </names>
+  </macro>
+
+  <!-- Container editors for book chapters and conference proceedings. -->
+  <macro name="editor-container">
+    <names variable="editor">
+      <name and="text"
+            delimiter=", "
+            delimiter-precedes-last="contextual"
+            delimiter-precedes-et-al="never"/>
+      <label form="short" prefix=" "/>
+    </names>
+  </macro>
+
+  <!-- Publication year (with fallback for status or missing date). -->
+  <macro name="year-date">
+    <choose>
+      <if variable="issued">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+      </if>
+      <else-if variable="status">
+        <text variable="status"/>
+      </else-if>
+      <else>
+        <text term="no date" form="short"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- Edition formatter supporting both numeric (e.g. "2") and text (e.g. "2nd", "Revised") values. -->
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <text term="edition" form="short"/>
+        </group>
+      </if>
+      <else-if variable="edition">
+        <text variable="edition"/>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- Publisher / institution / school name (supports both CSL publisher and Hayagriva BibTeX authority). -->
+  <macro name="publisher-name">
+    <choose>
+      <if variable="publisher">
+        <text variable="publisher"/>
+      </if>
+      <else-if variable="authority">
+        <text variable="authority"/>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- City: Publisher block. -->
+  <macro name="publisher">
+    <group delimiter=": ">
+      <text variable="publisher-place"/>
+      <text macro="publisher-name"/>
+    </group>
+  </macro>
+
+  <!-- Chapter label for @inbook entries without a separate container-title. -->
+  <macro name="inbook-chapter">
+    <choose>
+      <if variable="chapter-number">
+        <group delimiter=" ">
+          <text term="chapter" form="short"/>
+          <text variable="chapter-number"/>
+        </group>
+      </if>
+      <else-if variable="number">
+        <group delimiter=" ">
+          <text term="chapter" form="short"/>
+          <text variable="number"/>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- DOI takes precedence over URL (suppressing redundant URL when DOI is present). -->
+  <macro name="access">
+    <choose>
+      <if variable="DOI">
+        <text variable="DOI"/>
+      </if>
+      <else-if variable="URL">
+        <group delimiter=" ">
+          <text variable="URL"/>
+          <choose>
+            <if variable="accessed">
+              <group prefix="(" suffix=")" delimiter=" ">
+                <text term="accessed"/>
+                <date variable="accessed" form="text"/>
+              </group>
+            </if>
+          </choose>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- In-text citation locator / supplement. -->
+  <macro name="citation-locator">
+    <group delimiter=" ">
+      <label variable="locator" form="short"/>
+      <text variable="locator"/>
+    </group>
+  </macro>
+
+  <citation et-al-min="3"
+            et-al-use-first="1"
+            disambiguate-add-year-suffix="true"
+            collapse="year-suffix"
+            year-suffix-delimiter=", "
+            after-collapse-delimiter="; ">
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=", ">
+        <text macro="author-short"/>
+        <text macro="year-date"/>
+        <text macro="citation-locator"/>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography hanging-indent="true"
+                et-al-min="9"
+                et-al-use-first="3"
+                entry-spacing="1">
+    <sort>
+      <key macro="author-sort"/>
+      <key macro="year-date"/>
+      <key variable="title"/>
+    </sort>
+    <layout suffix=".">
+      <group delimiter=" ">
+        <text macro="author"/>
+        <text macro="year-date" prefix="(" suffix=")"/>
+        <choose>
+          <!-- Journal, magazine, and newspaper articles -->
+          <if type="article-journal article-magazine article-newspaper article" match="any">
+            <group delimiter=", ">
+              <text variable="title" quotes="true"/>
+              <text variable="container-title" font-style="italic"/>
+              <group delimiter=" ">
+                <text variable="volume"/>
+                <text variable="issue" prefix="(" suffix=")"/>
+              </group>
+              <text variable="page"/>
+              <text macro="access"/>
+            </group>
+          </if>
+
+          <!-- Books (authored or edited) -->
+          <else-if type="book" match="any">
+            <group delimiter=", ">
+              <text variable="title" font-style="italic"/>
+              <text macro="edition"/>
+              <group delimiter=" ">
+                <label variable="volume" form="short"/>
+                <text variable="volume"/>
+              </group>
+              <group delimiter=" ">
+                <text variable="collection-title"/>
+                <text variable="collection-number"/>
+              </group>
+              <text macro="publisher"/>
+              <text macro="access"/>
+            </group>
+          </else-if>
+
+          <!-- Book chapters, edited collection contributions, and conference papers -->
+          <else-if type="chapter paper-conference" match="any">
+            <choose>
+              <if variable="container-title">
+                <group delimiter=", ">
+                  <text variable="title" quotes="true"/>
+                  <group delimiter=" ">
+                    <text term="in"/>
+                    <text macro="editor-container"/>
+                    <text variable="container-title" font-style="italic"/>
+                  </group>
+                  <text macro="edition"/>
+                  <group delimiter=" ">
+                    <label variable="volume" form="short"/>
+                    <text variable="volume"/>
+                  </group>
+                  <text variable="page"/>
+                  <text macro="publisher"/>
+                  <text macro="access"/>
+                </group>
+              </if>
+              <else>
+                <group delimiter=", ">
+                  <text variable="title" font-style="italic"/>
+                  <text macro="edition"/>
+                  <text macro="inbook-chapter"/>
+                  <text variable="page"/>
+                  <text macro="publisher"/>
+                  <text macro="access"/>
+                </group>
+              </else>
+            </choose>
+          </else-if>
+
+          <!-- Working papers and technical reports -->
+          <else-if type="report" match="any">
+            <group delimiter=", ">
+              <text variable="title" quotes="true"/>
+              <group delimiter=" ">
+                <text variable="genre" text-case="title"/>
+                <text variable="number"/>
+              </group>
+              <text macro="publisher"/>
+              <text variable="note"/>
+              <text macro="access"/>
+            </group>
+          </else-if>
+
+          <!-- Doctoral dissertations and master's theses -->
+          <else-if type="thesis" match="any">
+            <group delimiter=", ">
+              <text variable="title" quotes="true"/>
+              <text variable="genre"/>
+              <text macro="publisher-name"/>
+              <text variable="publisher-place"/>
+              <text macro="access"/>
+            </group>
+          </else-if>
+
+          <!-- Unpublished manuscripts and working papers -->
+          <else-if type="manuscript" match="any">
+            <group delimiter=", ">
+              <text variable="title" quotes="true"/>
+              <text variable="genre"/>
+              <text macro="publisher"/>
+              <text variable="note"/>
+              <text macro="access"/>
+            </group>
+          </else-if>
+
+          <!-- Webpages, datasets, software, and other miscellaneous items -->
+          <else>
+            <group delimiter=", ">
+              <text variable="title" quotes="true"/>
+              <text variable="container-title" font-style="italic"/>
+              <text variable="genre"/>
+              <text macro="publisher"/>
+              <text variable="note"/>
+              <text macro="access"/>
+            </group>
+          </else>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>

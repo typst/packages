@@ -1,0 +1,17 @@
+[package]
+name = "exzellenz-tum-article"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Johann Hagerer <https://github.com/jhagerer>"]
+license = "MIT-0"
+description = "Scientific article in the TUM corporate design"
+categories = ["paper"]
+keywords = ["TUM", "München", "Munich", "TU München", "TU Munich", "Technische Universität München", "Technical University of Munich", "Article", "Paper", "Two-column"]
+disciplines = []
+compiler = "0.15.0"
+repository = "https://github.com/jhagerer/tum-article-typst"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

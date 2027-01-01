@@ -1,0 +1,17 @@
+
+[package]
+name = "pergamon"
+version = "0.9.0"
+compiler = "0.13.0"
+entrypoint = "lib.typ"
+authors = ["Alexander Koller <akoller@gmail.com>"]
+license = "MIT"
+description = "Customizable BibLaTeX-style citations and bibliographies."
+repository = "https://github.com/alexanderkoller/pergamon"
+keywords = [ "bibliography", "bibtex", "biblatex", "citations" ]
+
+exclude = [
+  "/docs/materials/example-output.png",
+  "/example.typ",
+  "/example.pdf",
+]

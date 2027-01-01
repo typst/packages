@@ -1,0 +1,19 @@
+[package]
+name = "platen"
+version = "0.1.0"
+entrypoint = "platen.typ"
+authors = ["Zygmunt Krynicki <@zyga>"]
+license = "Apache-2.0"
+description = "Emulate a terminal and draw what its screen shows."
+repository = "https://gitlab.com/zygoon/typst-platen"
+keywords = ["terminal", "ansi", "escape sequences", "vt100", "xterm", "ecma-48", "console", "screen", "keyboard", "mouse"]
+categories = ["visualization", "components"]
+# The oldest compiler Platen is tested with (see .gitlab-ci.yml): 0.13
+# lacks array.join(default:).
+compiler = "0.14.0"
+exclude = ["docs/"]
+
+# typst-package-check: names that start with an underscore are internal
+# (see platen.typ) and keep that prefix.
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["_.*"] }

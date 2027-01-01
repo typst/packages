@@ -1,0 +1,17 @@
+[package]
+name = "crisp-econ"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Xiyan Zhou <@xiyanzhou>"]
+license = "MIT AND MIT-0"
+description = "Clean economics working paper following AEA conventions."
+repository = "https://github.com/xiyanzhou/crisp-econ"
+keywords = ["economics", "working-paper", "academic", "aea", "econometrics", "manuscript"]
+categories = ["paper"]
+disciplines = ["economics", "finance"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

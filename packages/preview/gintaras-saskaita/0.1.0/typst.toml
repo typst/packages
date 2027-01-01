@@ -1,0 +1,16 @@
+[package]
+name = "gintaras-saskaita"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Justas Arbatauskis <https://kokybiskasvetaine.lt/>"]
+license = "MIT-0"
+description = "Lithuanian invoices (sąskaita faktūra) with VAT and the total written out in words."
+keywords = ["invoice", "lithuanian", "lietuvių", "sąskaita faktūra", "PVM", "VAT", "number to words"]
+categories = ["office"]
+disciplines = ["business"]
+compiler = "0.13.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"

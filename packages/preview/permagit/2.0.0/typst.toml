@@ -1,0 +1,27 @@
+[package]
+name = "permagit"
+version = "2.0.0"
+entrypoint = "lib.typ"
+authors = ["skeletony007"]
+license = "MIT"
+description = "Use Git version control."
+repository = "https://codeberg.org/skeletony007/typst-permagit"
+keywords = ["git", "version control", "integration", "repository"]
+categories = ["scripting", "integration", "utility"]
+disciplines = ["computer-science"]
+exclude = [
+  ".cargo",
+  ".gitignore",
+  ".typstignore",
+  "Cargo.lock",
+  "Cargo.toml",
+  "Makefile",
+  "docs",
+  "example.pdf",
+  "example.typ",
+  "git-unpack-all-objects",
+  "scripts",
+  "target",
+  "tests",
+  "wasm-git",
+]

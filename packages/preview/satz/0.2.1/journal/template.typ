@@ -1,0 +1,334 @@
+#import "@preview/cheq:0.4.0": checklist
+#import "../class.typ": document-class
+#import "../defaults.typ": defaults, merge, validate-config
+#import "defaults.typ": defaults as journal-defaults
+#import "../themes.typ": theme-config
+#import "components.typ": journal-metadata-entry, journal-date-keywords, remember, question
+#import "dates.typ": journal-date-parts
+
+/// Reserved internal state slot initialized as `true`.
+///
+/// Current journal layout and index behavior use `journal-state` and Typst's
+/// native page flow; this value is not read or updated by the current template.
+#let journal-entry-state = state("entry-start", true)
+
+/// Internal state for the running header of the current journal entry.
+///
+/// Each `journal-entry` stores its title, date, and first page here. On later
+/// pages, the header reads these values and shows the entry title and date; the
+/// saved start page prevents that header from appearing on the first page.
+#let journal-state = state("journal-entry-state", (
+  title: "",
+  date: "",
+  page: 0,
+))
+
+/// One journal entry: title, date, keywords, and notes.
+///
+/// You get a heading, date and keyword badges, and a running header that keeps
+/// showing the title and date on later pages. Checklists work with
+/// `- [ ] todo` and `- [x] done`. Journal entries use ISO B5 paper by default.
+///
+/// ```example
+/// #journal-index()
+/// #journal-entry(
+///   title: "Pilot run",
+///   date: "2026-10-27",
+///   keywords: "DCM, working memory",
+/// )[
+///   - [ ] Check the model comparison.
+/// ]
+/// ```
+///
+/// - title (str): entry title, empty by default
+/// - date (str): `YYYY-MM-DD` or `DD/MM/YY` / `DD/MM/YYYY`, optionally
+///   preceded by a weekday; defaults to an empty date for drafts
+/// - keywords (str): comma-separated keywords, e.g. `"MEG, ICA"`. Defaults to empty.
+/// - body (content): your notes
+/// - theme (str, none): `neutral` (default), `slate`, `soft-jade`, `soft-slate`, `warm-editorial`,
+///   `plum`, or `soft-rose`; explicit config overrides win
+/// - config (dictionary): defaults to `(:)`. Nested overrides merge recursively.
+///   Pass matching config to the index separately. Entries supply their own headers and disable heading numbering. Use `decorative.header-size` for the running title and `journal.header-below` for the gap before notes. Footer format `"-1-"` adds dashes, otherwise the page number is plain.
+///
+/// **Template defaults**
+/// Default to `theme: "neutral"`; `page.paper: "iso-b5"`; margins `(left: 2cm, right: 2cm, top: 2.5cm, bottom: 2.5cm)`; body `Libertinus Serif 11pt`, `0.65em` leading, no hyphenation, justified; h1 `16pt`, h2 `12pt`, h3/h4 `11pt`; date `10pt`, running header `9pt`, footer `10pt`; list gap `0.65em`; black-on-white palette. Use `decorative.header-size` for running titles and `typography.list-spacing` for lists.
+///
+/// **Shared fields**
+/// Template values above take precedence over the baseline below.
+/// The document class styles tables with `tables.font-size` and `tables.inset`.
+/// Configure callouts and scientific table captions on their components.
+/// This template does not generate figure or table lists.
+///
+/// **`page`**
+/// - `paper` (paper name or custom size; `"a4"`): page format.
+/// - `margin` (dictionary of edge lengths; 2.5cm on every edge): page margins. Use `top`, `bottom`, `left`, and `right`; two-sided layouts may instead derive inside/outside margins. `x` and `y` are shorthand for horizontal and vertical margins.
+/// - `binding` (`none`, `left`, or `right`; `none`): enables two-sided layout and selects the binding edge where supported.
+/// - `binding-correction` (length; `0pt`): extra space at the binding edge.
+/// - `headers` (bool; `false`): enables the template's running header where implemented.
+/// - `columns` (positive integer; `1`): number of text columns where supported.
+/// - `column-gutter` (length; `5mm`): gap between columns.
+///
+/// **`typography`**
+/// - `font` (font name; `"Libertinus Serif"`): body text typeface.
+/// - `heading-font` (font name or `auto`; `auto`): heading typeface. `auto` uses the body font. Heading sizes still come from `headings`.
+/// - `math-font` (font name or `auto`; `auto`): math typeface. `auto` leaves math font selection to Typst.
+/// - `math-scale` (positive number; `1`): size factor for math content, for example `1.08` next to a body font with a larger x-height. Equation numbers scale with the content.
+/// - `mono-font` (font name or `auto`; `auto`): monospace typeface. `auto` leaves raw text in Typst's native style.
+/// - `size` (length; `11pt`): body text size.
+/// - `line-spacing` (positive number or `none`; `none`): optional baseline to baseline distance as a multiple of body size, for example `1.25`. Satz uses the selected font's metrics to calculate leading. When set, it overrides `leading`.
+/// - `leading` (length; `0.65em`): Typst's gap between adjacent line boxes. This is a direct length, not a baseline-distance multiplier.
+/// - `list-spacing` (non-negative number; `0.5`): additional gap between list items as a fraction of the calculated body baseline distance. Zero adds no extra gap. The baseline follows `line-spacing` when set, or the selected font metrics and `leading` otherwise.
+/// - `paragraph-spacing` (length or `auto`; `1.2em`): vertical gap between paragraphs. `auto` uses one leading, which keeps the baseline grid when `line-spacing` is set. An explicit value below the leading makes consecutive paragraphs overlap.
+/// - `first-line-indent` (bool; `false`): use a one-em indent in consecutive paragraphs (`11pt` at an `11pt` text size). The first paragraph and paragraphs directly after headings or other blocks start flush left. The indent leaves line and paragraph spacing unchanged.
+/// - `hyphenate` (bool; `false`): automatic word hyphenation in body text.
+/// - `justify` (bool; `true`): justify body paragraphs where supported.
+///
+/// **`headings`**
+/// - `numbering` (Typst numbering pattern/function or `none`; `"1.1"`): numbering for native headings.
+/// - `hyphenate` (bool; `false`): allow line breaks by hyphenation in headings.
+/// - `h1-pagebreak` (bool; `false`): start level-one headings on a new page where supported.
+/// - `spacing` (`"koma"` or `"native"`; `"koma"`): `"koma"` derives heading gaps from KOMA-style baseline skips and font metrics; `"native"` keeps Typst's native spacing policy.
+/// - `h1-size` … `h4-size` (lengths; `14pt`, `12pt`, `11pt`, `11pt`): text size for heading levels one through four.
+/// - `h1-above` … `h4-above` (`auto` or length; `auto`): gap before each level. `auto` follows the selected spacing policy.
+/// - `h1-below` … `h4-below` (`auto` or length; `auto`): gap after each level. An explicit length overrides the template's automatic value.
+///
+/// **`journal`**
+/// - `header-below` (length; `1.5em`): gap after the full entry heading/date block and before the notes.
+/// - `running-gutter` (length; `1em`): gap between columns in a running header.
+/// - `running-leading` (length; `0.35em`): line gap in a multi-line running header.
+/// - `running-header-size` (length; `9pt`): reserved for compatibility. Entries use `decorative.header-size`.
+/// - `date-size` (length; `10pt`): journal date text size.
+/// - `keywords-size` (length; `9pt`): journal keyword text size. Journal lists use the shared `typography.list-spacing` setting.
+///
+/// **`decorative`**
+/// - `header-size` (length; `9pt`): running-header text size.
+///
+/// **`page-footer`**
+/// - `format` (Typst numbering pattern/function; `"1"`): page-number format.
+/// - `size` (length; `10pt`): page-number text size.
+/// - `weight` (Typst font weight; `"regular"`): page-number text weight.
+///
+/// **`line-numbers`**
+/// - `enabled` (bool; `false`): show line numbers in templates that support draft line numbering.
+/// - `format` (Typst numbering pattern; `"1"`): line-number format.
+/// - `scope` (`"document"` or `"page"`; `"document"`): keep numbering continuous across pages or restart on each page.
+/// - `size` (length; `8pt`): line-number text size.
+/// - `color` (color; `#64748B`): line-number color.
+/// - `clearance` (`auto` or length; `auto`): gap between numbers and body text.
+///
+/// **`links`**
+/// - `color` (color; `#0563C1`): color of internal references.
+/// - `url-color` (color; `#0563C1`): color of external URLs.
+///
+/// **`tables`**
+/// - `inset` (length or dictionary; `(x: 8pt, y: 4pt)`): cell padding. A dictionary can set horizontal and vertical padding independently.
+/// - `font-size` (length; `10pt`): text size in shared styled tables.
+///
+/// **`figures`**
+/// - `placement` (`auto`, `none`, or vertical alignment; `none`): native placement policy for figures, including tables represented as figures. `none` keeps them in source order; `auto` lets Typst place them at a suitable page edge. Templates may override this baseline.
+///
+/// **`captions`**
+/// - `size` (length; `10pt`): caption text size.
+/// - `weight` (Typst font weight; `"regular"`): caption text weight.
+/// - `alignment` (Typst alignment; `left`): caption alignment when not hanging.
+/// - `label-weight` (Typst font weight; `"regular"`): weight of the caption label, independently of the rest of the caption.
+/// - `hanging` (boolean; `true`): put the label in its own column so wrapped lines align with the caption text. Set to `false` for inline labels.
+///
+/// **`bibliography`**
+/// - `style` (CSL style name; `"apa"`): citation style where bibliography support is enabled.
+///
+/// **`colors`**
+/// - `bg-paper` (color; `white`): page or paper background.
+/// - `bg-subtle` (color; `white`): subtle surface/background color.
+/// - `brand-primary` (color; `black`): primary brand and heading accent.
+/// - `brand-accent` (color; `black`): secondary accent.
+/// - `text-main` (color; `black`): primary body text.
+/// - `text-muted` (color; `black`): secondary or muted text.
+#let journal-entry(
+  title: "",
+  date: "",
+  keywords: "",
+  body,
+  config: (:),
+  theme: "neutral",
+) = {
+  let validated-date = journal-date-parts(date)
+  let config = merge(journal-defaults, theme-config(theme, config: config))
+  let c = merge(defaults, config)
+
+  context {
+    let current-page = counter(page).get().first()
+    journal-state.update((
+      title: title,
+      date: date,
+      page: current-page,
+    ))
+  }
+
+  show: checklist.with(extras: true)
+
+  document-class(
+    kind: "journal",
+    config: config,
+    header: context {
+      let entry = journal-state.get()
+      if entry != none and counter(page).get().first() != entry.page [
+        #set text(size: c.decorative.header-size, fill: c.colors.text-muted)
+        #set par(justify: false, first-line-indent: 0pt, leading: c.journal.running-leading)
+        #grid(
+          columns: (1fr, auto), column-gutter: c.journal.running-gutter,
+          align: top,
+          align(left + top)[#text(weight: "medium")[#entry.title]],
+          align(right + top)[#box[#entry.date]]
+        )
+      ]
+    },
+    footer: context {
+      let n = counter(page).get().first()
+      align(center)[#text(size: c.page-footer.size, weight: c.page-footer.weight, fill: c.colors.brand-primary)[
+        #if c.page-footer.format == "-1-" {[-#n-]} else {[#n]}
+      ]]
+    },
+    [
+      #block(breakable: false, sticky: true, below: 0pt)[
+        #journal-metadata-entry(title, date, keywords)
+        #heading(level: 1)[#title]
+        #journal-date-keywords(date, keywords, config: c)
+      ]
+      // A non-collapsing boundary owns this gap once. Keep the notes in the
+      // page flow so explicit page breaks and later heading spacing still work.
+      #v(c.journal.header-below, weak: false)
+      #body
+    ],
+  )
+}
+
+/// English month names keyed by zero-padded month number.
+///
+/// `journal-index` converts each parsed month number to a two-digit key before
+/// looking up its label, so `"01"` maps to `"January"` and `"12"` to
+/// `"December"`. Undated entries are grouped separately and do not use this
+/// table.
+#let month-names = (
+  "01": "January", "02": "February", "03": "March", "04": "April",
+  "05": "May", "06": "June", "07": "July", "08": "August",
+  "09": "September", "10": "October", "11": "November", "12": "December"
+)
+
+/// The index of all entries, grouped by month.
+///
+/// Every `journal-entry` contributes a `<journal-item>`; the index lists date,
+/// title, and page with a dotted line and clickable link. Put the index before
+/// your entries. Typst resolves them at compile time. The fixed heading is
+/// English "Index"; undated entries appear under "Undated"; month headings gain
+/// a year only when the journal spans multiple years.
+///
+/// ```example
+/// #journal-index(config: (page: (paper: "a4")))
+/// #journal-entry(title: "Pilot run", date: "2026-10-27")[Notes]
+/// ```
+///
+/// - config (dictionary): partial overrides merge recursively. The index
+///   validates shared keys but uses only these seven settings. Pass the same
+///   config to each entry if you want matching pages.
+///   - `page.paper` (str): paper format, default `"iso-b5"`
+///   - `page.margin` (dictionary): 2cm left and right, 2.5cm top and bottom
+///   - `typography.font` (str): text family, default `"Libertinus Serif"`
+///   - `typography.size` (length): entry list size, default 11pt
+///   - `colors.bg-paper` (color): page background, neutral default white
+///   - `colors.text-main` (color): dates and titles, neutral default black
+///   - `colors.brand-primary` (color): headings and page numbers, neutral
+///     default black. Month headings have a fixed size of 13pt.
+/// - theme (str, none): `neutral` (default), `slate`, `soft-jade`, `soft-slate`, `warm-editorial`,
+///   `plum`, or `soft-rose`; explicit config overrides win
+#let journal-index(config: (:), theme: "neutral") = context {
+  let config = merge(journal-defaults, theme-config(theme, config: config))
+  let config = validate-config(config)
+  let c = merge(defaults, config)
+
+  set page(
+    paper: c.page.paper,
+    margin: c.page.margin,
+    numbering: none,
+    fill: c.colors.bg-paper
+  )
+  set text(font: c.typography.font, size: c.typography.size, fill: c.colors.text-main)
+
+  heading(level: 1, numbering: none)[#text(fill: c.colors.brand-primary, weight: "bold")[Index]]
+  v(1.5em)
+
+  let entries = query(<journal-item>).sorted(key: entry => {
+    let parsed = journal-date-parts(entry.value.date)
+    if parsed == none { 99999999 } else { parsed.year * 10000 + parsed.month * 100 + parsed.day }
+  })
+
+  // Detect whether entries span multiple years.
+  // If yes, append the year to month group headings.
+  let years = ()
+  for entry in entries {
+    let data = entry.value
+    let parsed = journal-date-parts(data.date)
+    if parsed != none {
+      let y = str(parsed.year)
+      if not years.contains(y) { years.push(y) }
+    }
+  }
+  let multi-year = years.len() > 1
+
+  let current-month = ""
+  let current-year = ""
+  let previous-date = none
+
+  for entry in entries {
+    let data = entry.value
+    let page-num = entry.location().page()
+    let parsed = journal-date-parts(data.date)
+    let year = if parsed == none { "" } else { str(parsed.year) }
+    let month-code = if parsed == none { "" } else if parsed.month < 10 { "0" + str(parsed.month) } else { str(parsed.month) }
+    let month-name = if parsed == none { "Undated" } else { month-names.at(month-code) }
+    let clean-date = if parsed == none { "" } else {
+      let date-parts = data.date.split(", ")
+      let without-comma-prefix = if date-parts.len() == 2 { date-parts.last() } else { data.date }
+      let word-parts = without-comma-prefix.split(" ")
+      if word-parts.len() == 2 { word-parts.last() } else { without-comma-prefix }
+    }
+    // Compare the parsed calendar date, not the original input string. This
+    // groups equivalent formats (for example, a weekday-prefixed date and an
+    // unprefixed date) under one date in the index.
+    let entry-date = if parsed == none { none } else {
+      (str(parsed.year) + "-" +
+        (if parsed.month < 10 { "0" } else { "" }) + str(parsed.month) + "-" +
+        (if parsed.day < 10 { "0" } else { "" }) + str(parsed.day))
+    }
+    let same-date = entry-date != none and entry-date == previous-date
+
+    let month-changed = month-name != current-month or year != current-year
+    if month-changed {
+      if previous-date != none { v(1.4em) }
+      current-month = month-name
+      current-year = year
+      let heading-text = if multi-year {
+        [#month-name #year]
+      } else {
+        [#month-name]
+      }
+      text(fill: c.colors.brand-primary, weight: "bold", size: 13pt)[#heading-text]
+      v(0.05em)
+    }
+
+    if previous-date != none and not month-changed {
+      v(if same-date { 0.2em } else { 0.5em })
+    }
+    link(entry.location())[
+      #grid(
+        columns: (4.5em, 1fr, auto),
+        gutter: 1em,
+        align: (left, left, right),
+        [#if same-date { hide[#clean-date] } else { text(fill: c.colors.text-main, weight: "bold")[#clean-date] }],
+        [#text(fill: c.colors.text-main, weight: "regular")[#data.title #box(width: 1fr, repeat([.]))]],
+        [#text(weight: "bold", fill: c.colors.brand-primary)[#page-num]]
+      )
+    ]
+    previous-date = entry-date
+  }
+}
