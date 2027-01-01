@@ -1,0 +1,13 @@
+[package]
+name = "automatio"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Automatio <https://automatio.ai>"]
+license = "MIT"
+description = "Add facts and tables from the web, with their sources."
+homepage = "https://automatio.ai"
+repository = "https://github.com/automatio-co/automatio-typst"
+keywords = ["web", "research", "table", "data", "citation", "LLM"]
+categories = ["integration", "scripting"]
+compiler = "0.13.0"
+exclude = ["/docs"]
