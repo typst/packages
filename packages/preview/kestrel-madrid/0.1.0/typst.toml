@@ -1,0 +1,15 @@
+[package]
+name = "kestrel-madrid"
+version = "0.1.0"
+entrypoint = "madrid.typ"
+authors = ["Aranya Gupta"]
+license = "MIT"
+description = "Academic slides inspired by Beamer’s Madrid theme, with incremental reveals and printable handouts."
+categories = ["presentation"]
+keywords = ["beamer", "slides", "madrid", "academic"]
+compiler = "0.15.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
