@@ -1,0 +1,13 @@
+[package]
+name = "kunqu-jianpu"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["liogeng"]
+license = "MIT AND Apache-2.0 AND OFL-1.1"
+description = "Typeset Kunqu scripts with inline jpFun numbered notation."
+keywords = ["kunqu", "jianpu", "jpfun", "opera", "script"]
+categories = ["integration", "layout"]
+compiler = "0.15.0"
+exclude = [".gitignore", "*.pdf"]
+# 推送到 GitHub 后取消注释并填入实际仓库地址：
+repository = "https://github.com/liogeng/kunqu-jianpu"
