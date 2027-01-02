@@ -30,14 +30,13 @@
     margin: margin,
     numbering: "1/1",
     number-align: right,
-    footer-descent: 0cm,
+    footer-descent: 0pt,
     header-ascent: 1.2mm,
     header: align(center, text(size: size + 1.5pt, strong(title))),
   )
   set std.columns(gutter: gutter)
   set text(font: font, lang: lang, size: size)
   set par(leading: 0.6em, spacing: 0.75em, justify: true)
-  show math.equation.where(block: true): set block(spacing: 0.75em)
 
   set heading(numbering: heading-numbering)
   show heading.where(level: 1): set text(size: size + 1.5pt)
