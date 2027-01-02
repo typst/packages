@@ -1,0 +1,49 @@
+{
+  "name": "Lantern Call",
+  "source": "Homebrew",
+  "level": 2,
+  "school": "E",
+  "time": [
+    {
+      "number": 1,
+      "unit": "action"
+    }
+  ],
+  "range": {
+    "type": "point",
+    "distance": {
+      "type": "feet",
+      "amount": 120
+    }
+  },
+  "components": {
+    "v": true,
+    "s": true,
+    "m": "a candle stub"
+  },
+  "duration": [
+    {
+      "type": "timed",
+      "duration": {
+        "type": "minute",
+        "amount": 1
+      },
+      "concentration": true
+    }
+  ],
+  "meta": {
+    "ritual": true
+  },
+  "entries": [
+    "One creature you can see within range must succeed on a {@dc 13} Wisdom saving throw or use its movement on its next turn to walk toward you by the safest route."
+  ],
+  "entriesHigherLevel": [
+    {
+      "type": "entries",
+      "name": "At Higher Levels",
+      "entries": [
+        "When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
+      ]
+    }
+  ]
+}
