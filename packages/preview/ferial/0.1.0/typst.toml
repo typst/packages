@@ -1,0 +1,10 @@
+[package]
+name = "ferial"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Reference Source <https://referencesource.org>"]
+license = "MIT"
+description = "Add months to dates and count workdays."
+keywords = ["date", "calendar", "workday", "business day", "holiday", "deadline", "due date", "weekday", "age"]
+categories = ["scripting", "office"]
+compiler = "0.14.0"
