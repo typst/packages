@@ -1,0 +1,16 @@
+[package]
+name = "easy-cheatsheet"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Mason Chen <https://github.com/JSB-Unscarred>"]
+license = "MIT-0"
+description = "Dense multi-column cheat sheets with breakable cards."
+repository = "https://github.com/JSB-Unscarred/easy-cheatsheet"
+compiler = "0.15.1"
+keywords = ["cheatsheet", "cheat sheet", "exam", "summary", "notes", "cards"]
+categories = ["layout", "components"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
