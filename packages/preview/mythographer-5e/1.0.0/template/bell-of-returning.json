@@ -1,0 +1,11 @@
+{
+  "name": "Bell of Returning",
+  "source": "Homebrew",
+  "wondrous": true,
+  "rarity": "rare",
+  "reqAttune": "by a cleric",
+  "entries": [
+    "This small bronze bell has 3 charges. While holding it, you can use an action to ring it and expend 1 charge, calling one willing creature that has heard its sound in the last 24 hours to a space within 30 feet of you.",
+    "The bell regains {@dice 1d3} expended charges daily at dawn."
+  ]
+}
