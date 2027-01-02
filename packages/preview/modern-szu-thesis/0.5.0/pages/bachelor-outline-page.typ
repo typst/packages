@@ -1,5 +1,6 @@
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/style.typ": 字体, 字号
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 本科生目录生成
 #let bachelor-outline-page(
@@ -72,7 +73,7 @@
   }
 
   // 2.  正式渲染
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("outline-page", weak: true, to: if twoside { "odd" })
 
   // 默认显示的字体
   set text(

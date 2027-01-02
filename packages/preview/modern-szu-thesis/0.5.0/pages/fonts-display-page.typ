@@ -1,5 +1,6 @@
 #import "../utils/style.typ": 字体, 字号
 #import "../utils/hline.typ": hline
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 字体显示测试页
 #let fonts-display-page(
@@ -25,7 +26,7 @@
   ]
 
   // 3. 正式渲染
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("fonts-display-page", weak: true, to: if twoside { "odd" })
   set text(size: size, lang: lang)
 
   [

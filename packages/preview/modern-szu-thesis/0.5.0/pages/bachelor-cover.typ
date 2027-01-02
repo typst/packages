@@ -1,6 +1,7 @@
 #import "../utils/datetime-display.typ": datetime-display
 #import "../utils/style.typ": 字体, 字号
 #import "../utils/custom-cuti.typ": *
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 本科生封面
 #let bachelor-cover(
@@ -166,7 +167,7 @@
 
   // 4.  正式渲染
 
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("bachelor-cover", weak: true, to: if twoside { "odd" })
 
   // 居中对齐
   set align(center)

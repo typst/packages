@@ -4,6 +4,7 @@
 )
 #import "../utils/justify-text.typ": justify-text
 #import "../utils/style.typ": 字体, 字号
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 硕士研究生封面（内封）
 #let graduate-cover(
@@ -122,7 +123,7 @@
 
   // 4.  正式渲染
   show: show-cn-fakebold
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("graduate-cover", weak: true, to: if twoside { "odd" })
 
   // 顶部分类号、学校代码、UDC、密级
   v(3pt)

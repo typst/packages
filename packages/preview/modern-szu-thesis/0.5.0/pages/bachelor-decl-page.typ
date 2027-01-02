@@ -1,5 +1,6 @@
 #import "../utils/custom-cuti.typ": *
 #import "../utils/style.typ": 字体, 字号
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 本科生声明页
 #let bachelor-decl-page(
@@ -30,7 +31,7 @@
 
   // 3.  正式渲染
   show: show-cn-fakebold
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("bachelor-decl-page", weak: true, to: if twoside { "odd" })
 
   v(101.7pt)
 

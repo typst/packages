@@ -2,6 +2,7 @@
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/style.typ": 字体, 字号
 #import "../utils/custom-cuti.typ": *
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 表格目录生成
 #let list-of-figures(
@@ -35,7 +36,7 @@
 
   // 2.  正式渲染
   show: show-cn-fakebold
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("list-of-figures", weak: true, to: if twoside { "odd" })
 
   // 默认显示的字体
   set text(font: font, size: size)

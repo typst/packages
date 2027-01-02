@@ -2,6 +2,7 @@
 #import "../utils/style.typ": 字体, 字号
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/text-config.typ": *
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 本科生英文摘要页
 #let bachelor-abstract-en(
@@ -37,7 +38,7 @@
   // 3.  正式渲染
   [
     #show: show-cn-fakebold
-    #pagebreak(weak: true, to: if twoside { "odd" })
+    #auto-pagebreak("bachelor-abstract-en", weak: true, to: if twoside { "odd" })
     #set text(
       font: 字体.宋体,
       size: 字号.五号,

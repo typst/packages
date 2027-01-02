@@ -174,7 +174,7 @@ $ y = a x + b $ <eq:sample>
 
 // 中英双语参考文献
 // 默认使用 gb-7714-2015-numeric 样式
-#bilingual-bibliography(full: true) <refs>
+#bilingual-bibliography(full: true) <no-auto-pagebreak>
 
 // 注释（可选，按需启用；位于参考文献之后）
 // 正文中的 #note[注释内容] 会自动汇总到这里
@@ -211,7 +211,7 @@ $ y = a x + b $ <eq:sample>
 
 附录内容。（非必需，如有需要可按此格式补充）
 
-附录内容，见表2。
+附录内容，见@tbl:appendix。
 
 #figure(
   kind: table,

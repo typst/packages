@@ -3,6 +3,7 @@
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/style.typ": 字体, 字号
 #import "../utils/text-config.typ": master-heading-above, master-heading-below
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 #let acknowledgement(
   // documentclass 传入参数
@@ -21,7 +22,7 @@
     title
   }
   if (not anonymous) {
-    pagebreak(weak: true, to: if twoside { "odd" })
+    auto-pagebreak("acknowledgement", weak: true, to: if twoside { "odd" })
     if doctype == "bachelor" {
       // 本科模板：标题小四号黑体加粗、左对齐，正文五号宋体
       [

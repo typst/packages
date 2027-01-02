@@ -2,6 +2,7 @@
 #import "../utils/custom-cuti.typ": *
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/text-config.typ": *
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 研究生中文摘要页
 #let graduate-abstract(
@@ -37,7 +38,7 @@
   // 2.  正式渲染
   show: show-fakebold
 
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("graduate-abstract", weak: true, to: if twoside { "odd" })
   [
     #set page(header: context master-page-header(info.title.sum()), header-ascent: 12.7pt)
     #set text(..master-text-set)

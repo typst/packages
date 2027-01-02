@@ -1,4 +1,5 @@
 #import "../utils/style.typ": 字体, 字号
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 表格辅助函数
 #let form-cell(body, colspan: 1, rowspan: 1, align: center + horizon, inset: 2pt) = grid.cell(
@@ -29,8 +30,18 @@
 #let checkbox = box(width: 8.5pt, height: 8.5pt, stroke: 0.6pt + black)
 
 // 表单页：按模板位置放置标题和表格，不显示页眉、页脚和页码
-#let form-page(title-lines, table-top: 121.3pt, table-width: 480.6pt, body) = {
-  pagebreak(weak: true)
+#let form-page(
+  title-lines,
+  table-top: 121.3pt,
+  table-width: 480.6pt,
+  pagebreak-marker: none,
+  body,
+) = {
+  if pagebreak-marker == none {
+    pagebreak(weak: true)
+  } else {
+    auto-pagebreak(pagebreak-marker, weak: true)
+  }
   set page(
     paper: "a4",
     margin: 0pt,
@@ -76,6 +87,7 @@
     ("深圳大学", "指导教师对研究生学位论文的学术评语"),
     table-top: 121.3pt,
     table-width: 480.6pt,
+    pagebreak-marker: "academic-review",
     {
       align(center, block(width: 480.6pt, grid(
         columns: (65.8pt, 97.5pt, 89.2pt, 86pt, 65.5pt, 76.6pt),
@@ -145,7 +157,7 @@
   let title-lines = ("深圳大学研究生学位(毕业)论文", "答辩委员会决议书")
 
   // 第 1 页：答辩委员会出席名单
-  form-page(title-lines, table-top: 125.1pt, table-width: 467.7pt, {
+  form-page(title-lines, table-top: 125.1pt, table-width: 467.7pt, pagebreak-marker: "defense-resolution", {
     align(center, block(width: 467.7pt, grid(
       columns: (30.4pt, 18.5pt, 27.9pt, 67.9pt, 81pt, 125.3pt, 38.4pt, 78.3pt),
       rows: (43.7pt, 42.9pt, 43.5pt, 42.9pt, 43.5pt, 43.4pt, 44pt, 43pt, 43.4pt, 43.5pt, 43.4pt, 42.5pt, 44pt, 43.2pt),

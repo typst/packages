@@ -2,6 +2,7 @@
 #import "../utils/custom-cuti.typ": *
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/text-config.typ": *
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 // 研究生英文摘要页
 #let graduate-abstract-en(
@@ -39,7 +40,7 @@
   let latin-font = fonts.宋体
 
   // 3.  正式渲染
-  pagebreak(weak: true, to: if twoside { "odd" })
+  auto-pagebreak("graduate-abstract-en", weak: true, to: if twoside { "odd" })
 
   [
     #set page(

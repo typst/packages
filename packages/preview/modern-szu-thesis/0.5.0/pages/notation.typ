@@ -2,6 +2,7 @@
 #import "../utils/custom-cuti.typ": *
 #import "../utils/text-config.typ": *
 #import "../utils/invisible-heading.typ": invisible-heading
+#import "../utils/auto-pagebreak.typ": auto-pagebreak
 
 #let notation(
   twoside: false,
@@ -16,7 +17,7 @@
 ) = {
   show: show-cn-fakebold
   if doctype == "bachelor" {
-    pagebreak()
+    auto-pagebreak("notation")
     set text(..bachelor-text-set)
     let (title-above-space, title-down-space) = (
       bachelor-heading-above.at(0),
@@ -41,7 +42,7 @@
         .flatten()
     ))))
   } else if doctype == "master" or doctype == "doctor" {
-    pagebreak()
+    auto-pagebreak("notation")
     set text(..master-text-set)
     set page(
       paper: "a4",
