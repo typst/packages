@@ -1,0 +1,12 @@
+[package]
+name = "passim"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Reference Source <https://referencesource.org>"]
+license = "MIT"
+description = "Generate a table of authorities for legal briefs."
+keywords = ["table of authorities", "legal", "brief", "court", "citation", "law", "case", "statute"]
+categories = ["model", "office"]
+disciplines = ["law"]
+compiler = "0.14.0"
+exclude = ["/examples"]
