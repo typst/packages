@@ -1,0 +1,30 @@
+{
+  "name": "Marsh Walker",
+  "source": "Homebrew",
+  "category": "G",
+  "prerequisite": [
+    {
+      "level": 4,
+      "ability": [
+        {
+          "wis": 13
+        }
+      ]
+    }
+  ],
+  "ability": [
+    {
+      "wis": 1
+    }
+  ],
+  "entries": [
+    "You have learned to cross bogs and mires as if they were solid ground.",
+    {
+      "type": "list",
+      "items": [
+        "Difficult terrain made of mud or shallow water costs you no extra movement.",
+        "You have advantage on saving throws against being knocked {@condition prone} on wet ground."
+      ]
+    }
+  ]
+}
