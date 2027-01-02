@@ -6,7 +6,7 @@ authors = ["Mason Chen <https://github.com/JSB-Unscarred>"]
 license = "MIT"
 description = "Dense multi-column cheat sheets with breakable cards."
 repository = "https://github.com/JSB-Unscarred/easy-cheatsheet"
-compiler = "0.15.1"
+compiler = "0.15.0"
 keywords = ["cheatsheet", "cheat sheet", "exam", "summary", "notes", "cards"]
 categories = ["layout", "components"]
 
