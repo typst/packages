@@ -83,6 +83,10 @@ available in the web app:
 
 ## License
 
-[MIT-0](LICENSE). The page setup is adapted from
+[MIT](LICENSE). As an exception, you may use, change and share the contents of the
+`template` directory without attribution, so your own cheat sheets carry no license
+obligations.
+
+The page setup is adapted from
 [spicky](https://typst.app/universe/package/spicky) by Basil Feitknecht, which is
 released under the Unlicense.
